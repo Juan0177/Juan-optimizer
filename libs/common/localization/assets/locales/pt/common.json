@@ -34,10 +34,7 @@
     "category": "Categoria",
     "size": "Espaço usado",
     "activeGo": "Banco de dados ativo",
-    "goDb1": "Banco de dados 1",
-    "goDb2": "Banco de dados 2",
-    "goDb3": "Banco de dados 3",
-    "goDb4": "Banco de dados 4",
+    "goDb": "Banco de dados {{n}}",
     "notSaved": "Mudanças ainda não salvas: tentando de novo",
     "diskFull": "Seu dispositivo está sem espaço, por isso as mudanças não estão sendo salvas. Libere espaço e elas serão salvas.",
     "blocked": "Este navegador bloqueia os dados salvos deste site: tudo se perde ao fechar a página. Para mantê-los, permita os cookies deste site nas configurações do navegador."

@@ -1,5 +1,6 @@
 import { LocalStorageUsageCard } from '@genshin-optimizer/common/react-util'
 import { PageHeader } from '@genshin-optimizer/common/ui'
+import { DriveSyncCard, useShown } from '@genshin-optimizer/gi/drive-sync/card'
 import {
   DatabaseCard,
   NavLayoutToggle,
@@ -10,8 +11,13 @@ import { useTranslation } from 'react-i18next'
 import LanguageCard from './LanguageCard'
 import { SnowToggle } from './SnowToggle'
 
+// juanlab: la sincronizzazione con Google Drive di Stellar Optimizer passa dal suo Worker, che accetta solo
+// i siti di Stellar: nel nostro sito resta spenta finché non si decide come (issue "Decisione richiesta")
+const DRIVE_SYNC = false
+
 export default function PageSettings() {
   const { t } = useTranslation('ui')
+  const { account } = useShown()
 
   return (
     <Box display="flex" flexDirection="column" gap={2} sx={{ mb: 1 }}>
@@ -33,7 +39,8 @@ export default function PageSettings() {
         {/* juanlab: tema */}
         <ThemeToggle />
       </Box>
-      <DatabaseCard />
+      {DRIVE_SYNC && <DriveSyncCard />}
+      <DatabaseCard isSynced={DRIVE_SYNC && !!account} />
       <LocalStorageUsageCard />
       {/* juanlab: niente "Conta le mie visite": il conteggio di Stellar non manda niente dal nostro sito */}
     </Box>

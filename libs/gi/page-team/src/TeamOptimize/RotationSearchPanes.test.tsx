@@ -24,6 +24,8 @@ import { SearchSettingsPane, SearchSetup } from './RotationSearchPanes'
 import { firstTold } from './RotationSearchRows'
 import { searchStatusText } from './RotationSearchStatus'
 import type { FoundRotation } from './rotationSearchView'
+import { kqmRotationId } from './rotationStore'
+import { readChoicesAgain } from './searchChoices'
 import { replayTeam } from './tests/replayTeam'
 
 vi.mock('./MemberAvatar', () => ({ MemberAvatar: () => null }))
@@ -32,6 +34,8 @@ vi.mock('./RotationTimeline', () => ({ laneColor: () => '#ddd' }))
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  localStorage.clear()
+  readChoicesAgain()
 })
 
 const theme = createTheme({ palette: { mode: 'dark' } })
@@ -64,6 +68,8 @@ describe('the search settings column', () => {
       scope: 'any' as const,
       canKeep: false,
       onScope: vi.fn(),
+      mode: 'abyss' as const,
+      isFull: true,
       budget: 120,
       budgets: [30, 120, 300] as const,
       length: 25,
@@ -163,17 +169,34 @@ describe('the search settings column', () => {
     expect(radio('Abyss').getAttribute('aria-checked')).toBe('true')
     expect(radio('Full').getAttribute('aria-checked')).toBe('true')
     fireEvent.click(radio('Stygian'))
-    expect(radio('Stygian').getAttribute('aria-checked')).toBe('true')
-    // (a Stygian fight starts with none)
-    expect(radio('Empty').getAttribute('aria-checked')).toBe('true')
     const { kqm, energyCalculator } = team().teamOpt!
     expect(kqm?.energyCalculator?.enemyParticles).toBe(0)
+    // (a Stygian fight starts with none)
     expect(kqm?.enemy?.fightSettings?.fullEnergy).toBe(false)
     // (Team optimize's are its own)
     expect(energyCalculator?.enemyParticles).not.toBe(0)
     expect(team().fightSettings?.fullEnergy).toBeUndefined()
     fireEvent.click(radio('Full'))
     expect(team().teamOpt?.kqm?.enemy?.fightSettings?.fullEnergy).toBe(true)
+  })
+  it('what is picked there is kept for the next team, and is this one’s own', () => {
+    const { teamId } = pane({}, 'kqm')
+    const kept = () =>
+      JSON.parse(localStorage.getItem('teamOpt.searchChoices')!)
+    fireEvent.click(screen.getByRole('radio', { name: 'Stygian' }))
+    expect(kept()).toEqual({
+      last: { mode: 'stygian', isFull: false },
+      own: { [kqmRotationId(teamId)]: ['mode', 'isFull'] },
+    })
+    fireEvent.click(screen.getByRole('radio', { name: 'Empty' }))
+    expect(kept().last).toEqual({ mode: 'stygian', isFull: false })
+  })
+  it('shows the ones it is given, though its team has others', () => {
+    pane({ mode: 'stygian', isFull: false })
+    for (const name of ['Stygian', 'Empty'])
+      expect(
+        screen.getByRole('radio', { name }).getAttribute('aria-checked')
+      ).toBe('true')
   })
   it("Team optimize's are the team's", () => {
     const { team } = pane({})

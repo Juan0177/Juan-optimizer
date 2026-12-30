@@ -1,0 +1,29 @@
+# Stellar Optimizer's Google Drive sign-in: a Cloudflare Worker that holds the site's Google client
+# secret. Google gives lasting access to a player's Drive only to a server that has it; this one keeps
+# nothing: what Google answers goes back to the player's browser, sealed.
+#
+# Secrets (`npx wrangler@4 secret put <name>`): GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, of the "Web
+# application" client at console.cloud.google.com (redirect address:
+# https://stellaroptimizer.com/api/drive/callback), and SEAL_KEY, any long random text
+# (`openssl rand -base64 32`; a new one signs everybody out).
+#
+# Local: the same three in `.dev.vars` with `LOCAL=http://localhost:8789`, then
+# `npx wrangler@4 dev --port 8789` (redirect address: http://localhost:8789/api/drive/callback).
+# Deploy: `npx wrangler@4 deploy`.
+name = "stellar-drive"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+# (served on the site's own domain; no workers.dev address)
+workers_dev = false
+routes = [
+  { pattern = "stellaroptimizer.com/api/drive/*", zone_name = "stellaroptimizer.com" },
+]
+
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1104"
+simple = { limit = 30, period = 60 }
+
+# (off, though new Workers have them: the logs would keep the sign-ins' addresses for days)
+[observability]
+enabled = false

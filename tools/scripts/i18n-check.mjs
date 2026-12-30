@@ -90,6 +90,17 @@ function scan(path) {
         if ((el.propertyName ?? el.name).getText() === 't')
           hooks.push({ name: el.name.getText(), ns, scope })
     }
+    // (a helper that says whose texts it takes: `t: TFunction<'settings'>`)
+    if (ts.isParameter(n) && n.type && ts.isTypeReferenceNode(n.type)) {
+      const [of] = n.type.typeArguments ?? []
+      if (n.type.typeName.getText() === 'TFunction' && of)
+        if (ts.isLiteralTypeNode(of) && ts.isStringLiteral(of.literal))
+          hooks.push({
+            name: n.name.getText(),
+            ns: of.literal.text,
+            scope: n.parent,
+          })
+    }
     ts.forEachChild(n, findHooks)
   }
   findHooks(file)
@@ -169,7 +180,7 @@ const missing = {}
 const unknown = []
 let later = 0
 for (const u of used) {
-  // (a helper given `t` has no namespace here: its callers', nearly always page_team)
+  // (a helper given a plain `t` has no namespace here: its callers', nearly always page_team)
   const spaces = u.ns ? [u.ns] : ['page_team', 'ui', 'page_character_optimize']
   if (spaces.some((ns) => ns.endsWith('_gen') || has(lang, ns, u.key))) continue
   const inEnglish = spaces.find((ns) => has('en', ns, u.key))

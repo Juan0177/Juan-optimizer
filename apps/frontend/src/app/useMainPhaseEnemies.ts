@@ -6,16 +6,16 @@ import { useEffect } from 'react'
  * modelled, no edit of the team
  */
 async function keepMainPhase(database: ArtCharDatabase, teamId: string) {
-  const saved = database.teams.get(teamId)
-  if (!saved?.enemyPreset && !saved?.teamOpt?.kqm?.enemy?.enemyPreset) return
+  const { teams } = database
+  if (!teams.get(teamId)?.enemyPreset && !teams.kqmBoss(teamId)) return
   // (loaded only for a team with a boss: the bosses are no part of the app's first load)
   const { atMainPhase } = await import('@genshin-optimizer/engine/fight')
-  const team = database.teams.get(teamId)
+  const team = teams.get(teamId)
   const enemy = team && atMainPhase(team)
-  const own = team?.teamOpt?.kqm?.enemy
+  const own = teams.kqmBoss(teamId)
   const kqmEnemy = own && atMainPhase(own)
   if (!enemy && !kqmEnemy) return
-  database.teams.initializeSettings(teamId, (team) => {
+  teams.initializeSettings(teamId, (team) => {
     Object.assign(team, enemy)
     if (team.teamOpt?.kqm?.enemy)
       Object.assign(team.teamOpt.kqm.enemy, kqmEnemy)

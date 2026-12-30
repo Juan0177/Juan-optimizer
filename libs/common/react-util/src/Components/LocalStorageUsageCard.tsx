@@ -1,83 +1,59 @@
 import {
+  DB_SLOTS,
   DBCachedStorage,
   followRemoteSaves,
   getAppStorage,
   getAppStorageKind,
+  slotOfCopy,
 } from '@genshin-optimizer/common/database'
 import { CardHeaderCustom, CardThemed } from '@genshin-optimizer/common/ui'
-import { objMap } from '@genshin-optimizer/common/util'
 import { SdStorage } from '@mui/icons-material'
 import { Alert, alpha, Box, Divider, Typography } from '@mui/material'
-import { useEffect, useId, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-/** UTF-8 byte length matching `new Blob([str]).size` without allocating Blobs per key. */
-function utf8ByteLength(str: string): number {
-  let bytes = 0
-  for (let i = 0; i < str.length; i++) {
-    const code = str.charCodeAt(i)
-    if (code < 0x80) bytes += 1
-    else if (code < 0x800) bytes += 2
-    else if (code >= 0xd800 && code <= 0xdbff && i + 1 < str.length) {
-      const next = str.charCodeAt(i + 1)
-      if (next >= 0xdc00 && next <= 0xdfff) {
-        bytes += 4
-        i++
-      } else bytes += 3
-    } else bytes += 3
-  }
-  return bytes
-}
+/** Entries with their size: one that has not changed is not counted again (they can be 70 MB) */
+type Sizes = Map<string, { value: string; bytes: number }>
 
-function computeStorageUsage(indexedDb: boolean) {
+/** The bytes of the database in use (with all that is no copy), then those of each saved copy, by slot */
+function computeStorageUsage(indexedDb: boolean, sizes: Sizes) {
   const entries: [string, string][] = indexedDb
     ? getAppStorage().entries
     : Object.keys(localStorage).map((key) => [
         key,
         localStorage.getItem(key) ?? '',
       ])
-  let totalBytes = 0
-  const bytesByCategory = {
-    activeGo: 0,
-    goDb1: 0,
-    goDb2: 0,
-    goDb3: 0,
-    goDb4: 0,
-  }
+  const encoder = new TextEncoder()
+  const bytes = [0, ...DB_SLOTS.map(() => 0)]
   for (const [key, value] of entries) {
-    const size = utf8ByteLength(key) + (value ? utf8ByteLength(value) : 0)
-    totalBytes += size
-    if (key.startsWith('extraDatabase')) {
-      switch (key[key.length - 1]) {
-        case '1':
-          bytesByCategory.goDb1 += size
-          continue
-        case '2':
-          bytesByCategory.goDb2 += size
-          continue
-        case '3':
-          bytesByCategory.goDb3 += size
-          continue
-        case '4':
-          bytesByCategory.goDb4 += size
-          continue
-      }
-    } else {
-      bytesByCategory.activeGo += size
-    }
+    const known = sizes.get(key)
+    const size =
+      known?.value === value ? known.bytes : encoder.encode(key + value).length
+    sizes.set(key, { value, bytes: size })
+    bytes[slotOfCopy(key) ?? 0] += size
   }
-  return { totalBytes, bytesByCategory }
+  return bytes
 }
 
 const MAX_LOCAL_STORAGE_MB = 5
-/** Told apart by every kind of eyes, next to each other on the panel */
-const COLORS: Record<string, string> = {
-  activeGo: '#338ced',
-  goDb1: '#e76624',
-  goDb2: '#00a888',
-  goDb3: '#d28e05',
-  goDb4: '#e24d8b',
-}
+/** Told apart by every kind of eyes, next to each other on the panel (as in `computeStorageUsage`) */
+const COLORS = [
+  '#338ced',
+  '#e76624',
+  '#00a888',
+  '#d28e05',
+  '#e24d8b',
+  '#d7c3f4',
+  '#91e962',
+  '#7b6549',
+  '#8e479d',
+  '#72cec1',
+  '#be260b',
+]
+/** These have their line with nothing in them, too */
+const ALWAYS_LISTED = 4
+/** Less than that reads as nothing */
+const NOTHING_MB = 0.005
 const WARNING_PERCENT_THRESH = 75
 const ERROR_PERCENT_THRESH = 90
 /** What the data take: in IndexedDB (of what the browser allows this site), or in localStorage (of 5 MB) */
@@ -108,14 +84,15 @@ export function LocalStorageUsageCard() {
     }
   }, [storage])
   const limitMB = indexedDb ? (quotaMB ?? 0) : MAX_LOCAL_STORAGE_MB
+  const sizes = useRef<Sizes>(new Map())
   const memoizedUsage = useMemo(() => {
     void revision
-    return isCachedStorage ? computeStorageUsage(indexedDb) : undefined
+    return isCachedStorage
+      ? computeStorageUsage(indexedDb, sizes.current)
+      : undefined
   }, [indexedDb, isCachedStorage, revision])
-  const { totalBytes, bytesByCategory } =
-    memoizedUsage ?? computeStorageUsage(indexedDb)
-  const MBByCategory = objMap(bytesByCategory, (v) => v / 1024 / 1024)
-  const totalMB = totalBytes / 1024 / 1024
+  const usage = memoizedUsage ?? computeStorageUsage(indexedDb, sizes.current)
+  const totalMB = usage.reduce((sum, bytes) => sum + bytes) / 1024 / 1024
   const percent = limitMB ? (totalMB / limitMB) * 100 : 0
   const color =
     percent > ERROR_PERCENT_THRESH
@@ -125,12 +102,16 @@ export function LocalStorageUsageCard() {
         : 'text.primary'
   // (of localStorage's 5 MB, a limit that is met; else of what is used)
   const whole = indexedDb ? totalMB : Math.max(limitMB, totalMB)
-  const parts = Object.entries(MBByCategory).map(([key, megabytes]) => ({
-    key,
-    name: t(`storage.${key}`),
-    megabytes,
-    share: whole ? megabytes / whole : 0,
-  }))
+  const parts = usage
+    .map((bytes, slot) => ({
+      slot,
+      name: slot ? t('storage.goDb', { n: slot }) : t('storage.activeGo'),
+      megabytes: bytes / 1024 / 1024,
+      share: whole ? bytes / 1024 / 1024 / whole : 0,
+    }))
+    .filter(
+      ({ slot, megabytes }) => slot <= ALWAYS_LISTED || megabytes >= NOTHING_MB
+    )
 
   return (
     <CardThemed bgt="light" component="section" aria-labelledby={titleId}>
@@ -237,13 +218,13 @@ export function LocalStorageUsageCard() {
             </tr>
           </thead>
           <tbody>
-            {parts.map(({ key, name, megabytes, share }) => (
+            {parts.map(({ slot, name, megabytes, share }) => (
               <Box
                 component="tr"
-                key={key}
+                key={slot}
                 // juanlab: WCAG AA, le righe quasi vuote restano leggibili (non text.disabled)
                 sx={{
-                  color: megabytes >= 0.005 ? undefined : 'text.secondary',
+                  color: megabytes >= NOTHING_MB ? undefined : 'text.secondary',
                 }}
               >
                 <th scope="row">
@@ -258,13 +239,13 @@ export function LocalStorageUsageCard() {
                       borderRadius: '3px',
                       verticalAlign: '-1px',
                     }}
-                    style={{ background: COLORS[key] }}
+                    style={{ background: COLORS[slot] }}
                   />
                   {name}
                 </th>
                 <td>{megabytesText(megabytes, 2)}</td>
                 <Box component="td" sx={{ color: 'text.secondary' }}>
-                  {megabytes >= 0.005 && percentText(share)}
+                  {megabytes >= NOTHING_MB && percentText(share)}
                 </Box>
               </Box>
             ))}
@@ -281,7 +262,7 @@ function Ring({
   parts,
   label,
 }: {
-  parts: { key: string; name: string; megabytes: number; share: number }[]
+  parts: { slot: number; name: string; megabytes: number; share: number }[]
   label: string
 }) {
   const radius = (RING.size - RING.width) / 2
@@ -311,16 +292,16 @@ function Ring({
         r={radius}
         sx={(theme) => ({ stroke: alpha(theme.palette.text.primary, 0.08) })}
       />
-      {shown.map(({ key, name, megabytes, share }) => {
+      {shown.map(({ slot, name, megabytes, share }) => {
         const start = from
         from += share * around
         return (
           <circle
-            key={key}
+            key={slot}
             cx={RING.size / 2}
             cy={RING.size / 2}
             r={radius}
-            stroke={COLORS[key]}
+            stroke={COLORS[slot]}
             strokeDasharray={`${Math.max(1, share * around - gap)} ${around}`}
             strokeDashoffset={-start}
           >

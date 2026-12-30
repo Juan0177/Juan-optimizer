@@ -41,4 +41,7 @@ export {
   openingEnergyFromRotation,
   trackedEnergyFromRotation,
 } from './trackedEnergy'
-export { weaponTriggersFromRotation } from './weaponTriggers'
+export {
+  filledWeaponTriggers,
+  weaponTriggersFromRotation,
+} from './weaponTriggers'

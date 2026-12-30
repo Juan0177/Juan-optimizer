@@ -12,8 +12,10 @@ export {
   hasStoredData,
   MOVED_KEY,
   openAppStorage,
+  readSavedEntry,
   StorageUnavailableError,
   stopAppStorage,
+  takeInEntries,
 } from './lib/appStorage'
 export type { TriggerString } from './lib/common'
 export { Database } from './lib/Database'
@@ -26,10 +28,17 @@ export { DBLocalStorage } from './lib/DBLocalStorage'
 export type {
   DBStorage,
   DbIndexKey,
+  DbSlot,
   DbVersionKey,
   StorageType,
 } from './lib/DBStorage'
-export { dbIndexKeys, dbVersionKeys } from './lib/DBStorage'
+export {
+  copyKeyOf,
+  DB_SLOTS,
+  dbIndexKeys,
+  dbVersionKeys,
+  slotOfCopy,
+} from './lib/DBStorage'
 export { SandboxStorage } from './lib/SandboxStorage'
 export { createMockStorage, createTestDBStorage } from './lib/test-utils'
 export { loadJsonOrB64GzipFromStorage } from './lib/util'

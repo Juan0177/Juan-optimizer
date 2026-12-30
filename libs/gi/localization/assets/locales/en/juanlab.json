@@ -141,6 +141,43 @@
     "entries": [
       {
         "date": "2026-12-30",
+        "title": "Update to Stellar Optimizer 2.1.0",
+        "summary": "Up to ten databases instead of four, the rotation search remembers the settings last chosen and also tries the supports' special Charged Attacks, the site opens faster with many teams, plus a few fixes (artifact editor, Zibai).",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Up to ten databases**: Settings has room for ten databases instead of four."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Search rotations**: game mode, Energy at the start, rotations counted, player skill, longest rotation and time limit start at what you chose last, for every team and after a reload; a team where you chose something yourself keeps that.",
+              "**Many teams**: with many teams saved, the site opens faster and takes less memory.",
+              "**Settings**: the page answers faster with large databases."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Rotation search**: it also tries the supports' special Charged Attacks (such as the Traveler's and Columbina's) and lists the rotations that gain from them; on a computer that runs out of memory a search goes on with less at once instead of leaving out a rotation.",
+              "**KQM tab**: a finished search no longer says that the tab's settings changed when they did not.",
+              "**Artifact editor**: giving an artifact another set keeps its slot, stats, lock and wearer.",
+              "**Zibai**: she gains the 35 Radiance from Lunar-Crystallize only with Ascendant Gleam, as in the game."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Stellar's Google Drive sync is not here for now: it goes through Stellar's server, which accepts only its own sites. Its Privacy page is left out too (it tells of Stellar's counting and Feedback, which differ from ours).",
+              "The new Italian texts (64) come from Stellar."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-30",
         "title": "Update to Stellar Optimizer 2.0.35",
         "summary": "More found rotations get a setup for their first round, a tab left open for long no longer loads anew by itself, the site says when your data are only slow to open, and a character's page lists only the hits and heals they really have.",
         "sections": [

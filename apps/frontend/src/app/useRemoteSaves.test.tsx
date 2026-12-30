@@ -1,17 +1,17 @@
 // @vitest-environment jsdom
 import type { KVBatch } from '@genshin-optimizer/common/database'
-import { SandboxStorage } from '@genshin-optimizer/common/database'
+import { DB_SLOTS, SandboxStorage } from '@genshin-optimizer/common/database'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { useBusySignal } from '@genshin-optimizer/gi/ui'
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { useRemoteSaves } from './useRemoteSaves'
 
 const remote = vi.hoisted(() => ({
-  save: undefined as ((batch: KVBatch) => void) | undefined,
+  save: undefined as ((batch: KVBatch, isOwn: boolean) => void) | undefined,
 }))
 vi.mock('@genshin-optimizer/common/database', async (original) => ({
   ...(await original<object>()),
-  followRemoteSaves: (listener: (batch: KVBatch) => void) => {
+  followRemoteSaves: (listener: (batch: KVBatch, isOwn: boolean) => void) => {
     remote.save = listener
     return () => {
       remote.save = undefined
@@ -30,7 +30,7 @@ function show(state: DocumentVisibilityState) {
 /** The page with its databases, `isRunning`: while a run goes on */
 function openPage() {
   const setDatabases = vi.fn()
-  const databases = ([1, 2, 3, 4] as const).map(
+  const databases = DB_SLOTS.map(
     (index) => new ArtCharDatabase(index, new SandboxStorage())
   )
   const page = renderHook(
@@ -41,6 +41,7 @@ function openPage() {
     { initialProps: { isRunning: false } }
   )
   return {
+    databases,
     setDatabases,
     setRunning: (isRunning: boolean) => page.rerender({ isRunning }),
   }
@@ -48,7 +49,10 @@ function openPage() {
 /** Another tab saves these, and it settles */
 const otherTabSaves = (...keys: string[]) =>
   act(() => {
-    remote.save?.({ clear: false, entries: keys.map((key) => [key, '1']) })
+    remote.save?.(
+      { clear: false, entries: keys.map((key) => [key, '1']) },
+      false
+    )
     vi.advanceTimersByTime(1000)
   })
 const settle = () => act(() => vi.advanceTimersByTime(1000))
@@ -81,6 +85,16 @@ describe('what another tab saves', () => {
     otherTabSaves('char_Amber')
     expect(setDatabases).toHaveBeenCalledTimes(1)
     expect(reload).not.toHaveBeenCalled()
+  })
+
+  it.each([2, 10])('shows in the database it is of: %i', (slot) => {
+    const { databases, setDatabases } = openPage()
+    otherTabSaves(`extraDatabase_${slot}`)
+    const after: ArtCharDatabase[] = setDatabases.mock.calls[0][0]
+    expect(
+      after.flatMap((db, i) => (db === databases[i] ? [] : [i + 1]))
+    ).toEqual([slot])
+    expect(after[slot - 1].dbIndex).toBe(slot)
   })
 
   it('loads the page again when another database is in use there', () => {
@@ -117,5 +131,33 @@ describe('what another tab saves', () => {
     show('visible')
     settle()
     expect(answers()).toBe(1)
+  })
+})
+
+describe('what the sync takes in', () => {
+  const takenIn = (...keys: string[]) =>
+    act(() =>
+      remote.save?.(
+        { clear: false, entries: keys.map((key) => [key, '1']) },
+        true
+      )
+    )
+
+  it('shows at once: the databases that hold what was before are left behind', () => {
+    const { setDatabases } = openPage()
+    takenIn('char_Amber', 'extraDatabase_2')
+    expect(setDatabases).toHaveBeenCalledTimes(1)
+    settle()
+    expect(setDatabases).toHaveBeenCalledTimes(1)
+  })
+
+  it('takes a save of another tab along that was about to show', () => {
+    const { setDatabases } = openPage()
+    act(() =>
+      remote.save?.({ clear: false, entries: [['char_Lisa', '1']] }, false)
+    )
+    takenIn('char_Amber')
+    settle()
+    expect(setDatabases).toHaveBeenCalledTimes(1)
   })
 })

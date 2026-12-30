@@ -1,4 +1,4 @@
-import type { Team, TeamEnemy } from '@genshin-optimizer/gi/db'
+import type { ArtCharDatabase, Team, TeamEnemy } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { createContext, useCallback, useContext, useMemo } from 'react'
@@ -50,26 +50,35 @@ export function useEnemyTeam(teamId: string) {
   return useMemo(() => team && scopedEnemyTeam(team, scope), [team, scope])
 }
 
-/** A change to the enemy the editors show (its stats, boss, HP, fight settings) */
+/** A change to a team's enemy, or the KQM tab's own (its stats, boss, HP, fight settings) */
+export const setScopedEnemy = (
+  database: ArtCharDatabase,
+  teamId: string,
+  scope: EnemyScope,
+  update: (enemy: TeamEnemy) => void
+) =>
+  database.teams.set(teamId, (team) => {
+    if (scope !== 'kqm') {
+      update(team)
+      return
+    }
+    const teamOpt = team.teamOpt ?? initTeamOpt()
+    const kqm = (teamOpt.kqm ??= { ...defaultTeamOptKqm })
+    const enemy = kqm.enemy ? structuredClone(kqm.enemy) : enemyOfTeam(team)
+    update(enemy)
+    kqm.enemy = Object.fromEntries(
+      Object.entries(enemy).filter(([, v]) => v !== undefined)
+    ) as unknown as TeamEnemy
+    team.teamOpt = teamOpt
+  })
+
+/** A change to the enemy the editors show (`setScopedEnemy`) */
 export function useSetEnemy(teamId: string) {
   const scope = useContext(EnemyScopeContext)
   const database = useDatabase()
   return useCallback(
     (update: (enemy: TeamEnemy) => void) =>
-      database.teams.set(teamId, (team) => {
-        if (scope !== 'kqm') {
-          update(team)
-          return
-        }
-        const teamOpt = team.teamOpt ?? initTeamOpt()
-        const kqm = (teamOpt.kqm ??= { ...defaultTeamOptKqm })
-        const enemy = kqm.enemy ? structuredClone(kqm.enemy) : enemyOfTeam(team)
-        update(enemy)
-        kqm.enemy = Object.fromEntries(
-          Object.entries(enemy).filter(([, v]) => v !== undefined)
-        ) as unknown as TeamEnemy
-        team.teamOpt = teamOpt
-      }),
+      setScopedEnemy(database, teamId, scope, update),
     [database, teamId, scope]
   )
 }

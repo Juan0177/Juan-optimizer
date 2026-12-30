@@ -22,10 +22,10 @@ import {
   useTheme,
 } from '@mui/material'
 import { visuallyHidden } from '@mui/utils'
-import { memo, useContext, useEffect, useState } from 'react'
+import { memo, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { EnemyScopeContext, useEnemyTeam } from '../Enemy/enemyScope'
-import { calculatorGameMode } from '../Enemy/gameMode'
+import { useEnemyTeam } from '../Enemy/enemyScope'
+import type { GameMode } from '../Enemy/gameMode'
 import { GameModeSetting, StartEnergySetting } from '../Enemy/MoongeckoSettings'
 import { formatDamage } from './format'
 import { MemberAvatar } from './MemberAvatar'
@@ -38,15 +38,20 @@ import {
   Setting,
   TimeLimitSetting,
 } from './SearchSettings'
+import { chooseForSearches } from './searchChoices'
 import { focusSx, hairline, numSx, Segmented, tokens, type } from './ui'
 import type { SearchScope } from './useRotationSearch'
 
-/** The fight a search is for, as the tab has it: its game mode, and the Energy it starts with */
+/** The fight a search is for: its game mode, and the Energy it starts with */
 function FightSettings({
   teamId,
+  mode,
+  isFull,
   disabled,
 }: {
   teamId: string
+  mode: GameMode
+  isFull: boolean
   disabled: boolean
 }) {
   const team = useEnemyTeam(teamId)
@@ -54,20 +59,25 @@ function FightSettings({
   const args = { teamId, team, disabled, stacked: true }
   return (
     <>
-      <GameModeSetting {...args} />
-      <StartEnergySetting {...args} />
+      <GameModeSetting
+        {...args}
+        value={mode}
+        onPicked={(mode) =>
+          chooseForSearches({ mode, isFull: mode === 'abyss' })
+        }
+      />
+      <StartEnergySetting
+        {...args}
+        value={isFull}
+        onPicked={(isFull) => chooseForSearches({ isFull })}
+      />
     </>
   )
 }
 
-/** The tab's game mode, in a word */
-function GameModeName({ teamId }: { teamId: string }) {
+/** A game mode, in a word */
+function GameModeName({ mode }: { mode: GameMode }) {
   const { t } = useTranslation('page_team')
-  const scope = useContext(EnemyScopeContext)
-  const teamOpt = useEnemyTeam(teamId)?.teamOpt
-  const mode = calculatorGameMode(
-    scope === 'kqm' ? teamOpt?.kqm?.energyCalculator : teamOpt?.energyCalculator
-  )
   return mode === 'stygian'
     ? t('enemy.gameModeStygianShort', 'Stygian')
     : t('enemy.gameModeAbyssShort', 'Abyss')
@@ -85,6 +95,8 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
   names,
   main,
   onMain,
+  mode,
+  isFull,
   timing,
   onTiming,
   counted,
@@ -114,6 +126,9 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
   /** Who plays on the field */
   main: CharacterKey
   onMain: (main: CharacterKey) => void
+  mode: GameMode
+  /** The fight starts with full Energy */
+  isFull: boolean
   timing: RotationTimingSettings
   onTiming: (timing: RotationTimingSettings) => void
   /** The first rotation of those it finds is counted */
@@ -191,7 +206,12 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
         onMain={onMain}
         disabled={locked}
       />
-      <FightSettings teamId={teamId} disabled={locked} />
+      <FightSettings
+        teamId={teamId}
+        mode={mode}
+        isFull={isFull}
+        disabled={locked}
+      />
       <Setting
         label={t('teamOpt.timing.rotationsCounted', 'Rotations counted')}
       >
@@ -346,7 +366,7 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
                 whiteSpace: 'nowrap',
               }}
             >
-              <GameModeName teamId={teamId} /> · {budgetText(t, budget)}
+              <GameModeName mode={mode} /> · {budgetText(t, budget)}
             </Box>
             <ExpandMoreRoundedIcon
               sx={{

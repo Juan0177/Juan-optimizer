@@ -10,6 +10,7 @@ import {
   useDBMeta,
   useTeamCounts,
 } from '@genshin-optimizer/gi/db-ui'
+import { DriveSyncIcon } from '@genshin-optimizer/gi/drive-sync'
 import { useThreeRunning } from '@genshin-optimizer/gi/page-team/stygian-run' // juanlab
 import { FlowerIcon } from '@genshin-optimizer/gi/svgicons'
 import { giTokens } from '@genshin-optimizer/gi/theme'
@@ -637,6 +638,7 @@ const DesktopHeader = memo(function DesktopHeader({
           <NavItem key={entry.value} entry={entry} showLabel={showLabels} />
         ))}
         <Box sx={{ flexGrow: 1 }} />
+        <DriveSyncIcon />
         <SettingsMenu showLabel={showLabels} />
       </Toolbar>
     </AppBar>
@@ -700,6 +702,7 @@ const MobileHeader = memo(function MobileHeader({
           {/* juanlab: our logo and name, no link to Stellar's beta site */}
           <Brand />
           <Box flexGrow={1} />
+          <DriveSyncIcon />
           <IconButton
             aria-label={t('openMenu')}
             onClick={toggle}

@@ -1,6 +1,7 @@
 import {
   type DBStorage,
   type DbIndexKey,
+  type DbSlot,
   type DbVersionKey,
   type StorageType,
   setAside,
@@ -71,14 +72,10 @@ export class SandboxStorage implements DBStorage {
   setDBVersion(version: number): void {
     this.setString(this.dbVersionKey, version.toString())
   }
-  getDBIndex(): 1 | 2 | 3 | 4 {
-    return Number.parseInt(this.getString(this.dbIndexKey) ?? '1') as
-      | 1
-      | 2
-      | 3
-      | 4
+  getDBIndex(): DbSlot {
+    return Number.parseInt(this.getString(this.dbIndexKey) ?? '1') as DbSlot
   }
-  setDBIndex(ind: 1 | 2 | 3 | 4) {
+  setDBIndex(ind: DbSlot) {
     this.setString(this.dbIndexKey, ind.toString())
   }
 }

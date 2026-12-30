@@ -141,6 +141,43 @@
     "entries": [
       {
         "date": "2026-12-30",
+        "title": "Aggiornamento a Stellar Optimizer 2.1.0",
+        "summary": "Fino a dieci database invece di quattro, la ricerca della rotazione ricorda le ultime impostazioni scelte e prova anche gli attacchi caricati speciali dei supporti, il sito si apre più veloce con tante squadre, e alcune correzioni (editor dei manufatti, Zibai).",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Fino a dieci database**: nelle Impostazioni c'è posto per dieci database invece di quattro."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Cerca rotazioni**: modalità di gioco, Energia all'inizio, rotazioni contate, abilità del giocatore, rotazione più lunga e tempo massimo partono dall'ultima scelta, per ogni squadra e anche dopo aver ricaricato la pagina; una squadra in cui hai scelto qualcosa a mano lo tiene.",
+              "**Tante squadre**: con molte squadre salvate il sito si apre più in fretta e usa meno memoria.",
+              "**Impostazioni**: la pagina risponde più in fretta con database grandi."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Ricerca della rotazione**: prova anche gli attacchi caricati speciali dei supporti (come quelli del Viaggiatore e di Columbina) ed elenca le rotazioni che ci guadagnano; su un computer che resta senza memoria la ricerca va avanti con meno alla volta invece di saltare una rotazione.",
+              "**Scheda KQM**: una ricerca finita non dice più che le impostazioni della scheda sono cambiate quando non lo sono.",
+              "**Editor dei manufatti**: cambiando il set di un manufatto restano slot, statistiche, blocco e chi lo indossa.",
+              "**Zibai**: ottiene i 35 punti di Radianza dalla Cristallizzazione lunare solo con Barlume ascendente, come nel gioco."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "La sincronizzazione con Google Drive di Stellar per ora non c'è: passa dal server di Stellar, che accetta solo i suoi siti. Resta anche fuori la sua pagina Privacy (parla dei conteggi e del Feedback di Stellar, diversi dai nostri).",
+              "I nuovi testi in italiano (64) arrivano da Stellar."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-30",
         "title": "Aggiornamento a Stellar Optimizer 2.0.35",
         "summary": "Più rotazioni trovate ricevono una preparazione per il primo giro, una scheda rimasta aperta a lungo non si ricarica più da sola, il sito dice quando i dati sono solo lenti ad aprirsi, e la pagina del personaggio elenca solo i colpi e le cure che ha davvero.",
         "sections": [

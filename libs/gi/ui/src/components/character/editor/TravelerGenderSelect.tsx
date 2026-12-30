@@ -16,7 +16,11 @@ export function TravelerGenderSelect() {
   const { key } = character
   const { gender } = useDBMeta()
   const toggleGender = useCallback(
-    () => database.dbMeta.set({ gender: gender === 'F' ? 'M' : 'F' }),
+    () =>
+      database.dbMeta.set({
+        gender: gender === 'F' ? 'M' : 'F',
+        lastEdit: Date.now(),
+      }),
     [gender, database]
   )
   if (!key.startsWith('Traveler')) return null

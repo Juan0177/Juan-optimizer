@@ -22,6 +22,7 @@ const at = (id: number, phase: StygianPhaseKey) => ({
   enemyPreset: stygianPresetKey(id, phase),
 })
 const database = () => new ArtCharDatabase(1, new SandboxStorage())
+const reopened = (db: ArtCharDatabase) => new ArtCharDatabase(1, db.storage)
 /** The check of a team loads the bosses first */
 const checked = () => new Promise((done) => setTimeout(done))
 const phaseOf = (enemy: Parameters<typeof appliedStygianPreset>[0]) =>
@@ -47,9 +48,8 @@ describe('teams saved with a boss at another of its phases', () => {
     expect(db.teams.get(custom)).toBe(before)
   })
 
-  it("take the KQM tab's own boss along", async () => {
-    const db = database()
-    const id = db.teams.new({
+  const withOwnBoss = (db: ArtCharDatabase) =>
+    db.teams.new({
       ...at(WAVEBINDER, 'regular'),
       teamOpt: {
         ...initTeamOpt(),
@@ -62,12 +62,38 @@ describe('teams saved with a boss at another of its phases', () => {
         },
       },
     } as Partial<Team>)
-    expect(phaseOf(db.teams.get(id)!.teamOpt!.kqm!.enemy!)).toBe('shielded')
+
+  it.each([
+    ['as the app has it', (db: ArtCharDatabase) => db],
+    ['opened from its text', reopened],
+  ])("take the KQM tab's own boss along: a team %s", async (_, opened) => {
+    const first = database()
+    const id = withOwnBoss(first)
+    expect(phaseOf(first.teams.get(id)!.teamOpt!.kqm!.enemy!)).toBe('shielded')
+    const db = opened(first)
     keepMainPhases(db)
     await checked()
     const own = db.teams.get(id)!.teamOpt!.kqm!.enemy!
     expect(phaseOf(own)).toBe('regular')
     expect(own.fightSettings).toEqual({ fullEnergy: true })
+  })
+
+  it('keep their settings unread where those name no boss', async () => {
+    const first = database()
+    const teamOpt = {
+      ...initTeamOpt(),
+      kqm: structuredClone(defaultTeamOptKqm),
+    }
+    for (const enemy of [{}, at(LAVA_DRAGON, 'molten')])
+      first.teams.new({ ...enemy, teamOpt } as Partial<Team>)
+    const db = reopened(first)
+    const read = vi.spyOn(JSON, 'parse')
+    keepMainPhases(db)
+    await checked()
+    expect(read).not.toHaveBeenCalled()
+    expect(db.teams.values.map((team) => !!team.teamOpt)).toEqual([true, true])
+    expect(read).toHaveBeenCalledTimes(2)
+    read.mockRestore()
   })
 
   it('go there when they come in later, until it stops', async () => {

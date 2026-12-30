@@ -23,6 +23,7 @@ import {
 import type { ArtCharDatabase } from '../ArtCharDatabase'
 import type { IGO, ImportResult } from '../exim'
 import { GearDataManager } from './GearDataManager'
+import type { GeneratedBuild } from './GeneratedBuildListDataManager'
 import { isSavedArtifact } from './savedItems'
 
 export interface ICachedArtifact extends IArtifact {
@@ -131,6 +132,21 @@ export class ArtifactDataManager extends GearDataManager<
       newArt.location &&
         this.database.chars.triggerCharacter(newArt.location, 'update')
     return newArt
+  }
+  override setCached(id: string, artifact: ICachedArtifact) {
+    const before = this.get(id)
+    super.setCached(id, artifact)
+    if (before && before.slotKey !== artifact.slotKey) this.leaveBuilds(id)
+  }
+  /** Out of the builds that have it in the slot it had: they keep only what is for a slot */
+  private leaveBuilds(id: string) {
+    const { builds, generatedBuildList } = this.database
+    const hasIt = ({ artifactIds }: GeneratedBuild) =>
+      Object.values(artifactIds).includes(id)
+    for (const [key, build] of builds.entries)
+      if (hasIt(build)) builds.set(key, {})
+    for (const [key, list] of generatedBuildList.entries)
+      if (list.builds.some(hasIt)) generatedBuildList.set(key, {})
   }
   override deCache(artifact: ICachedArtifact): IArtifact {
     const {

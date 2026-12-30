@@ -110,6 +110,7 @@ function FooterContent() {
             <Link href="faq/" color="inherit" underline="hover">
               {t('faq')}
             </Link>
+            {/* juanlab: niente pagina Privacy di Stellar (Google Drive, conteggi e Feedback lì sono diversi) */}
           </Typography>
           {/* (phones have no floating Feedback button: it is here) */}
           <Link

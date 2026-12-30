@@ -83,6 +83,7 @@ import {
   useRotationSettings,
   useRotationText,
 } from './rotationStore'
+import { keepAsOwn } from './searchChoices'
 import { focusSx, hairline, insetSx, numSx, quickSx, tokens, type } from './ui'
 import type { TeamOptUpdate } from './useTeamOpt'
 
@@ -829,6 +830,9 @@ export function useTimingSetting({
     openerWarning: (warning: string) => warning,
   })
   const setTiming = (next: RotationTimingSettings) => {
+    if (firstRotations(next) !== firstRotations(timing))
+      keepAsOwn(rid, ['rotations'])
+    if (next.playerSkill !== timing.playerSkill) keepAsOwn(rid, ['skill'])
     if (applied.trim()) {
       try {
         const result = simulateWritten(playArgs(next))

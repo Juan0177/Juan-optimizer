@@ -171,4 +171,5 @@ export type {
   MergeResultCounter,
 }
 export { ArtCharDatabase }
+export { migrate } from './migrate'
 export { packRefLists } from './refLists'

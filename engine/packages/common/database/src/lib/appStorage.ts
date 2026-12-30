@@ -4,7 +4,12 @@ import {
   type KVBatch,
 } from './DBCachedStorage'
 import { DBLocalStorage } from './DBLocalStorage'
-import type { DBStorage, StorageType } from './DBStorage'
+import {
+  copyKeyOf,
+  type DBStorage,
+  type DbSlot,
+  type StorageType,
+} from './DBStorage'
 import { SandboxStorage } from './SandboxStorage'
 import {
   JOURNAL_KEY,
@@ -74,17 +79,44 @@ export type AppStorageKind = 'indexeddb' | 'localStorage'
 let appStorage: DBStorage | undefined
 let appKind: AppStorageKind = 'localStorage'
 let backend: IdbBackend | undefined
-const remoteListeners = new Set<(batch: KVBatch) => void>()
+type RemoteListener = (batch: KVBatch, isOwn: boolean) => void
+const remoteListeners = new Set<RemoteListener>()
 
 /**
  * Calls `listener` after another tab's save is held here (its keys and values, as that tab saved
- * them); the returned function stops it
+ * them), and after `takeInEntries` (`isOwn`); the returned function stops it
  */
-export function followRemoteSaves(listener: (batch: KVBatch) => void) {
+export function followRemoteSaves(listener: RemoteListener) {
   remoteListeners.add(listener)
   return () => {
     remoteListeners.delete(listener)
   }
+}
+
+function tellListeners(batch: KVBatch, isOwn: boolean) {
+  for (const listener of remoteListeners) listener(batch, isOwn)
+}
+
+/**
+ * Puts entries from elsewhere (the player's Google Drive) in the storage, as another tab's save is:
+ * the site builds its databases again from them. They are saved, and sent to the other tabs, as any
+ * change made here
+ */
+export function takeInEntries(entries: KVBatch['entries']) {
+  const storage = getAppStorage()
+  for (const [key, value] of entries)
+    if (value === null) storage.remove(key)
+    else storage.setString(key, value)
+  tellListeners({ clear: false, entries }, true)
+}
+
+/**
+ * An entry as it is saved now, with this tab's own changes. Another tab may have saved it a moment
+ * ago: then it is newer than what is held here (`getAppStorage`)
+ */
+export async function readSavedEntry(key: string): Promise<string | undefined> {
+  await flushAppStorage()
+  return backend ? backend.read(key) : getAppStorage().getString(key)
 }
 
 /** The app's storage (before `openAppStorage`, and in tests: localStorage, as before) */
@@ -274,15 +306,14 @@ export async function openAppStorage({
       share,
       stopped: () => storage.stopped,
       // (its data are saved already)
-      quiet: (key) => key === ownCopyKey(storage.getDBIndex()),
+      quiet: (key) => key === copyKeyOf(storage.getDBIndex()),
     }),
     storageType
   )
   if (channel)
     channel.onmessage = ({ data }: MessageEvent<unknown>) => {
       if (!isSaveMessage(data) || data.tab === tab || storage.stopped) return
-      if (storage.applyRemote(data.batch))
-        for (const listener of remoteListeners) listener(data.batch)
+      if (storage.applyRemote(data.batch)) tellListeners(data.batch, false)
     }
   appStorage = storage
   appKind = 'indexeddb'
@@ -511,9 +542,6 @@ async function readAll(db: IDBDatabase): Promise<[string, string][]> {
   return keys.map((key, i) => [String(key), String(values[i])])
 }
 
-/** The active database's own copy, from when it was last left: not read while it is active */
-const ownCopyKey = (dbIndex: string | number) => `extraDatabase_${dbIndex}`
-
 /**
  * Every entry read on its own, as one that can't be read (`cause`) fails them all. Throws when
  * there are such entries, unless the app can do without them.
@@ -544,7 +572,8 @@ async function readEach(
         })
     )
   )
-  const ownCopy = ownCopyKey(entries.get('dbIndex') ?? 1)
+  // (the active database's own copy, from when it was last left: not read while it is active)
+  const ownCopy = copyKeyOf(Number(entries.get('dbIndex') ?? 1) as DbSlot)
   const missing = unread.filter((key) => key !== ownCopy)
   if (!missing.length) return [...entries]
   const names = new Set(missing.map((key) => key.replace(/\d+$/, '#')).sort())
@@ -643,6 +672,10 @@ class IdbBackend implements KVBackend {
       if (value === null) kv.delete(key)
       else kv.put(value, key)
     await completion(tx)
+  }
+  async read(key: string): Promise<string | undefined> {
+    const db = await this.connection()
+    return request(db.transaction(KV, 'readonly').objectStore(KV).get(key))
   }
   async replace(key: string, from: string, to: string) {
     const db = await this.connection()

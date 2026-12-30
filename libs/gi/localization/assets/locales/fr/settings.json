@@ -29,6 +29,7 @@
   },
   "DatabaseCard": {
     "title": "Base de données",
+    "add": "Ajouter une base de données",
     "button": {
       "download": "Télécharger",
       "copy": "Presse-papiers",
@@ -41,7 +42,8 @@
     "deleteAsk": {
       "action": "Supprimer la base de données",
       "detail": "Elle contient {{characters}} personnages, {{artifacts}} artéfacts, {{weapons}} armes et {{teams}} équipes. Il est impossible de les récupérer : téléchargez d’abord la base de données pour en garder une copie.",
-      "title": "Supprimer {{name}} ?"
+      "title": "Supprimer {{name}} ?",
+      "detailSynced": "Elle contient {{characters}} personnages, {{artifacts}} artéfacts, {{weapons}} armes et {{teams}} équipes. Elle est supprimée sur tous les appareils que vous synchronisez avec Google Drive, sauf si vous déconnectez d’abord celui-ci. Vous pouvez la récupérer pendant 30 jours : Synchronisation Google Drive → Versions précédentes."
     },
     "edited": "Modifiée {{when}}",
     "name": "Nom de la base de données",
@@ -140,5 +142,82 @@
   "usage": {
     "label": "Compter mes visites",
     "detail": "Indique au développeur les pages et fonctions utilisées ainsi que les erreurs, pour qu’elles puissent être corrigées. Aucun cookie, aucun identifiant, et rien de vos données ni de ce que vous saisissez."
+  },
+  "driveSync": {
+    "title": "Synchronisation Google Drive",
+    "signIn": "Se connecter",
+    "news": {
+      "from": "Mis à jour depuis votre autre appareil ({{device}})",
+      "less": "Une grande partie de ce qui était ici y a été supprimée.",
+      "replaced": "Une partie a été modifiée sur les deux appareils : les modifications les plus récentes ont été gardées. Ce que cet appareil avait se trouve dans Versions précédentes."
+    },
+    "versions": {
+      "title": "Versions précédentes",
+      "ask": {
+        "title": "Revenir à cette version ?",
+        "detail": "Elle remplace ce que vous avez maintenant, sur tous vos appareils. Ce que vous avez maintenant reste ici comme version précédente."
+      },
+      "restore": "Restaurer",
+      "about": "Les plus récentes sont gardées, ainsi qu’une pour chaque jour des deux dernières semaines. Ce qu’une autre version a remplacé reste 30 jours.",
+      "notLoaded": "Google Drive n’a pas répondu. Veuillez réessayer.",
+      "here": "cet appareil",
+      "aside": "Mise de côté",
+      "current": "Actuelle"
+    },
+    "about": {
+      "what": "Gardez les mêmes personnages, équipements et équipes sur tous vos appareils.",
+      "where": "Ils sont enregistrés dans votre propre Google Drive, dans un dossier caché que seul ce site peut ouvrir. Il ne peut voir aucun de vos autres fichiers.",
+      "privacy": "Confidentialité"
+    },
+    "connecting": "Connexion…",
+    "connect": "Connecter Google Drive",
+    "signInProblem": {
+      "denied": "Google Drive n’a pas été connecté.",
+      "scope": "Google Drive n’a pas été connecté : sur la page de Google, la case qui permet à ce site d’y garder ses données n’était pas cochée.",
+      "expired": "La connexion a pris trop de temps. Veuillez réessayer.",
+      "offline": "Pas de connexion. Veuillez réessayer.",
+      "failed": "Impossible de connecter Google Drive. Veuillez réessayer."
+    },
+    "deleteAsk": {
+      "title": "Supprimer la copie dans Google Drive ?",
+      "detail": "Les versions précédentes sont supprimées avec elle, et la synchronisation s’arrête sur tous vos appareils. Les bases de données qui s’y trouvent restent telles quelles.",
+      "action": "Supprimer la copie"
+    },
+    "syncedAt": "Dernière synchronisation : {{when}}",
+    "failed": "Cela n’a pas fonctionné. Veuillez réessayer.",
+    "syncNow": "Synchroniser",
+    "disconnect": "Déconnecter",
+    "delete": "Supprimer la copie",
+    "stays": "Les résultats d’Optimisation d’équipe et de KQM, les filtres et les autres réglages restent sur chaque appareil.",
+    "saveAgain": "L’enregistrer à nouveau",
+    "reload": "Recharger",
+    "choose": "Choisir",
+    "question": {
+      "title": "Quelle base de données voulez-vous garder ?",
+      "both": "Garder les deux",
+      "bothDetail": "Celle de Google Drive est utilisée ici. Celle de cet appareil passe dans Base de données {{n}}, et vous pouvez passer de l’une à l’autre dans les paramètres.",
+      "drive": "Utiliser celle de Google Drive",
+      "driveDetail": "Celle de cet appareil reste 30 jours dans Versions précédentes.",
+      "device": "Utiliser celle de cet appareil",
+      "deviceDetail": "Elle remplace l’autre sur tous vos appareils. Celle-ci reste 30 jours dans Versions précédentes.",
+      "here": "Sur cet appareil",
+      "there": "Dans Google Drive",
+      "later": "Plus tard",
+      "continue": "Continuer"
+    },
+    "status": {
+      "ok": "À jour",
+      "syncing": "Synchronisation…",
+      "waiting": "Les changements d’un autre appareil arriveront dès que rien ne sera ouvert ou en cours ici",
+      "questions": "Cet appareil et votre Google Drive ont des bases de données différentes",
+      "offline": "Pas de connexion : vos changements sont enregistrés sur cet appareil et seront synchronisés plus tard",
+      "busy": "Google Drive ne répond pas : nouvel essai dans peu de temps",
+      "full": "Votre espace de stockage Google est plein : libérez de la place pour continuer",
+      "signin": "La synchronisation est arrêtée : Google vous demande de vous reconnecter",
+      "gone": "La copie dans votre Google Drive a été supprimée",
+      "newer": "Un autre appareil utilise une version plus récente de ce site : rechargez la page pour continuer",
+      "other": "Un problème est survenu : nouvel essai dans peu de temps"
+    },
+    "counts": "{{characters}} personnages, {{artifacts}} artéfacts, {{weapons}} armes, {{teams}} équipes"
   }
 }
