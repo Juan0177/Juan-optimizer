@@ -1,5 +1,17 @@
 [
   {
+    "version": "2.2.1",
+    "date": "2026-12-30",
+    "improved": [
+      "**Google Drive sync.** What you change on one device shows up on your other open devices within seconds.",
+      "**Google Drive sync.** Where a device and your Google Drive have several different databases, one window asks about all of them at once."
+    ],
+    "fixed": [
+      "**Google Drive sync.** Rotations always come along with their teams, also where the team is open on another device.",
+      "**Google Drive sync.** Databases with very many teams sync too."
+    ]
+  },
+  {
     "version": "2.2.0",
     "date": "2026-12-30",
     "title": "See what a rotation deals while you write it.",
