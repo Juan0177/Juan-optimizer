@@ -468,7 +468,7 @@ export const kit = defineKit({
     if (hit.characterKey === 'Zibai' && PARTICLE_HITS.has(hit.path[1] ?? ''))
       s.particleUntil = hitParticles(ctx, 'Zibai', s.particleUntil, 120, 1)
     // +5 radiance per Phase Shift normal hit (30-frame ICD), +35 per Lunar-Crystallize
-    // reaction (240-frame ICD, reset by Stride)
+    // reaction with Ascendant Gleam (240-frame ICD, reset by Stride)
     if (
       hit.characterKey === 'Zibai' &&
       /^shift\dDmg$/.test(hit.path[1] ?? '') &&
@@ -480,6 +480,7 @@ export const kit = defineKit({
     if (
       hit.path[1] === REACTION_MARK[1] &&
       hit.path[0] === REACTION_MARK[0] &&
+      ctx.moonsign >= 2 &&
       now - s.lcrIcd > 240
     ) {
       s.radiance = Math.min(100, s.radiance + 35 * s.rate)
@@ -494,7 +495,7 @@ export const kit = defineKit({
         value: Math.floor(on ? radianceAt(s, clock(ctx)).radiance : 0),
         max: 100,
         about:
-          'In Lunar Phase Shift: +5 every 0.5 s, +5 per Phase Shift Normal Attack hit (0.5 s apart at least) and +35 per Lunar-Crystallize reaction (4 s apart); C6 gains half as much again. Spirit Steed’s Stride spends 70 (C6: all of it), and C1 starts the mode at 100.',
+          'In Lunar Phase Shift: +5 every 0.5 s, +5 per Phase Shift Normal Attack hit (0.5 s apart at least) and, with Ascendant Gleam, +35 per Lunar-Crystallize reaction (4 s apart; each Stride resets that); C6 gains half as much again. Spirit Steed’s Stride spends 70 (C6: all of it), and C1 starts the mode at 100.',
       },
       {
         name: 'Lunar Phase Shift',

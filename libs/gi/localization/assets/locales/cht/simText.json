@@ -433,7 +433,7 @@
   "Zibai C1: the first Stride of each mode gets +220%.": "茲白 1命：每次進入月轉時隙後的第一次靈駒飛踏獲得 +220%。",
   "Zibai: not enough Phase Shift Radiance for Stride ({{0}}/70)": "茲白：時隙浮光不足，無法施放靈駒飛踏（{{0}}/70）",
   "Phase Shift Radiance": "時隙浮光",
-  "In Lunar Phase Shift: +5 every 0.5 s, +5 per Phase Shift Normal Attack hit (0.5 s apart at least) and +35 per Lunar-Crystallize reaction (4 s apart); C6 gains half as much again. Spirit Steed’s Stride spends 70 (C6: all of it), and C1 starts the mode at 100.": "月轉時隙期間：每 0.5 秒 +5，月轉時隙普通攻擊每次命中 +5（間隔至少 0.5 秒），每次月結晶反應 +35（間隔 4 秒）；6命的獲得量再提高一半。靈駒飛踏消耗 70 點（6命：全部），1命讓月轉時隙開始時就有 100 點。",
+  "In Lunar Phase Shift: +5 every 0.5 s, +5 per Phase Shift Normal Attack hit (0.5 s apart at least) and, with Ascendant Gleam, +35 per Lunar-Crystallize reaction (4 s apart; each Stride resets that); C6 gains half as much again. Spirit Steed’s Stride spends 70 (C6: all of it), and C1 starts the mode at 100.": "月轉時隙期間：每 0.5 秒 +5，月轉時隙普通攻擊每次命中 +5（間隔至少 0.5 秒），「月兆·滿輝」時每次月結晶反應 +35（間隔 4 秒，施放靈駒飛踏會重置該間隔）；6命的獲得量再提高一半。靈駒飛踏消耗 70 點（6命：全部），1命讓月轉時隙開始時就有 100 點。",
   "The mode her Skill starts: 15 s, longer by her own hitlag. Leaving the field ends it.": "由她的戰技開啟：持續 15 秒，並因她自身的命中停頓而延長。退場時結束。",
   "{{0}}: {{1}} is pressed, not held: write \"E\" for it, not \"{{2}}\".": "{{0}}：{{1}}是點按而非長按：請寫「E」，不要寫「{{2}}」。",
   "{{0}}: a Plunging Attack needs {{1}} right before it.": "{{0}}：下落攻擊前必須緊接{{1}}。",

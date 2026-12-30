@@ -433,7 +433,7 @@
   "Zibai C1: the first Stride of each mode gets +220%.": "兹白1凸：モードごとに最初の翔ける霊駒が+220%になります。",
   "Zibai: not enough Phase Shift Radiance for Stride ({{0}}/70)": "兹白：翔ける霊駒に必要な隙に浮かぶ光が足りません（{{0}}/70）",
   "Phase Shift Radiance": "隙に浮かぶ光",
-  "In Lunar Phase Shift: +5 every 0.5 s, +5 per Phase Shift Normal Attack hit (0.5 s apart at least) and +35 per Lunar-Crystallize reaction (4 s apart); C6 gains half as much again. Spirit Steed’s Stride spends 70 (C6: all of it), and C1 starts the mode at 100.": "隙を過ぐる月の間、0.5秒ごとに+5、専用の通常攻撃のヒットごとに+5（0.5秒に1回）、月結晶反応ごとに+35（4秒に1回）。6凸では獲得量が1.5倍です。翔ける霊駒で70消費し（6凸ではすべて）、1凸では100から始まります。",
+  "In Lunar Phase Shift: +5 every 0.5 s, +5 per Phase Shift Normal Attack hit (0.5 s apart at least) and, with Ascendant Gleam, +35 per Lunar-Crystallize reaction (4 s apart; each Stride resets that); C6 gains half as much again. Spirit Steed’s Stride spends 70 (C6: all of it), and C1 starts the mode at 100.": "隙を過ぐる月の間、0.5秒ごとに+5、専用の通常攻撃のヒットごとに+5（0.5秒に1回）、「月兆・満照」なら月結晶反応ごとに+35（4秒に1回、翔ける霊駒を使うとリセット）。6凸では獲得量が1.5倍です。翔ける霊駒で70消費し（6凸ではすべて）、1凸では100から始まります。",
   "The mode her Skill starts: 15 s, longer by her own hitlag. Leaving the field ends it.": "元素スキルで入るモードです。15秒続き、自身のヒットストップの分だけ延びます。退場すると終わります。",
   "{{0}}: {{1}} is pressed, not held: write \"E\" for it, not \"{{2}}\".": "{{0}}：{{1}}は長押しではなく一回押しです。「{{2}}」ではなく「E」と書いてください。",
   "{{0}}: a Plunging Attack needs {{1}} right before it.": "{{0}}：落下攻撃の直前には{{1}}が必要です。",
