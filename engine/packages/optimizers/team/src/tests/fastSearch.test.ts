@@ -4,7 +4,14 @@ import {
 } from '@genshin-optimizer/gi/consts'
 import type { ICachedArtifact } from '@genshin-optimizer/gi/db'
 import * as solver from '@genshin-optimizer/gi/solver'
-import { constant, prod, sum, threshold } from '@genshin-optimizer/gi/wr'
+import {
+  constant,
+  max,
+  min,
+  prod,
+  sum,
+  threshold,
+} from '@genshin-optimizer/gi/wr'
 import { describe, expect, it, vi } from 'vitest'
 import { fastSearch } from '../fastSearch'
 import { wearsSetsOf } from '../nextBuilds'
@@ -132,6 +139,151 @@ describe('fast search', () => {
     expect(reached).toBeGreaterThan(most * 0.9)
   })
 
+  describe('certain that no build meets the requirements', () => {
+    const most = (
+      problem: SearchProblem,
+      objective: SearchProblem['objective']
+    ) => bestOf({ ...problem, constraints: [], objective }).best
+
+    it('is so when one asks for more than any build has, and only then', async () => {
+      for (let seed = 1; seed <= 12; seed++) {
+        const problem = problemOf(inventory(seed, 6))
+        const highest = most(problem, energy)
+        const asking = (min: number, isCareful: boolean) =>
+          fastSearch(
+            { ...problem, constraints: [{ value: energy, min }] },
+            undefined,
+            isCareful
+          )
+        for (const isCareful of [false, true]) {
+          expect(await asking(highest, isCareful)).toMatchObject({
+            feasible: true,
+            impossible: false,
+          })
+          expect(await asking(highest * 1.01, isCareful)).toMatchObject({
+            feasible: false,
+            impossible: true,
+            others: [],
+          })
+        }
+      }
+    })
+
+    it('is so when builds have enough of each but never of both', async () => {
+      let certain = 0
+      let none = 0
+      for (let seed = 1; seed <= 24; seed++) {
+        const problem = problemOf(inventory(seed, 6))
+        const problemWith = {
+          ...problem,
+          constraints: [
+            { value: energy, min: most(problem, energy) * 0.9 },
+            { value: r('em'), min: most(problem, r('em')) * 0.7 },
+          ],
+        }
+        const { met } = bestOf(problemWith)
+        const found = (await fastSearch(problemWith, undefined, true))!
+        expect(found.feasible).toBe(met > 0)
+        if (met) expect(found.impossible).toBe(false)
+        else none++
+        if (found.impossible) certain++
+      }
+      expect(none).toBeGreaterThan(8)
+      expect(none).toBeLessThan(24)
+      // (where it isn't certain, a proof has the last word)
+      expect(certain).toBeGreaterThan(none * 0.4)
+    })
+
+    it('is never so of a requirement whose slope can mislead', async () => {
+      const limited = min(energy, 1.4)
+      for (let seed = 1; seed <= 6; seed++) {
+        const found = await fastSearch(
+          problemOf(inventory(seed, 6), [{ value: limited, min: 1.5 }]),
+          undefined,
+          true
+        )
+        expect(found).toMatchObject({ feasible: false, impossible: false })
+      }
+    })
+  })
+
+  it('says when it had to leave builds untried that may be better', async () => {
+    // (all are worth the same, and hardly any keeps to the rules: 5 pieces of 5 sets)
+    const arts = inventory(1, 18, { setAt: (i) => sets[Math.max(i - 13, 0)] })
+    const problem = problemOf(arts, [], {
+      objective: constant(5),
+      rules: (setKeys) =>
+        setRuleOf(
+          setKeys,
+          Object.fromEntries(sets.map((set) => [set, [2, 4]]))
+        ),
+    })
+    const found = (await fastSearch(problem, undefined, true))!
+    expect(found).toMatchObject({ cutShort: true, feasible: false })
+    const own = allArtifactSlotKeys.map(
+      (slot, s) => arts.filter(({ slotKey }) => slotKey === slot)[13 + s]
+    )
+    const around = await fastSearch({ ...problem, around: own }, 0, true, 6)
+    expect(around).toMatchObject({ cutShort: true, feasible: true })
+    // (nothing left that is better than what is known already)
+    const above = await fastSearch(problem, 6, true)
+    expect(above!.cutShort).toBe(false)
+    const small = await fastSearch(problemOf(inventory(1)), undefined, true)
+    expect(small!.cutShort).toBe(false)
+  })
+
+  describe('looking carefully, where the slope at one build misleads', () => {
+    const crit = (limit: number) =>
+      sum(
+        1,
+        prod(
+          min(
+            sum(0.35, prod(1.5, r('cr')), threshold(r(blizzard), 4, 0.4, 0)),
+            limit
+          ),
+          sum(0.5, r('cd'))
+        )
+      )
+    /** So much for each point of `value` past `start`, up to `most` */
+    const past = (
+      value: SearchProblem['objective'],
+      start: number,
+      share: number,
+      most: number
+    ) => min(max(prod(share, sum(value, -start)), 0), most)
+    const with4 = (set: string, bonus: SearchProblem['objective']) =>
+      sum(1, threshold(r(set), 4, bonus, 0))
+    it.each([
+      {
+        name: 'a stat at its cap, and a set that gives it too',
+        objective: prod(atk, crit(1)),
+      },
+      {
+        name: 'a bonus from a stat past what builds usually have',
+        objective: prod(damage, sum(1, past(r('em'), 150, 0.004, 0.5))),
+      },
+      {
+        name: 'a set that is worth more with more of a stat',
+        objective: prod(damage, with4(blizzard, past(r('em'), 0, 0.0025, 0.8))),
+      },
+      {
+        name: 'a set whose bonus by a stat is soon at its cap',
+        objective: prod(damage, with4(blizzard, past(r('er'), 0, 0.9, 0.35))),
+      },
+      {
+        name: 'a set that needs a stat no other build has a use for',
+        objective: prod(damage, with4(noblesse, past(energy, 1.4, 1.5, 0.6))),
+      },
+    ])('finds the best build with $name', async ({ objective }) => {
+      for (let seed = 1; seed <= 20; seed++) {
+        const problem = { ...problemOf(inventory(seed, 7)), objective }
+        const found = (await fastSearch(problem, undefined, true))!
+        expect(found.cutShort).toBe(false)
+        expect(found.value).toBeCloseTo(bestOf(problem).best, 6)
+      }
+    })
+  })
+
   it('leaves a slot without pieces empty', async () => {
     const problem = problemOf(
       inventory(9).filter((a) => a.slotKey !== 'goblet')
@@ -210,6 +362,30 @@ describe('fast search', () => {
         bestOf({ ...problem, constraints: needs }).best
       )
       expect(needy.count).toBeLessThan(2000)
+    })
+
+    it.each([
+      {
+        name: 'they do little',
+        objective: prod(
+          1000,
+          sum(1, prod(1e-4, r('atk_'))),
+          sum(1, prod(1e-4, r('cr')))
+        ),
+      },
+      {
+        name: 'what they do is little beside the teammates’ damage',
+        objective: sum(5_000_000, prod(0.001, damage)),
+      },
+    ])('does not try them all where $name', async ({ objective }) => {
+      // (248,832 builds, all worth nearly the same)
+      for (const needs of [[], [{ value: energy, min: 1.5 }]]) {
+        const problem = problemOf(inventory(1, 12), needs, { objective })
+        const { found, count } = await formulasRead(problem)
+        expect(found.value).toBe(bestOf(problem).best)
+        expect(found.cutShort).toBe(false)
+        expect(count).toBeLessThan(40_000)
+      }
     })
 
     it('finds a threshold far from the usual builds', async () => {

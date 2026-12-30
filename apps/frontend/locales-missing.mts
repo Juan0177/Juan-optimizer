@@ -2,7 +2,8 @@ import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 /**
- * Each language's hand-written namespaces that English has and it lacks, from the locale folders
+ * Each language's hand-written namespaces that another one has and it lacks (English: `simText`,
+ * whose keys are the English sentences), from the locale folders
  * the build copies (`<dir>/<language>/<namespace>.json`). The game's own text (`*_gen`) is in
  * every language. Languages lacking none are left out, and so are the namespaces `leaveOut` names
  * (the released build's beta content, whose names must not reach it).
@@ -23,13 +24,11 @@ export function missingLocales(
           found.add(file.slice(0, -'.json'.length))
     }
   }
-  const english = [...(namespaces.get('en') ?? [])]
-    .filter((ns) => !leaveOut(ns))
-    .sort()
+  const all = new Set([...namespaces.values()].flatMap((found) => [...found]))
+  const known = [...all].filter((ns) => !leaveOut(ns)).sort()
   const missing: Record<string, string[]> = {}
   for (const [language, found] of [...namespaces].sort()) {
-    if (language === 'en') continue
-    const lacks = english.filter((ns) => !found.has(ns))
+    const lacks = known.filter((ns) => !found.has(ns))
     if (lacks.length) missing[language] = lacks
   }
   return missing

@@ -6,6 +6,7 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { SCALED_ENERGY } from './energyParticles'
+import { ownEnergySets } from './energySets'
 import { isCalcEnergyWeapon, isFavonius } from './energyWeapons'
 import type { EnergyItem, GaugeEvent, Loadout, TeamValues } from './gaugeEvents'
 import { gaugeEvents, gaugeTotals } from './gaugeEvents'
@@ -320,7 +321,7 @@ export function trackEnergyRecharge(
           ? [weapon, loadout.refinements?.[key]]
           : undefined,
         (loadout.sets?.[key]?.['TheExile'] ?? 0) >= 4,
-        (loadout.sets?.[key]?.['ScrollOfTheHeroOfCinderCity'] ?? 0) >= 2,
+        ownEnergySets(loadout.sets?.[key]),
       ]
     }),
   ])
@@ -505,8 +506,11 @@ export function energyGauges(
           })
         if (event.cost) energy = Math.max(0, energy - event.cost)
       } else {
-        const amount = gain(event)
         const before = energy
+        const amount =
+          event.whole && before < -(event.flat ?? 0) - SHORT_ENERGY
+            ? 0
+            : gain(event)
         energy = Math.min(capacity, Math.max(0, energy + amount))
         const flat = event.particles === undefined
         // (the drains and refunds of a cast, and trickles under 1 Energy, are left unmarked: a

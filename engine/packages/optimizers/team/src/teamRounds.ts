@@ -9,7 +9,7 @@ import type { TeamOptSolveInput, TeamOptTurn } from './solveTypes'
 import { TeamOptCancelled } from './solveTypes'
 import type { Problem, TeamSetup } from './teamSetup'
 import type { TeamState } from './teamState'
-import { beatOf, copyState, teamOptPool } from './teamState'
+import { beatOf, copyState } from './teamState'
 import type { TeamSteps } from './teamSteps'
 
 /** A run's rounds over the members, then the exchanges between them; once more without provisional takes when those left the team worse */
@@ -37,7 +37,6 @@ export function createTeamRounds(
   }
 ) {
   const {
-    allArts,
     artsIn,
     breaksSetRules,
     currentIn,
@@ -47,6 +46,7 @@ export function createTeamRounds(
     optConfigs,
     order,
     playKeyIn,
+    poolOf,
     problemIn,
     requirementsFor,
     solve,
@@ -136,14 +136,7 @@ export function createTeamRounds(
             .flatMap((m) => Object.values(state.builds[m.characterKey] ?? {}))
             .filter(notEmpty)
         )
-        const arts = teamOptPool(
-          allArts,
-          member,
-          optConfig,
-          teamOpt,
-          teamLocations,
-          taken
-        )
+        const arts = poolOf(member, taken)
         const currentWeaponId = state.weaponIds[characterKey] ?? member.weaponId
         const currentWeapon = database.weapons.get(currentWeaponId)
         const allowedWeapons = weaponFilter?.[characterKey]

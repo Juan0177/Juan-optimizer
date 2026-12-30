@@ -1,6 +1,7 @@
 /**
  * Bond of Life gear on the core's Bond (`sim/src/health.ts`): Crimson Moon's Semblance, Finale of
- * the Deep, Flowing Purity and Silvershower Heartstrings, against the game text and kqmsim.
+ * the Deep, Flowing Purity, Silvershower Heartstrings and Fragment of Harmonic Whimsy, against the
+ * game text and kqmsim.
  */
 
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
@@ -250,6 +251,44 @@ describe('Silvershower Heartstrings', () => {
     )?.t
     expect(windows(sim, 'SilvershowerHeartstrings.blessingStacks')).toEqual([
       ['1', gain, (gain ?? 0) + 1500],
+    ])
+  })
+})
+
+describe('Fragment of Harmonic Whimsy', () => {
+  it('counts a change of the Bond from the next hit on, not on the hit that makes it', () => {
+    const sim = run(
+      'Xiangling E N1 CA N1 W7 N1',
+      {
+        skill: [[10, (c) => c.addBond('Xiangling', 1.3)]],
+        charged: [[10, hit('CA')]],
+        normal: [
+          [10, hit('N1', 'normal')],
+          [10, (c) => c.consumeBond('Xiangling', 0.1)],
+        ],
+      },
+      {
+        weapon: 'CrimsonMoonsSemblance',
+        refinement: 1,
+        sets: { FragmentOfHarmonicWhimsy: 4 },
+      }
+    )
+    const stacks = sim.buffWindows.filter(
+      (w) => w.path[0] === 'FragmentOfHarmonicWhimsy' && w.value !== ''
+    )
+    // (the Skill's Bond; the first Normal Attack's; the weapon's from the Charged Attack hit)
+    expect(
+      sim.hits
+        .filter((h) => !h.path[0].startsWith('_'))
+        .map((h) => [
+          h.label,
+          stacks.find((w) => w.start <= h.t && h.t < w.end)?.value,
+        ])
+    ).toEqual([
+      ['N1', '1'],
+      ['CA', '2'],
+      ['N1', '3'],
+      ['N1', undefined],
     ])
   })
 })

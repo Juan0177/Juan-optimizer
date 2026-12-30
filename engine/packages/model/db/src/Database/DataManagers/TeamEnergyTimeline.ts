@@ -1,5 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import {
+  allArtifactSetKeys,
   allCharacterKeys,
   allElementKeys,
   allWeaponKeys,
@@ -51,6 +52,14 @@ const event = z.discriminatedUnion('kind', [
     frame,
     character,
     weapon: z.enum(allWeaponKeys),
+  }),
+  /** A set's 4 pieces take Energy (Shimenawa's Reminiscence), from a build wearing them */
+  z.object({
+    kind: z.literal('setDrain'),
+    frame,
+    amount: amount.nonnegative(),
+    character,
+    set: z.enum(allArtifactSetKeys),
   }),
   z.object({ kind: z.literal('resonance'), frame, catcher: character }),
   z.object({ kind: z.literal('nightsoul'), frame }),

@@ -88,6 +88,7 @@ export interface RotationSearchStart
     | 'names'
     | 'main'
     | 'only'
+    | 'longest'
     | 'source'
     | 'buildSeconds'
     | 'seconds'

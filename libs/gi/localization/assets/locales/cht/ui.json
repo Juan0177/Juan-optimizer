@@ -143,7 +143,6 @@
     "footer": "正式版網站",
     "releasedLabel": "開啟正式版網站 stellaroptimizer.com",
     "releasedTip": "stellaroptimizer.com：正式版網站，不含未推出的內容。",
-    "tag": "測試版",
     "tagTip": "你正在使用測試版（{{label}}）：包含未推出的內容。"
   },
   "enka": {

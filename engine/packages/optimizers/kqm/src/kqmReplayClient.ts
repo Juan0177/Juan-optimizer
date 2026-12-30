@@ -14,6 +14,7 @@ import {
   writtenTeamReplay,
 } from '@genshin-optimizer/engine/team'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
+import { yieldTask } from '@genshin-optimizer/gi/solver'
 import {
   pooledKqmReplay,
   type KqmReplaySetup as ReplaySetup,
@@ -186,10 +187,14 @@ function backgroundReplay<
   }
   const activeWorker = worker
   let closed = false
+  let answered = false
+  /** The worker's file did not load */
+  let onPage = false
   let nextId = 0
   const requests = new Map<
     number,
     {
+      input: Input
       resolve: (played: Played | undefined) => void
       reject: (reason: unknown) => void
     }
@@ -202,12 +207,27 @@ function backgroundReplay<
     replaying -= requests.size
     requests.clear()
   }
+  const playOnPage = async () => {
+    onPage = true
+    activeWorker.terminate()
+    for (const [id, { input, resolve, reject }] of requests) {
+      await yieldTask()
+      // (closed meanwhile)
+      if (!settled(id)) return
+      try {
+        resolve(replayOnPage(input))
+      } catch (error) {
+        reject(error)
+      }
+    }
+  }
   const settled = (id: number) => {
     const request = requests.get(id)
     if (request && requests.delete(id)) replaying--
     return request
   }
   activeWorker.onmessage = ({ data }: MessageEvent<KqmReplayResponse>) => {
+    answered = true
     const request = settled(data.id)
     if (!request) return
     if ('error' in data) request.reject(errorFrom(data.error))
@@ -215,17 +235,20 @@ function backgroundReplay<
   }
   activeWorker.onerror = (event) => {
     event.preventDefault()
-    stop(
-      errorFrom(workerFailure(event, 'The KQM rotation worker could not load.'))
+    const failure = errorFrom(
+      workerFailure(event, 'The KQM rotation worker could not load.')
     )
+    if (answered || event.message) return stop(failure)
+    console.warn('A rotation is played on the page:', failure)
+    void playOnPage()
   }
   return {
     replay: (input: Input): Played | Promise<Played | undefined> => {
       if (closed) return Promise.reject(new TeamOptCancelled())
-      if (input.calculate || input.onPlay) return replayOnPage(input)
+      if (onPage || input.calculate || input.onPlay) return replayOnPage(input)
       return new Promise<Played | undefined>((resolve, reject) => {
         const id = nextId++
-        requests.set(id, { resolve, reject })
+        requests.set(id, { input, resolve, reject })
         replaying++
         try {
           activeWorker.postMessage({
@@ -242,7 +265,8 @@ function backgroundReplay<
     close: () => {
       if (closed) return
       // (one that is still playing holds up the next)
-      if (!keepWorker || requests.size) return stop(new TeamOptCancelled())
+      if (!keepWorker || requests.size || onPage)
+        return stop(new TeamOptCancelled())
       closed = true
       keepIdleWorker(activeWorker)
     },

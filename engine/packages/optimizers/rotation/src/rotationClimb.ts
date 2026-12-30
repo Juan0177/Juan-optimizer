@@ -282,17 +282,20 @@ export class RotationClimb {
     return this.rules.shapes?.of(steps) ?? 0
   }
 
-  private inOtherShapes(steps: readonly RotationWordStep[]) {
+  private inOtherShapes(
+    steps: readonly RotationWordStep[],
+    score?: RotationScore
+  ) {
     const { shapes, allowed } = this.rules
-    return shapes?.others(steps).filter((own) => allowed(own)) ?? []
+    return shapes?.others(steps, score).filter((own) => allowed(own)) ?? []
   }
 
   /** Plays the best of a shape in the others: what it gained they may too */
-  private reshape({ steps, shape, value, offset }: Node) {
+  private reshape({ steps, shape, value, offset, score }: Node) {
     const last = this.reshaped.get(shape) ?? 0
     if (value < last * (1 + CLIMB.sure)) return
     this.reshaped.set(shape, value)
-    for (const next of this.inOtherShapes(steps)) {
+    for (const next of this.inOtherShapes(steps, score)) {
       const text = wordsRotationText(next)
       if (this.isKnown(text)) continue
       const line = this.lineOf(this.shapeOf(next))

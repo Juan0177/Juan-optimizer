@@ -14,13 +14,14 @@ import type {
 import { getCharWeaponType, getWeaponStat } from '@genshin-optimizer/gi/stats'
 import type { TeamOptMember } from './members'
 
-export const DEFAULT_WEAPON_MIN_RARITY = 4
+export const DEFAULT_WEAPON_MIN_RARITY = 3
 export const DEFAULT_WEAPON_MIN_LEVEL = 70
 
 /**
- * Weapons shown and enabled by default in Team optimize: 4★ and 5★ weapons at level 70+.
- * 1–3★ weapons and weapons below level 70 are hidden and disabled by default unless explicitly
- * ticked by the user (`TeamOpt.includedWeapons`).
+ * Weapons shown and enabled by default in Team optimize: 3★ to 5★ weapons at level 70+ (a 3★ one
+ * levelled that far is meant to be used: Thrilling Tales). 1–2★ weapons and weapons below level 70
+ * are hidden and disabled by default unless explicitly ticked by the user
+ * (`TeamOpt.includedWeapons`).
  */
 export function isDefaultTeamOptWeapon(
   weapon: Pick<ICachedWeapon, 'key' | 'level'>

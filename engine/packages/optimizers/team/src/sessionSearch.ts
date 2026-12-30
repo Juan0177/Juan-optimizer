@@ -29,11 +29,11 @@ import type {
   TeamOptSetRanker,
   TeamOptSolveInput,
 } from './solveTypes'
-import { TeamOptCancelled, teamOptSetKey } from './solveTypes'
+import { TeamOptCancelled, teamOptSetKey, UNPROVEN } from './solveTypes'
 import { teamStats } from './teamFormulas'
 import type { TeamSetup } from './teamSetup'
 import type { TeamState } from './teamState'
-import { bySlot, copyState, teamOptPool } from './teamState'
+import { bySlot, copyState } from './teamState'
 import type { TeamSteps } from './teamSteps'
 
 /** The most pairs of sets ranked: the best ones */
@@ -65,9 +65,9 @@ export function createSessionSearch(
   }
 ) {
   const {
-    allArts,
     artsIn,
     assign,
+    currentIn,
     evaluateIn,
     fixedArtsIn,
     formulasIn,
@@ -75,6 +75,7 @@ export function createSessionSearch(
     members,
     optConfigs,
     order,
+    poolOf,
     problemIn,
     reoptimizeIn,
     solve,
@@ -175,14 +176,7 @@ export function createSessionSearch(
     const key = JSON.stringify(taken)
     const known = pools.get(ck)
     if (known?.key === key) return known.arts
-    const arts = teamOptPool(
-      allArts,
-      member,
-      optConfigs[ck]!,
-      teamOpt,
-      teamLocations,
-      new Set(taken)
-    )
+    const arts = poolOf(member, new Set(taken))
     pools.set(ck, { key, arts })
     return arts
   }
@@ -312,8 +306,8 @@ export function createSessionSearch(
   }
   /**
    * The member's best build, of a choice's sets if it has any. A set no build of which seems to
-   * meet the requirements: the exact search has the last word, over its pieces and those likely to
-   * matter in the other slots.
+   * meet the requirements: where that isn't certain, the exact search has the last word, over its
+   * pieces and those likely to matter in the other slots.
    */
   const search = async (
     s: TeamState,
@@ -345,6 +339,7 @@ export function createSessionSearch(
       true
     )
     if (near?.feasible) return { problem, found: answerOf(near) }
+    if (near?.impossible) return { problem, found: undefined }
     const ck = member.characterKey
     const key = `${keyOf(s)}#${ck}#${weapon.id}`
     const equipped = setPair ? equippedIds(s, ck) : undefined
@@ -523,8 +518,7 @@ export function createSessionSearch(
     s: TeamState,
     member: TeamOptMember,
     weapon: ICachedWeapon,
-    unmetNow: ReadonlySet<string>,
-    cancelled: () => boolean
+    unmetNow: ReadonlySet<string>
   ): Promise<TeamOptOption[]> => {
     const base = searchInput(s, member, weapon, BACKGROUND)
     if (!base) return []
@@ -532,8 +526,7 @@ export function createSessionSearch(
     const builds = await nextBuilds(
       wearing(searchProblemOf(base.input), wearsSetsOf(own)),
       own,
-      SAME_SET_RANKS,
-      cancelled
+      SAME_SET_RANKS
     )
     return builds.flatMap(
       (build) =>
@@ -570,7 +563,13 @@ export function createSessionSearch(
       needsSettle: boolean
     ): Promise<TeamOptOption | undefined> => {
       if (cancelled()) return undefined
-      const searched = await search(s, member, w, pick, BACKGROUND)
+      let searched = await search(s, member, w, pick, UNPROVEN)
+      if (searched && w.id === weapon.id) {
+        // (less than the member's build is worth now: a proof has the last word)
+        const { ok, value } = currentIn(s, ck, searched.problem)
+        if (ok && !((searched.found?.value ?? 0) >= value * (1 - 1e-9)))
+          searched = await search(s, member, w, pick, BACKGROUND)
+      }
       const option = optionOf(unmetNow, w, searched)
       if (!option) return undefined
       const own = { ...pick, weaponId: w.id }
@@ -581,7 +580,7 @@ export function createSessionSearch(
         team.builds[ck] = bySlot(database, searched.found.artifactIds)
         team.weaponIds[ck] = w.id
         const settled = needsSettle
-          ? await settle(team, s, ck, own, cancelled, BACKGROUND)
+          ? await settle(team, s, ck, own, cancelled, UNPROVEN)
           : team
         if (!cancelled() && !pick.setPair)
           keepPicked(pickKeyOf(s, ck, own), settled)
@@ -650,7 +649,7 @@ export function createSessionSearch(
       ;(await making)?.destroy()
     }
     if (cancelled()) return undefined
-    const sameSets = await rankSameSets(s, member, weapon, unmetNow, cancelled)
+    const sameSets = await rankSameSets(s, member, weapon, unmetNow)
     if (cancelled()) return undefined
     return {
       best,

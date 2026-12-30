@@ -36,7 +36,7 @@ import {
 } from './solveTypes'
 import type { TeamSetup } from './teamSetup'
 import type { TeamState } from './teamState'
-import { MIN_GAIN, teamOptPool } from './teamState'
+import { MIN_GAIN } from './teamState'
 import type { createTeamSteps } from './teamSteps'
 
 type Shortfalls = Partial<Record<CharacterKey, TeamOptShortfall[]>>
@@ -76,6 +76,7 @@ export function createRunFailures(
     members,
     optConfigs,
     order,
+    poolOf,
     problemIn,
     solve,
     start,
@@ -122,16 +123,8 @@ export function createRunFailures(
     const slots: Partial<Record<CharacterKey, TeamOptEmptySlot[]>> = {}
     for (const member of order) {
       const { characterKey } = member
-      const optConfig = optConfigs[characterKey]
-      if (!optConfig) continue
-      const pool = teamOptPool(
-        allArts,
-        member,
-        optConfig,
-        teamOpt,
-        teamLocations,
-        new Set()
-      )
+      if (!optConfigs[characterKey]) continue
+      const pool = poolOf(member)
       const held = heldIn(s, member, after)
       const empty = allArtifactSlotKeys.filter(
         (slotKey) =>
@@ -222,14 +215,7 @@ export function createRunFailures(
       const { characterKey } = member
       const optConfig = optConfigs[characterKey]
       if (!optConfig) continue
-      const arts = teamOptPool(
-        allArts,
-        member,
-        optConfig,
-        teamOpt,
-        teamLocations,
-        heldIn(s, member, beside)
-      )
+      const arts = poolOf(member, heldIn(s, member, beside))
       const problem = problemIn(s, characterKey, nearestWeapon(s, member, arts))
       if (!problem?.constraints.length) continue
       const input: TeamOptSolveInput = {

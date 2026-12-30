@@ -71,6 +71,38 @@ export function teamOptPool(
   )
 }
 
+/** The pools of a run's members (`teamOptPool`): what each may use at all is found once */
+export function memberPools(
+  arts: readonly ICachedArtifact[],
+  optConfigs: Partial<Record<CharacterKey, OptConfig>>,
+  teamOpt: TeamOpt,
+  teamLocations: ReadonlySet<string>
+) {
+  const none = new Set<string>()
+  const allowed = new Map<
+    CharacterKey,
+    { arts: ICachedArtifact[]; ids: ReadonlySet<string> }
+  >()
+  const allowedTo = (member: TeamOptMember) => {
+    const known = allowed.get(member.characterKey)
+    if (known) return known
+    const optConfig = optConfigs[member.characterKey]
+    const own = optConfig
+      ? teamOptPool(arts, member, optConfig, teamOpt, teamLocations, none)
+      : []
+    const found = { arts: own, ids: new Set(own.map(({ id }) => id)) }
+    allowed.set(member.characterKey, found)
+    return found
+  }
+  return {
+    mayUse: (member: TeamOptMember, { id }: ICachedArtifact) =>
+      allowedTo(member).ids.has(id),
+    /** The artifacts the member may use, without the ones `taken` by other members */
+    poolOf: (member: TeamOptMember, taken: ReadonlySet<string> = none) =>
+      allowedTo(member).arts.filter(({ id }) => !taken.has(id)),
+  }
+}
+
 /**
  * The members' sim gear for a run's play of the rotation: with, for each member it optimizes, the
  * sets its pool can wear four of (or two, for a 2-piece effect with a switch) within its set rules,

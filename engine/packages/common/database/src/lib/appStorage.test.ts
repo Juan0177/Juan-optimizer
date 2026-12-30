@@ -182,8 +182,11 @@ describe('a database that takes long to open', () => {
     await vi.advanceTimersByTimeAsync(60_000)
     expect(events).toEqual(['slow: Opening took too long'])
     request.error = new Error('gone')
-    request.onerror!()
-    await vi.advanceTimersByTimeAsync(0)
+    for (let tries = 0; tries < 4; tries++) {
+      expect(events).toHaveLength(1)
+      request.onerror!()
+      await vi.advanceTimersByTimeAsync(3_000)
+    }
     expect(events[1]).toMatch(/^StorageUnavailableError: .*gone$/)
   })
   it('is done without where it holds none yet', async () => {
@@ -191,5 +194,134 @@ describe('a database that takes long to open', () => {
     const events = start()
     await vi.advanceTimersByTimeAsync(10_000)
     expect(events).toEqual(['localStorage'])
+  })
+})
+
+describe('data the browser can’t read', () => {
+  const saved = new Map<string, string>([
+    ['dbIndex', '2'],
+    ['team_1', '{"a":1}'],
+    ['extraDatabase_1', 'other'],
+    ['extraDatabase_2', 'own copy'],
+    ['run_12', 'result'],
+  ])
+  const NOT_READABLE = 'could not be read'
+  let opens = 0
+  let failedOpens = 0
+  /** Per key, how many reads of it fail */
+  let unreadable: Record<string, number> = {}
+
+  /** A request answered in the next task; an error nobody prevents ends the transaction */
+  const answer = (value: () => unknown) => {
+    const req: Record<string, unknown> = {}
+    setTimeout(() => {
+      try {
+        req['result'] = value()
+      } catch (e) {
+        req['error'] = e
+        const event = { preventDefault: vi.fn() }
+        ;(req['onerror'] as (e: unknown) => void)(event)
+        return
+      }
+      ;(req['onsuccess'] as () => void)()
+    }, 0)
+    return req
+  }
+  const read = (key: string) => {
+    if (unreadable[key]-- > 0) throw new Error(NOT_READABLE)
+    return saved.get(key)
+  }
+  const store = (name: string) =>
+    name === 'meta'
+      ? { get: () => answer(() => ({ at: 1, keys: [] })) }
+      : {
+          get: (key: string) => answer(() => read(key)),
+          getAllKeys: () => answer(() => [...saved.keys()]),
+          getAll: () => answer(() => [...saved.keys()].map(read)),
+        }
+  beforeEach(() => {
+    vi.useFakeTimers()
+    opens = failedOpens = 0
+    unreadable = {}
+    const local = new Map([[MOVED_KEY, 'indexeddb']])
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => local.get(key) ?? null,
+      setItem: (key: string, value: string) => local.set(key, value),
+      removeItem: (key: string) => local.delete(key),
+    })
+    vi.stubGlobal('indexedDB', {
+      open: () =>
+        answer(() => {
+          if (opens++ < failedOpens) throw new Error('aborted')
+          return {
+            close: () => undefined,
+            transaction: () => ({ objectStore: store }),
+          }
+        }),
+    })
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+  const start = async (within = 20_000) => {
+    let opened: unknown = 'still opening'
+    void openAppStorage({
+      name: 'test',
+      keepLocal: () => false,
+      isSpare: (key) => key.startsWith('run_'),
+    }).then(
+      ({ storage }) => {
+        opened = [...saved.keys()].map((key) => storage.getString(key))
+      },
+      ({ name, message }) => {
+        opened = `${name}: ${message}`
+      }
+    )
+    await vi.advanceTimersByTimeAsync(within)
+    return opened
+  }
+
+  it('is read once it can be, as is a database that opens later', async () => {
+    failedOpens = 2
+    unreadable = { extraDatabase_1: 3, team_1: 2 }
+    expect(await start()).toEqual([...saved.values()])
+    expect(opens).toBe(3)
+  })
+  it('the active database’s own copy is not waited for', async () => {
+    unreadable = { extraDatabase_2: 99 }
+    expect(await start(100)).toEqual([
+      '2',
+      '{"a":1}',
+      'other',
+      undefined,
+      'result',
+    ])
+  })
+  it('one that stays so: the app goes on without a result, and logs it', async () => {
+    const logged = vi.spyOn(console, 'error').mockReturnValue(undefined)
+    unreadable = { run_12: 99 }
+    expect(await start()).toEqual([
+      '2',
+      '{"a":1}',
+      'other',
+      'own copy',
+      undefined,
+    ])
+    expect(String(logged.mock.calls[0][0])).toBe(
+      'Error: Left out what could not be read: could not be read (run_#)'
+    )
+  })
+  it('but never without what is nowhere else', async () => {
+    unreadable = { extraDatabase_1: 99, extraDatabase_2: 99, run_12: 99 }
+    expect(await start()).toMatch(
+      /^StorageUnavailableError: .*could not be read \(extraDatabase_#, run_#\)$/
+    )
+  })
+  it('says so where the database never opens', async () => {
+    failedOpens = 99
+    expect(await start()).toMatch(/^StorageUnavailableError: .*aborted$/)
+    expect(opens).toBe(4)
   })
 })

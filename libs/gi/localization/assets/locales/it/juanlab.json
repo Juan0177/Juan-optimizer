@@ -140,6 +140,51 @@
     },
     "entries": [
       {
+        "date": "2026-12-30",
+        "title": "Aggiornamento a Stellar Optimizer 2.0.31",
+        "summary": "Le armi da 3★ contano di norma in Ottimizza squadra, le ricerche della rotazione restano entro un giro (25 s di norma, si può cambiare), Ottimizza squadra è più veloce, i kit e i boss della beta 7.4 seguono i file del gioco, e molte correzioni (Xiao, Arlecchino, Shimenawa, Roccia arcaica in gcsim, dati salvati, connessioni lente).",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Armi da 3★**: in Ottimizza squadra quelle di livello 70 o più contano di norma, come le 4★ e le 5★ (in 278 squadre di prova 30 migliorano, fino a +11,9%); restano nascoste solo le 1–2★.",
+              "**Rotazione più lunga**: le ricerche della rotazione si fermano a una durata massima (25 s di norma, o «Tutte»), così due giri scritti come uno non vincono più per il loro inizio più debole.",
+              "**Export gcsim**: chi indossa Roccia arcaica raccoglie i frammenti di Cristallizzazione anche nella config gcsim.",
+              "**Beta 7.4 (beta 3)**: i kit degli Illuminati (Zhongli, Keqing, Pingmo, Qingping, Hu Tao…) e i due nuovi boss dell'Assalto Stigeo come nei file del gioco."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Ottimizza squadra**: la ricerca veloce limita meglio ogni piano di set e classifica le armi da sola, così «Classifica equipaggiamento» fa meno della metà del lavoro, con risultati uguali o migliori.",
+              "**Ricerca della rotazione**: le rotazioni trovate ricevono quello che manca al loro primo giro, e una rotazione si elenca una volta sola.",
+              "Accanto a una ricerca KQM la ricerca della rotazione usa meno worker e meno memoria, e dopo un crash della scheda le ricerche della settimana dopo ne usano meno.",
+              "I worker partono anche con connessioni lente o dopo che il dispositivo si è addormentato, e il codice comune si scarica una volta sola."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Xiao**: a C6 le tre Abilità gratuite dopo un attacco in picchiata durano 72 frame, come in gcsim.",
+              "**Arlecchino**: Fuoco di sangue e le cariche di Frammento di capriccio armonico arrivano ai tempi del gioco.",
+              "**Shimenawa**: la ER a tempo conta i 15 di Energia che il set da 4 pezzi consuma, e su KQM il set ha un requisito di ER suo.",
+              "Una rotazione si legge con i nomi dei personaggi in qualsiasi lingua.",
+              "**Dati salvati**: il sito si apre anche quando il browser non riesce a leggere un valore, e avvisa quando sul dispositivo non c'è più spazio.",
+              "Una scheda rimasta aperta durante un aggiornamento tiene gli script che servono alle sue ricerche; una connessione persa mentre la pagina carica non dà più errore.",
+              "Le rotazioni per costellazione stanno sui telefoni, la ricerca dei menu non apre la tastiera sui telefoni, e una ricerca delle varianti si ferma se la squadra viene cancellata.",
+              "Una scansione di screenshot va avanti anche se i suoi dati all'inizio non si caricano."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Restano nostri feedback e segnalazioni di crash, i testi dello spazio di archiviazione (database GO/ZO) e il resto delle personalizzazioni: niente analytics né link al sito beta di Stellar.",
+              "I nuovi testi in italiano (6) arrivano da Stellar."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-29",
         "title": "Aggiornamento a Stellar Optimizer 2.0.14",
         "summary": "Le ricerche della rotazione provano ogni combo del DPS principale e più numeri di turni insieme, Ottimizza squadra è più veloce e classifica meglio i cambi di equipaggiamento, le build KQM si esportano come squadra o config gcsim, e diverse correzioni (Roccia arcaica, Ricarica energia, salvataggio dei dati).",

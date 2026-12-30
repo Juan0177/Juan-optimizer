@@ -81,6 +81,8 @@ interface Play {
   swapOffset?: number
   /** Nothing below this DPS matters */
   least?: number
+  /** Only its first ones */
+  rotations?: number
 }
 type ScoreOf = (play: Play) => RotationScore | undefined
 const plain: ScoreOf = ({ text }) => scoreOf(dealt(text))
@@ -138,10 +140,10 @@ function playersOf(score: ScoreOf, playMs: number) {
       log.players.push(own)
       return {
         threads: () => most,
-        play: ({ text, opener, swapOffset, least }) => {
+        play: ({ text, opener, swapOffset, least, rotations }) => {
           if (own.released) log.late++
           return new Promise((resolve) => {
-            const play = { text, opener, swapOffset, least }
+            const play = { text, opener, swapOffset, least, rotations }
             const asked = Date.now()
             waiting.push({
               player: id,
@@ -1049,6 +1051,148 @@ describe('the first rotation of what it lists', () => {
     expect(own.dps).toBeGreaterThan(outcome.yours!.dps)
   })
 
+  describe('at a steady pace', () => {
+    const setUp = 'Neuvillette E'
+    /** Neuvillette's Skill before a rotation adds a third to its first rotations, `pace` after */
+    const withPace =
+      (pace: number): ScoreOf =>
+      ({ text, opener, rotations }) => {
+        const isSetUp = opener?.text.includes(setUp)
+        const begins = rotations ? (isSetUp ? 1 : 0.75) : isSetUp ? pace : 1
+        return scoreOf(dealt(text) * begins)
+      }
+    /** Searches with builds that come to what `score` does, found in `takes` */
+    const searched = async (
+      score: ScoreOf,
+      takes: number,
+      options: Parameters<typeof search>[0] = {}
+    ) => {
+      const run = await search({
+        score: withPace(1),
+        builds: buildsOf(score, { takes }),
+        seconds: 5,
+        playMs: 20,
+        ...options,
+      })
+      // (those too far behind have no builds of their own any more)
+      const listed = run.outcome.found.filter((f) => f.run)
+      expect(listed.length).toBeGreaterThan(2)
+      return { ...run, listed }
+    }
+
+    it('those listed get what only their first time round is without', async () => {
+      const { listed } = await searched(withPace(1), 50)
+      for (const { text, opener, dps } of listed) {
+        expect(opener?.text).toContain(setUp)
+        expect(dps).toBeCloseTo(dealt(text) * 1.1, 6)
+      }
+    })
+
+    it('one found from the middle of a visit too is listed once', async () => {
+      const rest =
+        'Furina E Q -> KaedeharaKazuha E P Q -> Neuvillette N3 CA N3 Q E'
+      const both = [
+        `${rest} E N1 -> Furina`,
+        `Neuvillette E N1 -> ${rest} -> Neuvillette`,
+      ]
+      // (they come out a little apart, as they do with builds found at other times)
+      const score: ScoreOf = (play) =>
+        scoreOf(
+          withPace(1)(play)!.dps * [1, 1.1, 1.12][both.indexOf(play.text) + 1]
+        )
+      const own = climbThread()
+      const { listed, asked } = await searched(score, 50, {
+        score,
+        thread: {
+          ...own,
+          start: (job, line) => {
+            if ('rotations' in job) job.rotations.starts.push(...both)
+            return own.start(job, line)
+          },
+        },
+      })
+      const built = asked.map((a) => a.text)
+      expect(built).toEqual(expect.arrayContaining(both))
+      expect(listed.filter((f) => both.includes(f.text)).length).toBe(1)
+      expect(both).toContain(listed[0].text)
+    })
+
+    it('…where their builds come to about as much for it', async () => {
+      const slightly = await searched(withPace(0.995), 50)
+      for (const { text, opener, dps } of slightly.listed) {
+        expect(opener?.text).toContain(setUp)
+        expect(dps).toBeCloseTo(dealt(text) * 1.1 * 0.995, 6)
+      }
+      const less = await searched(withPace(0.97), 50)
+      for (const { text, opener, dps } of less.listed) {
+        expect(opener?.text ?? '').not.toContain(setUp)
+        expect(dps).toBeCloseTo(dealt(text) * 1.1, 6)
+      }
+    })
+
+    it('…none for another where the first ones came to too little for it', async () => {
+      /** Every setup is as good, and lowers what builds come to by 3 % */
+      const begun: ScoreOf = ({ text, opener, rotations }) =>
+        scoreOf(dealt(text) * (rotations && !opener?.text ? 0.75 : 1))
+      const { asked, listed } = await searched(
+        ({ text, opener }) => scoreOf(dealt(text) * (opener?.text ? 0.97 : 1)),
+        50,
+        { score: begun }
+      )
+      for (const { opener } of listed) expect(opener?.text ?? '').toBe('')
+      const tried = asked.filter((a) => a.opener?.text).map((a) => a.text)
+      expect(tried.length).toBeGreaterThan(2)
+      expect(new Set(tried).size).toBe(tried.length)
+    })
+
+    it('…the best first, for a moment after its time', async () => {
+      const { listed, asked, started, ended } = await searched(
+        withPace(1),
+        2_500,
+        { seconds: 10 }
+      )
+      const until = started! + 10_000
+      const after = asked.filter((a) => a.began > until)
+      const last = asked.findLast((a) => a.began <= until)!
+      expect(after.length).toBeGreaterThan(0)
+      expect(ended).toBeLessThanOrEqual(Math.max(until, last.ended!) + 6_100)
+      expect(listed[0].opener).toEqual({ text: setUp, counted: false })
+      expect(listed.at(-1)!.opener?.text ?? '').not.toContain(setUp)
+    })
+
+    it('…all of them where quick builds do for the tab’s, which take longer', async () => {
+      const { listed } = await searched(withPace(1), 0, {
+        builds: buildsOf(withPace(1), { takes: 7_000, quick: 250 }),
+        seconds: 14,
+      })
+      expect(listed.length).toBeGreaterThan(8)
+      for (const { opener } of listed) expect(opener?.text).toContain(setUp)
+    })
+
+    it('…told to stop only where builds are quick', async () => {
+      for (const takes of [50, 1_500]) {
+        const { listed, stopped, ended } = await searched(withPace(1), takes, {
+          seconds: 30,
+          stop: (log) => log.plays.length > 1_500,
+        })
+        const has = !!listed[0].opener?.text.includes(setUp)
+        expect(has).toBe(takes < 1_000)
+        expect(ended - stopped!).toBeLessThan(takes + 1_400)
+      }
+    })
+
+    it('…also where it is stopped while it looks for the best one’s', async () => {
+      const { outcome, stopped, ended } = await search({
+        score: withPace(1),
+        builds: buildsOf(withPace(1), { takes: 50 }),
+        playMs: 20,
+        stop: (log) => log.plays.some((p) => p.rotations),
+      })
+      expect(outcome.found[0].opener?.text).toContain(setUp)
+      expect(ended - stopped!).toBeLessThan(1_400)
+    })
+  })
+
   it('the best one gets one once nothing it tried is better, others only builds', async () => {
     /** Neuvillette's Skill before a rotation adds 5 %; the likeliest one is the best, or not */
     const first = (others: ScoreOf): ScoreOf => {
@@ -1559,9 +1703,9 @@ describe('the end of a search', () => {
     }
   })
 
-  it('it holds its time: the last check begins before it is up, and nothing after', async () => {
+  it('it holds its time: the last check begins before it is up, and nothing after but setups', async () => {
     for (const takes of [500, 4_000, 11_000, 40_000]) {
-      const { outcome, asked, log, views, started, ended } = await search({
+      const { outcome, asked, views, started, ended } = await search({
         builds: buildsOf(plain, { takes }),
         from: yours,
         buildSeconds: takes / 1000,
@@ -1571,12 +1715,15 @@ describe('the end of a search', () => {
         (v, i) => v.checking && !views[i - 1].checking
       )
       expect(checks.length).toBeGreaterThan(0)
-      for (const { at } of checks) expect(at).toBeLessThan(until)
       const last = asked.at(-1)!
-      if (ended > until) expect(ended).toBe(last.ended)
-      expect(
-        log.plays.filter((p) => p.asked > last.began && p.at > until)
-      ).toEqual([])
+      const rest = Math.max(until, last.ended!)
+      for (const { at, checking } of checks)
+        if (at >= until) {
+          expect(checking!.step).toBe('first')
+          expect(at).toBeLessThan(rest + 6_000)
+        }
+      expect(last.began).toBeLessThan(until)
+      expect(ended).toBeLessThan(rest + 6_500)
       expect(outcome.found.length).toBeGreaterThan(0)
       expect(outcome.ended).toBe('time')
     }
@@ -1637,6 +1784,95 @@ describe('what a search tells as it goes', () => {
       ...stages.slice(4),
     ])
     expect(outcome.ended).toBe('converged')
+  })
+})
+
+describe('how long a rotation may be', () => {
+  /** Played twice in a row a loop deals 5% more, as from the fight's start */
+  const score: ScoreOf = ({ text }) => {
+    const rounds = roundsOf(text)
+    return scoreOf(dealt(text) * (rounds > 1 ? 1.05 : 1), { time: 18 * rounds })
+  }
+  const timesOf = (rows: readonly FoundRotation[]) => [
+    ...new Set(rows.map((r) => r.time)),
+  ]
+  const twice = `${written} E Q -> ${written.split(' -> ').slice(1).join(' -> ')}`
+
+  it('any without a limit; with one none is longer, on the way too', async () => {
+    const any = await search({ score })
+    expect(Math.max(...timesOf(any.outcome.found))).toBeGreaterThan(25)
+    const { outcome, views, asked } = await search({ score, longest: 25 })
+    expect(outcome.found.length).toBeGreaterThan(1)
+    expect(timesOf(outcome.found)).toEqual([18])
+    expect(timesOf(views.flatMap((v) => v.found))).toEqual([18])
+    // (none gets builds for nothing, but for the first one: nothing was played yet)
+    expect(asked.slice(1).filter(({ text }) => roundsOf(text) > 1)).toEqual([])
+  })
+
+  it('one written that is longer is shown, but is not to beat', async () => {
+    expect(score({ text: twice })!.time).toBe(36)
+    const { outcome } = await search({
+      score,
+      longest: 25,
+      from: { text: twice },
+    })
+    const { found, yours } = outcome
+    expect(yours).toMatchObject({ text: twice, time: 36, isLong: true })
+    expect(yoursToBeat(yours, false)).toBeUndefined()
+    expect(found.length).toBeGreaterThan(1)
+    expect(timesOf(found)).toEqual([18])
+    // (it begins with its laps)
+    expect(found[0].dps).toBeGreaterThan(dealt(written) * 1.1)
+  })
+
+  it('has no say where only the one written is changed', async () => {
+    const { outcome } = await search({
+      score,
+      longest: 25,
+      from: { text: twice },
+      only: nothingBut({ attacks: true }),
+    })
+    expect(outcome.yours!.isLong).toBeFalsy()
+    expect(timesOf(outcome.found)).toEqual([36])
+  })
+
+  /** Kazuha's Skill is ready every 25 s: with it a lap takes a little more than that */
+  const waits: ScoreOf = ({ text }) => {
+    const laps = wordsOf(text, 'KaedeharaKazuha').filter((w) =>
+      /^h?E$/.test(w)
+    ).length
+    const rounds = roundsOf(text)
+    return scoreOf(dealt(text) * (rounds > 1 ? 1.05 : 1) + 200 * laps, {
+      time: Math.max(18 * rounds, 25.3 * laps),
+    })
+  }
+
+  it.each([
+    25, 20, 10,
+  ])('as long as one lap takes where someone’s cooldown makes that longer (%i s)', async (longest) => {
+    const { outcome, asked } = await search({ score: waits, longest })
+    const { found } = outcome
+    expect(found.length).toBeGreaterThan(1)
+    expect(found[0].time).toBe(25.3)
+    expect(Math.max(...timesOf(found))).toBeLessThan(27)
+    expect(asked.slice(1).filter(({ text }) => roundsOf(text) > 1)).toEqual([])
+  })
+
+  it('one written that takes a lap of the team’s is to beat; twice in a row it is not', async () => {
+    const own = await search({
+      score: waits,
+      longest: 25,
+      from: { text: written },
+    })
+    expect(own.outcome.yours).toMatchObject({ time: 25.3, isLong: false })
+    expect(own.outcome.found[0].dps).toBeGreaterThan(own.outcome.yours!.dps)
+    const { outcome } = await search({
+      score: waits,
+      longest: 25,
+      from: { text: twice },
+    })
+    expect(outcome.yours).toMatchObject({ time: 50.6, isLong: true })
+    expect(outcome.found[0].time).toBe(25.3)
   })
 })
 

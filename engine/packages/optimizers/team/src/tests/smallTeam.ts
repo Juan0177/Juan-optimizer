@@ -169,7 +169,7 @@ export function smallTeam(
   }
   const setup = createTeamSetup({ ...request, maxRounds: 4 })!
   const choices = createTeamWeapons(setup, setup.state, request)
-  const whole = createWholeTeam(setup, setup.state, request.teamOpt, choices)!
+  const whole = createWholeTeam(setup, setup.state, choices)!
   /** The team with these pieces and weapons on its members */
   const stateOf = ({ arms, team }: Pick<FoundTeam, 'arms' | 'team'>) => {
     const state: TeamState = {

@@ -44,6 +44,7 @@
     "zoDb2": "Database ZO 2",
     "zoDb3": "Database ZO 3",
     "zoDb4": "Database ZO 4",
+    "diskFull": "Sul dispositivo non c’è più spazio, quindi le modifiche non vengono salvate. Libera spazio e verranno salvate.",
     "blocked": "Questo browser blocca il salvataggio dei dati per questo sito: chiudendo la pagina si perde tutto. Per conservarli, consenti i cookie di questo sito nelle impostazioni del browser."
   },
   "autocomplete": {

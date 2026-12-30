@@ -4,6 +4,115 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.0.31](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.31) (2026-12-30)
+
+### Fixed
+
+- **Search rotations.** It finds rotations again for teams whose normal rotation takes a little longer than “Longest rotation”, because a Skill or Burst isn’t ready sooner. Before, such a search ended with nothing found: at 25 s with a 25 s cooldown in the team, and at 20 s for many teams.
+
+## [v2.0.30](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.30) (2026-12-30)
+
+### Fixed
+
+- **Tabs left open.** Searches and Team optimize start normally in a tab that stayed open while several updates came out.
+
+## [v2.0.29](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.29) (2026-12-30)
+
+### Fixed
+
+- **Rotations in any language.** Character names in a rotation are now understood in every language, whatever language the site is in. Before, some members could be skipped after you changed the language or opened a team shared by someone who plays in another one, and the DPS was far too low.
+
+## [v2.0.28](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.28) (2026-12-30)
+
+### Fixed
+
+- **Search rotations.** On slower devices too, all rotations listed are now looked at for a first rotation or a setup, not only the best ones. The same rotation is no longer listed twice.
+- **Loading.** A slow or blocked picture on the loading screen no longer makes the site load twice.
+
+## [v2.0.27](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.27) (2026-12-30)
+
+### Fixed
+
+- **Enlightened constellations.** A Skill that a constellation makes free for a moment no longer waits for its cooldown when you use it three times in a row, so rotations built around it get shorter. A team saved before shows it once you use Replace rotation in Write rotation.
+
+## [v2.0.26](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.26) (2026-12-30)
+
+### Fixed
+
+- **Search rotations.** A rotation that goes on from its own end (a Skill used last, or the supports' turns after the main DPS) now comes with a first rotation or a setup, so its first round is no longer much weaker than the ones after it.
+
+## [v2.0.25](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.25) (2026-12-30)
+
+### Fixed
+
+- **Runs on slow connections.** Team optimize, KQM and rotation searches start much sooner after an update, as there is far less to download.
+
+## [v2.0.24](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.24) (2026-12-30)
+
+### Improved
+
+- **3★ weapons in Team optimize.** 3★ weapons at level 70 and up are now tried without ticking them first, so a support can get one when it does more for the team. If you picked weapons by hand before, look through the list once: untick those you don't want, or choose "All 4–5★".
+
+## [v2.0.23](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.23) (2026-12-30)
+
+### Fixed
+
+- **Artifact screenshots.** Reading them no longer hangs when the connection drops for a moment: it goes on by itself, and tells you when it can't.
+- **Runs on phones.** A run you start just before the screen turns off goes on in the background once you are back, so the page stays quick.
+
+## [v2.0.22](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.22) (2026-12-30)
+
+### Fixed
+
+- **Search rotations.** A search no longer offers one rotation played twice as a longer, stronger one. How long a rotation may be is up to you: "Longest rotation" starts at 25 s.
+
+## [v2.0.21](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.21) (2026-12-29)
+
+### Improved
+
+- **Top builds.** Ranking your team's weapons and artifact sets takes about a tenth less time again, with the same builds found, and saving a large result needs much less memory.
+- **gcsim export.** Whoever wears Archaic Petra now picks up Crystallize shards in the exported config too, so the set works in gcsim as it does here.
+
+### Fixed
+
+- **Opening your data.** The site opens again when the browser cannot read one large saved entry for a moment, instead of saying that your data could not be opened.
+- **Team variants.** Deleting a team now also ends the search for its rotation.
+- **Constellation rotations.** Each row now fits the screen on phones.
+
+## [v2.0.20](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.20) (2026-12-29)
+
+### Fixed
+
+- **Weak connections.** When the connection drops while a page opens, the site now waits up to half a minute for it to come back, instead of staying empty. A run whose parts do not arrive goes on by itself more often.
+- **Memory.** Searching rotations takes less memory while a KQM run goes on beside it, and for a week after the tab has closed during a run, so the browser is less likely to close it.
+- **Full disk.** The site now tells you when your device is out of space and your changes are not being saved.
+
+## [v2.0.19](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.19) (2026-12-29)
+
+### Improved
+
+- **7.4 beta 3.** The Enlightened characters and both new bosses of the next Stygian Onslaught season now follow the timings and values of the beta's game files. A team saved before shows it once you use Replace rotation in Write rotation.
+
+## [v2.0.18](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.18) (2026-12-29)
+
+### Fixed
+
+- **Search on phones.** Lists with a search now open with the whole list in view, and the keyboard comes up once you tap the search.
+- **KQM Theorycrafting.** Dragging with the mouse inside a member's lock menu no longer moves the member in the team.
+
+## [v2.0.17](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.17) (2026-12-29)
+
+### Fixed
+
+- **Energy Recharge.** What a team needs now counts the Energy that an artifact set takes from its wearer, and KQM Theorycrafting ranks such sets by the Energy Recharge they ask for.
+- **Rotation damage.** Some hits that follow a Charged Attack, and some buffs that build up with each hit, now come at the moment they do in the game. A team saved before shows it once you use Replace rotation in Write rotation.
+
+## [v2.0.16](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.16) (2026-12-29)
+
+### Improved
+
+- **Top builds.** Ranking your team's weapons and artifact sets after Team optimize takes about a third less time, and half as long for some teams, with the same best teams found.
+
 ## [v2.0.14](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.14) (2026-12-29)
 
 ### Fixed

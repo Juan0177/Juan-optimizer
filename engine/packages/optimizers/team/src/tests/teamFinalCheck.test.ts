@@ -181,7 +181,6 @@ it('takes a better piece nobody wears any more', async () => {
       isCancelled: () => false,
       onStep: undefined,
     }),
-    request.teamOpt,
     () => false
   )
   expect(limited).toBe(false)

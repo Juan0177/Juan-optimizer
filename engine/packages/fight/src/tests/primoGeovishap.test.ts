@@ -44,7 +44,7 @@ describe('Primo Geovishap: Flashing Thunderscales', () => {
   it('has its HP, its RES with its Geovishap up (+200%) and after a Shower into a shield (−30%), and can’t be frozen', () => {
     expect(boss.seasons).toEqual([5269015])
     expect(boss.freezeImmune).toBe(true)
-    expect(boss.hp).toEqual({ fearless: 15799184, dire: 33146723 })
+    expect(boss.hp).toEqual({ fearless: 17340567, dire: 36380548 })
     const own = { ...all(10), electro: 30, geo: 50, physical: 30 }
     const plus = (add: number) =>
       Object.fromEntries(Object.entries(own).map(([e, v]) => [e, v + add]))

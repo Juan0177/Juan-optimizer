@@ -336,7 +336,7 @@ export function openerParts(
 /** What a first round asks of its player to learn, a share of the DPS it has to be worth */
 const MORE_COST = 0.01
 /** Played once before a rotation that goes on for a whole fight, it has to do more than that */
-const SETUP_COST = 0.02
+export const SETUP_COST = 0.02
 const SETUP_WORD = 0.002
 const OWN_WORD = 0.0005
 

@@ -12,22 +12,43 @@ async function inSight() {
   return true
 }
 
+/** Whether nothing comes from the site now: a page loaded anew would be the browser's error page */
+async function isOffline() {
+  try {
+    await fetch(location.href, {
+      method: 'HEAD',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(5000),
+    })
+    return false
+  } catch {
+    return true
+  }
+}
+
 /**
  * Runs `load`, and again when it fails for a file that did not arrive: a phone cuts what is loading
- * when the browser goes out of sight, and a page that misses a script is loaded anew.
+ * when the browser goes out of sight, and a page that misses a script is loaded anew. Three times,
+ * and for half a minute while the connection is lost.
  */
 async function tryAgain<T>(
   load: () => Promise<T>,
   isCut: (error: Error) => boolean
 ): Promise<T> {
   let tries = 0
+  let began = Date.now()
   while (true) {
     try {
       return await load()
     } catch (error) {
       if (!isCut(error as Error)) throw error
-      tries = (await inSight()) ? 0 : tries + 1
-      if (tries > 2) throw error
+      tries++
+      if (await inSight()) {
+        tries = 0
+        began = Date.now()
+      }
+      if (tries > 2 && (Date.now() - began > 30_000 || !(await isOffline())))
+        throw error
       await new Promise((resolve) =>
         setTimeout(resolve, tries < 2 ? 300 : 2000)
       )
@@ -104,6 +125,7 @@ export const importHelpers = [
   'const arriving = {}',
   `const preload = ${preload}`,
   inSight,
+  isOffline,
   tryAgain,
   importAgain,
   arrives,

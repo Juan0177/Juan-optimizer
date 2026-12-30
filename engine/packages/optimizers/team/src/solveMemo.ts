@@ -88,19 +88,22 @@ export function clearTeamOptSolveMemo() {
   problemMemo.clear()
 }
 
-/**
- * `input` without its floors (constraints on the objective itself, `objective ≥ x`): what a
- * problem is, whatever it must beat. And the highest of those floors.
- */
-export function solveKey(input: TeamOptSolveInput): {
-  key: string
-  floor: number
-} {
-  let floor = Number.NEGATIVE_INFINITY
-  const constraints: string[] = []
-  for (const { value, min } of input.constraints)
-    if (value === input.objective) floor = Math.max(floor, min)
-    else constraints.push(`${nodePrint(value)}>=${min}`)
+/** The highest of an input's floors (constraints on the objective itself, `objective ≥ x`) */
+export const floorOf = ({
+  objective,
+  constraints,
+}: Pick<TeamOptSolveInput, 'objective' | 'constraints'>): number =>
+  constraints.reduce(
+    (floor, { value, min }) =>
+      value === objective ? Math.max(floor, min) : floor,
+    Number.NEGATIVE_INFINITY
+  )
+
+/** What a problem is, whatever it must beat: `input` without its floors */
+export function solveKey(input: TeamOptSolveInput): string {
+  const constraints = input.constraints
+    .filter(({ value }) => value !== input.objective)
+    .map(({ value, min }) => `${nodePrint(value)}>=${min}`)
   const arts = input.arts
     .map((a) =>
       [
@@ -115,7 +118,7 @@ export function solveKey(input: TeamOptSolveInput): {
     )
     .sort()
     .join(';')
-  const key = [
+  return [
     input.characterKey,
     nodePrint(input.objective),
     constraints.sort().join(','),
@@ -123,5 +126,4 @@ export function solveKey(input: TeamOptSolveInput): {
     JSON.stringify(input.exclusion),
     input.mainStatAssumptionLevel,
   ].join('#')
-  return { key, floor }
 }

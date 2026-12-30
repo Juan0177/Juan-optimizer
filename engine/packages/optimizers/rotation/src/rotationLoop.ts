@@ -41,6 +41,14 @@ export function loopKey(steps: readonly RotationWordStep[]): string {
     .reduce((a, b) => (b < a ? b : a), visits.join('>'))
 }
 
+/** …also where they are written from the middle of a visit, which begins and ends them then */
+export function wholeLoopKey(steps: readonly RotationWordStep[]): string {
+  const visits = visitsOf(steps)
+  return visits.length === steps.length
+    ? loopKey(steps)
+    : loopKey(looped([...visits.slice(1), visits[0]]))
+}
+
 /** A loop is cut at this many of the main DPS's visits at most, into ones with so many of them */
 const MOST_CUTS = 4
 const MOST_IN_CUT = 2

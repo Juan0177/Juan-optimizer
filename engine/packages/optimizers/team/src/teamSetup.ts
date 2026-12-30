@@ -26,7 +26,7 @@ import type {
   StatFilters,
   TeamOpt,
 } from '@genshin-optimizer/gi/db'
-import { withForcedSet } from '@genshin-optimizer/gi/db'
+import { packRefLists, withForcedSet } from '@genshin-optimizer/gi/db'
 import { evaluateNodes, evaluateTeamRotation } from './evaluate'
 import { createPlayFormulas } from './playFormulas'
 import { fourPieceSet, meetsSetRules, SET_KEYS, WEAPON_KEYS } from './setRules'
@@ -45,7 +45,7 @@ import {
 } from './teamFormulas'
 import { createTeamSolver } from './teamSolver'
 import type { TeamGearContext, TeamState } from './teamState'
-import { copyState, teamOptPool } from './teamState'
+import { copyState, memberPools } from './teamState'
 
 /** A run's members, gear pools, evaluation, solver problems and set rules, from its request */
 export function createTeamSetup({
@@ -150,25 +150,24 @@ export function createTeamSetup({
   const ownBonusStats = !teamOpt.extraBuffsOff
 
   // The starting state: the members' current builds (an artifact in two of them stays with the
-  // first) and weapons. An optimized member's pieces outside its pool are left out (`teamOptPool`:
+  // first) and weapons. An optimized member's pieces outside its pool are left out (`mayUse`:
   // the team's excluded list, its own Optimize-tab list unless the team uses those, the levels and
   // main stats the run allows it): kept, they would stay whenever nothing allowed beats the current
   // build. Kept members' builds stay whole. `worn` keeps every piece: the result's "before".
   const teamLocations = new Set(members.map((m) => m.location as string))
+  const allArts = database.arts.values
+  const { mayUse, poolOf } = memberPools(
+    allArts,
+    optConfigs,
+    teamOpt,
+    teamLocations
+  )
   const leftOut = (member: TeamOptMember, id: string) => {
     if (teamOpt.keep.includes(member.characterKey)) return false
     const art = database.arts.get(id)
-    const optConfig = optConfigs[member.characterKey]
-    if (!art || !optConfig)
-      return !teamOpt.excludedArtsOff && !!teamOpt.excludedArts?.includes(id)
-    return !teamOptPool(
-      [art],
-      member,
-      optConfig,
-      teamOpt,
-      teamLocations,
-      new Set()
-    ).length
+    return art && optConfigs[member.characterKey]
+      ? !mayUse(member, art)
+      : !teamOpt.excludedArtsOff && !!teamOpt.excludedArts?.includes(id)
   }
   const ownBuilds = (keeps: (member: TeamOptMember, id: string) => boolean) => {
     const claimed = new Set<string>()
@@ -560,7 +559,6 @@ export function createTeamSetup({
         (before.members[b.characterKey] ?? 0) -
           (before.members[a.characterKey] ?? 0)
     )
-  const allArts = database.arts.values
 
   /**
    * A member's problem in `s`, with `weapon` (else its weapon in `s`): the team's damage as a
@@ -583,7 +581,7 @@ export function createTeamSetup({
       energyCalculator: teamOpt.energyCalculator,
       rotationTime: teamOpt.rotationTime,
       weaponEnergy: teamOpt.weaponEnergy,
-      attacks,
+      attacks: packRefLists(attacks),
       rotationBuffs: teamEntry?.teamOpt?.rotationBuffs,
       rotationKey,
       // (what a play of other weapons is ranked over: the members' own weapons' play)
@@ -746,6 +744,7 @@ export function createTeamSetup({
     formulasPlayed,
     keepsSetRules,
     mainStatAssumptionLevel,
+    mayUse,
     members,
     minimumsWith,
     optConfigs,
@@ -753,6 +752,7 @@ export function createTeamSetup({
     playedIn,
     playedWith,
     playKeyIn,
+    poolOf,
     problemIn,
     requirementsFor,
     setsIn,

@@ -180,7 +180,7 @@ const ER_FILTER_PATH = JSON.stringify(['basic', 'enerRech_'])
 
 export { DEFAULT_WEAPON_MIN_LEVEL, DEFAULT_WEAPON_MIN_RARITY }
 
-/** Weapons shown and enabled by default in Team optimize's chooser: 4★–5★ at level 70 and above */
+/** Weapons shown and enabled by default in Team optimize's chooser: 3★–5★ at level 70 and above */
 export const isDefaultVisibleWeapon = isDefaultTeamOptWeapon
 
 /** Text as a search compares it: case and accents ignored */
@@ -321,7 +321,7 @@ export function WeaponSettings({
                   ? t('teamOpt.weapons.title', 'Weapons to choose from')
                   : t(
                       'teamOpt.weapons.noneTip',
-                      'No weapon is ticked, so each member keeps its own. Weapons below level 70 and 1–3★ ones are hidden until you show them.'
+                      'No weapon is ticked, so each member keeps its own. Weapons below level 70 and 1–2★ ones are hidden until you show them.'
                     )
               }
             >
@@ -645,15 +645,9 @@ function WeaponChooserModal({
   const defaultWeapons = all.filter(isDefaultTeamOptWeapon)
   const hiddenWeapons = all.filter((w) => !isDefaultTeamOptWeapon(w))
   const hiddenIds = hiddenWeapons.map((w) => w.id)
-  const threeStarIds = new Set(
-    hiddenWeapons
-      .filter(
-        (w) =>
-          getWeaponStat(w.key).rarity === 3 &&
-          w.level >= DEFAULT_WEAPON_MIN_LEVEL
-      )
-      .map((w) => w.id)
-  )
+  const defaultThreeStar = defaultWeapons
+    .filter((w) => getWeaponStat(w.key).rarity === 3)
+    .map((w) => w.id)
   const defaultBelow5 = defaultWeapons
     .filter((w) => getWeaponStat(w.key).rarity < 5)
     .map((w) => w.id)
@@ -663,10 +657,10 @@ function WeaponChooserModal({
   const picks = [
     {
       key: 'all',
-      label: t('teamOpt.weapons.allFourFive', 'All 4–5★'),
+      label: t('teamOpt.weapons.allThreeFive', 'All 3–5★'),
       tip: t(
-        'teamOpt.weapons.allFourFiveTip',
-        'Every 4–5★ weapon at level 70 and up'
+        'teamOpt.weapons.allThreeFiveTip',
+        'Every 3–5★ weapon at level 70 and up'
       ),
       excludedDefaultIds: [] as string[],
       includedIds: [] as string[],
@@ -674,15 +668,15 @@ function WeaponChooserModal({
       clearAll: true,
     },
     {
-      key: '3',
-      label: t('teamOpt.weapons.allThreeFive', 'All 3–5★'),
+      key: '4',
+      label: t('teamOpt.weapons.allFourFive', 'All 4–5★'),
       tip: t(
-        'teamOpt.weapons.allThreeFiveTip',
-        'Every 3–5★ weapon at level 70 and up'
+        'teamOpt.weapons.allFourFiveTip',
+        'Every 4–5★ weapon at level 70 and up'
       ),
-      excludedDefaultIds: [],
-      includedIds: [...threeStarIds],
-      effectiveExcludedIds: hiddenIds.filter((id) => !threeStarIds.has(id)),
+      excludedDefaultIds: defaultThreeStar,
+      includedIds: [],
+      effectiveExcludedIds: [...hiddenIds, ...defaultThreeStar],
       clearAll: true,
     },
     {
@@ -719,7 +713,7 @@ function WeaponChooserModal({
       ).length,
     0
   )
-  // Hide 1–3★ weapons and weapons below level 70 by default (unchecked until user ticks them);
+  // Hide 1–2★ weapons and weapons below level 70 by default (unchecked until user ticks them);
   // keep any explicitly ticked hidden weapon visible so active picks are never hidden from view.
   const [showHidden, setShowHidden] = useState(false)
   const defaultHiddenCount = hiddenWeapons.length
@@ -742,7 +736,7 @@ function WeaponChooserModal({
       ),
     [groups, t]
   )
-  // A weapon added here is ticked (a 1–3★ or low one too, so it shows) and its card lit a moment;
+  // A weapon added here is ticked (a 1–2★ or low one too, so it shows) and its card lit a moment;
   // a search it doesn't match is cleared
   const [justAdded, setJustAdded] = useState<string>()
   const bringIntoView = (weapon: ICachedWeapon, tick: boolean) => {
@@ -887,17 +881,17 @@ function WeaponChooserModal({
                   onClick={() => setShowHidden((v) => !v)}
                   tip={t(
                     'teamOpt.weapons.showHiddenTip',
-                    'Show 1–3★ weapons and weapons under level 70. Hidden and disabled by default — tick any to include them.'
+                    'Show 1–2★ weapons and weapons under level 70. Hidden and disabled by default — tick any to include them.'
                   )}
                 >
                   {showHidden
                     ? t('teamOpt.weapons.showingHidden', {
                         defaultValue:
-                          'Showing 1–3★ & under level 70 ({{count}})',
+                          'Showing 1–2★ & under level 70 ({{count}})',
                         count: defaultHiddenCount,
                       })
                     : t('teamOpt.weapons.showHidden', {
-                        defaultValue: 'Show 1–3★ & under level 70 ({{count}})',
+                        defaultValue: 'Show 1–2★ & under level 70 ({{count}})',
                         count: collapsedHiddenCount,
                       })}
                 </Pill>
@@ -1013,7 +1007,7 @@ function WeaponChooserModal({
                         <span>
                           {t('teamOpt.weapons.allHiddenInGroup', {
                             defaultValue:
-                              'No 4–5★ weapons at level 70 or above ({{count}} hidden, disabled by default).',
+                              'No 3–5★ weapons at level 70 or above ({{count}} hidden, disabled by default).',
                             count: group.weapons.length,
                           })}
                         </span>

@@ -25,17 +25,30 @@ const PATH_SEP = '\u0001'
 export const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
 
-/** An entry of a states or limits list: a buff with exactly one more field */
-function refEntry(v: unknown, field: 'value' | 'hits') {
-  if (!isObject(v)) return false
-  const keys = Object.keys(v)
-  return (
-    keys.length === 3 &&
-    typeof v['owner'] === 'string' &&
-    Array.isArray(v['path']) &&
-    v['path'].every((p) => typeof p === 'string') &&
-    typeof v[field] === (field === 'value' ? 'string' : 'number')
-  )
+/** `make`, each key's answer kept: what is in many places is read, or made, once */
+function kept<K, V>(make: (key: K) => V): (key: K) => V {
+  const answers = new Map<K, V>()
+  return (key) => {
+    let answer = answers.get(key)
+    if (answer === undefined) {
+      answer = make(key)
+      answers.set(key, answer)
+    }
+    return answer
+  }
+}
+
+/**
+ * What an entry of a states or limits list has beside its buff, its only other field (`undefined`:
+ * it is no such entry)
+ */
+function fieldOf(v: unknown): 'value' | 'hits' | undefined {
+  if (!isObject(v) || Object.keys(v).length !== 3) return undefined
+  const { owner, path, value, hits } = v
+  if (typeof owner !== 'string' || !Array.isArray(path)) return undefined
+  if (!path.every((p) => typeof p === 'string')) return undefined
+  if (typeof value === 'string') return 'value'
+  return typeof hits === 'number' ? 'hits' : undefined
 }
 
 /** `data` with its states and limits lists packed; `keep`: the object fields written at all */
@@ -68,68 +81,61 @@ export function packRefLists(
     }
     return i
   }
-  const refOf = (e: Record<string, unknown>) =>
-    intern(
-      refs,
-      refIndex,
-      `${e['owner']}${SEP}${(e['path'] as string[]).join(PATH_SEP)}`
-    )
-  const walk = (v: unknown): unknown => {
-    if (Array.isArray(v)) {
-      if (v.length && v.every((e) => refEntry(e, 'value')))
-        return {
-          $s: list(
-            v.flatMap((e) => [
-              refOf(e),
-              intern(values, valueIndex, e['value'] as string),
-            ])
-          ),
-        }
-      if (v.length && v.every((e) => refEntry(e, 'hits')))
-        return { $l: list(v.flatMap((e) => [refOf(e), e['hits'] as number])) }
-      return v.map(walk)
-    }
-    if (isObject(v))
+  const fieldIn = kept(fieldOf)
+  const pairOf = kept((e: unknown): readonly number[] => {
+    const { owner, path, value, hits } = e as Record<string, unknown>
+    const ref = `${owner}${SEP}${(path as string[]).join(PATH_SEP)}`
+    return [
+      intern(refs, refIndex, ref),
+      typeof hits === 'number'
+        ? hits
+        : intern(values, valueIndex, value as string),
+    ]
+  })
+  const packedOf = kept((v: object) => {
+    if (!Array.isArray(v))
       return Object.fromEntries(
         Object.entries(v)
           .filter(([k]) => keep(k))
           .map(([k, child]) => [k, walk(child)])
       )
-    return v
-  }
+    const field = fieldIn(v[0])
+    if (!field || !v.every((e) => fieldIn(e) === field)) return v.map(walk)
+    const i = list(v.flatMap(pairOf))
+    return field === 'value' ? { $s: i } : { $l: i }
+  })
+  const walk = (v: unknown): unknown =>
+    typeof v === 'object' && v !== null ? packedOf(v) : v
   const packed = walk(data)
   return { refs, values, lists, data: packed }
 }
 
-/** The data `packRefLists` packed, its lists back */
+/** The data `packRefLists` packed, its lists back: one that was in several places is one there again */
 export function unpackRefLists(packed: PackedRefLists): unknown {
   const refs = packed.refs.map((ref) => {
     const [owner, path] = ref.split(SEP)
     return { owner, path: path ? path.split(PATH_SEP) : [] }
   })
-  const pairs = <T>(i: unknown, make: (ref: number, second: number) => T) => {
-    const numbers = packed.lists[i as number] ?? []
-    const out: T[] = []
-    for (let j = 0; j + 1 < numbers.length; j += 2)
-      out.push(make(numbers[j], numbers[j + 1]))
-    return out
+  const listsOf = (field: string, second: (i: number) => unknown) => {
+    const entries = refs.map((ref) =>
+      kept((i: number) => ({ ...ref, [field]: second(i) }))
+    )
+    return kept((i: unknown) => {
+      const numbers = packed.lists[i as number] ?? []
+      const out: object[] = []
+      for (let j = 0; j + 1 < numbers.length; j += 2)
+        out.push(entries[numbers[j]](numbers[j + 1]))
+      return out
+    })
   }
+  const statesAt = listsOf('value', (i) => packed.values[i])
+  const limitsAt = listsOf('hits', (hits) => hits)
   const walk = (v: unknown): unknown => {
     if (Array.isArray(v)) return v.map(walk)
     if (!isObject(v)) return v
     const keys = Object.keys(v)
-    if (keys.length === 1 && keys[0] === '$s')
-      return pairs(v['$s'], (ref, value) => ({
-        owner: refs[ref].owner,
-        path: [...refs[ref].path],
-        value: packed.values[value],
-      }))
-    if (keys.length === 1 && keys[0] === '$l')
-      return pairs(v['$l'], (ref, hits) => ({
-        owner: refs[ref].owner,
-        path: [...refs[ref].path],
-        hits,
-      }))
+    if (keys.length === 1 && keys[0] === '$s') return statesAt(v['$s'])
+    if (keys.length === 1 && keys[0] === '$l') return limitsAt(v['$l'])
     return Object.fromEntries(keys.map((k) => [k, walk(v[k])]))
   }
   return walk(packed.data)

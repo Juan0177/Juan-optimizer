@@ -63,6 +63,8 @@ export interface UsageOptions {
   /** The page of the address: also one that fails before it shows */
   page: () => PageName
   isTranslated: () => boolean
+  /** The tab died during these runs, before this page */
+  onDied?: (running: RunName[]) => void
 }
 
 interface Open {
@@ -78,6 +80,8 @@ interface Kept extends Open {
   at: number
   /** It was on screen: a page that finds it so after a reload follows one that died */
   isShown: boolean
+  /** How long ago the page was opened, in ms */
+  age: number
   page?: PageName
   running: RunName[]
   trail: string[]
@@ -93,6 +97,7 @@ let trail: string[] = []
 const problems = new Map<string, ProblemPost>()
 const untold = new Set<string>()
 
+let openedAt = 0
 let isShown = false
 let isChanged = false
 let lastInput = 0
@@ -120,6 +125,7 @@ export function setCounted(on: boolean) {
 
 export function startVisits(next: UsageOptions) {
   options = next
+  openedAt = Date.now()
   listen()
   if (isCounted()) resume()
 }
@@ -275,9 +281,8 @@ function resume() {
   // (on screen, but this page is no reload: the copy a duplicated tab gets of another's visit)
   if (!kept || (kept.isShown && !isReload()) || now - kept.at > VISIT_ENDS)
     return begin(referrer())
-  const { version, build } = options!
   open = {
-    visit: { ...kept.visit, version, build },
+    visit: kept.visit,
     began: kept.began,
     wasShown: kept.wasShown,
     problems: kept.problems,
@@ -287,8 +292,25 @@ function resume() {
   toldSeconds = kept.visit.seconds
   lastTold = now
   show()
-  // (none in a page's first seconds, `page` not kept yet: some browsers reload it then without a word)
-  if (!kept.isShown || !kept.page || now - kept.at > DIED_WITHIN) return
+  if (hasDied(kept)) {
+    tellDeath(kept)
+    // (at once: the page that died may have been an older version than this one)
+    tell()
+  }
+  const { version, build } = options!
+  Object.assign(open.visit, { version, build })
+}
+
+function hasDied({ isShown, page, at, running, age }: Kept) {
+  if (!isShown || !page || Date.now() - at > DIED_WITHIN) return false
+  // (a page's first seconds: some browsers reload it then without a word)
+  return running.length > 0 || age >= BEAT
+}
+
+function tellDeath(kept: Kept) {
+  if (kept.running.length) options!.onDied?.(kept.running)
+  // (its last sign of life: right after a run began, or minutes into it)
+  note('stopped', kept.at - kept.began)
   countProblem(
     {
       kind: 'died',
@@ -364,8 +386,12 @@ function openPage() {
 function changed(what: string) {
   if (!open) return
   isChanged = true
-  const seconds = Math.round((Date.now() - open.began) / SECOND)
-  trail = [...trail, `${seconds} ${what}`].slice(-TRAIL)
+  note(what, Date.now() - open.began)
+}
+
+/** A step of the visit, `after` so many ms of it */
+function note(what: string, after: number) {
+  trail = [...trail, `${Math.round(after / SECOND)} ${what}`].slice(-TRAIL)
 }
 
 /** Adds the time since the last call to the visit and its page, when it was in use */
@@ -429,6 +455,7 @@ function keep() {
     ...open,
     at: Date.now(),
     isShown,
+    age: Date.now() - openedAt,
     page,
     running,
     trail,

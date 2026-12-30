@@ -310,7 +310,10 @@ describe('Zhongli kit', () => {
       expect(hitFrames(sim, 'Empyrean Resonance')).toEqual([150, 270, 390])
       // (alone he has no Accord)
       expect(
-        hitFrames(playOnce('Zhongli E W5', ['Zhongli'], 1), 'Empyrean Resonance')
+        hitFrames(
+          playOnce('Zhongli E W5', ['Zhongli'], 1),
+          'Empyrean Resonance'
+        )
       ).toEqual([])
       const hit = sim.hits.find((h) => h.label === 'Empyrean Resonance')!
       expect([hit.applies ?? false, hit.icd]).toEqual([false, 'none'])
@@ -346,9 +349,47 @@ describe('Zhongli kit', () => {
           play('Zhongli E Q W2', accord, { cons }),
           'Stone Stele (tick)'
         )
-      // the Skill's stele (24) goes as the Burst's (38 + 101) comes; C1: both stand
+      // the Skill's stele (24) goes as the Burst's (38 + 101) comes; C1: both stand; C2: two new
+      // ones alone
       expect(ticks(0)).toEqual([259])
       expect(ticks(1)).toEqual([144, 259, 264])
+      expect(ticks(2)).toEqual([259, 259])
+    })
+
+    it('C2: a Skill after the Burst replaces one of its two steles', () => {
+      const ticks = hitFrames(
+        play('Zhongli Q E W3', accord, { cons: 2 }),
+        'Stone Stele (tick)'
+      )
+      // (both of the Burst's at 221; the Skill's stands from 139 + 24)
+      expect(ticks.slice(0, 3)).toEqual([221, 283, 341])
+    })
+
+    it('a stele’s hit drops 1 particle with Accord, half of one without, at most once every 1.5 s', () => {
+      const drops = (members: CharacterKey[]) =>
+        play('Zhongli E W3', members)
+          .hits.filter((h) => h.path[1] === 'turretParticles')
+          .map((h) => [h.t, h.path[2]])
+      expect(drops(accord)).toEqual([
+        [24, '1'],
+        [144, '1'],
+      ])
+      expect(drops(['Zhongli', 'Bennett'])).toEqual([
+        [24, '0.5'],
+        [144, '0.5'],
+      ])
+    })
+
+    it('C2: Planet Befall has the Lithic Unity of its own state, without a stele', () => {
+      const unity = (members: CharacterKey[], cons: number) =>
+        play('Zhongli Q W1', members, { cons })
+          .buffWindows.filter(
+            (w) => w.path.join('.') === 'Zhongli.lithicUnity' && w.start <= 101
+          )
+          .map((w) => [w.start, w.end >= 102])
+      expect(unity(accord, 1)).toEqual([])
+      expect(unity(accord, 2)).toEqual([[73, true]])
+      expect(unity(['Zhongli', 'Bennett'], 2)).toEqual([])
     })
 
     it('C1: 139% with two steles standing', () => {
@@ -415,6 +456,22 @@ describe('Zhongli kit', () => {
       expect(off.at[0]).toBe(oz.t + 27)
       // Zhongli, active at the tick: the Empyrean Resonance after it is his next hit
       expect(spears('Zhongli E W3').at[0]).toBe(144 + 6 + 27)
+    })
+
+    it('C6: no Splendorous Heavens, and no cooldown, while the active character still holds it', () => {
+      const sim = play(
+        'Zhongli E -> Bennett W10 N1 W3 N1 W1',
+        [...accord, 'Bennett'],
+        { cons: { Zhongli: 6 } }
+      )
+      const n1 = sim.hits
+        .filter((h) => h.characterKey === 'Bennett' && h.path[0] === 'normal')
+        .map((h) => h.t)
+      // (gained at 144 and held to the first hit; the tick after that hit gives the next one)
+      expect(hitFrames(sim, 'Splendorous Heavens (C6)')).toEqual(
+        n1.map((t) => t + 27)
+      )
+      expect(n1[1] - n1[0]).toBeLessThan(228)
     })
 
     it('C4: Max HP +50% for 15 s after the Burst', () => {

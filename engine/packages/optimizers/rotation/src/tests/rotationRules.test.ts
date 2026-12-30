@@ -2,7 +2,7 @@ import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
 import type { RotationScore } from '../rotationCandidate'
-import { fieldHits, memberWords } from '../rotationEdits'
+import { allRotationEdits, fieldHits, memberWords } from '../rotationEdits'
 import type { RotationProfile } from '../rotationProfile'
 import type { RotationSearchJob, WrittenRotation } from '../rotationRules'
 import { searchRules } from '../rotationRules'
@@ -65,6 +65,23 @@ describe('what a search may write', () => {
     ).toBe(true)
   })
 
+  it('no member’s Burst twice where one is “when ready”: it would cost no Energy', () => {
+    const twice = (first: string, second: string) =>
+      `Bennett E ${first} -> Xingqiu E Q -> HuTao E 2[N2 CA D] -> Bennett E ${second} -> HuTao N2 CA`
+    const may = (own: string, job?: Partial<RotationSearchJob>) =>
+      rules(job).allowed(steps(own))
+    expect(may(twice('Q', 'Q'))).toBe(true)
+    expect(may(twice('Q?', ''))).toBe(true)
+    expect(may(twice('Q?', 'Q?'))).toBe(false)
+    expect(may(twice('Q', 'Q?'))).toBe(false)
+    expect(may(twice('Q', 'Q?/N1'))).toBe(false)
+    // (one word plays one of its Bursts)
+    expect(may(twice('[Q]?/[E Q]', ''))).toBe(true)
+    // (one written so may stay so)
+    const own = twice('Q?', 'Q?')
+    expect(may(own, { starts: [own], written: written(own) })).toBe(true)
+  })
+
   const profile = (field: Partial<Record<CharacterKey, number>>) =>
     ({
       field,
@@ -116,6 +133,65 @@ describe('what a search may write', () => {
     expect(
       value(played(100, { warnings: ['a', 'b'] }), steps(text), false)
     ).toBeUndefined()
+  })
+
+  it('none longer than the search allows, as its length is shown', () => {
+    const value = (
+      more: Partial<RotationScore>,
+      job: Partial<RotationSearchJob> = { longest: 25 },
+      check = false
+    ) => rules(job).value(played(100, more), steps(text), check)
+    expect(value({ time: 25.04 })).toBeGreaterThan(0)
+    expect(value({ time: 25.06 })).toBeUndefined()
+    expect(value({ time: 25.06 }, {})).toBeGreaterThan(0)
+    // (counted from the fight's start: by the rotations after the first)
+    const paced = (first: number, loop: number) =>
+      value({ time: 24, pace: { first, loop } })
+    expect(paced(30, 20)).toBeGreaterThan(0)
+    expect(paced(20, 30)).toBeUndefined()
+    // (another swap time of one kept)
+    expect(value({ time: 25.3 }, { longest: 25 }, true)).toBeGreaterThan(0)
+    // (one written and only changed keeps about its length)
+    expect(
+      value(
+        { time: 40 },
+        { longest: 25, written: written(), only: allRotationEdits }
+      )
+    ).toBeGreaterThan(0)
+  })
+
+  it('one is not written twice in a row where that is longer than allowed', () => {
+    const shapes = (seconds?: number, longest?: number) =>
+      rules({ longest })
+        .shapes!.others(
+          steps(text),
+          seconds === undefined ? undefined : played(100, { time: seconds })
+        )
+        .map((own) => own.filter((s) => s.characterKey === 'HuTao').length)
+    expect(shapes(18, 25)).toEqual([])
+    expect(shapes(12, 25)).toEqual([2])
+    expect(shapes(18)).toEqual([2])
+    expect(shapes(undefined, 25)).toEqual([2])
+  })
+
+  it('a search finds none written twice, though that deals more', async () => {
+    const rounds = (own: string) =>
+      steps(own).filter((s) => s.characterKey === 'HuTao' && s.words.length)
+        .length
+    const search = async (longest?: number) => {
+      const { best } = await searchWith(
+        ({ text: own }) =>
+          played(100 + 5 * rounds(own) + Math.min(own.length, 200) / 200, {
+            time: 18 * rounds(own),
+          }),
+        { job: { members, main: 'HuTao', starts: [text], longest } }
+      )
+      return best.map((r) => r.time)
+    }
+    expect(Math.max(...(await search()))).toBeGreaterThan(25)
+    const short = await search(25)
+    expect(short.length).toBeGreaterThan(1)
+    expect(Math.max(...short)).toBe(18)
   })
 
   it('the field is not handed to a support, however much that would deal', async () => {

@@ -1,5 +1,6 @@
 import type { PostedError, SteadyWorker } from '@genshin-optimizer/common/util'
 import {
+  awakeTimeout,
   errorFrom,
   steadyWorker,
   workerFailure,
@@ -141,7 +142,7 @@ export class GOSolver {
   private gpu: GPUSolver | undefined
   private finished = false
   private waitingLead?: SteadyWorker
-  private leadTimer?: ReturnType<typeof setTimeout>
+  private endLeadTimer?: () => void
   private rejectSolve: ((e: unknown) => void) | undefined
   private stopTracking: (() => void) | undefined
 
@@ -195,7 +196,7 @@ export class GOSolver {
       this.finished = true
       this.rejectSolve?.(e ?? new Error('Solver cancelled'))
     }
-    clearTimeout(this.leadTimer)
+    this.endLeadTimer?.()
     // An idle GPU lead can still retain the entire CPU fallback until its next run.
     this.waitingLead?.postMessage({
       command: 'discard',
@@ -220,7 +221,7 @@ export class GOSolver {
         this.start(resolve)
       })
     } finally {
-      clearTimeout(this.leadTimer)
+      this.endLeadTimer?.()
       this.stopTracking()
     }
   }
@@ -484,9 +485,9 @@ export class GOSolver {
       if (this.finished) return
       if (r.resultType === 'err' && r.run !== run) return fail(workerError(r))
       if (r.run !== run) return
-      if (w === leadWorker && this.leadTimer !== undefined) {
-        clearTimeout(this.leadTimer)
-        this.leadTimer = undefined
+      if (w === leadWorker && this.endLeadTimer) {
+        this.endLeadTimer()
+        this.endLeadTimer = undefined
       }
       // the lead is alive and still preparing the work
       if (r.resultType === 'started') return
@@ -592,7 +593,7 @@ export class GOSolver {
       const lead = attempt ? newWorker() : acquireWorker()
       leadWorker = lead
       attach(lead)
-      this.leadTimer = setTimeout(() => {
+      this.endLeadTimer = awakeTimeout(() => {
         if (this.finished || lead !== leadWorker) return
         lead.onmessage = null
         lead.onerror = null

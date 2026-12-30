@@ -165,7 +165,10 @@ describe('one entry for the same error', () => {
 })
 
 it('says what led to it in words', () => {
-  const trail = ['0 home', '12 write-rotation', '40 run kqm', '41 gone-since']
+  const trail = [
+    ...['0 home', '12 write-rotation', '40 run kqm', '41 gone-since'],
+    '65 stopped',
+  ]
   const [{ cases }] = listed({
     problems: textsOf(text('p')),
     visits: [visit('a')],
@@ -176,6 +179,7 @@ it('says what led to it in words', () => {
     { at: 12, kind: 'use', label: 'Write rotation' },
     { at: 40, kind: 'run', label: 'KQM Theorycrafting' },
     { at: 41, kind: 'use', label: 'gone-since' },
+    { at: 65, kind: 'use', label: 'The last sign of life' },
   ])
 })
 

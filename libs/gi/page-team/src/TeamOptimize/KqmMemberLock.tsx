@@ -1,4 +1,4 @@
-import { Fold } from '@genshin-optimizer/common/ui'
+import { Fold, takesFocus } from '@genshin-optimizer/common/ui'
 import type { KqmWeapon } from '@genshin-optimizer/engine/optimizers/kqm'
 import {
   KQM_ONE_COPY,
@@ -637,7 +637,7 @@ function LockSearch({
       <TextField
         size="small"
         fullWidth
-        autoFocus
+        autoFocus={takesFocus()}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={onKeyDown}

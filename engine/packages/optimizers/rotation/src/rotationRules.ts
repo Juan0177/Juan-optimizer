@@ -5,13 +5,17 @@ import type {
 import { rotationWords } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { RotationScore } from './rotationCandidate'
+import { loopSeconds } from './rotationCandidate'
 import type { ClimbRules, ClimbStart } from './rotationClimbRules'
 import { shapeOf, withinKinds } from './rotationDiversity'
 import type { RotationEditKinds } from './rotationEdits'
 import {
   allRotationEdits,
   fieldHits,
+  isBurstWord,
+  isOptionalBurst,
   memberHits,
+  memberWords,
   rotationGuard,
   rotationVocabulary,
   teamPlunges,
@@ -52,6 +56,8 @@ export interface RotationSearchJob {
   written?: WrittenRotation
   /** Only the written rotation is changed, only so, and its plan is kept (`rotationGuard`) */
   only?: RotationEditKinds
+  /** The longest a rotation may be (s), unless only the written one is changed; none: any length */
+  longest?: number
   /** What Energy Recharge costs the builds, and what they have (%) */
   prices?: Partial<Record<CharacterKey, ErPrice>>
   funded?: Partial<Record<CharacterKey, number>>
@@ -129,6 +135,18 @@ function roleRule({ main, written, only }: RotationSearchJob) {
   }
 }
 
+/**
+ * Whether a member uses its Burst several times in a rotation, one of them only when ready ("Q?"):
+ * those count as every other one, but all are played, so one of two costs no Energy
+ */
+const hasFreeBurst = (
+  steps: readonly RotationWordStep[],
+  characterKey: CharacterKey
+) => {
+  const bursts = memberWords(steps, characterKey).filter(isBurstWord)
+  return bursts.length > 1 && bursts.some(isOptionalBurst)
+}
+
 /** What a search may write: everyone plays, the main DPS on the field, supports only briefly */
 function writeRule(
   { members, main, only }: RotationSearchJob,
@@ -158,9 +176,13 @@ function writeRule(
       ),
     ])
   )
+  const burstsOnce = members
+    .map((m) => m.characterKey)
+    .filter((key) => !written || !hasFreeBurst(written, key))
   return (steps: readonly RotationWordStep[]) =>
     needed.every((key) => plays(steps, key)) &&
     memberHits(steps, main) > 0 &&
+    !burstsOnce.some((key) => hasFreeBurst(steps, key)) &&
     [...most].every(([key, hits]) => memberHits(steps, key) <= hits)
 }
 
@@ -199,6 +221,7 @@ export function searchRules(job: RotationSearchJob): {
   ])
   const keepsRole = roleRule(job)
   const mayOutwait = !!written && outwaits(written.score)
+  const longest = (only ? undefined : job.longest) ?? Number.POSITIVE_INFINITY
   const settings = {
     members,
     parts,
@@ -226,7 +249,7 @@ export function searchRules(job: RotationSearchJob): {
       moves: (steps, score) => rotationMoves(steps, score, settings),
       value: (score, steps, check) =>
         score.warnings.every((w) => known.has(w)) &&
-        (check || keepsRole(score)) &&
+        (check || (keepsRole(score) && loopSeconds(score) <= longest)) &&
         (mayOutwait || !outwaits(score))
           ? worth.of(score, steps)
           : undefined,
@@ -234,7 +257,13 @@ export function searchRules(job: RotationSearchJob): {
         Object.values(worth.short(score)).reduce((sum, s) => sum + s, 0),
       shapes: {
         of: (steps) => shapeOf(steps, main),
-        others: (steps) => inOtherVisits(steps, main),
+        // (one with a single visit is played twice in a row there)
+        others: (steps, score) =>
+          score &&
+          shapeOf(steps, main) < 2 &&
+          2 * loopSeconds(score) > longest
+            ? []
+            : inOtherVisits(steps, main),
       },
       exhaustive: true,
       // (a rotation a little worse than the one it comes from may still lead further)

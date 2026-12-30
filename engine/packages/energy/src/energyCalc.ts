@@ -2,6 +2,7 @@ import type { SimHit } from '@genshin-optimizer/engine/sim'
 import { energyCalcData, HIT_MARKED } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
 import type {
+  TeamEnergyEvent,
   TeamEnergyTrace,
   TeamOptEnergyCalculator,
   TeamOptEnergyMember,
@@ -23,6 +24,9 @@ import {
 } from './energyWeapons'
 import { filledWeaponTriggers } from './weaponTriggers'
 
+/** The Energy each trigger of Shimenawa's Reminiscence takes */
+const SHIMENAWA_ENERGY = 15
+
 /**
  * Shimenawa's Reminiscence triggers a rotation that `key` played with it open, worn or a candidate
  * (`_marker.setDrain`): its build's 15 Energy each when it wears the 4 pieces
@@ -31,17 +35,26 @@ export function setDrains(
   hits: readonly SimHit[],
   key: CharacterKey,
   inWindow: (t: number) => boolean,
-  rotations: number
+  rotations: number,
+  trace?: { add: (event: TeamEnergyEvent) => void }
 ): { shimenawaProcs: number } {
-  const n = hits.filter(
+  const triggers = hits.filter(
     (h) =>
       h.characterKey === key &&
       h.path[1] === 'setDrain' &&
       h.path[2] === 'ShimenawasReminiscence' &&
       inWindow(h.t)
-  ).length
+  )
+  for (const { t } of trace ? triggers : [])
+    trace!.add({
+      kind: 'setDrain',
+      frame: t,
+      amount: SHIMENAWA_ENERGY,
+      character: key,
+      set: 'ShimenawasReminiscence',
+    })
   // (0 too: a rotation without them clears the count an earlier one filled in)
-  return { shimenawaProcs: n / rotations }
+  return { shimenawaProcs: triggers.length / rotations }
 }
 
 export interface EnergyCalcResult {
@@ -419,7 +432,7 @@ export function calculateEnergyRecharge(
       // Shimenawa's Reminiscence (4 pieces): 15 Energy for each trigger the rotation played
       const shimenawaEnergy =
         (sets?.[recipient]?.['ShimenawasReminiscence'] ?? 0) >= 4
-          ? -15 * (own.shimenawaProcs ?? 0)
+          ? -SHIMENAWA_ENERGY * (own.shimenawaProcs ?? 0)
           : 0
       sources.gear =
         exileEnergy +

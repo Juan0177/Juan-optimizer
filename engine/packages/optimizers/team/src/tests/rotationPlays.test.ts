@@ -79,6 +79,23 @@ describe('the plays of a rotation that reads the builds', () => {
     expect(forWeapons!.playKey!({}, hp)).not.toBe(key)
   })
 
+  it('are of what a team wears when it is asked for, though it was asked for before', () => {
+    const { forWeapons } = rotationOf('Furina E Q -> Bennett E Q N3')
+    const [rate, hp] = [flower('critRate_'), flower('hp_')]
+    const team = wearing({ Furina: rate })
+    const key = forWeapons!.playKey!({}, team)
+    team.builds.Furina!.flower = hp
+    expect(forWeapons!.playKey!({}, team)).not.toBe(key)
+    expect(forWeapons!.playKey!({}, team)).toBe(
+      rotationOf('Furina E Q -> Bennett E Q N3').forWeapons!.playKey!(
+        {},
+        wearing({ Furina: hp })
+      )
+    )
+    team.builds.Furina!.flower = rate
+    expect(forWeapons!.playKey!({}, team)).toBe(key)
+  })
+
   it('are played for builds that heal other amounts, each key its own play', () => {
     const { forWeapons } = rotationOf(
       'Furina E W600 Q -> Bennett Q N5 -> Furina N3 C'

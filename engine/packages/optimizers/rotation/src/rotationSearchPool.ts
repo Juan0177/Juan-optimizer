@@ -3,10 +3,13 @@ import {
   deviceMemoryGb,
   errorFrom,
   steadyWorker,
+  WORKER_AGAIN_MS,
   workerFailure,
 } from '@genshin-optimizer/common/util'
 import type { KqmResult } from '@genshin-optimizer/engine/optimizers/kqm'
 import {
+  followKqmRuns,
+  isKqmRunning,
   kqmSimGear,
   kqmTeamOverrides,
   releaseKqmBuilders,
@@ -121,6 +124,8 @@ export function rotationSearchThreads() {
 
 interface Slot {
   worker: SteadyWorker
+  /** It has answered: its file loaded */
+  answered?: boolean
   dataKey?: string
   /** The builds it plays with (`Side.key`) */
   setupKey?: string
@@ -167,8 +172,16 @@ export interface RotationSearchPool {
   release: () => void
 }
 
+/** The pools of the page's searches, told when one more starts or ends */
+const pools = new Set<() => void>()
+const tellPools = () => {
+  for (const adapt of pools) adapt()
+}
+
 /**
- * The workers that play a search's rotations (the database copied once), till `release` ends them
+ * The workers that play a search's rotations (the database copied once), till `release` ends them.
+ * Beside another search or a KQM run it has a third of them: Chrome gives the page and all its
+ * workers 4 GB together, whatever the device has.
  */
 export function rotationSearchPool(
   database: ArtCharDatabase,
@@ -181,6 +194,9 @@ export function rotationSearchPool(
   let most = threads
   /** The workers left over end instead of waiting */
   let lean = false
+  /** What `limit` asked for */
+  let limited = threads
+  let letsGo = false
   const queue: Run[] = []
 
   const cancelRun = (run: Run) => run.done(run.plays.map(() => undefined))
@@ -207,27 +223,38 @@ export function rotationSearchPool(
   let replacements = threads
   /** The workers there can be: those that failed for good are not started again */
   let able = threads
+  /** One is asked for again, or will be, as the file of one did not load */
+  let again: ReturnType<typeof setTimeout> | undefined
+  let asked: SteadyWorker | undefined
+  /** Their file did not load, so far */
+  let missing: Error | undefined
+  const make = () =>
+    steadyWorker(
+      () =>
+        // @ts-expect-error TS1470 (this library is typed as CommonJS; the bundler loads it as a module)
+        new Worker(new URL('./rotationSearch.worker.ts', import.meta.url), {
+          type: 'module',
+        })
+    )
+  const add = (worker: SteadyWorker) => {
+    const slot: Slot = { worker }
+    worker.onmessage = ({ data }: MessageEvent<RotationSearchReply>) =>
+      onReply(slot, data)
+    worker.onerror = (e) => {
+      e.preventDefault?.()
+      const failure = errorFrom(
+        workerFailure(e, 'A play worker could not start')
+      )
+      const loads = slot.answered || !!e.message
+      if (loads) console.warn('A rotation search lost a worker:', failure)
+      else missing = failure
+      lost(slot, loads)
+    }
+    slots.push(slot)
+  }
   const spawn = () => {
     try {
-      const worker = steadyWorker(
-        () =>
-          // @ts-expect-error TS1470 (this library is typed as CommonJS; the bundler loads it as a module)
-          new Worker(new URL('./rotationSearch.worker.ts', import.meta.url), {
-            type: 'module',
-          })
-      )
-      const slot: Slot = { worker }
-      worker.onmessage = ({ data }: MessageEvent<RotationSearchReply>) =>
-        onReply(slot, data)
-      worker.onerror = (e) => {
-        e.preventDefault?.()
-        console.warn(
-          'A rotation search lost a worker:',
-          errorFrom(workerFailure(e, 'A play worker could not start'))
-        )
-        lost(slot)
-      }
-      slots.push(slot)
+      add(make())
     } catch {
       // (no worker: played without it)
       able--
@@ -250,12 +277,16 @@ export function rotationSearchPool(
       slots = slots.filter((s) => s !== slot)
     }
   }
-  /** A worker failed: its rotations go to the others (here when none is left) */
-  const lost = (slot: Slot) => {
+  /**
+   * A worker failed: its rotations go to the others (here when none is left). `loads`: its file
+   * did; otherwise a replacement's would not either, until later
+   */
+  const lost = (slot: Slot, loads: boolean) => {
     slot.worker.terminate()
     slots = slots.filter((s) => s !== slot)
     if (slot.run) queue.unshift(slot.run)
-    if (replacements-- <= 0) able--
+    if (!loads) askAgain()
+    if (!loads || replacements-- <= 0) able--
     if (!able) return playAllHere()
     start()
     dispatch()
@@ -263,6 +294,37 @@ export function rotationSearchPool(
   const playAllHere = () => {
     broken = true
     for (const run of queue.splice(0)) void runHere(run)
+  }
+  /** Until one answers, as with a connection that was lost: the next rotations are for all of them */
+  const askAgain = () => {
+    again ??= setTimeout(() => {
+      const worker = make()
+      asked = worker
+      worker.onmessage = () => {
+        again = undefined
+        asked = undefined
+        missing = undefined
+        broken = false
+        able = threads
+        add(worker)
+        start()
+        trim()
+      }
+      worker.onerror = (e) => {
+        e.preventDefault?.()
+        worker.terminate()
+        again = undefined
+        if (!e.message) askAgain()
+      }
+      // (it says that it misses the builds)
+      worker.postMessage({
+        type: 'play',
+        id: 0,
+        key: '',
+        dataKey: '',
+        plays: [],
+      } satisfies RotationSearchCommand)
+    }, WORKER_AGAIN_MS)
   }
   const send = (slot: Slot, run: Run) => {
     const { key, setup } = run.side
@@ -311,6 +373,7 @@ export function rotationSearchPool(
     }
   }
   const onReply = (slot: Slot, reply: RotationSearchReply) => {
+    slot.answered = true
     const run = slot.run
     slot.run = undefined
     if (run?.id === reply.id) {
@@ -323,6 +386,17 @@ export function rotationSearchPool(
     if (lean) trim()
     dispatch()
   }
+  const adapt = () => {
+    const isShared = pools.size > 1 || isKqmRunning()
+    most = isShared ? Math.min(limited, Math.ceil(threads / 3)) : limited
+    lean = letsGo || isShared
+    if (lean) trim()
+    if (queue.length) start()
+    dispatch()
+  }
+  pools.add(adapt)
+  const unfollow = followKqmRuns(adapt)
+  tellPools()
   const playing = () => (broken ? 1 : Math.min(most, slots.length || threads))
 
   return {
@@ -367,15 +441,19 @@ export function rotationSearchPool(
       }
     },
     limit: (count = threads, letGo = false) => {
-      most = Math.max(0, Math.min(threads, count))
-      lean = letGo
-      if (lean) trim()
-      if (queue.length) start()
-      dispatch()
+      limited = Math.max(0, Math.min(threads, count))
+      letsGo = letGo
+      adapt()
     },
     threads: playing,
     release: () => {
       released = true
+      unfollow()
+      if (pools.delete(adapt)) tellPools()
+      clearTimeout(again)
+      asked?.terminate()
+      if (broken && missing)
+        console.warn('A rotation search had no workers:', missing)
       const running = slots.flatMap((s) => (s.run ? [s.run] : []))
       for (const slot of slots) slot.worker.terminate()
       slots = []

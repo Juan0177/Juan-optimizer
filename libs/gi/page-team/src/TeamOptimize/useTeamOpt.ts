@@ -4,6 +4,7 @@ import { countedSwitches } from '@genshin-optimizer/engine/team'
 import type {
   ArtCharDatabase,
   Team,
+  TeamEnergyTrace,
   TeamOpt,
   TeamOptAttack,
   TeamOptBuffRef,
@@ -148,6 +149,11 @@ export function setByHand(teamOpt: TeamOpt): TeamOpt {
   }
 }
 
+const withoutDrains = (trace: TeamEnergyTrace): TeamEnergyTrace => ({
+  ...trace,
+  events: trace.events.filter((event) => event.kind !== 'setDrain'),
+})
+
 /**
  * What a run's result depends on among the settings: all but how the result is shown (its
  * rotation time), as JSON with the keys sorted. A result found with another key is out of date.
@@ -162,7 +168,7 @@ export function teamOptRunKey(teamOpt: TeamOpt): string {
   } = teamOpt
   // (the Favonius CRIT chances follow the builds, saved again once a result's gear is equipped:
   // the builds' changes are told apart, so equipping the result never outdates it; so do a
-  // member's Shimenawa triggers, the rotation's for whatever it wears)
+  // member's Shimenawa triggers, the rotation's for whatever it wears, and their timed events)
   if (rest.energyCalculator) {
     const { favoniusCrit: _fromBuilds, ...energyCalculator } =
       rest.energyCalculator
@@ -173,6 +179,15 @@ export function teamOptRunKey(teamOpt: TeamOpt): string {
         return [k, member]
       })
     )
+    const { timeline } = energyCalculator
+    if (timeline)
+      energyCalculator.timeline = {
+        ...timeline,
+        ...(timeline.rotation && {
+          rotation: withoutDrains(timeline.rotation),
+        }),
+        ...(timeline.opening && { opening: withoutDrains(timeline.opening) }),
+      }
     return sortedJson({ ...rest, energyCalculator })
   }
   return sortedJson(rest)

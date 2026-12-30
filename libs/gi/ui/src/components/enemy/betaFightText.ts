@@ -59,7 +59,7 @@ function part(t: TFunction, part: FightPart): string | undefined {
         ? [
             t('enemyEditor.fight.layers', {
               defaultValue:
-                '{{count}} Lifeflare states ({{time}} in all, +50% RES): {{broken}} of {{gained}} layers of 4% of its HP broken; setting them up and losing them costs it {{hp}} of its HP',
+                '{{count}} Lifeflare states ({{time}} in all, +40% RES): {{broken}} of {{gained}} layers of 4.5% of its HP broken; setting them up and losing them costs it {{hp}} of its HP',
               count: part.count,
               time: formatDuration(t, part.seconds),
               broken: part.broken,

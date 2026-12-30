@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { shieldMarker } from '../../kits/common'
 import { parseRotation } from '../../parse'
 import { icdTracker } from '../../reactionIcd'
+import { rotationAttacks } from '../../rotationAttacks'
 import { rotationSamples } from '../../rotationSamples'
 import { skillSetsForesight } from '../../rotationTokens'
 import { simulateRotation } from '../../simulate'
@@ -105,7 +106,7 @@ describe('Qingping', () => {
     expect(captures(late)).toEqual([])
   })
 
-  it('Wake-Up Call and the C2 stack go to the Capture that lands, one completed just before the Burst too', () => {
+  it('Wake-Up Call goes to the Capture that lands, one completed just before the Burst too; its C2 stack to the next ones', () => {
     // (C1's stones every 3 s complete a Capture 12 s into the board, 5 frames before the Burst)
     const sim = run('Qingping E W12.13 Q', ['Qingping'], 2)
     const board = hitsOf(sim, 'Qingping', 'skill.dmg')[0].t
@@ -120,9 +121,18 @@ describe('Qingping', () => {
     expect(
       stateWindows(sim, 'c2Stacks').map(([from, , value]) => [from, value])
     ).toEqual([
-      [caps[0].t, '1'],
-      [caps[1].t, '2'],
+      [caps[0].t + 1, '1'],
+      [caps[1].t + 1, '2'],
     ])
+    expect(
+      rotationAttacks(sim)
+        .Qingping!.filter((a) => /^capture/.test(a.path[1]))
+        .map(
+          (a) =>
+            a.states?.find((s) => s.path.join('.') === 'Qingping.c2Stacks')
+              ?.value ?? ''
+        )
+    ).toEqual(['', '1'])
   })
 
   it('Subtle Foresight grants its buffs in turn, at most 4 of each (6 with Accord), until the board ends', () => {

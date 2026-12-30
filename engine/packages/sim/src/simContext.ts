@@ -303,7 +303,7 @@ class KitContext implements SimContext {
   }
   construct(
     duration: number,
-    { kind, replace = true }: { kind?: string; replace?: boolean } = {}
+    { kind, replace = true }: { kind?: string; replace?: boolean | 'all' } = {}
   ) {
     const { constructs } = this.sim.timeline
     const { now } = this
@@ -311,7 +311,7 @@ class KitContext implements SimContext {
       for (let i = constructs.length - 1; i >= 0; i--)
         if (constructs[i].kind === kind && constructs[i].end > now) {
           constructs[i].end = now
-          break
+          if (replace !== 'all') break
         }
     constructs.push({ end: now + duration, kind })
     this.sim.constructsSpawned++

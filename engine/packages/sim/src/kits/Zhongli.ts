@@ -87,7 +87,9 @@ interface ZhongliState {
   /** Turret particle ICDs (kqmsim's particle callbacks): each one's next ready frame */
   particles: Map<string, number>
   /** Stone Steles (the ones standing are those not yet expired or replaced) */
-  steles: { src: number; expiry: number }[]
+  steles: { id: number; expiry: number }[]
+  /** Steles placed so far: the next one's id */
+  placed: number
   /** The latest stele's snapshot: every stele's ticks use it (gcsim's steleSnapshot) */
   snap?: { t: number; onField: CharacterKey }
   /** Accord: Empyrean Resonance's 1.8 s cooldown ends, for each active character */
@@ -98,15 +100,19 @@ interface ZhongliState {
 }
 
 /**
- * Enlightenment: Empyrean (game files 7.3.51, 7.3.52's text; no reference sim yet). With Accord the
+ * Enlightenment: Empyrean (game files 7.3.52; no reference sim yet). With Accord the
  * active character near a stele has Lithic Unity, taken as always (every stele is near): a stele's
  * resonance (its tick) plays Empyrean Resonance 0.1 s later, at most once every 1.8 s for each
  * active character, and its hits lower every RES for 6 s. Planet Befall leaves a stele where it
- * lands (C2: two), taken to count towards the most he can have, as the Skill's
+ * lands, which counts towards the most he can have, as the Skill's; at C2 it leaves two, and all
+ * his others go
  */
 const EMPYREAN_DELAY = 6
 const EMPYREAN_CD = 108
 const EMPYREAN_SHRED = 360
+/** Planet Befall's hit; C2 and C6 count from 60% of its state (game files), before that hit */
+const BURST_HIT = 101
+const BURST_UNITY = 73
 /** Enlightened C6: Splendorous Heavens, gained on a resonance once every 3.8 s */
 const SPLENDOROUS_CD = 228
 const SPEAR_DELAY = 27
@@ -148,7 +154,8 @@ function empyrean(c: SimContext, s: ZhongliState) {
       })
     })
   }
-  if (cons >= 6 && c.now >= s.splendorousReady) {
+  // (its cooldown starts only as it is gained: not while the active character still holds it)
+  if (cons >= 6 && c.now >= s.splendorousReady && !s.splendorous.has(active)) {
     s.splendorousReady = c.now + SPLENDOROUS_CD
     // (after the tick's own hits)
     c.at(0, () => s.splendorous.add(active))
@@ -169,17 +176,23 @@ const snapshotStats = (snap: { t: number; onField: CharacterKey }) =>
     ] as const
   ).map((stat) => ({ stat, path: ['total', stat], ...snap }))
 
-/** A Stone Stele appears: its initial hit now, and its ticks every 120 frames while it stands */
-function newStele(ctx: SimContext, s: ZhongliState, max: number) {
+/**
+ * A Stone Stele appears: its initial hit now, and its ticks every 120 frames while it stands. `max`:
+ * the most standing with it, the newest replaced; `'alone'`: all the others go
+ */
+function newStele(ctx: SimContext, s: ZhongliState, max: number | 'alone') {
   const now = ctx.now
   const standing = s.steles.filter((x) => x.expiry > now)
   // at the maximum, the newest is replaced (gcsim's construct refresh replaces the last one of
   // its type)
-  const kept = standing.length >= max ? standing.slice(0, max - 1) : standing
-  s.steles = [...kept, { src: now, expiry: now + STELE_FRAMES }]
+  const full = max !== 'alone' && standing.length >= max
+  const kept =
+    max === 'alone' ? [] : full ? standing.slice(0, max - 1) : standing
+  const id = s.placed++
+  s.steles = [...kept, { id, expiry: now + STELE_FRAMES }]
   ctx.construct(STELE_FRAMES, {
     kind: 'ZhongliStele',
-    replace: standing.length >= max,
+    replace: max === 'alone' ? 'all' : full,
   })
   // (game files: a stele's first hit comes before the Lithic Unity it gives)
   if (accord(ctx))
@@ -198,19 +211,22 @@ function newStele(ctx: SimContext, s: ZhongliState, max: number) {
     label: 'Stone Stele',
   })
   steleParticles(ctx, s)
-  ctx.at(120, steleTick(s, now))
+  ctx.at(120, steleTick(s, id))
 }
 
-/** A stele's particles from its hit now: a 50% chance of 1, 1.5 s ICD on Zhongli's clock (kqmsim particleCB, one per resonance) */
+/**
+ * A stele's particles from its hit now: a 50% chance of 1, with Accord always 1 (game files), 1.5 s
+ * ICD on Zhongli's clock (kqmsim particleCB, one per resonance)
+ */
 function steleParticles(ctx: SimContext, s: ZhongliState) {
   if (turretReady(s.particles, 'stele', ctx.characterFrame('Zhongli'), 90))
-    turretParticles(ctx, 0, 0.5, 'Zhongli')
+    turretParticles(ctx, 0, accord(ctx) ? 1 : 0.5, 'Zhongli')
 }
 
 /** A stele's tick: its own hit, and one resonance hit per other Geo construct of the party */
-function steleTick(s: ZhongliState, src: number): (c: SimContext) => void {
+function steleTick(s: ZhongliState, id: number): (c: SimContext) => void {
   return (c) => {
-    const me = s.steles.find((x) => x.src === src)
+    const me = s.steles.find((x) => x.id === id)
     if (!me || c.now >= me.expiry) return
     const own = s.steles.filter((x) => x.expiry > c.now).length
     // the party's other Geo constructs, Lunar-Crystallize's Moondrifts among them (gcsim registers
@@ -230,7 +246,7 @@ function steleTick(s: ZhongliState, src: number): (c: SimContext) => void {
       })
     empyrean(c, s)
     steleParticles(c, s)
-    c.at(120, steleTick(s, src))
+    c.at(120, steleTick(s, id))
   }
 }
 
@@ -245,6 +261,7 @@ export const kit = defineKit({
   ),
   init: (): ZhongliState => ({
     steles: [],
+    placed: 0,
     particles: new Map(),
     empyreanReady: new Map(),
     splendorous: new Set(),
@@ -359,7 +376,7 @@ export const kit = defineKit({
           })
         // Planet Befall: Geo DMG at 101 frames (Durability 100); C2: a Jade Shield "when it
         // descends" (game files; kqmsim grants it at the cast)
-        ctx.hit(101, {
+        ctx.hit(BURST_HIT, {
           path: ['burst', 'dmg'],
           tag: 'burst',
           element: 'geo',
@@ -370,9 +387,22 @@ export const kit = defineKit({
           poiseDamage: 500,
           label: 'Planet Befall',
         })
-        if (accord(ctx))
-          for (let k = 0; k < (c >= 2 ? 2 : 1); k++)
-            ctx.at(101, (c2) => newStele(c2, s, maxStele))
+        if (accord(ctx)) {
+          ctx.at(BURST_HIT, (c2) =>
+            newStele(c2, s, c >= 2 ? 'alone' : maxStele)
+          )
+          if (c >= 2) {
+            ctx.at(BURST_HIT, (c2) => newStele(c2, s, maxStele))
+            // (up to the Lithic Unity of the steles it leaves)
+            ctx.buff(
+              'Zhongli',
+              ['Zhongli', 'lithicUnity'],
+              'on',
+              BURST_UNITY,
+              BURST_HIT + 1 - BURST_UNITY
+            )
+          }
+        }
         if (c >= 2) {
           // (game files: Debuff_On_GeoOrder shreds every 0.3 s from the cast until the shield's own)
           ctx.buff(
@@ -380,12 +410,12 @@ export const kit = defineKit({
             ['Zhongli', 'skill'],
             'on',
             0,
-            101 + SHRED_FRAMES,
+            BURST_HIT + SHRED_FRAMES,
             {
               hitlag: 'enemy',
             }
           )
-          shieldMarker(ctx, 101, JADE_SHIELD, 'Jade Shield (C2)')
+          shieldMarker(ctx, BURST_HIT, JADE_SHIELD, 'Jade Shield (C2)')
         }
         return {
           cooldown: { key: 'burst', frames: 720 },

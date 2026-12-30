@@ -157,11 +157,6 @@ describe('the next best builds in the same sets', () => {
     expect(found).toHaveLength(6)
     expect(new Set(found.map((b) => b.value))).toEqual(new Set([1000]))
   })
-
-  it('stop when told to', async () => {
-    const { best, problem } = await sameSets(inventory(5))
-    expect(await nextBuilds(problem, best.arts, 6, () => true)).toEqual([])
-  })
 })
 
 describe('the sets a build wears', () => {

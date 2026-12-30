@@ -22,7 +22,7 @@ afterEach(() => {
 })
 
 describe('locale files a language does not have', () => {
-  it("lists each language's hand-written namespaces English has and it lacks, across the folders", () => {
+  it("lists each language's hand-written namespaces another one has and it lacks, across the folders", () => {
     const common = folder({ en: ['build', 'loadout'], fr: [] })
     const gi = folder({
       en: ['ui', 'page_team', 'char_Odette'],
@@ -40,6 +40,11 @@ describe('locale files a language does not have', () => {
       fr: ['build', 'char_Odette', 'loadout', 'page_team'],
       tr: ['build', 'char_Odette', 'loadout', 'page_team', 'ui'],
     })
+  })
+
+  it('lists for English what only the other languages have (the simulator sentences)', () => {
+    const gi = folder({ en: ['ui'], fr: ['simText', 'ui'] })
+    expect(missingLocales([gi])).toEqual({ en: ['simText'] })
   })
 
   it('leaves out the namespaces it is told to (beta content on the released site)', () => {

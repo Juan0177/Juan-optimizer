@@ -1,11 +1,10 @@
 import { notEmpty } from '@genshin-optimizer/common/util'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { yieldBetweenSteps } from './pageTurns'
 import { openIn } from './playLeans'
 import { TeamOptCancelled } from './solveTypes'
 import type { TeamSetup } from './teamSetup'
-import { beatOf, type TeamState, teamOptPool } from './teamState'
+import { beatOf, type TeamState } from './teamState'
 import type { TeamSteps } from './teamSteps'
 
 const MAX_MOVES = 20
@@ -16,7 +15,6 @@ const PLAY_REPLAYS = 6
 export async function checkFreeArtifacts(
   setup: TeamSetup,
   { compileIn, worsened }: TeamSteps,
-  teamOpt: TeamOpt,
   isCancelled: () => boolean,
   onMember?: (index: number, characterKey: CharacterKey) => unknown
 ) {
@@ -25,14 +23,13 @@ export async function checkFreeArtifacts(
     order,
     members,
     optConfigs,
-    allArts,
-    teamLocations,
     artsIn,
     keepsSetRules,
     samplesIn,
     settledIn,
     useContext,
     playKeyIn,
+    poolOf,
     weaponsIn,
   } = setup
   const weapons = weaponsIn(state)
@@ -61,14 +58,7 @@ export async function checkFreeArtifacts(
           .flatMap((m) => Object.values(state.builds[m.characterKey] ?? {}))
           .filter(notEmpty)
       )
-      const pool = teamOptPool(
-        allArts,
-        member,
-        config,
-        teamOpt,
-        teamLocations,
-        taken
-      )
+      const pool = poolOf(member, taken)
       /** Whether `next` beats the best so far: taken as the move's best */
       const beats = (next: TeamState) => {
         const score = settledIn(next)

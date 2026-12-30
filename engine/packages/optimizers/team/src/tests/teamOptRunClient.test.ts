@@ -1,4 +1,5 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import { WORKER_START_MS } from '@genshin-optimizer/common/util'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
@@ -231,6 +232,23 @@ describe('Team Optimize worker', () => {
     ).toBeUndefined()
     second.worker.reply({ type: 'done' })
     await second.run.done
+  })
+
+  it('gives up a worker that does not start, but not for the time the device slept', async () => {
+    vi.useFakeTimers()
+    try {
+      const { run, worker } = start()
+      const failed = vi.fn()
+      run.done.catch(failed)
+      vi.setSystemTime(Date.now() + 10 * WORKER_START_MS)
+      await vi.advanceTimersToNextTimerAsync()
+      expect(failed).not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(WORKER_START_MS)
+      expect(failed).toHaveBeenCalledWith(expect.any(TeamOptWorkerUnavailable))
+      expect(worker.terminate).toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('stops an active run and ignores late progress', async () => {

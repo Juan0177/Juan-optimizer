@@ -1,4 +1,4 @@
-import { keepLocal } from './storage'
+import { isSpare, keepLocal } from './storage'
 
 describe('which localStorage keys stay when the data move to IndexedDB', () => {
   it('moves every database entry (all of them must reach IndexedDB)', () => {
@@ -68,4 +68,19 @@ describe('which localStorage keys stay when the data move to IndexedDB', () => {
     ])
       expect([key, keepLocal(key)]).toEqual([key, true])
   })
+})
+
+it('the app opens without a run’s result that can’t be read, never without anything else', () => {
+  expect(
+    [
+      'teamOptRun_team_1',
+      'teamKqmRun_team_1',
+      'extraDatabase_1',
+      'artifact_1',
+      'team_3',
+      'teamOptResults',
+      'teamKqmResults',
+      'dbIndex',
+    ].filter(isSpare)
+  ).toEqual(['teamOptRun_team_1', 'teamKqmRun_team_1'])
 })

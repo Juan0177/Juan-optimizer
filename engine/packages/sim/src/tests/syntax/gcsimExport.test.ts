@@ -324,4 +324,82 @@ describe('rotation to gcsim', () => {
     expect(GCSIM_ROSTER.Anastasya).toBe('kqmsim')
     expect(GCSIM_ROSTER.Kachina).toBeUndefined()
   })
+
+  describe('with Archaic Petra', () => {
+    const team = names(['Neuvillette', 'Furina', 'Zhongli', 'Bennett'])
+    const exported = (text: string, petra: CharacterKey[], opener?: string) => {
+      const { script } = rotationToGcsim({ text, opener, members: team, petra })
+      const back = gcsimRotation(script, team)
+      expect(back.notes).toEqual([])
+      expect(played(back.rotation, team)).toEqual(played(text, team))
+      return script.split('\n').map((l) => l.trim())
+    }
+    const fetched = (who: string, onField = '') => [
+      `if .gadgets.crystallizeshard.all && ${onField}.${who}.mods.archaic-4pc < 360 {`,
+      `${who} dash;`,
+      'pick_up_crystallize("any");',
+      '}',
+    ]
+
+    it('the wearer dashes to a shard before the next member comes in', () => {
+      const text = 'Neuvillette E -> Bennett E Q -> Furina E'
+      expect(exported(text, ['Bennett'])).toEqual([
+        'active neuvillette;',
+        'while 1 {',
+        'neuvillette skill;',
+        'bennett skill, burst;',
+        ...fetched('bennett'),
+        'furina skill;',
+        '}',
+      ])
+      expect(exported(text, []).join()).not.toContain('crystallize')
+    })
+
+    it('at the end of the rotation and of the first one too', () => {
+      const lines = exported(
+        'Neuvillette E -> Bennett E',
+        ['Bennett'],
+        'Furina E -> Bennett E'
+      )
+      expect(lines.slice(-6)).toEqual([
+        'bennett skill;',
+        ...fetched('bennett'),
+        '}',
+      ])
+      expect(lines.slice(1, 7)).toEqual([
+        'furina skill;',
+        'bennett skill;',
+        ...fetched('bennett'),
+      ])
+    })
+
+    it('a dash of its own picks one up, and it waits where the play does', () => {
+      const lines = exported('Neuvillette CA -> Zhongli hE D -> Furina E', [
+        'Zhongli',
+      ])
+      const at = lines.indexOf('zhongli skill[hold=1], dash;')
+      expect(lines.slice(at + 1, at + 9)).toEqual([
+        'pick_up_crystallize("any");',
+        'for let i = 0; i < 63 && .zhongli.mods.archaic-4pc < 360 && !.gadgets.crystallizeshard.all; i = i + 1 {',
+        'wait(1);',
+        '}',
+        ...fetched('zhongli'),
+      ])
+    })
+
+    it('asks whether the wearer is on the field where it may not have come in', () => {
+      const lines = exported('Neuvillette E -> Bennett Q? -> Furina E', [
+        'Bennett',
+      ])
+      expect(lines).toContain(fetched('bennett', '.bennett.onfield && ')[0])
+    })
+
+    it('a "PU" in the rotation decides alone', () => {
+      const lines = exported('Neuvillette E -> Bennett E D PU -> Furina E', [
+        'Bennett',
+      ])
+      expect(lines.join('\n')).not.toContain('gadgets')
+      expect(lines.filter((l) => l.startsWith('pick_up'))).toHaveLength(1)
+    })
+  })
 })

@@ -12,8 +12,8 @@ import { memberNamesOf } from './memberNames'
 import type { FoundRun, RotationPlayed } from './rotationSearchSource'
 import { kqmBuilds } from './rotationSearchSource'
 import { searchSettings, startRotationSearch } from './rotationSearchStart'
-import type { SearchStage } from './rotationSearchView'
-import { listedRotations, yoursToBeat } from './rotationSearchView'
+import type { FoundRotation, SearchStage } from './rotationSearchView'
+import { LONGEST_ROTATION, listedRotations } from './rotationSearchView'
 import {
   frameDataKey,
   kqmRotationId,
@@ -95,6 +95,10 @@ type VersionTab = ReturnType<typeof tabOf>
 const isSame = (a: RotationPlayed, b: RotationPlayed) =>
   a.text === b.text &&
   (a.opener?.text.trim() ?? '') === (b.opener?.text.trim() ?? '')
+
+/** The version's own, unless its builds can't charge it: however long, only a better one takes over */
+const toBeat = (yours: FoundRotation | undefined) =>
+  yours?.short ? undefined : yours
 
 /** With builds found in a hurry: the tab's run may find better ones */
 const isUnfinished = ({ run }: { run?: FoundRun }) =>
@@ -190,6 +194,7 @@ export async function searchVersionRotation(
     tab: 'kqm',
     text: from.text,
     saved,
+    longest: LONGEST_ROTATION,
     seconds,
     isStopped: () => token.stopped,
     isCancelled,
@@ -197,13 +202,13 @@ export async function searchVersionRotation(
     onStarted: () => show({ began: Date.now() }),
     onView: ({ found, yours }) =>
       show({
-        dps: Math.max(found[0]?.dps ?? 0, yoursToBeat(yours, false)?.dps ?? 0),
+        dps: Math.max(found[0]?.dps ?? 0, toBeat(yours)?.dps ?? 0),
       }),
   })
   if (token.cancelled) return undefined
   const { found, yours } = outcome
   let best: (RotationPlayed & { dps: number; run?: FoundRun }) | undefined =
-    listedRotations(found, yoursToBeat(yours, false), 1)[0] ?? yours ?? found[0]
+    listedRotations(found, toBeat(yours), 1)[0] ?? yours ?? found[0]
   if (!best) return undefined
   if (seed && own.text.trim() && !isSame(seed, own)) {
     const built = await buildsFor(tab, own, isCancelled)

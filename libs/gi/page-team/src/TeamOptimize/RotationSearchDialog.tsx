@@ -49,6 +49,7 @@ import { hairline, insetSx, numSx, type } from './ui'
 import { useKqmRunning } from './useKqmRun'
 import {
   BUDGETS,
+  LENGTHS,
   type RotationSearchInput,
   type UsedRotation,
   useRotationSearch,
@@ -220,6 +221,9 @@ function SearchDialog({
             budget={settings.budget}
             budgets={BUDGETS}
             onBudget={search.setBudget}
+            length={settings.length}
+            lengths={LENGTHS}
+            onLength={search.setLength}
             kinds={settings.kinds}
             kindList={kindList}
             onKinds={search.setKinds}
@@ -337,6 +341,20 @@ function SearchDialog({
                 {own?.short && (
                   <YoursShort short={own.short} names={names} tweaks={tweaks} />
                 )}
+                {own?.isLong && !own.short && searched?.longest && (
+                  <Alert
+                    severity="info"
+                    variant="outlined"
+                    sx={{ py: 0, ...numSx }}
+                  >
+                    {t('teamOpt.search.yoursLong', {
+                      defaultValue:
+                        'Your rotation takes {{seconds}} s, longer than the {{longest}} s this search allows, so the rotations listed here aren’t compared with it.',
+                      seconds: shownLength(own.time, own.play.pace).toFixed(1),
+                      longest: searched.longest,
+                    })}
+                  </Alert>
+                )}
                 {notUsed && (
                   <Alert
                     severity={notUsed.failure ? 'error' : 'warning'}
@@ -424,9 +442,14 @@ function SearchDialog({
                     running={running}
                     ended={ended}
                     yours={
-                      !!yours || (running && settings.canKeep && !own?.short)
+                      !!yours ||
+                      (running &&
+                        settings.canKeep &&
+                        !own?.short &&
+                        !own?.isLong)
                     }
                     short={!!own?.short}
+                    longest={searched?.longest}
                   />
                 )}
               </>
@@ -553,6 +576,7 @@ function NoneFound({
   ended,
   yours,
   short,
+  longest,
 }: {
   running: boolean
   ended?: SearchOutcome['ended']
@@ -560,6 +584,8 @@ function NoneFound({
   yours: boolean
   /** Yours can't have its Bursts ready */
   short: boolean
+  /** The longest it looked for (s) */
+  longest?: number
 }) {
   const { t } = useTranslation('page_team')
   if (running)
@@ -591,7 +617,7 @@ function NoneFound({
         </Typography>
       </Box>
     )
-  const isDry = short && !yours && ended !== 'cancelled'
+  const isDry = !yours && ended !== 'cancelled' && (short || !!longest)
   return (
     <Box
       sx={{
@@ -610,10 +636,16 @@ function NoneFound({
       )}
       <Typography sx={{ fontSize: 13.5 }}>
         {isDry
-          ? t(
-              'teamOpt.search.noneReached',
-              'It found no rotation that your builds have enough Energy Recharge for. Give it more time, or more Energy Recharge to the characters above.'
-            )
+          ? short
+            ? t(
+                'teamOpt.search.noneReached',
+                'It found no rotation that your builds have enough Energy Recharge for. Give it more time, or more Energy Recharge to the characters above.'
+              )
+            : t('teamOpt.search.noneThatShort', {
+                defaultValue:
+                  'It found no rotation of {{longest}} s or less. Give it more time, or allow longer ones.',
+                longest,
+              })
           : !yours
             ? t(
                 'teamOpt.search.stoppedEmpty',

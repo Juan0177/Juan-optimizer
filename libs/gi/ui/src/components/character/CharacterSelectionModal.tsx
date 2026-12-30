@@ -1,5 +1,9 @@
 import { useDataManagerValues } from '@genshin-optimizer/common/database-ui'
-import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
+import {
+  CardThemed,
+  ModalWrapper,
+  takesFocus,
+} from '@genshin-optimizer/common/ui'
 import { filterFunction, sortFunction } from '@genshin-optimizer/common/util'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
@@ -152,7 +156,7 @@ function CharacterPicker(props: PickerProps) {
   const results = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (window.matchMedia?.('(pointer: coarse)').matches) return
+    if (!takesFocus()) return
     const id = requestAnimationFrame(() => input.current?.focus())
     return () => cancelAnimationFrame(id)
   }, [])
@@ -247,8 +251,7 @@ function CharacterPicker(props: PickerProps) {
         setSearch('')
         if (results.current) results.current.scrollTop = 0
       }
-      if (!window.matchMedia?.('(pointer: coarse)').matches)
-        input.current?.focus()
+      if (takesFocus()) input.current?.focus()
     },
     [multi, onHide, onSelect]
   )

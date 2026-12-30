@@ -1,3 +1,5 @@
+import { awakeTimeout } from './awakeTimeout'
+
 /** What hosts use of a worker (no `addEventListener`: a worker started again would not have it) */
 export type SteadyWorker = Pick<
   Worker,
@@ -6,6 +8,8 @@ export type SteadyWorker = Pick<
 
 /** A worker that says nothing for this long won't start (ms) */
 export const WORKER_START_MS = 60_000
+/** Work that went on without workers, as their file did not load, has them again after this long (ms) */
+export const WORKER_AGAIN_MS = 5000
 /** One that `saysReady` and has not by then gets a second one beside it (ms) */
 const SILENT_MS = 20_000
 /** How long to wait before a file that did not load is asked for again (ms) */
@@ -26,7 +30,7 @@ export function steadyWorker(
   /** Until its first message: its file has loaded then */
   let posted: unknown[] | undefined = []
   let again: ReturnType<typeof setTimeout> | undefined
-  let silent: ReturnType<typeof setTimeout> | undefined
+  let endSilent: (() => void) | undefined
   /** The one that answers, or those that still may */
   let workers: Worker[] = []
   let onmessage: Worker['onmessage'] = null
@@ -34,7 +38,7 @@ export function steadyWorker(
     worker.onmessage = (event) => {
       if (posted) {
         posted = undefined
-        clearTimeout(silent)
+        endSilent?.()
         keepOnly(worker)
       }
       onmessage?.call(worker, event)
@@ -57,7 +61,7 @@ export function steadyWorker(
     },
     terminate: () => {
       clearTimeout(again)
-      clearTimeout(silent)
+      endSilent?.()
       posted = undefined
       keepOnly()
     },
@@ -96,7 +100,7 @@ export function steadyWorker(
   }
   start()
   if (saysReady && posted)
-    silent = setTimeout(() => {
+    endSilent = awakeTimeout(() => {
       if (workers.length !== 1) return
       try {
         startAgain()

@@ -3,6 +3,7 @@ import {
   deviceMemoryGb,
   errorFrom,
   steadyWorker,
+  WORKER_AGAIN_MS,
   workerFailure,
 } from '@genshin-optimizer/common/util'
 import { yieldTask } from '../GOSolver/yieldTask.js'
@@ -194,6 +195,9 @@ function startWorkers(count: number) {
 function workersBroke(event?: ErrorEvent) {
   if (workersFailed) return
   workersFailed = true
+  // (its file did not come, as with a connection that was lost: later searches ask for it again)
+  if (event && !event.message)
+    setTimeout(() => (workersFailed = false), WORKER_AGAIN_MS)
   console.warn(
     'KQM searches without its workers:',
     errorFrom(workerFailure(event, 'A search worker could not start'))
