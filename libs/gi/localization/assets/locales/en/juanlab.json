@@ -141,6 +141,43 @@
     "entries": [
       {
         "date": "2026-12-30",
+        "title": "Update to Stellar Optimizer 2.3.1",
+        "summary": "Write rotation shows the rotation's DPS while you write it and compares it with the saved one, optional actions that wait a moment before they are skipped, Mitya's Charged Attack cut short after a number of Beacons, far lighter saved results, plus a few fixes (results, KQM, artifact editor).",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**DPS while you write**: Write rotation shows the team's DPS for the rotation as it is written, and how it compares with the saved one: in all, for each character and in length. On the KQM tab it counts the KQM builds shown.",
+              "**Wait a moment, then skip**: \"Q?1\" waits up to 1 second for a Burst and leaves it out if it is still not ready, and \"E?30f\" does the same for a Skill with 30 frames. It works with fallbacks and groups too: \"Q?1/N3\", \"[Q N1]?1\". \"Q?\" and \"E?\" skip at once, as before.",
+              "**Cut a Charged Attack short**: where a held Charged Attack spends Beacons, \"CA[beacons=2] D\" dashes out after two of them and keeps the rest (Mitya)."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Results**: saved Team optimize and KQM results take far less space and memory.",
+              "**Many teams**: the site takes a good deal less memory where teams have names or notes in Korean, Japanese, Chinese or Russian."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Results**: what a run finds is always kept, also where another browser tab saves something meanwhile.",
+              "**KQM**: a build with four pieces of a 4★ set shows its 5★ off-piece as a plain artifact, no longer as a fifth piece of that set; a saved build with two pieces of a 4★ set counts them as 4★ artifacts.",
+              "**Artifacts**: what you enter for an artifact stays when something else changes meanwhile, for example in another tab."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Google Drive sync stays off, with Stellar's news for it too (results synced, several databases at once, changes within seconds): we will set up our own Google Drive Worker later.",
+              "The new Italian texts (27) come from Stellar."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-30",
         "title": "Update to Stellar Optimizer 2.1.0",
         "summary": "Up to ten databases instead of four, the rotation search remembers the settings last chosen and also tries the supports' special Charged Attacks, the site opens faster with many teams, plus a few fixes (artifact editor, Zibai).",
         "sections": [

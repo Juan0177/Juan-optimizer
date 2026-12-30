@@ -481,6 +481,7 @@
   "\"{{0}}\": a shot at the ground hits no weak point (played without weakspot)": "\"{{0}}\": phát bắn xuống đất không trúng điểm yếu nào (chơi không có weakspot)",
   "\"{{0}}\" is not a wait: write its length, as W1.5 or W90f (skipped)": "\"{{0}}\" không phải là lệnh chờ: hãy viết thời lượng, như W1.5 hoặc W90f (đã bỏ qua)",
   "\"{{0}}\": at most {{1}} s (played as W{{2}})": "\"{{0}}\": tối đa {{1}} s (chơi như W{{2}})",
+  "\"{{0}}\": at most {{1}} s (played as ?{{2}})": "\"{{0}}\": tối đa {{1}} s (chơi như ?{{2}})",
   "\"{{0}}\": write how many hits, as N3 (skipped)": "\"{{0}}\": hãy viết số đòn, như N3 (đã bỏ qua)",
   "\"{{0}}\": at most N{{1}} in one, write a longer run as N10 N10 (skipped)": "\"{{0}}\": mỗi lần tối đa N{{1}}, chuỗi dài hơn hãy viết như N10 N10 (đã bỏ qua)",
   "\"{{0}}\": a string runs forward, as N3-4 (hits 3 to 4) (skipped)": "\"{{0}}\": chuỗi đòn phải viết theo thứ tự tăng, như N3-4 (đòn 3 đến 4) (đã bỏ qua)",
@@ -609,5 +610,9 @@
   "Particle data or inputs are missing for {{0}}.": "Thiếu dữ liệu hạt hoặc số liệu nhập cho {{0}}.",
   "Check the energy inputs for {{0}}.": "Hãy kiểm tra số liệu Năng Lượng của {{0}}.",
   "{{0}} has no particle energy. Add particle sources or disable its burst.": "{{0}} không có Năng Lượng từ hạt. Hãy thêm nguồn hạt hoặc tắt Nộ của nhân vật này.",
-  "Worker Error: {{0}}": "Lỗi tiến trình tính toán: {{0}}"
+  "Worker Error: {{0}}": "Lỗi tiến trình tính toán: {{0}}",
+  "{{0}}: {{1}}: gcsim spends all Gradient Beacons (a plain Charged Attack)": "{{0}}: {{1}}: gcsim dùng hết Tín Hiệu Biến Đổi (chơi như Trọng Kích thông thường)",
+  "Mitya: \"{{0}}\" is a plain Charged Attack: only Gradient Detonation (Detection Core: Overload) spends Beacons.": "Mitya: \"{{0}}\" là Trọng Kích thông thường: chỉ Bùng Nổ Biến Đổi (Lõi Dò Tìm - Quá Tải) mới dùng Tín Hiệu.",
+  "\"{{0}}\": only Mitya's Charged Attack spends Beacons (played as a plain Charged Attack)": "\"{{0}}\": chỉ Trọng Kích của Mitya mới dùng Tín Hiệu (chơi như Trọng Kích thông thường)",
+  "\"{{0}}\": 1 to {{1}} Beacons (played as a plain Charged Attack)": "\"{{0}}\": từ 1 đến {{1}} Tín Hiệu (chơi như Trọng Kích thông thường)"
 }

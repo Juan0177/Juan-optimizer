@@ -18,6 +18,8 @@ export type Item =
       action: 'Q' | 'E'
       ready: Item[]
       otherwise: Item[]
+      /** How long it is waited for, as written after "?" ("1", "20f") */
+      patience?: string
       line: number
     }
   /** A condition on the fight ("{if .airborne: …}", "{while …: …}"), as gcsim text */
@@ -173,7 +175,7 @@ export function toSteps(
       list.flatMap((it) =>
         it.kind === 'act'
           ? it.tokens
-              .filter((t) => !t.endsWith('?'))
+              .filter((t) => !/\?[\d.]*f?$/.test(t))
               .map((t) => `${it.member.characterKey} ${t}`)
           : it.kind === 'wait'
             ? [it.token]
@@ -226,7 +228,7 @@ export function toSteps(
       marked = true
       return {
         ...it,
-        tokens: it.tokens.map((t, k) => (k === at ? `${t}?` : t)),
+        tokens: it.tokens.map((t, k) => (k === at ? `${t}${mark(item)}` : t)),
       }
     })
     // (exact when "else" is the branch without that Skill or Burst, with no nested blocks to collide)
@@ -267,13 +269,17 @@ export function toSteps(
 const readyField = (item: Extract<Item, { kind: 'check' }>) =>
   `.${item.member.characterKey.toLowerCase()}.${item.action === 'Q' ? 'burst' : 'skill'}.ready`
 
+/** A check's "?", with how long it waits */
+const mark = (item: Extract<Item, { kind: 'check' }>) =>
+  `?${item.patience ?? ''}`
+
 /** Whether the marked Skill or Burst ("Q?") is the first "?" these play: a block's gate */
 function gateFirst(items: Item[]) {
   for (const it of items) {
     if (it.kind === 'check') return false
     if (it.kind !== 'act') continue
     const at = it.tokens.findIndex((t) => t.includes('?'))
-    if (at >= 0) return /^[th]?[EQ](\[[^\]]*\])?\?$/.test(it.tokens[at])
+    if (at >= 0) return /^[th]?[EQ](\[[^\]]*\])?\?[\d.]*f?$/.test(it.tokens[at])
   }
   return false
 }
@@ -311,10 +317,10 @@ function checkWord(item: Extract<Item, { kind: 'check' }>): string | undefined {
   if (!lead || !(item.action === 'Q' ? lead === 'Q' : isSkill(lead)))
     return undefined
   const rest = ready.slice(1)
-  if (!rest.length && !otherwise.length) return `${lead}?`
+  if (!rest.length && !otherwise.length) return `${lead}${mark(item)}`
   if (!rest.length && otherwise.length === 1 && !/^W/.test(otherwise[0]))
-    return `${lead}?/${otherwise[0]}`
-  return `[${lead}?${rest.length ? ` ${rest.join(' ')}` : ''}${
+    return `${lead}${mark(item)}/${otherwise[0]}`
+  return `[${lead}${mark(item)}${rest.length ? ` ${rest.join(' ')}` : ''}${
     otherwise.length ? ` : ${otherwise.join(' ')}` : ''
   }]`
 }

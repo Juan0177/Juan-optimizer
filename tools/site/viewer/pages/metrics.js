@@ -12,7 +12,16 @@ import {
   topTime,
   withTable,
 } from './charts.js'
-import { card, dayName, duration, el, icon, number, percent } from './parts.js'
+import {
+  card,
+  clockOf,
+  dayName,
+  duration,
+  el,
+  icon,
+  number,
+  percent,
+} from './parts.js'
 
 const one = (name, color = KNOWN.color) => [{ name, color }]
 const topShare = (highest) => Math.min(1, topOf(highest * 100, 1) / 100)
@@ -22,10 +31,11 @@ const METRICS = {
     ...{ label: 'Visits', icon: 'usage', format: number },
     series: [KNOWN, NEW],
     of: (x) => [x.visits - x.newcomers, x.newcomers],
-    sub: ({ visits }, days) =>
-      days.length > 1
+    sub: ({ visits, began }, days) =>
+      (began !== undefined && `${number(began)} began in this time`) ||
+      (days.length > 1
         ? `${number(visits / days.length)} a day`
-        : 'today so far',
+        : 'today so far'),
   },
   visitors: {
     ...{ label: 'Visitors a day', icon: 'person', format: number },
@@ -65,9 +75,12 @@ const METRICS = {
   },
 }
 export const isMetric = (name) => name in METRICS
+/** (who of some hours' visitors came earlier that day is not known) */
+const metricsOf = ({ step }) =>
+  Object.entries(METRICS).filter(([name]) => !step || name !== 'visitors')
 
 /** How a figure changed on the days before */
-function change(metric, now, before) {
+function change(metric, now, before, step) {
   const old = before?.[metric]
   const { isShare, isBad } = METRICS[metric]
   if (!old || now === undefined) return undefined
@@ -79,7 +92,9 @@ function change(metric, now, before) {
     'span.delta',
     {
       class: isUp === !isBad ? 'good' : 'bad',
-      title: 'Compared with as many days before',
+      title: step
+        ? 'Compared with the same length of time before'
+        : 'Compared with as many days before',
     },
     icon(isUp ? 'up' : 'down', 13),
     `${size}${isShare ? ' pts' : '%'}`
@@ -87,11 +102,12 @@ function change(metric, now, before) {
 }
 
 /** A tile for each figure; `linkOf(name)`: where it leads, or `choose(name)`: what it picks */
-export const tiles = ({ headline, before, days }, { linkOf, chosen, choose }) =>
-  el(
+export const tiles = (numbers, { linkOf, chosen, choose }) => {
+  const { headline, before, days, step } = numbers
+  return el(
     'div.tiles',
     {},
-    Object.entries(METRICS).map(([name, metric]) => {
+    metricsOf(numbers).map(([name, metric]) => {
       const now = headline[metric.now ?? name]
       const old = before && { ...before, visitors: before.perDay }
       const values = days.map((x) => metric.of(x).reduce((a, b) => a + b, 0))
@@ -110,7 +126,7 @@ export const tiles = ({ headline, before, days }, { linkOf, chosen, choose }) =>
           'span.value',
           {},
           el('b', {}, now === undefined ? '–' : metric.format(now)),
-          change(name, now, old)
+          change(name, now, old, step)
         ),
         el('small', {}, metric.sub(headline, days) || ' '),
         days.length > 2 &&
@@ -118,13 +134,25 @@ export const tiles = ({ headline, before, days }, { linkOf, chosen, choose }) =>
       )
     })
   )
+}
+
+/** The last hours, some minutes to a column */
+const stepsOf = ({ days, step }) =>
+  days.map((x) => ({
+    ...x,
+    name: `${clockOf(x.at)} to ${clockOf(x.at + step * 60_000)}`,
+    mark: clockOf(x.at),
+  }))
 
 /** A figure over the days; `count`: how many days the period has */
 export function metricCard(numbers, name, count, link) {
-  const metric = METRICS[name]
-  const { days } = numbers
-  const columns = columnsOf(padded(days, count))
+  const known = Object.fromEntries(metricsOf(numbers))
+  if (!(name in known)) return metricCard(numbers, 'visits', count, link)
+  const metric = known[name]
+  const { days, step } = numbers
+  const columns = step ? stepsOf(numbers) : columnsOf(padded(days, count))
   const isWeeks = columns[0].isWeek
+  const every = step === 60 ? 'every hour' : `every ${step} minutes`
   const highest = Math.max(
     0,
     ...columns
@@ -132,7 +160,9 @@ export function metricCard(numbers, name, count, link) {
       .map((x) => metric.of(x).reduce((a, b) => a + b, 0))
   )
   const top = (metric.topOf ?? topOf)(highest)
-  const title = `${metric.label} ${metric.now ? '' : `per ${isWeeks ? 'week' : 'day'}`}`
+  const title = step
+    ? `${metric.label}, ${every}`
+    : `${metric.label} ${metric.now ? '' : `per ${isWeeks ? 'week' : 'day'}`}`
   const drawChart = () =>
     chart({
       ...{ label: title, columns, series: metric.series, of: metric.of },
@@ -143,12 +173,12 @@ export function metricCard(numbers, name, count, link) {
     sortable(
       [
         {
-          name: isWeeks ? 'Week' : 'Day',
+          name: (step && 'Time') || (isWeeks ? 'Week' : 'Day'),
           isText: true,
-          of: (x) => x.day,
+          of: (x) => x.at ?? x.day,
           show: (x) => x.name,
         },
-        ...Object.entries(METRICS).map(([name, { label, format }]) => ({
+        ...metricsOf(numbers).map(([name, { label, format }]) => ({
           name: label,
           of: (x) => x[name],
           show: (x) => (x[name] === undefined ? '–' : format(x[name])),
@@ -161,7 +191,10 @@ export function metricCard(numbers, name, count, link) {
   return card(
     {
       ...{ title, side, link },
-      note: days.length < count && `Counting since ${dayName(days[0].day)}`,
+      note:
+        !step &&
+        days.length < count &&
+        `Counting since ${dayName(days[0].day)}`,
     },
     metric.series.length > 1 && el('div.over', {}, legend(metric.series)),
     at

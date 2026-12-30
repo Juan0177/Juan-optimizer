@@ -11,6 +11,11 @@
  */
 
 import {
+  compressToB64Gzip,
+  compressToB64GzipAsync,
+  unzipFromB64Gzip,
+} from '@genshin-optimizer/common/util'
+import {
   isObject,
   type PackedRefLists,
   packRefLists,
@@ -59,4 +64,31 @@ export function unpackKqmRun(packed: PackedKqmRun): Record<string, unknown> {
     run['runTeamOpt'] = { ...settings, attacks: structuredClone(played) }
   }
   return run
+}
+
+/**
+ * What a stored run says in plain JSON: one for no members. Another tab can still have a version of
+ * the site from before runs were compressed, and that drops a run it can't read, but leaves one for
+ * another line-up alone
+ */
+const FOR_NOBODY = { teamOpt: {}, result: { builds: {}, weapons: {} } }
+const stored = (gzip: string) => JSON.stringify({ ...FOR_NOBODY, gzip })
+
+/** A run as the storage keeps it: packed, and compressed to an eighth of that */
+export const textOfRun = (run: Record<string, unknown>): string =>
+  stored(compressToB64Gzip(packKqmRun(run)))
+/** The run that a stored text is (undefined: none) */
+export function runInText(text: string): unknown {
+  try {
+    const { gzip, ...plain } = JSON.parse(text)
+    const run = gzip ? JSON.parse(unzipFromB64Gzip(gzip)) : plain
+    return isPackedKqmRun(run) ? unpackKqmRun(run) : run
+  } catch {
+    return undefined
+  }
+}
+/** A stored text as this version keeps it (older ones did not compress it), off the main thread */
+export async function compactRunText(text: string): Promise<string> {
+  const run = JSON.parse(text)
+  return run.gzip ? text : stored(await compressToB64GzipAsync(run))
 }

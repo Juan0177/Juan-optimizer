@@ -65,6 +65,8 @@ export interface GaugeEvent {
   /** A Burst: its place among the member's Bursts, and whether it was written optional */
   cast?: number
   optional?: true
+  /** The frames an optional one waits for its Energy ("Q?1") */
+  patience?: number
 }
 
 /** A `GaugeEvent` with its place among those of its frame and order */
@@ -193,7 +195,10 @@ function traceEvents(
         const { character, amount } = event
         const cast = casts.get(character) ?? 0
         casts.set(character, cast + 1)
-        const optional = event.optional && { optional: true as const }
+        const optional = event.optional && {
+          optional: true as const,
+          patience: event.patience,
+        }
         if (amount && event.drainDelay) {
           add(character, place, {
             frame,

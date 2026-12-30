@@ -1,5 +1,6 @@
 import type { Account } from './drive'
 import type { Changes } from './entries'
+import type { PackedChanges } from './pack'
 
 /*
  * What this device knows of the sync, in a database of its own (not with the site's settings: those
@@ -41,12 +42,12 @@ export interface SlotState {
   dbVersion: number
   packed: ArrayBuffer
   /** The entries that are otherwise here than in it: what this site can't read, or reads so */
-  own: Changes
+  own: PackedChanges | Changes
   /** Set while some of it is still to be taken in, with the entries that are otherwise till then */
   behind?: {
     /** The app storage has this too once all is taken in (see `Device.takeIn`) */
     id: string
-    own: Changes
+    own: PackedChanges | Changes
     /** What this device had till then is among the earlier versions, since `savedAt` */
     isSetAside: boolean
     /** For the player, once it is (see `Taken`) */

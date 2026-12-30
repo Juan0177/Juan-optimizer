@@ -61,7 +61,8 @@ export function splitTails(words: readonly string[]): string[][] {
 
 /**
  * Two-action words a single edit can't make: a jump and its plunge where the team has a plunger's
- * buff, and a cancelled Charged Attack in place of one and its dash ("CA D": "CA[cancel] D")
+ * buff, and a Charged Attack cut short in place of one and its dash ("CA D": "CA[cancel] D",
+ * "CA[beacons=2] D")
  */
 function atomicPairs(
   words: readonly string[],
@@ -73,16 +74,16 @@ function atomicPairs(
     for (let j = 1; j <= words.length; j++)
       if (fieldHits([words[j - 1]]) > 0)
         out.push([...words.slice(0, j), ...plunge, ...words.slice(j)])
-  if (vocabulary.includes('CA[cancel] D'))
-    words.forEach((word, j) => {
-      if (word === 'CA' && words[j + 1] === 'D')
-        out.push([
-          ...words.slice(0, j),
-          'CA[cancel]',
-          'D',
-          ...words.slice(j + 2),
-        ])
-    })
+  for (const cut of vocabulary)
+    if (/^CA\[[^\]]+\] D$/.test(cut))
+      words.forEach((word, j) => {
+        if (word === 'CA' && words[j + 1] === 'D')
+          out.push([
+            ...words.slice(0, j),
+            ...cut.split(' '),
+            ...words.slice(j + 2),
+          ])
+      })
   return out
 }
 

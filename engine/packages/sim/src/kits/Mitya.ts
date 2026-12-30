@@ -56,6 +56,8 @@ interface State {
   a4End: number
   c4: number
   c1EnergyReady: number
+  /** The Gradient Detonation held now: a dash or jump ends it, and its finishing strike with it */
+  hold: number
   /** His own last action on the field (none: he starts Idle, as after a swap-in) */
   lastKind: string | undefined
   /** When that action's animation ends, on his clock (after it: Idle) */
@@ -208,6 +210,7 @@ export const kit = defineKit({
     a4End: -1,
     c4: 0,
     c1EnergyReady: -1,
+    hold: 0,
     lastKind: undefined,
     animationEnd: -1,
   }),
@@ -236,6 +239,7 @@ export const kit = defineKit({
       : undefined,
   act(ctx, s: State, action, previous) {
     sync(ctx, s)
+    if (action.kind === 'dash' || action.kind === 'jump') s.hold++
     const idle =
       s.lastKind === undefined ||
       ctx.characterFrame('Mitya') - ctx.late > s.animationEnd
@@ -409,6 +413,10 @@ function play(
       if (s.mode !== 'overloaded' || ctx.now >= s.end) {
         // kqmsim's windup by his state: Idle, a Charged Attack or a Skill 13, a Burst 11, none
         // out of a Normal Attack, a dash or a jump
+        if (action.beacons)
+          ctx.warn(
+            `Mitya: "${action.text}" is a plain Charged Attack: only Gradient Detonation (Detection Core: Overload) spends Beacons.`
+          )
         const windup = idle
           ? 13
           : s.lastKind === 'charged' || s.lastKind === 'skill'
@@ -439,13 +447,18 @@ function play(
         }
       }
       let duration = 62 + (idle ? 14 : 0)
-      const tick = (c: SimContext) => {
+      // (stopped after some Beacons: how long until a dash or jump, before the finishing strike)
+      let untilDash: number | undefined
+      const held = ++s.hold
+      const tick = (c: SimContext, left = action.beacons) => {
         if (!s.prisms) return
-        const last = s.prisms === 1
+        const last = s.prisms === 1 || left === 0
+        if (left === 0) untilDash = duration
         // (the last Beacon: its tick 21 frames on, its strike 30 more after it)
         const delay = last ? 21 : 18
         duration += last ? 21 + 30 : 18
         c.at(delay, (c2) => {
+          if (left === 0 && s.hold !== held) return
           s.prisms = Math.max(0, s.prisms - 1)
           consumed(c2, s, 1)
           hit(
@@ -457,7 +470,7 @@ function play(
           if (c2.constellation('Mitya') >= 6 && c2.random() < 0.34)
             addPrism(c2, s)
           sync(c2, s)
-          if (!last) tick(c2)
+          if (!last) tick(c2, left && left - 1)
         })
       }
       ctx.at(duration, (c) => {
@@ -465,7 +478,9 @@ function play(
         tick(c)
       })
       const into = (next?: string) =>
-        duration + (DETONATION_ENDLAG[next ?? ''] ?? 14)
+        untilDash !== undefined && (next === 'dash' || next === 'jump')
+          ? untilDash
+          : duration + (DETONATION_ENDLAG[next ?? ''] ?? 14)
       return {
         frames: into(),
         framesInto: Object.fromEntries(

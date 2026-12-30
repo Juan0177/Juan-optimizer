@@ -3043,6 +3043,7 @@
         "burst": "Elemental Burst · Q? hanya dipakai saat siap, Q?/N4 memakai pengganti, [Q E]?/[N3 N3] sebuah grup",
         "caArlecchino": "Arlecchino: CA[cancel] D menyerap Blood-Debt Directive tanpa mengenai musuh",
         "caChasca": "Chasca: CA[bullets=4] menembak setelah 4 peluru (bawaannya 6)",
+        "caMitya": "Mitya: CA[beacons=2] D keluar dari Gradient Detonation dengan sprint setelah 2 Gradient Beacon terpakai (bawaannya semua)",
         "caGanyu": "Ganyu: CA[ground] menembakkan Frostflake Arrow ke tanah, jadi hanya bloom-nya yang mengenai",
         "caMavuika": "Mavuika: C3F berputar 3 kali lalu serangan akhir; C2D berputar 2 kali lalu dash",
         "caSandrone": "Sandrone: 3 sinar terkondensasi, CA[beams=2] untuk 2 (hingga 6 mulai C1)",
@@ -3162,6 +3163,7 @@
         "beamsC1": "Sandrone (C1+): charge penuh 6 sinar (CA biasa tetap 3 sinar; tulis CA[beams=1] sampai CA[beams=6])",
         "block": "Blok berisi langkah-langkah utuh, anggota mana pun: ditentukan saat mulai oleh Skill atau Burst \"?\" pertamanya (di mana pun letaknya). Siap: langkah sebelum \"|\" dimainkan; belum siap: langkah sesudahnya, tanpa berganti ke anggota yang tidak disertakannya (if … else milik gcsim).",
         "bullets": "Chasca: tembak setelah mengisi 4 peluru (bawaannya 6)",
+        "beacons": "Mitya: tahan Gradient Detonation sampai 2 Gradient Beacon terpakai, lalu sprint atau lompat. Sisanya tetap ada, dan tidak ada serangan penutup",
         "cancel": "Arlecchino: batalkan Charged Attack dengan dash atau lompatan sebelum mengenai. Ia tetap menyerap Blood-Debt Directive (Bond of Life, Bloodfire C2), tanpa menghabiskan aura untuk Melt",
         "charged": "Charged Attack",
         "conditions": "Blok yang ditentukan oleh kondisi gcsim, dibaca dalam pertarungan saat blok dimulai: kesiapan dan cooldown (.x.skill.ready, .x.burst.cd), Stamina party (.stam), hitungan Normal Attack (.x.normal), aura musuh (.element.t0.pyro), f() dan rand(), serta yang ditambahkan kit. \"while\" mengulang langkahnya selama kondisi berlaku (hingga 60 s).",
@@ -3192,6 +3194,7 @@
         "plungeTeam": "{{names}}: plunge tinggi atau rendah (P saja: ketinggian biasa); HP[collision] menambah hit tabrakan saat turun (HP[collision=0.5] pada separuhnya)",
         "plunges": "Plunging Attack: P pada ketinggian biasa, HP plunge tinggi, LP plunge rendah; [collision] menambah hit saat turun ([collision=0.5]: pada separuhnya). Ketinggian dan hit tabrakan dimainkan untuk Xiao, Hu Tao, Diluc, dan Furina; yang lain memainkan plunge biasanya",
         "ready": "Hanya dipakai saat siap: dilewati alih-alih menunggu, saat cooldown atau (linimasa Energy) kekurangan Energy (kalk. ER: Q? bawaannya setiap Burst ke-2; atur sendiri di chip Burst-nya)",
+        "readyWithin": "Menunggu siap hingga 1 s · 30 frame, jika tidak maka dilewati; langsung dilewati jika tidak mungkin siap dalam waktu itu",
         "repeat": "Grup sebanyak itu (hingga 20), seperti N5 CD empat kali",
         "skill": "Elemental Skill, tekan · tahan",
         "spins": "Mavuika: 3 putaran Flamestrider, lalu serangan akhir · 2 putaran, lalu dash (tanpa serangan akhir)",
@@ -3206,7 +3209,16 @@
         "xiaoRotation": "Xiao: kedua charge Skill, lalu Q, lalu 12 jump-plunge: 12 muat dalam 15 s Bane of All Evil, 13 hanya nyaris. [collision] menambah hit saat turun ([collision=0.5]: pada separuhnya)."
       },
       "syntaxTitle": "Cara menulisnya",
-      "firstLength": "yang pertama {{seconds}} s"
+      "firstLength": "yang pertama {{seconds}} s",
+      "dpsTip": "DPS tim dari rotasi yang tertulis di sini, dengan perlengkapan yang dipakai sekarang",
+      "dpsTipKqm": "DPS tim dari rotasi yang tertulis di sini, dengan build KQM yang ditampilkan",
+      "vsSaved": "vs tersimpan",
+      "compareSaved": "Draf dan rotasi tersimpan",
+      "savedRotation": "Rotasi tersimpan",
+      "colSaved": "Tersimpan",
+      "colDraft": "Draf",
+      "colChange": "Perubahan",
+      "length": "Durasi rotasi"
     },
     "sheet": {
       "colWeapon": "Senjata",

@@ -6,7 +6,7 @@ import { SandboxStorage } from '@genshin-optimizer/common/database'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
-import { showUndoToast } from '@genshin-optimizer/gi/ui'
+import { isAppBusy, showUndoToast } from '@genshin-optimizer/gi/ui'
 import { renderHook } from '@testing-library/react'
 import type { i18n } from 'i18next'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -235,6 +235,25 @@ describe('the queue of a family’s searches', () => {
       f.swapped,
     ])
     vi.mocked(kqmSummaryFresh).mockImplementation(() => false)
+  })
+
+  it('holds the databases until all of it is through', async () => {
+    const f = family()
+    let endRun = () => {}
+    vi.mocked(startVersionRun).mockImplementationOnce(
+      () =>
+        new Promise((end) => {
+          endRun = end
+        })
+    )
+    start(f, [{ id: f.c1, search }, { id: f.swapped }])
+    expect(isAppBusy()).toBe(true)
+    ;(await nextSearch(1)).end(found(f, f.c1, 'Mavuika Q'))
+    await vi.waitFor(() => expect(startVersionRun).toHaveBeenCalledTimes(1))
+    expect(isAppBusy()).toBe(true)
+    endRun()
+    await isIdle()
+    await vi.waitFor(() => expect(isAppBusy()).toBe(false))
   })
 
   it('Stop ends with the best so far, and at once when pressed again', async () => {

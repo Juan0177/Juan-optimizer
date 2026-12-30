@@ -481,6 +481,7 @@
   "\"{{0}}\": a shot at the ground hits no weak point (played without weakspot)": "“{{0}}”: tembakan ke tanah tidak mengenai titik lemah (dimainkan tanpa weakspot)",
   "\"{{0}}\" is not a wait: write its length, as W1.5 or W90f (skipped)": "“{{0}}” bukan waktu tunggu: tulis durasinya, seperti W1.5 atau W90f (dilewati)",
   "\"{{0}}\": at most {{1}} s (played as W{{2}})": "“{{0}}”: maksimum {{1}} s (dimainkan sebagai W{{2}})",
+  "\"{{0}}\": at most {{1}} s (played as ?{{2}})": "“{{0}}”: maksimum {{1}} s (dimainkan sebagai ?{{2}})",
   "\"{{0}}\": write how many hits, as N3 (skipped)": "“{{0}}”: tulis jumlah hit-nya, seperti N3 (dilewati)",
   "\"{{0}}\": at most N{{1}} in one, write a longer run as N10 N10 (skipped)": "“{{0}}”: maksimum N{{1}} sekaligus, tulis yang lebih panjang seperti N10 N10 (dilewati)",
   "\"{{0}}\": a string runs forward, as N3-4 (hits 3 to 4) (skipped)": "“{{0}}”: rangkaian berjalan maju, seperti N3-4 (hit 3 sampai 4) (dilewati)",
@@ -609,5 +610,9 @@
   "Particle data or inputs are missing for {{0}}.": "Data atau masukan partikel tidak ada untuk {{0}}.",
   "Check the energy inputs for {{0}}.": "Periksa masukan Energy untuk {{0}}.",
   "{{0}} has no particle energy. Add particle sources or disable its burst.": "{{0}} tidak punya Energy dari partikel. Tambahkan sumber partikel atau matikan Burst-nya.",
-  "Worker Error: {{0}}": "Error proses perhitungan: {{0}}"
+  "Worker Error: {{0}}": "Error proses perhitungan: {{0}}",
+  "{{0}}: {{1}}: gcsim spends all Gradient Beacons (a plain Charged Attack)": "{{0}}: {{1}}: gcsim memakai semua Gradient Beacon (Charged Attack biasa)",
+  "Mitya: \"{{0}}\" is a plain Charged Attack: only Gradient Detonation (Detection Core: Overload) spends Beacons.": "Mitya: “{{0}}” adalah Charged Attack biasa: hanya Gradient Detonation (Detection Core: Overloaded) yang memakai Beacon.",
+  "\"{{0}}\": only Mitya's Charged Attack spends Beacons (played as a plain Charged Attack)": "“{{0}}”: hanya Charged Attack Mitya yang memakai Beacon (dimainkan sebagai Charged Attack biasa)",
+  "\"{{0}}\": 1 to {{1}} Beacons (played as a plain Charged Attack)": "“{{0}}”: 1 sampai {{1}} Beacon (dimainkan sebagai Charged Attack biasa)"
 }

@@ -1,12 +1,21 @@
 import { isAnother, isOnlyTakenOff } from './compare'
 import { kindOf, lastEditOf, type Texts } from './entries'
-import { type Fields, isFields, isSame, parsed } from './json'
+import {
+  type Fields,
+  isFields,
+  isSame,
+  isSameText,
+  parsed,
+  unescaped,
+} from './json'
+import { marked, ROTATIONS, settingsOf, teamWith, weightOf } from './team'
 
 /*
  * One database changed on two devices, put together entry by entry (an artifact, a team, a
  * character...: the storage's keys, each with its JSON). What only one of them changed is taken as
  * it is there; where both changed the same entry, each field the same way, and the newer change
- * where both changed that too. An entry deleted on one and changed on the other stays.
+ * where both changed that too (a team: see `team.ts`). An entry deleted on one and changed on the
+ * other stays.
  *
  * Two different databases (another one was put in the place of this one) are not put together: one
  * of them is taken as it is.
@@ -52,11 +61,11 @@ export function merged(sides: Sides): Map<string, string> {
     const theirs = drive.get(key)
     const before = origin.get(key)
     let text: string | undefined
-    if (mine === theirs) text = mine
-    else if (mine === before) {
+    if (isSameText(mine, theirs)) text = mine
+    else if (isSameText(mine, before)) {
       text = theirs
       changed.drive = true
-    } else if (theirs === before) {
+    } else if (isSameText(theirs, before)) {
       text = mine
       changed.here = true
     } else if (mine === undefined || theirs === undefined) {
@@ -79,7 +88,8 @@ export function merged(sides: Sides): Map<string, string> {
 function orderOf(a: Texts, b: Texts) {
   for (const key of [...new Set([...a.keys(), ...b.keys()])].sort()) {
     const [first = '', second = ''] = [a.get(key), b.get(key)]
-    if (first !== second) return first > second ? 1 : -1
+    if (!isSameText(first, second))
+      return unescaped(first) > unescaped(second) ? 1 : -1
   }
   return 0
 }
@@ -188,19 +198,51 @@ function bothChanged(
   const isNewer = (editLead(here, drive) || lead) > 0
   const parsedBefore = parsed(beforeText)
   const before = isFields(parsedBefore) ? parsedBefore : {}
-  const together = TOGETHER[kindOf(key)] ?? []
-  const only = (value: Fields) => together.map((field) => value[field])
-  const takesHere = (mine: unknown, theirs: unknown, was: unknown) =>
-    isSame(theirs, was) || (!isSame(mine, was) && isNewer)
-  const isGroupHere = takesHere(only(here), only(drive), only(before))
+  if (kindOf(key) !== 'team') {
+    const together = [{ fields: TOGETHER[kindOf(key)] ?? [], isNewer }]
+    return JSON.stringify(put({ before, here, drive }, isNewer, together))
+  }
+  const sides = {
+    before: settingsOf(before),
+    here: settingsOf(here),
+    drive: settingsOf(drive),
+  }
+  const rotations = ROTATIONS.map((rotation) => {
+    const weights = [sides.here, sides.drive].map((side) =>
+      weightOf(rotation, sides.before, side)
+    )
+    const more = weights[0] - weights[1]
+    return { fields: rotation.fields, isNewer: more ? more > 0 : isNewer }
+  })
+  return JSON.stringify(teamWith(put(sides, isNewer, rotations)))
+}
+
+/** Puts one entry together, field by field; those of a group from one side */
+function put(
+  { before, here, drive }: { before: Fields; here: Fields; drive: Fields },
+  isNewer: boolean,
+  together: readonly { fields: readonly string[]; isNewer: boolean }[]
+): Fields {
+  const takesHere = (
+    pick: (side: Fields) => unknown,
+    isHereNewer: boolean
+  ): boolean => {
+    const [was, mine, theirs] = [before, here, drive].map(pick)
+    return isSame(theirs, was) || (!isSame(mine, was) && isHereNewer)
+  }
+  const isHere = new Map<string, boolean>()
+  for (const group of together) {
+    const takes = takesHere(
+      (side) => group.fields.map((field) => side[field]),
+      group.isNewer
+    )
+    for (const field of group.fields) isHere.set(field, takes)
+  }
   const [first, second] = isNewer ? [here, drive] : [drive, here]
-  return JSON.stringify(
-    fieldsOf(first, second, (field) => {
-      const isHere = together.includes(field)
-        ? isGroupHere
-        : takesHere(here[field], drive[field], before[field])
-      return (isHere ? here : drive)[field]
-    })
+  return fieldsOf(first, second, (field) =>
+    (isHere.get(field) ?? takesHere((side) => side[field], isNewer))
+      ? here[field]
+      : drive[field]
   )
 }
 
@@ -229,11 +271,12 @@ export function withChanges(
     const mineBefore = before.get(key)
     const theirs = drive.get(key)
     let text = mine
-    if (mine === mineBefore) text = theirs
-    else if (mine && mineBefore && theirs && theirs !== mineBefore)
-      text = JSON.stringify(
-        carried(parsed(mineBefore), parsed(mine), parsed(theirs))
-      )
+    if (isSameText(mine, mineBefore)) text = theirs
+    else if (mine && mineBefore && theirs && !isSameText(theirs, mineBefore)) {
+      const all = carried(parsed(mineBefore), parsed(mine), parsed(theirs))
+      const isTeam = kindOf(key) === 'team' && isFields(all)
+      text = JSON.stringify(isTeam ? marked(all) : all)
+    }
     if (text !== undefined) result.set(key, text)
   }
   return result

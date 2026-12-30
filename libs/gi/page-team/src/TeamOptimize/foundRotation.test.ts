@@ -383,6 +383,21 @@ describe('a rotation a search found, used on the KQM tab', () => {
     expect(runPlayedRotationKey(database, teamId)).toContain(TEXT)
     expect(database.teamKqmResults.getRun(teamId)).toBeUndefined()
   })
+
+  it.each([
+    'kqm',
+    'team',
+  ] as const)('is an edit of the team, one that does not play is none (%s)', async (tab) => {
+    const own = await makeTab()
+    const { database, teamId } = own
+    database.teams.set(teamId, { lastEdit: 1 })
+    const editedAt = () => database.teams.get(teamId)!.lastEdit
+    const saved = savedOf(own, tab)
+    await use(own, tab, { text: 'Nobody E' }, undefined, saved)
+    expect(editedAt()).toBe(1)
+    await use(own, tab, { text: TEXT }, undefined, saved)
+    expect(editedAt()).toBeGreaterThan(1)
+  })
 })
 
 describe('a rotation a search found, used on Team optimize', () => {

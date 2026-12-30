@@ -2,9 +2,14 @@ import type { ArtCharDatabase } from '../ArtCharDatabase'
 import { DataEntry } from '../DataEntry'
 import { validateTeamOpt } from '../DataManagers/teamOptSchema'
 import type { PackedKqmRun } from './packKqmRun'
-import { isPackedKqmRun, packKqmRun, unpackKqmRun } from './packKqmRun'
+import {
+  isPackedKqmRun,
+  runInText,
+  textOfRun,
+  unpackKqmRun,
+} from './packKqmRun'
 import type { TeamOptSavedSensitivity } from './TeamOptResultsEntry'
-import { validSensitivity } from './TeamOptResultsEntry'
+import { nextRunChange, validSensitivity } from './TeamOptResultsEntry'
 
 /**
  * A team's last KQM theorycrafting run, kept across reloads. The run's shape belongs to KQM mode
@@ -60,6 +65,8 @@ export interface TeamKqmRunSummary {
 /** A team's saved run in the entry: when, and for which members (its run is under its own key) */
 export interface TeamKqmRunIndex {
   savedAt: number
+  /** (see `runChangedAt`) */
+  changedAt?: number
   members: string[]
   /**
    * What raises the damage of the run's builds, as far as it was computed (small: kept here, not
@@ -206,7 +213,7 @@ export class TeamKqmResultsEntry extends DataEntry<
       isObject(obj['runs']) ? obj['runs'] : {}
     )) {
       if (!isObject(saved)) continue
-      const { savedAt, members } = saved
+      const { savedAt, changedAt, members } = saved
       if (!Array.isArray(members) || members.some((m) => typeof m !== 'string'))
         continue
       let packed: string | undefined
@@ -221,17 +228,18 @@ export class TeamKqmResultsEntry extends DataEntry<
           }
         const checked = checkedRun(run)
         if (!checked) continue
-        packed = JSON.stringify(packKqmRun(checked))
+        packed = textOfRun(checked)
         if (!this.writePacked(teamId, packed)) continue
       } else
         packed =
-          this.packedRuns.get(teamId) ??
-          this.database.storage.getString(runStorageKey(teamId))
+          this.database.storage.getString(runStorageKey(teamId)) ??
+          this.packedRuns.get(teamId)
       if (!packed) continue
       this.packedRuns.set(teamId, packed)
       const sensitivity = validSensitivity(saved['sensitivity'])
       runs[teamId] = {
         savedAt: typeof savedAt === 'number' ? savedAt : 0,
+        ...(isFiniteNumber(changedAt) ? { changedAt } : {}),
         members: members as string[],
         ...(sensitivity ? { sensitivity } : {}),
       }
@@ -251,6 +259,14 @@ export class TeamKqmResultsEntry extends DataEntry<
   }
   override deCache(cached: ITeamKqmResultsEntry): ITeamKqmResultsStored {
     return cached
+  }
+  /**
+   * The entry as the storage has it, which every change starts from: another tab, or Drive sync, can
+   * have saved runs since this database was opened (a run keeps the one it started with)
+   */
+  private get saved(): ITeamKqmResultsEntry {
+    const stored = this.validate(this.getStorage())
+    return stored ? this.toCache(stored) : this.get()
   }
   /** The entry and every kept run, written to the (new) storage */
   override saveStorage() {
@@ -287,9 +303,10 @@ export class TeamKqmResultsEntry extends DataEntry<
   }
   /** Saves (or with `undefined`, forgets) a team's last run in brief */
   setSummary(teamId: string, summary: TeamKqmRunSummary | undefined): void {
-    const summaries = { ...(this.get().summaries ?? {}) }
+    const summaries = { ...this.saved.summaries }
     if (summary) summaries[teamId] = summary
-    else if (teamId in summaries) delete summaries[teamId]
+    else if (teamId in summaries || this.getSummary(teamId))
+      delete summaries[teamId]
     else return
     try {
       this.set({ summaries })
@@ -303,14 +320,7 @@ export class TeamKqmResultsEntry extends DataEntry<
     const index = this.get().runs[teamId]
     const packed = index && this.packedRuns.get(teamId)
     if (!packed) return undefined
-    let run: unknown
-    try {
-      run = JSON.parse(packed)
-      if (isPackedKqmRun(run)) run = unpackKqmRun(run)
-    } catch {
-      return undefined
-    }
-    const checked = checkedRun(run)
+    const checked = checkedRun(runInText(packed))
     return (
       checked && {
         savedAt: index.savedAt,
@@ -328,7 +338,7 @@ export class TeamKqmResultsEntry extends DataEntry<
       teamId,
       run && {
         index: { savedAt: run.savedAt, members: [...run.members] },
-        packed: JSON.stringify(packKqmRun(structuredClone(run.run))),
+        packed: textOfRun(structuredClone(run.run)),
       }
     )
   }
@@ -343,9 +353,9 @@ export class TeamKqmResultsEntry extends DataEntry<
     teamId: string,
     run: { index: TeamKqmRunIndex; packed: string } | undefined
   ) {
-    const runs = { ...this.get().runs }
+    const runs = { ...this.saved.runs }
     if (!run) {
-      if (!(teamId in runs)) return
+      if (!(teamId in runs) && !(teamId in this.get().runs)) return
       delete runs[teamId]
       this.dropRun(teamId)
       this.writeIndex(runs)
@@ -364,7 +374,7 @@ export class TeamKqmResultsEntry extends DataEntry<
       this.dropRun(oldest)
     }
     this.packedRuns.set(teamId, packed)
-    runs[teamId] = index
+    runs[teamId] = { ...index, changedAt: nextRunChange(runs[teamId]) }
     for (const id of others.slice(TEAM_KQM_RUNS_KEPT - 1)) {
       delete runs[id]
       this.dropRun(id)
@@ -380,7 +390,7 @@ export class TeamKqmResultsEntry extends DataEntry<
     savedAt: number,
     sensitivity: TeamOptSavedSensitivity
   ): void {
-    const runs = this.get().runs
+    const { runs } = this.saved
     const index = runs[teamId]
     if (!index || index.savedAt !== savedAt) return
     this.writeIndex({ ...runs, [teamId]: { ...index, sensitivity } })

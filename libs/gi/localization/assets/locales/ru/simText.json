@@ -481,6 +481,7 @@
   "\"{{0}}\": a shot at the ground hits no weak point (played without weakspot)": "«{{0}}»: выстрел в землю не попадает в уязвимое место (сыграно без weakspot)",
   "\"{{0}}\" is not a wait: write its length, as W1.5 or W90f (skipped)": "«{{0}}» — не ожидание: укажите длительность, например W1.5 или W90f (пропущено)",
   "\"{{0}}\": at most {{1}} s (played as W{{2}})": "«{{0}}»: не больше {{1}} с (сыграно как W{{2}})",
+  "\"{{0}}\": at most {{1}} s (played as ?{{2}})": "«{{0}}»: не больше {{1}} с (сыграно как ?{{2}})",
   "\"{{0}}\": write how many hits, as N3 (skipped)": "«{{0}}»: укажите число ударов, например N3 (пропущено)",
   "\"{{0}}\": at most N{{1}} in one, write a longer run as N10 N10 (skipped)": "«{{0}}»: за раз не больше N{{1}}, серию длиннее пишите как N10 N10 (пропущено)",
   "\"{{0}}\": a string runs forward, as N3-4 (hits 3 to 4) (skipped)": "«{{0}}»: серия идёт вперёд, например N3-4 (удары с 3 по 4) (пропущено)",
@@ -609,5 +610,9 @@
   "Particle data or inputs are missing for {{0}}.": "Нет данных о частицах или входных значений: {{0}}.",
   "Check the energy inputs for {{0}}.": "Проверьте значения энергии: {{0}}.",
   "{{0}} has no particle energy. Add particle sources or disable its burst.": "{{0}}: нет энергии частиц. Добавьте источники частиц или отключите взрыв.",
-  "Worker Error: {{0}}": "Ошибка вычислительного процесса: {{0}}"
+  "Worker Error: {{0}}": "Ошибка вычислительного процесса: {{0}}",
+  "{{0}}: {{1}}: gcsim spends all Gradient Beacons (a plain Charged Attack)": "{{0}}: {{1}}: gcsim расходует все Маячки превращения (сыграно как простая заряженная атака)",
+  "Mitya: \"{{0}}\" is a plain Charged Attack: only Gradient Detonation (Detection Core: Overload) spends Beacons.": "Митя: «{{0}}» — простая заряженная атака: Маячки расходует только Имплозия превращения (Детекторное ядро: перегрузка).",
+  "\"{{0}}\": only Mitya's Charged Attack spends Beacons (played as a plain Charged Attack)": "«{{0}}»: Маячки расходует только заряженная атака Мити (сыграно как простая заряженная атака)",
+  "\"{{0}}\": 1 to {{1}} Beacons (played as a plain Charged Attack)": "«{{0}}»: Маячков — от 1 до {{1}} (сыграно как простая заряженная атака)"
 }

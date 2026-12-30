@@ -24,12 +24,17 @@ import { initTeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { nextPaint } from '@genshin-optimizer/gi/solver'
 import type { RunEnemy } from '@genshin-optimizer/gi/ui'
-import { runEnemyOf, useNumWorkers } from '@genshin-optimizer/gi/ui'
+import {
+  holdDatabases,
+  runEnemyOf,
+  useNumWorkers,
+} from '@genshin-optimizer/gi/ui'
 import { countRun } from '@genshin-optimizer/gi/usage'
 import {
   startTransition,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -239,8 +244,10 @@ export function useTeamOptRun(teamId: string) {
     () => (found.type === 'done' ? runAsPlaced(found, activeRoster) : found),
     [found, activeRoster]
   )
+  const ranksNow = found.type === 'done' && !!found.optionsRunning
   const isRanking = useRef(false)
-  isRanking.current = found.type === 'done' && !!found.optionsRunning
+  isRanking.current = ranksNow
+  useLayoutEffect(() => (ranksNow ? holdDatabases() : undefined), [ranksNow])
   const mounted = useRef(true)
   const setState = useCallback(
     /** `save`: a result's update (its other builds) saved too */

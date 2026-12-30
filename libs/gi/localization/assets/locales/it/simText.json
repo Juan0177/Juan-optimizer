@@ -481,6 +481,7 @@
   "\"{{0}}\": a shot at the ground hits no weak point (played without weakspot)": "«{{0}}»: un tiro a terra non colpisce punti deboli (eseguito senza weakspot)",
   "\"{{0}}\" is not a wait: write its length, as W1.5 or W90f (skipped)": "«{{0}}» non è un'attesa: scrivi la durata, come W1.5 o W90f (saltato)",
   "\"{{0}}\": at most {{1}} s (played as W{{2}})": "«{{0}}»: al massimo {{1}} s (eseguito come W{{2}})",
+  "\"{{0}}\": at most {{1}} s (played as ?{{2}})": "«{{0}}»: al massimo {{1}} s (eseguito come ?{{2}})",
   "\"{{0}}\": write how many hits, as N3 (skipped)": "«{{0}}»: scrivi quanti colpi, come N3 (saltato)",
   "\"{{0}}\": at most N{{1}} in one, write a longer run as N10 N10 (skipped)": "«{{0}}»: al massimo N{{1}} in uno, scrivi una serie più lunga come N10 N10 (saltato)",
   "\"{{0}}\": a string runs forward, as N3-4 (hits 3 to 4) (skipped)": "«{{0}}»: una combo va in avanti, come N3-4 (colpi da 3 a 4) (saltato)",
@@ -609,5 +610,9 @@
   "Particle data or inputs are missing for {{0}}.": "Mancano dati o valori delle particelle per {{0}}.",
   "Check the energy inputs for {{0}}.": "Controlla i valori di energia per {{0}}.",
   "{{0}} has no particle energy. Add particle sources or disable its burst.": "{{0}} non riceve energia da particelle. Aggiungi fonti di particelle o disattiva il suo Tripudio.",
-  "Worker Error: {{0}}": "Errore di un processo di calcolo: {{0}}"
+  "Worker Error: {{0}}": "Errore di un processo di calcolo: {{0}}",
+  "{{0}}: {{1}}: gcsim spends all Gradient Beacons (a plain Charged Attack)": "{{0}}: {{1}}: gcsim consuma tutti i Fari a gradiente (attacco caricato semplice)",
+  "Mitya: \"{{0}}\" is a plain Charged Attack: only Gradient Detonation (Detection Core: Overload) spends Beacons.": "Mitya: «{{0}}» è un attacco caricato semplice: solo la Detonazione a gradiente (Nucleo di rilevamento: Sovraccarico) consuma Fari.",
+  "\"{{0}}\": only Mitya's Charged Attack spends Beacons (played as a plain Charged Attack)": "«{{0}}»: solo l'attacco caricato di Mitya consuma Fari (eseguito come attacco caricato semplice)",
+  "\"{{0}}\": 1 to {{1}} Beacons (played as a plain Charged Attack)": "«{{0}}»: da 1 a {{1}} Fari (eseguito come attacco caricato semplice)"
 }

@@ -56,6 +56,41 @@ describe('a KQM build as a TC build', () => {
     })
   })
 
+  it('has the artifacts KQM counted: two pieces of a 4★ set (the flower and plume) beside a 5★ one', () => {
+    expectSameArtifacts({
+      weapon: { key: 'TheCatch', refinement: 5 },
+      sets: { TheExile: 2, NoblesseOblige: 2 },
+      mains: {
+        sands: 'enerRech_',
+        goblet: 'atk_',
+        circlet: 'critDMG_',
+        off: 'goblet',
+      },
+      rolls: { critRate_: 8, critDMG_: 4, enerRech_: 4 },
+    })
+  })
+
+  it.each([
+    'sands',
+    'goblet',
+    'circlet',
+  ] as const)('has a 5★ %s as the off-piece of a 4★ set, the rest 4★ at +16', (off) => {
+    const { slots } = kqmBuildTc(
+      'Sucrose',
+      {
+        weapon: { key: 'SacrificialFragments', refinement: 5 },
+        sets: { Instructor: 4 },
+        mains: { sands: 'eleMas', goblet: 'eleMas', circlet: 'eleMas', off },
+        rolls: { eleMas: 6 },
+      },
+      { constellation: 6, talent: 9, name: 'KQM' }
+    ).artifact
+    for (const [slotKey, { rarity, level }] of Object.entries(slots))
+      expect([slotKey, rarity, level]).toEqual(
+        slotKey === off ? [slotKey, 5, 20] : [slotKey, 4, 16]
+      )
+  })
+
   it('plays at level 90 with the result’s constellation and KQM’s talents, marked as KQM’s', () => {
     const tc = kqmBuildTc(
       'RaidenShogun',

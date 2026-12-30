@@ -83,9 +83,12 @@ export function artifactReducer(
       case 'reset':
         return undefined
       case 'substat': {
+        // (a field left as the form is emptied still says its value)
+        if (!state) return state
+
         const { index, substat } = action
-        const substats = [...state!.substats]
-        const unactivated = state!.unactivatedSubstats?.[0]
+        const substats = [...state.substats]
+        const unactivated = state.unactivatedSubstats?.[0]
         const previous =
           index === 3 && unactivated ? unactivated : substats[index]
         const edited =
@@ -98,7 +101,7 @@ export function artifactReducer(
         const oldIndex = substat.key
           ? substats.findIndex((current) => current.key === substat.key)
           : -1
-        let unactivatedSubstats = state!.unactivatedSubstats
+        let unactivatedSubstats = state.unactivatedSubstats
 
         if (index === 3 && unactivated) {
           // Unchecking transfers the fourth line back to the active array.
@@ -115,7 +118,7 @@ export function artifactReducer(
         } else {
           substats[index] = edited
         }
-        return { ...state!, substats, unactivatedSubstats }
+        return { ...state, substats, unactivatedSubstats }
       }
       case 'unactivatedSubstat': {
         if (!state || action.index !== 3) return state
@@ -143,11 +146,13 @@ export function artifactReducer(
         return { ...state, substats, unactivatedSubstats: [unactivated] }
       }
       case 'initialValue': {
+        if (!state) return state
+
         const { index, value } = action
-        const unactivated = index === 3 && state!.unactivatedSubstats?.length
+        const unactivated = index === 3 && state.unactivatedSubstats?.length
         const substats = unactivated
-          ? [...state!.unactivatedSubstats!]
-          : [...state!.substats]
+          ? [...state.unactivatedSubstats!]
+          : [...state.substats]
         const targetIndex = unactivated ? 0 : index
         const substat = substats[targetIndex]
         substats[targetIndex] =
@@ -155,8 +160,8 @@ export function artifactReducer(
             ? { key: substat.key, value: substat.value }
             : { ...substat, initialValue: value }
         return unactivated
-          ? { ...state!, unactivatedSubstats: substats }
-          : { ...state!, substats }
+          ? { ...state, unactivatedSubstats: substats }
+          : { ...state, substats }
       }
       case 'overwrite':
         return action.artifact

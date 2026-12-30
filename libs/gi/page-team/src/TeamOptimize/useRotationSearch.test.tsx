@@ -3,6 +3,7 @@ import type { RotationTimingSettings } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { initTeamOpt } from '@genshin-optimizer/gi/db'
 import { DatabaseContext, useTeam } from '@genshin-optimizer/gi/db-ui'
+import { followAppBusy, isAppBusy } from '@genshin-optimizer/gi/ui'
 import { act, renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -100,6 +101,15 @@ function open(
     },
   }
 }
+
+it('a search holds the databases until it has ended', async () => {
+  const { start } = open(first6)
+  const held: boolean[] = []
+  const stop = followAppBusy(() => held.push(isAppBusy()))
+  await start()
+  stop()
+  expect(held).toEqual([true, false])
+})
 
 describe('whether a search counts the first rotations it finds', () => {
   it('counts them from the start, where the tab has none of its own', async () => {

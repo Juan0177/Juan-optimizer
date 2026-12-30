@@ -193,6 +193,72 @@ describe('KQM-only character kits', () => {
     expect(stellar.at(-1)!.t).toBeLessThan(after.start)
   })
 
+  describe('Mitya’s Gradient Detonation stopped after some Beacons (CA[beacons=2] D)', () => {
+    const LABEL = 'Special Charge (Stellar-Conduct)'
+    /** His strikes from the Charged Attack's start, its frames, and the Beacons he has then */
+    const cut = (text: string, constellation = 0) => {
+      const sim = run(text, ['Mitya'], { Mitya: constellation })
+      const ca = sim.actions.find((a) => a.text.startsWith('CA'))!
+      const end = ca.start + ca.frames
+      const beacons = sim.buffWindows.find(
+        (w) =>
+          w.path.join('.') === 'Mitya.gradientBeacons' &&
+          w.start <= end &&
+          end < w.end
+      )
+      return {
+        strikes: sim.hits
+          .filter((h) => h.label === LABEL)
+          .map((h) => h.t - ca.start),
+        frames: ca.frames,
+        left: beacons?.value ?? '',
+        warnings: sim.warnings,
+      }
+    }
+
+    it('a dash ends it at the strike of the last one asked for: no finishing strike, the rest stay', () => {
+      // (three Beacons from Q)
+      expect(cut('Mitya hE Q CA[beacons=2] D')).toEqual({
+        strikes: [62 + 18, 62 + 2 * 18],
+        frames: 62 + 2 * 18,
+        left: '1',
+        warnings: [],
+      })
+      expect(cut('Mitya hE Q CA[beacons=1] J')).toMatchObject({
+        strikes: [80],
+        frames: 80,
+        left: '2',
+      })
+    })
+
+    it('let go into anything else, the finishing strike follows and spends one more', () => {
+      expect(cut('Mitya hE Q CA[beacons=1] N1')).toMatchObject({
+        strikes: [80, 80 + 21 + 30],
+        frames: 80 + 21 + 30 + 3,
+        left: '1',
+      })
+    })
+
+    it('with no more Beacons than that it is the plain one', () => {
+      const plain = cut('Mitya hE Q CA D')
+      expect(plain.strikes).toHaveLength(3)
+      for (const n of [3, 4, 5])
+        expect(cut(`Mitya hE Q CA[beacons=${n}] D`)).toEqual(plain)
+    })
+
+    it('goes on with the Beacons left', () => {
+      const sim = run('Mitya hE Q CA[beacons=1] D CA N1', ['Mitya'])
+      expect(sim.hits.filter((h) => h.label === LABEL)).toHaveLength(3)
+    })
+
+    it('says so where he has no Overload core', () => {
+      const { strikes, warnings } = cut('Mitya CA[beacons=2] D')
+      expect(strikes).toEqual([])
+      expect(warnings).toHaveLength(1)
+      expect(warnings[0]).toContain('CA[beacons=2]')
+    })
+  })
+
   it('Mitya overflows four prisms in Steady State, and a recast to Overload keeps them for Gradient Detonation', () => {
     const sim = run('Kaeya E -> Mitya E Q W2 E W2', ['Kaeya', 'Mitya'])
     expect(

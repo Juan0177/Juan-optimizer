@@ -2,7 +2,7 @@ import type { IArtifact } from '@genshin-optimizer/gi/good'
 import { pack, unpack } from './pack'
 import { restore } from './sync'
 import { FakeDevice, FakeDrive } from './testKit'
-import { headsOf, type Slot, type Version, versionsIn } from './versions'
+import { headsOf, SLOTS, type Slot, type Version, versionsIn } from './versions'
 
 /*
  * What a sync takes away: a change that gives way to a newer one, another database in the place of
@@ -239,7 +239,7 @@ describe('devices that each began with their own', () => {
         question: {
           here: { counts: { artifacts: 8 } },
           drive: { device: other.name },
-          free: 2,
+          free: SLOTS.slice(1),
         },
       })
       expect(Object.keys(await dataOf(device))).toEqual(Object.keys(before))

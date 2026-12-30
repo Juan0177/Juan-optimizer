@@ -9,6 +9,11 @@ const CHARGE_BEAMS: Partial<
 /** Members whose Charged Attack loads a number of bullets ("CA[bullets=4]"), and the most */
 const CHARGE_BULLETS: Partial<Record<CharacterKey, number>> = { Chasca: 6 }
 
+/** Members whose Charged Attack can stop after a number of Beacons ("CA[beacons=2] D"), and the most they carry */
+const CHARGE_BEACONS: Partial<
+  Record<CharacterKey, (constellation: number) => number>
+> = { Mitya: (constellation) => (constellation >= 1 ? 5 : 4) }
+
 /** The Charged Attacks held for spins with a finisher (KQM's "C3F"), at most this many spins */
 export const MOST_SPINS = 8
 const CHARGE_SPINS: Partial<Record<CharacterKey, number>> = {
@@ -80,8 +85,8 @@ export const LONGEST_WAIT = 60
 
 /**
  * The ways a member's kit lets its actions be written beyond the plain ones, for a rotation
- * search to try: Charged Attacks with beams (Sandrone) or bullets (Chasca), Flamestrider spins and
- * finisher (Mavuika), a cancelled Charged Attack (Arlecchino, then a dash), a held Skill's stacks
+ * search to try: Charged Attacks with beams (Sandrone) or bullets (Chasca), or stopped after some
+ * Beacons (Mitya, by a dash), Flamestrider spins and finisher (Mavuika), a cancelled Charged Attack (Arlecchino, then a dash), a held Skill's stacks
  * (Beidou). Not Fischl's E[recast]: written by the player, not tried by a search. Sandrone's beams
  * go up to what her constellation allows (3, 6 from C1); what else the member's constellations do
  * not allow, the simulation warns about.
@@ -96,6 +101,9 @@ export function actionVariants(
   }
   counted(CHARGE_BEAMS[characterKey]?.(constellation), (n) => `CA[beams=${n}]`)
   counted(CHARGE_BULLETS[characterKey], (n) => `CA[bullets=${n}]`)
+  // (all of them is the plain one)
+  const beacons = CHARGE_BEACONS[characterKey]?.(constellation)
+  counted(beacons && beacons - 1, (n) => `CA[beacons=${n}] D`)
   const spins = CHARGE_SPINS[characterKey]
   counted(spins, (n) => `C${n}`)
   counted(spins, (n) => `C${n}F`)
@@ -125,11 +133,47 @@ const TOKEN =
   /(?:(w)[^\S\n]*((?:k[^\S\n]*)?[\d.]+f?|k)|([ht])?(e)|(q)|(n)[^\S\n]*(\d+(?:[-–]n?\d+)?)|(ca|c)(\d+)?(f)?|([hl])?(p)|(d)|(j))/iy
 /** A setting in brackets after an action ("[movement=4]", "[recast]", "[beams = 2]") */
 const SETTING =
-  /^\s*(movement|stacks|recast|beams|bullets|cancel|early_cancel|weakspot|ground|collision|short|pyro|hydro|electro|cryo|[a-z_]+(?=\s*=))\s*(?:=\s*(.*?))?\s*$/i
+  /^\s*(movement|stacks|recast|beams|bullets|beacons|cancel|early_cancel|weakspot|ground|collision|short|pyro|hydro|electro|cryo|[a-z_]+(?=\s*=))\s*(?:=\s*(.*?))?\s*$/i
 
-/** Seconds of a wait written "1.5" or "90f" (NaN: not a length) */
+/** Seconds of a wait written "1.5", "1.5s" or "90f" (NaN: not a length) */
 const seconds = (length: string) =>
-  /f$/i.test(length) ? Number(length.slice(0, -1)) / 60 : Number(length)
+  /f$/i.test(length)
+    ? Number(length.slice(0, -1)) / 60
+    : Number(length.replace(/s$/i, ''))
+
+/** A "?" with how long it waits ("?1", "?0.5s", "?30f"), or a "!" */
+const MARKS = /\?(?:(?:\d+(?:\.\d*)?|\.\d+)[fs]?)?|!/gi
+/** An action's text without its "?" or "!" ("Q?1[movement=4]" → "Q[movement=4]") */
+export const withoutMarks = (text: string) => text.replace(MARKS, '')
+
+const PATIENCE = /(?:\d+(?:\.\d*)?|\.\d+)[fs]?(?![\p{L}\p{N}.(])/iuy
+/**
+ * The end of how long a "?" waits, written right after it at `i` ("1", "30f"); `i`: nothing is
+ * ("E?2[N1 CA]": the group twice)
+ */
+export function patienceEnd(s: string, i: number, to: number) {
+  PATIENCE.lastIndex = i
+  const end = PATIENCE.test(s) ? PATIENCE.lastIndex : i
+  const repeats =
+    s[end] === '[' && !SETTING.test(s.slice(end + 1, s.indexOf(']', end)))
+  return end <= to && !repeats ? end : i
+}
+/** How long a "?" waits as it is written: "1", "0.5", frames where seconds don't come out even */
+export const patienceText = (patience: number) => {
+  const frames = Math.round(patience * 60)
+  return frames % 3 ? `${frames}f` : `${+(frames / 60).toFixed(2)}`
+}
+/** The seconds a "?" waits, as written (`text`), at most `LONGEST_WAIT` (said by `say`); none: 0 */
+export function patienceOf(
+  text: string,
+  written: string,
+  say: (message: string) => void
+) {
+  const patience = text ? seconds(text) : 0
+  if (patience <= LONGEST_WAIT) return Math.round(patience * 60) / 60
+  say(`"${written}": at most ${LONGEST_WAIT} s (played as ?${LONGEST_WAIT})`)
+  return LONGEST_WAIT
+}
 
 /**
  * The action at `i` in `s` ("E", "hE[stacks=1]?", "N3-4", "W 15f", "OUT0.8", "CA[beams=2]"), its
@@ -196,6 +240,7 @@ export function readAction(
   let optional = false
   let reset = false
   let marks = 0
+  let waits = ''
   const settings: { key: string; value: string | undefined; text: string }[] =
     []
   for (;;) {
@@ -204,6 +249,9 @@ export function readAction(
     if (c === '?') {
       optional = true
       marks++
+      const until = patienceEnd(s, end + 1, to)
+      waits = s.slice(end + 1, until)
+      end = until - 1
     } else if (c === '!') {
       reset = true
       marks++
@@ -241,7 +289,11 @@ export function readAction(
     say(
       `"${text}": "!" is a Skill's, one a Sacrificial weapon resets (played without it)`
     )
-  if (optional && decides) action.optional = true
+  if (optional && decides) {
+    action.optional = true
+    const patience = resets ? 0 : patienceOf(waits, text, say)
+    if (patience) action.patience = patience
+  }
   if (resets) {
     action.optional = true
     action.assumeReset = true
@@ -372,6 +424,7 @@ const SETTING_FIELD: Partial<
     | 'foresight'
     | 'beams'
     | 'bullets'
+    | 'beacons'
     | 'cancel'
     | 'weakspot'
     | 'ground'
@@ -388,6 +441,7 @@ const SETTING_FIELD: Partial<
   foresight: 'foresight',
   beams: 'beams',
   bullets: 'bullets',
+  beacons: 'beacons',
   cancel: 'cancel',
   early_cancel: 'cancel',
   weakspot: 'weakspot',
@@ -449,7 +503,7 @@ function applySetting(
         )
       else if (!action.hold)
         say(
-          `"${text}": stacks come from holding, write h${text.replace(/^[ht]?/i, '').replace(/[?!]/g, '')} (played as a tap)`
+          `"${text}": stacks come from holding, write h${withoutMarks(text).replace(/^[ht]?/i, '')} (played as a tap)`
         )
       else if (n === undefined || n < 1 || n > most)
         say(`"${text}": 1 to ${most} stacks (played as hE, ${most} stacks)`)
@@ -514,6 +568,21 @@ function applySetting(
         say(`"${text}": 1 to ${most} ${key} (played as a plain Charged Attack)`)
       else if (bullets) action.bullets = count
       else action.beams = count
+      return
+    }
+    case 'beacons': {
+      if (!plainCharge) return ignored()
+      const n = whole(value)
+      const most = characterKey && CHARGE_BEACONS[characterKey]?.(6)
+      if (!most)
+        say(
+          `"${text}": only Mitya's Charged Attack spends Beacons (played as a plain Charged Attack)`
+        )
+      else if (n === undefined || n < 1 || n > most)
+        say(
+          `"${text}": 1 to ${most} Beacons (played as a plain Charged Attack)`
+        )
+      else action.beacons = n
       return
     }
     case 'cancel':

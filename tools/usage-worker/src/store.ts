@@ -13,6 +13,8 @@ export interface Database {
 /** What the Worker knows of a visit without the page */
 export interface Where {
   day: string
+  /** Now, in minutes since 1970 */
+  minute: number
   site: string
   country: string
   browser: string
@@ -21,7 +23,7 @@ export interface Where {
 }
 
 /** Set by a visit's first post alone */
-const FIXED = ['id', 'day', 'site', 'country']
+const FIXED = ['id', 'day', 'began', 'site', 'country']
 
 const inserted = (table: string, columns: string[]) =>
   `INSERT INTO ${table} (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`
@@ -31,11 +33,13 @@ export function storeVisit(
   db: Database,
   visit: Visit,
   problems: Problem[],
-  { day, site, country, browser, os, device }: Where
+  { day, minute, site, country, browser, os, device }: Where
 ) {
   const row: Record<string, string | number | null> = {
     id: visit.id,
     day,
+    began: minute,
+    seen: minute,
     site,
     country,
     n: visit.n,

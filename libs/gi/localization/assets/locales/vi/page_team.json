@@ -3043,6 +3043,7 @@
         "burst": "Kỹ Năng Nộ · Q? chỉ dùng khi sẵn sàng, Q?/N4 dùng hành động thay thế, [Q E]?/[N3 N3] là một nhóm",
         "caArlecchino": "Arlecchino: CA[cancel] D hấp thụ Chỉ Lệnh Nợ Máu mà không tung đòn trúng",
         "caChasca": "Chasca: CA[bullets=4] bắn sau 4 viên đạn (mặc định 6)",
+        "caMitya": "Mitya: CA[beacons=2] D lướt ra khỏi Bùng Nổ Biến Đổi sau khi dùng 2 Tín Hiệu Biến Đổi (mặc định dùng hết)",
         "caGanyu": "Ganyu: CA[ground] bắn Cung Sương Hoa xuống đất, nên chỉ phần nở ra trúng",
         "caMavuika": "Mavuika: C3F xoay 3 vòng rồi đòn kết; C2D xoay 2 vòng rồi lướt",
         "caSandrone": "Sandrone: 3 Tia Ngưng Tụ, CA[beams=2] cho 2 tia (tối đa 6 từ C1)",
@@ -3162,6 +3163,7 @@
         "beamsC1": "Sandrone (C1+): tụ lực đầy đủ 6 tia (CA thường vẫn là 3 tia; viết CA[beams=1] đến CA[beams=6])",
         "block": "Một khối gồm nhiều bước trọn vẹn, của bất kỳ thành viên nào: được quyết định lúc bắt đầu theo Kỹ Năng hoặc Nộ có \"?\" đầu tiên (dù nằm ở đâu). Sẵn sàng: chơi các bước trước \"|\"; chưa sẵn sàng: chơi các bước sau nó, không đổi sang người không có ở đó (if … else của gcsim).",
         "bullets": "Chasca: bắn sau khi nạp 4 viên đạn (mặc định 6)",
+        "beacons": "Mitya: giữ Bùng Nổ Biến Đổi đến khi dùng 2 Tín Hiệu Biến Đổi, rồi lướt hoặc nhảy. Phần còn lại được giữ, và không có đòn kết thúc",
         "cancel": "Arlecchino: cancel Trọng Kích bằng lướt hoặc nhảy trước khi trúng. Cô ấy vẫn hấp thụ Chỉ Lệnh Nợ Máu (Khế Ước Sinh Mệnh, Huyết Hỏa của C2) mà không dùng mất nguyên tố bám dành cho Tan Chảy",
         "charged": "Trọng Kích",
         "conditions": "Một khối được quyết định bởi điều kiện gcsim, đọc trong trận lúc nó bắt đầu: độ sẵn sàng và CD (.x.skill.ready, .x.burst.cd), thể lực của đội (.stam), số đếm Tấn Công Thường (.x.normal), nguyên tố bám trên kẻ địch (.element.t0.pyro), f() và rand(), và những gì bộ kỹ năng thêm vào. \"while\" chơi lại các bước của nó chừng nào điều kiện còn đúng (tối đa 60 s).",
@@ -3192,6 +3194,7 @@
         "plungeTeam": "{{names}}: đáp từ cao hoặc từ thấp (chỉ P: độ cao thường dùng); HP[collision] thêm đòn va chạm trên đường rơi (HP[collision=0.5] ở một nửa)",
         "plunges": "Tấn Công Khi Đáp: P ở độ cao thường dùng, HP đáp từ cao, LP đáp từ thấp; [collision] thêm đòn trên đường rơi ([collision=0.5]: ở một nửa số lần). Độ cao và đòn va chạm được mô phỏng cho Xiao, Hu Tao, Diluc và Furina; những người khác chơi cú đáp thường dùng",
         "ready": "Chỉ dùng khi sẵn sàng: bỏ qua thay vì chờ, khi đang CD hoặc (Năng Lượng theo thời gian) thiếu Năng Lượng (máy tính HQ Nạp: Q? mặc định mỗi 2 rotation; tự đặt ở chip Nộ của nó)",
+        "readyWithin": "Chờ tối đa 1 s · 30 frame cho đến khi sẵn sàng, nếu không thì bỏ qua; bỏ qua ngay nếu không thể sẵn sàng kịp",
         "repeat": "Lặp một nhóm bấy nhiêu lần (tối đa 20), như N5 CD bốn lần",
         "skill": "Kỹ Năng Nguyên Tố, nhấn · nhấn giữ",
         "spins": "Mavuika: 3 vòng xoay Mô Tô Vượt Lửa rồi đòn kết · 2 vòng xoay rồi lướt (không đòn kết)",
@@ -3206,7 +3209,16 @@
         "xiaoRotation": "Xiao: cả hai lượt Kỹ Năng, rồi Q, rồi 12 lần nhảy và đáp: 12 lần vừa trong 15 s của Vũ Điệu Trừ Yêu, 13 lần thì rất sát. [collision] thêm đòn trên đường rơi ([collision=0.5]: ở một nửa số lần)."
       },
       "syntaxTitle": "Cách viết",
-      "firstLength": "cái đầu {{seconds}} s"
+      "firstLength": "cái đầu {{seconds}} s",
+      "dpsTip": "DPS đội của rotation đang viết ở đây, với trang bị đang mặc",
+      "dpsTipKqm": "DPS đội của rotation đang viết ở đây, với các build KQM đang hiển thị",
+      "vsSaved": "so với đã lưu",
+      "compareSaved": "Bản nháp và rotation đã lưu",
+      "savedRotation": "Rotation đã lưu",
+      "colSaved": "Đã lưu",
+      "colDraft": "Bản nháp",
+      "colChange": "Thay đổi",
+      "length": "Độ dài rotation"
     },
     "sheet": {
       "colWeapon": "Vũ khí",

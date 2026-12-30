@@ -141,6 +141,43 @@
     "entries": [
       {
         "date": "2026-12-30",
+        "title": "Aggiornamento a Stellar Optimizer 2.3.1",
+        "summary": "Scrivi rotazione mostra il DPS della rotazione mentre la scrivi e lo confronta con quella salvata, azioni facoltative che aspettano un momento prima di saltare, l'attacco caricato di Mitya interrotto dopo un numero di Fari, risultati salvati molto più leggeri, e alcune correzioni (risultati, KQM, editor dei manufatti).",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**DPS mentre scrivi**: Scrivi rotazione mostra il DPS della squadra con la rotazione così come è scritta e il confronto con quella salvata: in totale, per personaggio e in durata. Nella scheda KQM conta le build KQM mostrate.",
+              "**Aspetta un momento, poi salta**: \"Q?1\" aspetta fino a 1 secondo che il Tripudio sia pronto e lo salta se non lo è ancora; \"E?30f\" fa lo stesso per l'abilità con 30 frame. Funziona anche con alternative e gruppi: \"Q?1/N3\", \"[Q N1]?1\". \"Q?\" ed \"E?\" saltano subito, come prima.",
+              "**Attacco caricato interrotto**: dove un attacco caricato prolungato consuma Fari, \"CA[beacons=2] D\" esce con uno scatto dopo due Fari e tiene gli altri (Mitya)."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Risultati**: i risultati salvati di Ottimizza squadra e KQM occupano molto meno spazio e memoria.",
+              "**Tante squadre**: il sito usa molta meno memoria quando le squadre hanno nomi o note in coreano, giapponese, cinese o russo."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Risultati**: quello che trova una ricerca resta sempre, anche se nel frattempo un'altra scheda del browser salva qualcosa.",
+              "**KQM**: una build con quattro pezzi di un set 4★ mostra il pezzo 5★ fuori set come un manufatto normale, non più come quinto pezzo del set; una build salvata con due pezzi di un set 4★ li conta come manufatti 4★.",
+              "**Manufatti**: quello che stai inserendo per un manufatto resta anche se nel frattempo cambia qualcos'altro, per esempio in un'altra scheda."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "La sincronizzazione con Google Drive resta spenta anche con le sue novità di Stellar (risultati sincronizzati, più database alla volta, modifiche in pochi secondi): più avanti faremo un nostro Worker per Google Drive.",
+              "I nuovi testi in italiano (27) arrivano da Stellar."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-30",
         "title": "Aggiornamento a Stellar Optimizer 2.1.0",
         "summary": "Fino a dieci database invece di quattro, la ricerca della rotazione ricorda le ultime impostazioni scelte e prova anche gli attacchi caricati speciali dei supporti, il sito si apre più veloce con tante squadre, e alcune correzioni (editor dei manufatti, Zibai).",
         "sections": [

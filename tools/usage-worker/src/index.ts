@@ -99,8 +99,10 @@ export default {
     if (!visit) return answer(400)
     const { country } =
       (request as Request & { cf?: { country?: string } }).cf ?? {}
+    const now = Date.now()
     await storeVisit(env.DB, visit, problemsOf(post['problems'], visit.build), {
-      day: dayOf(Date.now()),
+      day: dayOf(now),
+      minute: Math.floor(now / 60_000),
       site,
       country: /^[A-Z\d]{2}$/.test(country ?? '') ? country! : '',
       ...readAgent(agent, visit.device),

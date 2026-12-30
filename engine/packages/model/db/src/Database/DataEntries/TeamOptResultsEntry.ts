@@ -3,7 +3,7 @@ import { DataEntry } from '../DataEntry'
 import type { Team } from '../DataManagers/Team'
 import type { TeamOpt, TeamOptAttack } from '../DataManagers/TeamOpt'
 import { validateTeamOpt } from '../DataManagers/teamOptSchema'
-import { isPackedKqmRun, packKqmRun, unpackKqmRun } from './packKqmRun'
+import { runInText, textOfRun } from './packKqmRun'
 
 /**
  * A team's last Team Optimize result, kept across reloads. The result's shape belongs to the
@@ -68,7 +68,20 @@ export type TeamOptRunIndex = Pick<
   'savedAt' | 'sensitivity'
 > & {
   summary?: TeamOptRunSummary
+  /** (absent: a result from before this was kept; see `runChangedAt`) */
+  changedAt?: number
 }
+
+/**
+ * When a team's saved result last became what it is: found, its equipment ranked, or put back by
+ * Undo. Of two devices' results the later one is the team's
+ */
+export const runChangedAt = (run: { savedAt: number; changedAt?: number }) =>
+  run.changedAt ?? run.savedAt
+/** ...for one saved now: later than the one it takes the place of, whatever the clock says */
+export const nextRunChange = (
+  before: { savedAt: number; changedAt?: number } | undefined
+) => Math.max(Date.now(), before ? runChangedAt(before) + 1 : 0)
 
 const isFiniteNumber = (v: unknown): v is number =>
   typeof v === 'number' && Number.isFinite(v)
@@ -237,18 +250,21 @@ export class TeamOptResultsEntry extends DataEntry<
       if ('result' in saved) {
         const checked = checkedRun(saved)
         if (!checked) continue
-        packed = JSON.stringify(packKqmRun(checked))
+        packed = textOfRun(checked)
         if (!this.writePacked(teamId, packed)) continue
       } else
         packed =
-          this.packedRuns.get(teamId) ??
-          this.database.storage.getString(runStorageKey(teamId))
+          this.database.storage.getString(runStorageKey(teamId)) ??
+          this.packedRuns.get(teamId)
       if (!packed) continue
       this.packedRuns.set(teamId, packed)
       const sensitivity = validSensitivities(saved['sensitivity'])
       const summary = validSummary(saved['summary'])
       runs[teamId] = {
         savedAt: typeof saved['savedAt'] === 'number' ? saved['savedAt'] : 0,
+        ...(isFiniteNumber(saved['changedAt'])
+          ? { changedAt: saved['changedAt'] }
+          : {}),
         ...(sensitivity ? { sensitivity } : {}),
         ...(summary ? { summary } : {}),
       }
@@ -271,6 +287,14 @@ export class TeamOptResultsEntry extends DataEntry<
   }
   override deCache(cached: ITeamOptResultsEntry): ITeamOptResultsStored {
     return cached
+  }
+  /**
+   * The entry as the storage has it, which every change starts from: another tab, or Drive sync, can
+   * have saved results since this database was opened (a run keeps the one it started with)
+   */
+  private get saved(): ITeamOptResultsEntry {
+    const stored = this.validate(this.getStorage())
+    return stored ? this.toCache(stored) : this.get()
   }
   /** The entry and every saved result, written to the (new) storage */
   override saveStorage() {
@@ -306,14 +330,7 @@ export class TeamOptResultsEntry extends DataEntry<
     const index = this.get().runs[teamId]
     const packed = index && this.packedRuns.get(teamId)
     if (!packed) return undefined
-    let run: unknown
-    try {
-      run = JSON.parse(packed)
-      if (isPackedKqmRun(run)) run = unpackKqmRun(run)
-    } catch {
-      return undefined
-    }
-    const checked = checkedRun(run)
+    const checked = checkedRun(runInText(packed))
     return (
       checked && {
         ...checked,
@@ -334,7 +351,7 @@ export class TeamOptResultsEntry extends DataEntry<
     index: number,
     value: TeamOptSavedSensitivity
   ) {
-    const runs = this.get().runs
+    const { runs } = this.saved
     const run = runs[teamId]
     if (!run || run.savedAt !== savedAt) return
     this.writeIndex({
@@ -347,16 +364,16 @@ export class TeamOptResultsEntry extends DataEntry<
    * other teams' results make room (the oldest first), else this one is not saved.
    */
   setRun(teamId: string, run: TeamOptSavedRun | undefined) {
-    const runs = { ...this.get().runs }
+    const runs = { ...this.saved.runs }
     if (!run) {
-      if (!(teamId in runs)) return
+      if (!(teamId in runs) && !(teamId in this.get().runs)) return
       delete runs[teamId]
       this.dropRun(teamId)
       this.writeIndex(runs)
       return
     }
     const { savedAt, sensitivity, ...rest } = run
-    const packed = JSON.stringify(packKqmRun(rest))
+    const packed = textOfRun(rest)
     const others = Object.entries(runs)
       .filter(([id]) => id !== teamId)
       .sort(([, a], [, b]) => b.savedAt - a.savedAt)
@@ -372,6 +389,7 @@ export class TeamOptResultsEntry extends DataEntry<
     const summary = teamOptRunSummary(run)
     runs[teamId] = {
       savedAt,
+      changedAt: nextRunChange(runs[teamId]),
       ...(sensitivities ? { sensitivity: sensitivities } : {}),
       ...(summary ? { summary } : {}),
     }
@@ -398,10 +416,12 @@ export class TeamOptResultsEntry extends DataEntry<
   }
   /** Saves (or with `undefined`, forgets) it; one that is the same writes nothing */
   setCurrent(teamId: string, summary: TeamCurrentDps | undefined) {
-    const saved = this.getCurrent(teamId)
-    if (JSON.stringify(saved) === JSON.stringify(summary)) return
-    const { [teamId]: _, ...others } = this.get().current ?? {}
-    this.write({ current: summary ? { ...others, [teamId]: summary } : others })
+    const known = this.getCurrent(teamId)
+    if (JSON.stringify(known) === JSON.stringify(summary)) return
+    this.write((saved) => {
+      const { [teamId]: _, ...others } = saved?.current ?? {}
+      return { current: summary ? { ...others, [teamId]: summary } : others }
+    })
   }
   /** Summaries worked out from results saved without one (by team and the result's time) */
   private declare derivedSummaries?: Map<string, TeamOptRunSummary | undefined>
@@ -427,7 +447,7 @@ export class TeamOptResultsEntry extends DataEntry<
   private writeIndex(runs: ITeamOptResultsEntry['runs']) {
     this.write({ runs })
   }
-  private write(value: Partial<ITeamOptResultsEntry>) {
+  private write(value: Parameters<this['set']>[0]) {
     try {
       this.set(value)
     } catch (e) {

@@ -1,8 +1,10 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import { unzipFromB64Gzip } from '@genshin-optimizer/common/util'
 import { ArtCharDatabase } from '../ArtCharDatabase'
 import { initTeamOpt } from '../DataManagers/TeamOpt'
+import { validateTeamOpt } from '../DataManagers/teamOptSchema'
 import type { TeamOptSavedRun } from './TeamOptResultsEntry'
-import { runStorageKey } from './TeamOptResultsEntry'
+import { runChangedAt, runStorageKey } from './TeamOptResultsEntry'
 
 const run = (): TeamOptSavedRun => ({
   savedAt: 1_700_000_000_000,
@@ -51,6 +53,12 @@ const sensitivity = {
   cells: { Mitya: { 'sub:critRate_': 0.0123, 'talent:burst': null } },
   done: true,
 }
+
+const textIn = (storage: SandboxStorage, team: string) =>
+  JSON.parse(storage.getString(runStorageKey(team))!)
+/** A saved result as its packed JSON */
+const jsonIn = (storage: SandboxStorage, team: string): unknown =>
+  JSON.parse(unzipFromB64Gzip(textIn(storage, team).gzip))
 
 describe('database.teamOptResults (last Team Optimize results)', () => {
   it('keeps a summary of each result (damage, rotation time, members) for the Teams page', () => {
@@ -146,6 +154,7 @@ describe('database.teamOptResults (last Team Optimize results)', () => {
     )
     expect(second.teamOptResults.get().runs['team_1']).toEqual({
       savedAt: run().savedAt,
+      changedAt: expect.any(Number),
       summary: { total: 2, rotationTime: 21, members: ['Mitya'] },
     })
   })
@@ -171,8 +180,10 @@ describe('database.teamOptResults (last Team Optimize results)', () => {
       )
     )
     const packed = storage.getString(runStorageKey('team_1')) ?? ''
-    // (every attack's states written once)
-    expect(packed.length).toBeLessThan(raw.length / 10)
+    // (every attack's states written once, and compressed)
+    const json = unzipFromB64Gzip(textIn(storage, 'team_1').gzip)
+    expect(json.length).toBeLessThan(raw.length / 10)
+    expect(packed.length).toBeLessThan(json.length / 2)
     expect(storage.getString('teamOptResults')).not.toContain('artifact_1')
     expect(
       new ArtCharDatabase(1, storage).teamOptResults.getRun('team_1')
@@ -255,14 +266,42 @@ describe('database.teamOptResults (last Team Optimize results)', () => {
     new ArtCharDatabase(1, storage)
     expect(storage.getString(runStorageKey('team_7'))).toBeUndefined()
     expect(storage.getString(runStorageKey('team_1'))).toBeDefined()
-    const raw = storage.get(runStorageKey('team_1')) as {
-      data: Record<string, unknown>
-    }
+    const raw = jsonIn(storage, 'team_1') as { data: Record<string, unknown> }
     raw.data['teamOpt'] = 'not settings'
     storage.set(runStorageKey('team_1'), raw)
     expect(
       new ArtCharDatabase(1, storage).teamOptResults.getRun('team_1')
     ).toBeUndefined()
+  })
+
+  it('reads a result that an older version kept as its JSON, and none in a text that is no result', () => {
+    const storage = new SandboxStorage()
+    new ArtCharDatabase(1, storage).teamOptResults.setRun('team_1', playedRun())
+    storage.set(runStorageKey('team_1'), jsonIn(storage, 'team_1'))
+    expect(
+      new ArtCharDatabase(1, storage).teamOptResults.getRun('team_1')
+    ).toEqual(JSON.parse(JSON.stringify(playedRun())))
+    for (const broken of [
+      '{"$packed":1',
+      '{"gzip":"H4sIAAAAAAAA"}',
+      '{"gzip":1}',
+      'no result',
+      'null',
+    ]) {
+      storage.setString(runStorageKey('team_1'), broken)
+      const { teamOptResults } = new ArtCharDatabase(1, storage)
+      expect(teamOptResults.getRun('team_1')).toBeUndefined()
+      expect(teamOptResults.getSummary('team_1')?.total).toBe(2)
+    }
+  })
+
+  it('is one for no members to a tab with a version that does not know it compressed', () => {
+    const storage = new SandboxStorage()
+    new ArtCharDatabase(1, storage).teamOptResults.setRun('team_1', run())
+    // (as that one read it: what it can't read it drops)
+    const { teamOpt, result } = textIn(storage, 'team_1')
+    expect(validateTeamOpt(teamOpt)).toBeDefined()
+    expect(result).toEqual({ builds: {}, weapons: {} })
   })
 
   it('is never part of a GOOD export or import', () => {
@@ -297,5 +336,111 @@ describe('database.teamOptResults (last Team Optimize results)', () => {
     database.clear()
     expect(database.teamOptResults.get().runs).toEqual({})
     expect(storage.getString(runStorageKey('ok'))).toBeUndefined()
+  })
+})
+
+describe('when a team’s result last changed', () => {
+  const NOW = 1_800_000_000_000
+  beforeEach(() => void vi.useFakeTimers({ toFake: ['Date'], now: NOW }))
+  afterEach(() => void vi.useRealTimers())
+
+  const changedAt = ({ teamOptResults }: ArtCharDatabase, team = 'team_1') =>
+    runChangedAt(teamOptResults.get().runs[team])
+
+  it('is when it was saved, across a reload, whenever it was found', () => {
+    const storage = new SandboxStorage()
+    new ArtCharDatabase(1, storage).teamOptResults.setRun('team_1', run())
+    expect(changedAt(new ArtCharDatabase(1, storage))).toBe(NOW)
+  })
+
+  it('is later than that of the one before, also with a clock that was put back', () => {
+    const database = new ArtCharDatabase(1, new SandboxStorage())
+    const { teamOptResults } = database
+    teamOptResults.setRun('team_1', run())
+    const before = teamOptResults.getRun('team_1')
+    teamOptResults.setRun('team_1', run())
+    expect(changedAt(database)).toBe(NOW + 1)
+    vi.setSystemTime(NOW - 86_400_000)
+    // (Undo puts the one before back: it is the team's last then)
+    teamOptResults.setRun('team_1', before)
+    expect(changedAt(database)).toBe(NOW + 2)
+    vi.setSystemTime(NOW + 1000)
+    teamOptResults.setRun('team_1', run())
+    expect(changedAt(database)).toBe(NOW + 1000)
+  })
+
+  it('stays where only what raises its damage was worked out', () => {
+    const database = new ArtCharDatabase(1, new SandboxStorage())
+    database.teamOptResults.setRun('team_1', run())
+    vi.setSystemTime(NOW + 1000)
+    database.teamOptResults.setSensitivity(
+      'team_1',
+      run().savedAt,
+      0,
+      sensitivity
+    )
+    expect(changedAt(database)).toBe(NOW)
+  })
+
+  it('is when it was found, for one from before that was kept', () => {
+    const storage = new SandboxStorage()
+    const first = new ArtCharDatabase(1, storage)
+    first.teamOptResults.setRun('team_1', run())
+    const { changedAt: _, ...index } = first.teamOptResults.get().runs['team_1']
+    first.teamOptResults.set({ runs: { team_1: index } })
+    expect(changedAt(new ArtCharDatabase(1, storage))).toBe(run().savedAt)
+  })
+})
+
+describe('saved from a database that is not the newest one of its storage (a run’s)', () => {
+  const later = (): TeamOptSavedRun => ({ ...run(), savedAt: 2e12, seconds: 9 })
+  /** The one a run started with, and one opened since: by another tab, or by Drive sync */
+  function open() {
+    const storage = new SandboxStorage()
+    const results = () => new ArtCharDatabase(1, storage).teamOptResults
+    results().setRun('team_1', run())
+    return { older: results(), newer: results(), reload: results }
+  }
+
+  it('is added to what was saved since', () => {
+    const { older, newer, reload } = open()
+    newer.setRun('team_2', later())
+    newer.setCurrent('team_2', { total: 5, members: ['Mitya'] })
+    older.setRun('team_3', run())
+    older.setCurrent('team_3', { total: 6, members: ['Mitya'] })
+    const { runs, current } = reload().get()
+    expect(Object.keys(runs).sort()).toEqual(['team_1', 'team_2', 'team_3'])
+    expect(Object.keys(current ?? {}).sort()).toEqual(['team_2', 'team_3'])
+    expect(reload().getRun('team_2')).toEqual(later())
+  })
+
+  it('leaves a team’s later result as it is', () => {
+    const { older, newer, reload } = open()
+    newer.setRun('team_1', later())
+    older.setSensitivity('team_1', run().savedAt, 0, sensitivity)
+    older.setRun('team_2', run())
+    for (const results of [older, reload()]) {
+      expect(results.getRun('team_1')).toEqual(later())
+      expect(results.getRun('team_2')).toEqual(run())
+    }
+  })
+
+  it('takes the place of a team’s other result: it is the last', () => {
+    const { older, newer, reload } = open()
+    newer.setRun('team_1', later())
+    const before = runChangedAt(newer.get().runs['team_1'])
+    older.setRun('team_1', run())
+    expect(reload().getRun('team_1')).toEqual(run())
+    expect(runChangedAt(reload().get().runs['team_1'])).toBeGreaterThan(before)
+  })
+
+  it('brings none back that was discarded', () => {
+    const { older, newer, reload } = open()
+    newer.setRun('team_1', undefined)
+    expect(older.getRun('team_1')).toBeDefined()
+    older.setRun('team_1', undefined)
+    expect(older.getRun('team_1')).toBeUndefined()
+    older.setRun('team_2', run())
+    expect(Object.keys(reload().get().runs)).toEqual(['team_2'])
   })
 })

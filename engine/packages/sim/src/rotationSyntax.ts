@@ -16,7 +16,7 @@ import type {
   SyntaxProblem,
 } from './rotationNodes'
 import { compactText } from './rotationNodes'
-import { readAction } from './rotationTokens'
+import { patienceEnd, readAction } from './rotationTokens'
 
 export type { StepSyntax, SyntaxNode, SyntaxProblem } from './rotationNodes'
 export {
@@ -272,9 +272,8 @@ function parseSequence(
       const last = nodes[nodes.length - 1]
       if (last?.type === 'bracket' && last.to <= i) {
         // ("[Q N1]?": a group; a ternary's own "?" adds nothing)
-        last.group = true
-        last.to = i + 1
-        i++
+        markGroup(s, last, i, to)
+        i = last.to
         boundary()
       } else skip(i + 1, `"?" is not an action (skipped)`)
       continue
@@ -363,6 +362,14 @@ function parseSequence(
     skip(end, `"${s.slice(i, end)}" is not an action (skipped)`, !inNumber)
   }
   return nodes
+}
+
+/** A bracket's "?" at `i` ("[Q N1]?", "[Q N1]?1"): a group */
+function markGroup(s: string, node: BracketNode, i: number, to: number) {
+  const end = patienceEnd(s, i + 1, to)
+  node.group = true
+  node.to = end
+  if (end > i + 1) node.patience = s.slice(i + 1, end)
 }
 
 /**
@@ -483,10 +490,7 @@ function alternative(
       while (q < to && SPACE.test(s[q])) q++
       if (s[q] !== '?' && !node.ternary)
         return { nodes: [node], end: close[k] + 1 }
-      if (s[q] === '?') {
-        node.group = true
-        node.to = q + 1
-      }
+      if (s[q] === '?') markGroup(s, node, q, to)
       let next = node.to
       while (next < to && SPACE.test(s[next])) next++
       if (s[next] !== '/' || depth >= DEEPEST)
@@ -594,14 +598,14 @@ function repeat(
         bodyFrom: open + 1,
         bodyTo: end,
       }
-    let unit: SyntaxNode = bracket(c, open, end, depth, true)
+    const group = bracket(c, open, end, depth, true)
+    let unit: SyntaxNode = group
     let k = end + 1
     let q = k
     while (q < to && SPACE.test(s[q])) q++
     if (s[q] === '?') {
-      unit.group = true
-      unit.to = q + 1
-      k = q + 1
+      markGroup(s, group, q, to)
+      k = group.to
     }
     let slash = k
     while (slash < to && SPACE.test(s[slash])) slash++

@@ -1,6 +1,7 @@
 import type { Device, Held } from './device'
 import type { Changes, Texts } from './entries'
-import { unpack } from './pack'
+import { isSameText } from './json'
+import { changesIn, hasNone, packedChanges, unpack } from './pack'
 import { readsAllOf } from './site'
 import type { SlotNotes, SlotState } from './store'
 import type { Env } from './sync'
@@ -20,6 +21,8 @@ export interface Notes {
 export interface Base {
   before: Texts
   drive: Texts
+  /** The teams that only their pages changed since then (see `isChanged`) */
+  byPages?: Map<string, string>
 }
 
 /** Notes which databases may lack their last changes, before anything is signed again */
@@ -72,7 +75,8 @@ export async function note(env: Env, slot: Slot, state: SlotState, base: Base) {
   remember(env, slot, signed, base)
 }
 export function remember(env: Env, slot: Slot, state: SlotState, base: Base) {
-  if (slot === env.device.activeSlot()) env.recent.set(slot, { ...base, state })
+  if (slot === env.device.activeSlot())
+    env.recent.set(slot, { byPages: new Map(), ...base, state })
 }
 
 /**
@@ -84,7 +88,7 @@ export const isReadAnew = (
   { device, site }: Env
 ) =>
   dbVersion !== device.dbVersion() ||
-  (reader !== site && (own.length > 0 || !readsAllOf(site, reader)))
+  (reader !== site && (!hasNone(own) || !readsAllOf(site, reader)))
 
 export async function baseOf(
   env: Env,
@@ -102,7 +106,8 @@ export async function baseOf(
     return last
   const drive = await unpack(state.packed, held.texts)
   const before = new Map(drive)
-  for (const [key, text] of state.behind?.own ?? state.own)
+  const own = await changesIn(state.behind?.own ?? state.own, held.texts)
+  for (const [key, text] of own)
     if (text === null) before.delete(key)
     else before.set(key, text)
   if (!isReadAnew(state, env)) return { before, drive }
@@ -113,9 +118,10 @@ export async function baseOf(
 }
 
 /** What `next` holds otherwise than `texts` */
-export function ownIn(next: Texts, texts: Texts): Changes {
+export function ownIn(next: Texts, texts: Texts) {
   const own: Changes = []
   for (const key of new Set([...next.keys(), ...texts.keys()]))
-    if (next.get(key) !== texts.get(key)) own.push([key, next.get(key) ?? null])
-  return own
+    if (!isSameText(next.get(key), texts.get(key)))
+      own.push([key, next.get(key) ?? null])
+  return packedChanges(own)
 }

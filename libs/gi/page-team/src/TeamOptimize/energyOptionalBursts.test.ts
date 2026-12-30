@@ -177,6 +177,27 @@ describe('a Lunar team’s optional Bursts in the energy timeline', () => {
     expect(played.skips.Zibai).toBeUndefined()
   }, 120_000)
 
+  it('a "Q?1" short of Energy waits for it up to that long, one it would not have in time is left out at once', async () => {
+    const at = (wait: string) =>
+      replayAt(
+        `Columbina E Q? -> Linnea tE/Q -> Illuga QE -> Zibai E 2[N4E] [Q?${wait} N1 E : N4 E] N4E`,
+        { Zibai: 1 }
+      )
+    const [long, short, none] = [await at('1'), await at('0.1'), await at('')]
+    const waits = (run: typeof long) =>
+      (run.played.waits.Zibai ?? []).filter((w) => w > 0)
+    expect(waits(long).length).toBeGreaterThan(0)
+    expect(Math.max(...waits(long))).toBeLessThanOrEqual(60)
+    expect(long.played.skips.Zibai ?? []).toEqual([])
+    expect(long.played.gauges.Zibai!.casts.every((c) => c.short < 0.05)).toBe(
+      true
+    )
+    expect(waits(short)).toEqual([])
+    expect(short.played.skips.Zibai?.length).toBeGreaterThan(0)
+    expect(waits(none)).toEqual([])
+    expect(none.played.skips.Zibai?.length).toBeGreaterThan(0)
+  }, 240_000)
+
   it('a "[Q? N1:N4]" is inferred every 2nd; set to Every on its chip, it plays every rotation with Energy for it, the first 6 counted (a player report)', async () => {
     const text =
       'Columbina E Q? -> Linnea tE/Q -> Illuga QE -> Zibai E 2[N4E] [Q? N1:N4] E N4E'

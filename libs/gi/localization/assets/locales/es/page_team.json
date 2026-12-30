@@ -3291,6 +3291,7 @@
         "burst": "Habilidad Definitiva · Q? se usa solo cuando está lista, Q?/N4 usa una alternativa, [Q E]?/[N3 N3] es un grupo",
         "caArlecchino": "Arlecchino: CA[cancel] D absorbe el decreto deudosangriento sin asestar el golpe",
         "caChasca": "Chasca: CA[bullets=4] dispara tras 4 balas (6 por defecto)",
+        "caMitya": "Mitya: CA[beacons=2] D sale de la Implosión de gradiente con un sprint tras gastar 2 balizas de gradiente (todas por defecto)",
         "caGanyu": "Ganyu: CA[ground] dispara la flecha helada al suelo, así que solo golpea su explosión",
         "caMavuika": "Mavuika: C3F gira 3 veces y remata; C2D gira 2 veces y esprinta",
         "caSandrone": "Sandrone: 3 rayos criocondensadores, CA[beams=2] para 2 (hasta 6 desde C1)",
@@ -3412,6 +3413,7 @@
         "beamsC1": "Sandrone (C1+): carga completa de 6 rayos (CA a secas sigue siendo 3; escribe de CA[beams=1] a CA[beams=6])",
         "block": "Un bloque de pasos completos, de cualquier miembro: lo decide al empezar su primera Habilidad o Definitiva con \"?\" (esté donde esté). Si está lista, se juegan los pasos antes de \"|\"; si no, los de después, sin cambiar a quien quede fuera (el if … else de gcsim).",
         "bullets": "Chasca: disparar tras cargar 4 balas (6 por defecto)",
+        "beacons": "Mitya: mantener la Implosión de gradiente hasta gastar 2 balizas de gradiente y luego esprintar o saltar. Las demás se conservan y no hay golpe final",
         "cancel": "Arlecchino: cancela el Ataque Cargado con un esprint o salto antes de que golpee. Aun así absorbe el decreto deudosangriento (pacto vital, el fuego de la C2), sin gastar el aura para Derretido",
         "charged": "Ataque Cargado",
         "conditions": "Un bloque decidido por una condición de gcsim, leída en el combate al empezar: lo que está listo y los TdE (.x.skill.ready, .x.burst.cd), el Aguante del equipo (.stam), el número de Ataque Normal (.x.normal), el aura del enemigo (.element.t0.pyro), f() y rand(), y lo que añade un kit. \"while\" repite sus pasos mientras se cumple (hasta 60 s).",
@@ -3442,6 +3444,7 @@
         "plungeTeam": "{{names}}: caída alta o baja (P a secas: altura habitual); HP[collision] añade el golpe de choque durante el descenso (HP[collision=0.5] en la mitad)",
         "plunges": "Ataque Descendente: P a la altura habitual, HP caída alta, LP caída baja; [collision] añade el golpe durante el descenso ([collision=0.5]: en la mitad). Las alturas y el golpe de choque valen para Xiao, Hu Tao, Diluc y Furina; los demás usan su caída habitual",
         "ready": "Se usa solo cuando está listo: se omite en vez de esperar, tanto en TdE como (línea de tiempo de Energía) sin Energía suficiente (calc. de RE: Q? es por defecto 1 de cada 2; pon la tuya en la etiqueta de su Definitiva)",
+        "readyWithin": "Espera hasta 1 s · 30 frames a que esté listo; si no, se omite. Se omite enseguida si no puede estar listo a tiempo",
         "repeat": "Un grupo repetido tantas veces (hasta 20), como N5 CD cuatro veces",
         "skill": "Habilidad Elemental, pulsada · mantenida",
         "spins": "Mavuika: 3 giros con el pirociclo y el golpe final · 2 giros y un esprint (sin golpe final)",
@@ -3456,7 +3459,16 @@
         "xiaoRotation": "Xiao: los dos usos de Habilidad, luego Q y luego 12 caídas con salto: caben 12 en los 15 s de Azote de todos los males, 13 muy justas. [collision] añade el golpe durante el descenso ([collision=0.5]: en la mitad)."
       },
       "syntaxTitle": "Cómo se escribe",
-      "firstLength": "la primera {{seconds}} s"
+      "firstLength": "la primera {{seconds}} s",
+      "dpsTip": "DPS de equipo de la rotación tal como está escrita aquí, con el equipamiento que llevan ahora",
+      "dpsTipKqm": "DPS de equipo de la rotación tal como está escrita aquí, con las builds de KQM mostradas",
+      "vsSaved": "frente a la guardada",
+      "compareSaved": "Borrador y rotación guardada",
+      "savedRotation": "Rotación guardada",
+      "colSaved": "Guardada",
+      "colDraft": "Borrador",
+      "colChange": "Cambio",
+      "length": "Duración de la rotación"
     },
     "sheet": {
       "colWeapon": "Arma",

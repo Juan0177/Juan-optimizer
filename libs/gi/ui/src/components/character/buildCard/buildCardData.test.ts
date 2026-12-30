@@ -1,5 +1,14 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
-import { allSubstatKeys } from '@genshin-optimizer/gi/consts'
+import { imgAssets } from '@genshin-optimizer/gi/assets'
+import type {
+  ArtifactRarity,
+  ArtifactSetKey,
+  ArtifactSlotKey,
+} from '@genshin-optimizer/gi/consts'
+import {
+  allArtifactSlotKeys,
+  allSubstatKeys,
+} from '@genshin-optimizer/gi/consts'
 import type { BuildTc } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { getCharDataBundle } from '@genshin-optimizer/gi/sheets'
@@ -7,7 +16,7 @@ import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
 import { getBuildTcArtifactData } from '@genshin-optimizer/gi/wr'
 import type { TFunction } from 'i18next'
 import { describe, expect, it } from 'vitest'
-import { buildTcCardGear, makeBuildCardData } from './buildCardData'
+import { buildTcCardGear, makeBuildCardData, tcPieces } from './buildCardData'
 
 /** i18next as English: each text's default, its values filled in; a name: its key */
 const t = ((key: string, opts?: string | Record<string, unknown>) => {
@@ -166,5 +175,87 @@ describe('the build card of a theorycraft build', () => {
       undefined,
     ])
     expect(card.labels.unknownPiece).toBe('Not known')
+  })
+})
+
+describe('which set each piece of a theorycraft build is shown with', () => {
+  const setsOf = (
+    sets: Partial<Record<ArtifactSetKey, 1 | 2 | 4>>,
+    rarity: Partial<Record<ArtifactSlotKey, ArtifactRarity>> = {}
+  ) => {
+    const { slots, substats } = IMPORTED.artifact as BuildTc['artifact']
+    const pieces = tcPieces({
+      sets,
+      substats,
+      slots: Object.fromEntries(
+        allArtifactSlotKeys.map((slotKey) => [
+          slotKey,
+          { ...slots[slotKey], rarity: rarity[slotKey] ?? 5 },
+        ])
+      ) as BuildTc['artifact']['slots'],
+    })
+    return allArtifactSlotKeys.map((slotKey) => pieces[slotKey].setKey)
+  }
+  const four = { flower: 4, plume: 4, sands: 4, goblet: 4, circlet: 4 } as const
+
+  it('gives a 5★ set all five pieces, two sets two each and the fifth to the first', () => {
+    const G = 'GladiatorsFinale'
+    const N = 'NoblesseOblige'
+    expect(setsOf({ [G]: 4 })).toEqual([G, G, G, G, G])
+    expect(setsOf({ [G]: 2, [N]: 2 })).toEqual([G, G, N, N, G])
+  })
+
+  it.each([
+    'sands',
+    'goblet',
+    'circlet',
+  ] as const)('gives the 5★ %s beside four pieces of a 4★ set no set', (off) => {
+    expect(setsOf({ Instructor: 4 }, { ...four, [off]: 5 })).toEqual(
+      allArtifactSlotKeys.map((slotKey) =>
+        slotKey === off ? undefined : 'Instructor'
+      )
+    )
+  })
+
+  it('gives a 4★ set beside a 5★ one the 4★ pieces, in either order', () => {
+    const N = 'NoblesseOblige'
+    const rarity = { flower: 4, plume: 4 } as const
+    const shown = ['TheExile', 'TheExile', N, N, N]
+    expect(setsOf({ TheExile: 2, [N]: 2 }, rarity)).toEqual(shown)
+    expect(setsOf({ [N]: 2, TheExile: 2 }, rarity)).toEqual(shown)
+  })
+
+  it('shows a set’s pieces at a rarity it does not have too, where they were typed in so', () => {
+    const I = 'Instructor'
+    expect(setsOf({ [I]: 4 })).toEqual([I, I, I, I, undefined])
+    expect(setsOf({ [I]: 4 }, four)).toEqual([I, I, I, I, I])
+  })
+
+  it('gives a set of circlets alone the circlet', () => {
+    const G = 'GladiatorsFinale'
+    const P = 'PrayersForDestiny'
+    expect(setsOf({ [P]: 1, [G]: 4 })).toEqual([G, G, G, G, P])
+    expect(setsOf({ [P]: 1, [G]: 2 }, { circlet: 4 })).toEqual([G, G, G, G, P])
+  })
+
+  it('draws the piece without a set as its slot on the build card', () => {
+    const slots = IMPORTED.artifact.slots
+    const card = cardOf({
+      ...(IMPORTED as Partial<BuildTc>),
+      artifact: {
+        ...IMPORTED.artifact,
+        slots: Object.fromEntries(
+          Object.entries(slots).map(([slotKey, slot]) => [
+            slotKey,
+            slotKey === 'goblet' ? slot : { ...slot, rarity: 4, level: 16 },
+          ])
+        ),
+        sets: { Instructor: 4 },
+      } as BuildTc['artifact'],
+    })
+    const [flower, , , goblet] = card.artifacts
+    expect(flower).toMatchObject({ setName: 'Instructor', rarity: 4 })
+    expect(goblet).toMatchObject({ setName: '', rarity: 5, level: 20 })
+    expect(goblet!.icon).toBe(imgAssets.slot.goblet)
   })
 })

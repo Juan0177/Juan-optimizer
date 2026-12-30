@@ -65,6 +65,7 @@ export function ArtifactCardPico({
         }
         maxWidth="100%"
         maxHeight="100%"
+        sx={art.setKey ? undefined : { p: '15%' }}
       />
       {!(hideMaxLevel && level >= artMaxLevel[rarity]) && (
         <Typography

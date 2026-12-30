@@ -1,4 +1,4 @@
-import { fieldsIn } from './json'
+import { fieldsIn, isSameText } from './json'
 import type { About } from './versions'
 
 /** A database's entries: each storage key with its JSON */
@@ -7,9 +7,9 @@ export type Texts = ReadonlyMap<string, string>
 export const kindOf = (key: string) => key.slice(0, key.indexOf('_'))
 
 /*
- * What of a database goes to Drive: everything the player has made or changed. Not the results of
- * runs (large, and found again), nor how each device shows its lists (sorting, filters), except the
- * teams' own order.
+ * What a version of a database in Drive has: everything the player has made or changed. Not how each
+ * device shows its lists (sorting, filters), except the teams' own order. What runs found goes to
+ * Drive on its own (`runs.ts`).
  */
 const KINDS = [
   'artifact',
@@ -27,7 +27,7 @@ const KINDS = [
   'pandoTeam',
 ]
 const DATA = new RegExp(`^(${KINDS.join('|')})_`)
-const META = 'dbMeta'
+export const META = 'dbMeta'
 const TEAM_LIST = 'display_team'
 const ORDER = 'teamOrder'
 
@@ -57,7 +57,7 @@ export function changesTo(
   const changes: Changes = []
   for (const key of new Set([...now.keys(), ...next.keys()])) {
     const text = next.get(key)
-    if (text === now.get(key)) continue
+    if (isSameText(text, now.get(key))) continue
     if (key === TEAM_LIST) {
       const { [ORDER]: order = [] } = fieldsIn(text)
       const list = { ...fieldsIn(stored(key)), [ORDER]: order }
@@ -75,7 +75,7 @@ export function isEmpty(texts: Texts) {
 
 export function hasSameTexts(a: Texts, b: Texts) {
   if (a.size !== b.size) return false
-  for (const [key, text] of a) if (b.get(key) !== text) return false
+  for (const [key, text] of a) if (!isSameText(b.get(key), text)) return false
   return true
 }
 
@@ -84,13 +84,13 @@ function metaOf(texts: Texts) {
   const { lastEdit, ...meta } = fieldsIn(texts.get(META))
   return JSON.stringify(meta)
 }
+export const hasSameMeta = (a: Texts, b: Texts) => metaOf(a) === metaOf(b)
 export function hasSameData(a: Texts, b: Texts) {
   if (a.size !== b.size) return false
   for (const [key, text] of a) {
     const other = b.get(key)
-    if (text === other) continue
-    if (key !== META || other === undefined || metaOf(a) !== metaOf(b))
-      return false
+    if (isSameText(text, other)) continue
+    if (key !== META || other === undefined || !hasSameMeta(a, b)) return false
   }
   return true
 }

@@ -1,5 +1,13 @@
-import { kindOf, type Texts } from './entries'
-import { type Fields, fieldsIn, isFields, isSame, parsed } from './json'
+import { hasSameMeta, kindOf, META, type Texts } from './entries'
+import {
+  type Fields,
+  fieldsIn,
+  isFields,
+  isSame,
+  isSameText,
+  parsed,
+} from './json'
+import { changedByPlayer, settingsOf } from './team'
 
 /*
  * What a sync takes away: a change that gave way to a newer one, or most of a database. Whatever has
@@ -12,35 +20,44 @@ const NO_LOSS = new Set([
   'pandoGeneratedBuildList',
   'display',
 ])
-/** What the site sets as it saves something else (the last two: the marks in a team's text) */
+/** What the site sets as it saves something else */
 const BY_ITSELF = new Set([
   'lastEdit',
   'updatedAt',
   'generatedBuildListId',
   'equipmentUndo',
   'savedOptimization',
-  'teamOptFrom',
-  'teamOptTo',
 ])
-/** The fields that two have otherwise */
-const differences = (a: Fields, b: Fields) =>
-  [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(
-    (field) => !BY_ITSELF.has(field) && !isSame(a[field], b[field])
-  )
+/** An entry's fields; a team's settings, one by one */
+const fieldsAt = (key: string, text: string): Fields =>
+  kindOf(key) === 'team' ? settingsOf(fieldsIn(text)) : fieldsIn(text)
+/** The fields that the player changed */
+const changesIn = (key: string, before: Fields, now: Fields) =>
+  (kindOf(key) === 'team'
+    ? changedByPlayer(before, now)
+    : [...new Set([...Object.keys(before), ...Object.keys(now)])].filter(
+        (field) => !isSame(before[field], now[field])
+      )
+  ).filter((field) => !BY_ITSELF.has(field))
 
 /** Whether something that was changed from `before` to `changed` is not in `after` */
 export function isReplaced(before: Texts, changed: Texts, after: Texts) {
   for (const [key, text] of changed) {
     const was = before.get(key)
     const now = after.get(key)
-    if (text === was || text === now || NO_LOSS.has(kindOf(key))) continue
+    if (NO_LOSS.has(kindOf(key))) continue
+    if (isSameText(text, was) || isSameText(text, now)) continue
     if (now === undefined) {
       if (was === undefined || !isOnlyTakenOff(was, text)) return true
       continue
     }
-    const [old, mine, next] = [was, text, now].map(fieldsIn)
+    const [old, mine, next] = [was ?? '', text, now].map((side) =>
+      fieldsAt(key, side)
+    )
     if (
-      differences(old, mine).some((field) => !isSame(mine[field], next[field]))
+      changesIn(key, old, mine).some(
+        (field) => !isSame(mine[field], next[field])
+      )
     )
       return true
   }
@@ -51,9 +68,36 @@ export function isReplaced(before: Texts, changed: Texts, after: Texts) {
 export function hasNews(before: Texts, after: Texts) {
   for (const key of new Set([...before.keys(), ...after.keys()])) {
     const [was, now] = [before.get(key), after.get(key)]
-    if (was === now) continue
+    if (isSameText(was, now)) continue
     if (was === undefined || now === undefined) return true
-    if (differences(fieldsIn(was), fieldsIn(now)).length) return true
+    if (changesIn(key, fieldsAt(key, was), fieldsAt(key, now)).length)
+      return true
+  }
+  return false
+}
+
+/**
+ * Whether anything was changed from `before` to `now`, other than by the pages as they opened (see
+ * `team.ts`). `byPages`: the teams that were found to be so before, as they were then
+ */
+export function isChanged(
+  before: Texts,
+  now: Texts,
+  byPages: Map<string, string> = new Map()
+) {
+  if (before.size !== now.size) return true
+  for (const [key, text] of now) {
+    const was = before.get(key)
+    if (isSameText(text, was) || byPages.get(key) === text) continue
+    if (was === undefined) return true
+    if (key === META) {
+      if (hasSameMeta(before, now)) continue
+      return true
+    }
+    if (kindOf(key) !== 'team') return true
+    if (changedByPlayer(fieldsAt(key, was), fieldsAt(key, text)).length)
+      return true
+    byPages.set(key, text)
   }
   return false
 }

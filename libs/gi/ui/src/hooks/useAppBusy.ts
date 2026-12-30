@@ -8,6 +8,8 @@ import {
 
 /* How many things are working now (a page loading, a run): the header's logo shows it */
 let busy = 0
+/* ...and how many it does not show (`holdDatabases`) */
+let held = 0
 const listeners = new Set<() => void>()
 const emit = () => {
   for (const listener of listeners) listener()
@@ -19,8 +21,8 @@ const subscribe = (listener: () => void) => {
   }
 }
 
-/** Whether something is working now (a run) */
-export const isAppBusy = () => busy > 0
+/** Whether something is working now (a run): it has the databases it started with, none may change */
+export const isAppBusy = () => busy > 0 || held > 0
 /** Calls `listener` when the app starts or stops being busy; the returned function stops it */
 export const followAppBusy = subscribe
 
@@ -36,6 +38,22 @@ export function useBusySignal(active = true) {
       emit()
     }
   }, [active])
+}
+
+/**
+ * For what works beside the page, or whatever page is shown: the app counts as busy, though the
+ * header does not show it, until the returned function is called
+ */
+export function holdDatabases(): () => void {
+  let isOver = false
+  held++
+  emit()
+  return () => {
+    if (isOver) return
+    isOver = true
+    held--
+    emit()
+  }
 }
 
 /** Rendered while something loads (a Suspense fallback): the app counts as busy */

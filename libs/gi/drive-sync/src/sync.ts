@@ -1,7 +1,7 @@
-import { hasNews, isMuchGone, isReplaced } from './compare'
-import type { Device, Held } from './device'
+import { hasNews, isChanged, isMuchGone, isReplaced } from './compare'
+import { type Device, type Held, isSameHeld } from './device'
 import { digest } from './digest'
-import { type Drive, DriveError } from './drive'
+import { type Drive, DriveError, LISTED_AFTER } from './drive'
 import {
   aboutOf,
   editedAt,
@@ -24,8 +24,10 @@ import {
   stateOf,
 } from './notes'
 import { pack, unpack } from './pack'
+import { sendRuns, timed } from './sendRuns'
 import { readsAllOf, siteForBoth } from './site'
 import type { SlotState } from './store'
+import type { RunsMemory } from './syncRuns'
 import {
   type About,
   allIn,
@@ -61,12 +63,25 @@ export interface Env {
   /** This site (see `site.ts`) and device */
   site: string
   deviceName: string
-  drive: Pick<Drive, 'versions' | 'read' | 'save' | 'remove' | 'has'>
+  drive: Pick<
+    Drive,
+    | 'versions'
+    | 'hasNews'
+    | 'read'
+    | 'save'
+    | 'remove'
+    | 'has'
+    | 'runs'
+    | 'listedRuns'
+    | 'saveRun'
+  >
   device: Device
   notes: Notes
   now(): number
   /** The last round's texts of the active database (they are nearly all its own) */
   recent: Map<Slot, Base & { state: SlotState }>
+  asked: Map<Slot, Asked>
+  runs: RunsMemory
 }
 
 /** This device and Drive have different databases in a slot: which one is it to be */
@@ -75,8 +90,14 @@ export interface Question {
   slot: Slot
   here: About
   drive: About & Pick<Version, 'device'>
-  /** Where the one here goes with `both` (none: no slot is free) */
-  free?: Slot
+  /** The slots with nothing in them: the one here moves to the first of them with `both` */
+  free: readonly Slot[]
+}
+/** A question, and the two it is about: until one is changed it is the same, and none is read again */
+interface Asked {
+  question: Question
+  held: Held
+  heads: string
 }
 
 /** What other devices changed was taken in */
@@ -104,8 +125,6 @@ export type SlotResult =
   /** An error that is not Drive's */
   | 'failed'
 
-/** How long Drive may take to list a file it has (for one that this device does not know the id of) */
-const LISTED_AFTER = 10 * 60_000
 /** Old versions removed in one round */
 const REMOVED_AT_ONCE = 10
 /** What was set aside no longer ago is not again when a round goes on from there */
@@ -115,24 +134,31 @@ export async function syncAll(
   env: Env,
   choices: ReadonlyMap<Slot, Choice> = new Map()
 ): Promise<Map<Slot, SlotResult>> {
-  const later = new Map<Slot, SlotResult>(
+  const results = new Map<Slot, SlotResult>(
     SLOTS.map((slot) => [slot, 'waiting'])
   )
-  if (!(await env.device.isCurrent())) return later
+  if (!(await env.device.isCurrent())) return results
   await noteCutOff(env.device, env.notes, SLOTS)
   const versions = await env.drive.versions()
   const states = await Promise.all(
     SLOTS.map((slot) => stateOf(env, slot, versions))
   )
   if (!states.some(Boolean) && !(await openLastUsed(env, versions)))
-    return later
-  const results = new Map<Slot, SlotResult>()
-  for (const [i, slot] of SLOTS.entries())
+    return results
+  // (the answered ones first: what goes to a free slot is saved from there in this round)
+  const order = [...SLOTS].sort(
+    (a, b) => Number(choices.has(b)) - Number(choices.has(a))
+  )
+  for (const slot of order)
     results.set(
       slot,
-      await syncSlot(env, slot, versions, states[i], choices.get(slot)).catch(
-        failed
-      )
+      await syncSlot(
+        env,
+        slot,
+        versions,
+        states[SLOTS.indexOf(slot)],
+        choices.get(slot)
+      ).catch(failed)
     )
   await tidy(env, versions, results)
   return results
@@ -164,14 +190,18 @@ async function openLastUsed(
   return true
 }
 
+const isDone = (result: SlotResult | undefined) =>
+  result === 'sent' || (typeof result === 'object' && 'from' in result)
+/** Whether a database is here and in Drive with all that either had */
+export const isInOrder = (result: SlotResult | undefined) =>
+  result === 'same' || isDone(result)
+
 /** Removes what is no longer kept, after a round that did something */
 async function tidy(
   { drive }: Env,
   versions: readonly Version[],
   results: ReadonlyMap<Slot, SlotResult>
 ) {
-  const isDone = (result: SlotResult) =>
-    result === 'sent' || (typeof result === 'object' && 'from' in result)
   if (![...results.values()].some(isDone)) return
   const old = SLOTS.flatMap((slot) => outdated(versions, slot))
   for (const version of old.slice(0, REMOVED_AT_ONCE))
@@ -189,6 +219,11 @@ async function syncSlot(
   const heads = headsOf(versions, slot)
   if (heads.some((head) => head.dbVersion > device.dbVersion())) return 'newer'
   const held = device.read(slot)
+  const asked = env.asked.get(slot)
+  if (!choice && asked?.heads === idsOf(heads) && isSameHeld(asked.held, held))
+    return {
+      question: { ...asked.question, free: freeSlots(device, versions) },
+    }
   if (!state) return firstSync(env, slot, held, versions, choice)
 
   if (!heads.length && !(await isInDrive(env, state))) return 'gone'
@@ -207,7 +242,10 @@ async function syncSlot(
     return 'same'
 
   const base = await baseOf(env, slot, state, held)
-  if (hasSameData(held.texts, base.before)) {
+  // (what the pages did by themselves is nothing to save: any device does it, and two that have the
+  // same team open would answer each other forever)
+  const isUntouched = !isChanged(base.before, held.texts, base.byPages)
+  if (isUntouched) {
     if (isAsNoted) {
       if (held.copy === undefined) remember(env, slot, state, base)
       else
@@ -219,7 +257,7 @@ async function syncSlot(
   }
 
   const history = historyOf(env, slot, versions, held, { state, base })
-  const own = changedHere(state, base, held)
+  const own = changedHere(state, base, isUntouched ? base.before : held.texts)
   // (a save under this name that this device knows nothing of: its data were copied to another one)
   const isShared = lineOf(versions, slot).some(
     (v) => writerOf(v.id) === state.writer && !isAmong(v, state.has)
@@ -292,9 +330,9 @@ async function syncSlot(
 function changedHere(
   { behind, isCutOff, has }: SlotState,
   { before, drive }: Base,
-  held: Held
+  now: Texts
 ): Together {
-  const here = isCutOff ? regained(held.texts, before) : held.texts
+  const here = isCutOff ? regained(now, before) : now
   if (!behind)
     return { texts: withChanges(drive, before, here), has, isOver: false }
   // (what is still to be taken in is another device's change, not how this site reads it)
@@ -397,20 +435,22 @@ async function pick(
   { own, taken }: { own: Outcome; taken: Outcome }
 ): Promise<SlotResult> {
   const { device } = env
-  const free = freeSlot(device, versions)
-  if (!choice || (choice === 'both' && !free))
-    return {
-      question: {
-        slot,
-        here: aboutOf(own.held.texts),
-        drive: { name, counts, lastEdit, device: from },
-        free,
-      },
+  const free = freeSlots(device, versions)
+  if (!choice || (choice === 'both' && !free.length)) {
+    const question = {
+      slot,
+      here: aboutOf(own.held.texts),
+      drive: { name, counts, lastEdit, device: from },
+      free,
     }
+    const heads = idsOf(headsOf(versions, slot))
+    env.asked.set(slot, { question, held: own.held, heads })
+    return { question }
+  }
   if (!(await device.isFree())) return 'waiting'
   if (choice === 'device')
     return finish(env, slot, { ...own, replaces: 'most' })
-  if (choice === 'both') await device.put(free!, own.held.texts)
+  if (choice === 'both') await device.put(free[0], own.held.texts, slot)
   else await setAside(env, slot, versions, { ...own, replaces: 'most' })
   // (where this device had saved its own here: that is in Drive too, and the other one follows it)
   const result = await finish(env, slot, {
@@ -423,8 +463,14 @@ async function pick(
     : result
 }
 
-function freeSlot(device: Device, versions: readonly Version[]) {
-  return SLOTS.find(
+const idsOf = (versions: readonly Version[]) =>
+  versions
+    .map(({ id }) => id)
+    .sort()
+    .join()
+
+function freeSlots(device: Device, versions: readonly Version[]) {
+  return SLOTS.filter(
     (slot) =>
       slot !== device.activeSlot() &&
       !headsOf(versions, slot).length &&
@@ -515,11 +561,11 @@ async function finish(
     reader: env.site,
     dbVersion: device.dbVersion(),
     packed: await pack(texts),
-    own: ownIn(next, texts),
+    own: await ownIn(next, texts),
     behind: isNew
       ? {
           id: crypto.randomUUID(),
-          own: ownIn(held.texts, texts),
+          own: await ownIn(held.texts, texts),
           isSetAside,
           from,
           isReplaced,
@@ -562,7 +608,10 @@ async function finish(
   }
 }
 
-/** Keeps `texts` to go back to; once, also when the round breaks off after it and is done again */
+/**
+ * Keeps `texts` to go back to, and what runs found for its teams (all of it, however long that takes:
+ * it can go from here with them); once, also when the round breaks off after it and is done again
+ */
 async function setAside(
   env: Env,
   slot: Slot,
@@ -580,6 +629,12 @@ async function setAside(
       now - v.at < SAME_ROUND
   )
   if (!isKept) await save(env, slot, { has: [], texts, packed, site, replaces })
+  await sendRuns(
+    env,
+    slot,
+    env.device.storedIn(slot),
+    timed(env, Number.POSITIVE_INFINITY)
+  )
 }
 
 /** Saves a version; without an `id`, one that is only kept to go back to */
@@ -616,7 +671,10 @@ async function save(
   )
 }
 
-/** Whether what this device has is still in Drive, though Drive does not list it */
+/**
+ * Whether what this device has is still in Drive, though Drive does not list it (a file that this
+ * device does not know the id of may not be in the list yet)
+ */
 async function isInDrive({ drive, now }: Env, { file, savedAt }: SlotState) {
   return file ? drive.has(file) : now() - savedAt <= LISTED_AFTER
 }

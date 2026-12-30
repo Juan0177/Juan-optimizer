@@ -58,7 +58,7 @@ A library uses only libraries below it. Nothing imports a page (the app loads th
 | `libs/gi/art-scanner` | Reads artifacts from screenshots |
 | `libs/gi/upopt` | Artifact upgrade optimizer (the odds of what an upgrade rolls) |
 | `libs/gi/usage` | Counts what a visit uses (pages, parts, runs, languages: only the names in `names.json`) and sends its errors, to `tools/usage-worker` |
-| `libs/gi/drive-sync` | Keeps the databases the same on all of a player's devices, through their own Google Drive: the versions there, how two devices' changes are put together, when a round runs, and its card, dialogs and icon (`ui`) |
+| `libs/gi/drive-sync` | Keeps the databases the same on all of a player's devices, through their own Google Drive: the versions there, how two devices' changes are put together, the results of runs, when a round runs, and its card, dialogs and icon (`ui`) |
 
 ## Datamine (build time)
 

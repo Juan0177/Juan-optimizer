@@ -88,10 +88,14 @@ function replayWorker(): SteadyWorker {
   endIdleWorker
 )
 
-/** `shareBuilders`: a run's builders play the rotation too, where there are several of them */
+/**
+ * `shareBuilders`: a run's builders play the rotation too, where there are several of them.
+ * `keepWorker`: as `backgroundTeamReplay`'s
+ */
 export function backgroundKqmReplay(
   options: ReplayOptions,
-  shareBuilders = false
+  shareBuilders = false,
+  keepWorker = false
 ) {
   const { database, members, warnings: __, ...rawSetup } = options
   // Only unsupported members fall back to `teamOpt.attacks`; stripping the rest and `kqm.attacks`
@@ -131,7 +135,7 @@ export function backgroundKqmReplay(
     database,
     setup.teamId,
     { setup },
-    { omitTeamAttacks: true }
+    { omitTeamAttacks: true, keepWorker }
   )
 }
 

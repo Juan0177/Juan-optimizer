@@ -1,5 +1,5 @@
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
-import { showUndoToast } from '@genshin-optimizer/gi/ui'
+import { holdDatabases, showUndoToast } from '@genshin-optimizer/gi/ui'
 import { countRun } from '@genshin-optimizer/gi/usage'
 import { useSyncExternalStore } from 'react'
 import { memberSetKey } from './kqmVersionCombos'
@@ -394,7 +394,8 @@ export function queueVersionJobs(
   notify()
   if (isWorking || !queue.length) return
   isWorking = true
-  void workOff()
+  const letGo = holdDatabases()
+  void workOff().finally(letGo)
 }
 
 const leaveQueue = (ids: readonly string[]) => {

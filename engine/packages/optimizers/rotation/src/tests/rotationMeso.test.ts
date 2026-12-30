@@ -67,6 +67,24 @@ describe('compound changes in one step', () => {
     }).map(wordsRotationText)
     expect(edits).toContain('Bennett E Q -> Arlecchino E N2 CA[cancel] D N3')
   })
+  it('a Charged Attack and its dash as one stopped after some Beacons', () => {
+    const members = names(['Mitya', 'Odette'])
+    const text = 'Odette E -> Mitya hE Q CA D N1'
+    const vocabulary = rotationVocabulary(rotationWords(text, members), {
+      Mitya: 0,
+    })
+    expect(vocabulary.Mitya).toContain('CA[beacons=3] D')
+    expect(vocabulary.Mitya).not.toContain('CA[beacons=4] D')
+    const edits = mesoEdits(rotationWords(text, members), {
+      carry: 'Mitya',
+      members,
+      vocabulary,
+      kinds: allRotationEdits,
+      plunges: false,
+    }).map(wordsRotationText)
+    for (const n of [1, 2, 3])
+      expect(edits).toContain(`Odette E -> Mitya hE Q CA[beacons=${n}] D N1`)
+  })
 })
 
 describe('a move of more than one word', () => {

@@ -52,6 +52,17 @@ it('says nothing of what a few visits show', () => {
     })
   ).toEqual([])
 })
+it('names what nobody used, but no problem nobody had', () => {
+  const uses = (names, visits = 0) => names.map((label) => ({ label, visits }))
+  expect(
+    titles({
+      uses: [
+        { group: 'Data', uses: [...uses(['Undo']), ...uses(['Import'], 9)] },
+        { group: 'Google Drive sync: problems', uses: uses(['No space']) },
+      ],
+    })
+  ).toEqual(['Nobody used 1 feature'])
+})
 it('says where newcomers are lost', () => {
   const [{ title, text }] = insightsOf({
     ...{ headline: { visits: 500, broke: 0 }, runs: [], languages: [] },

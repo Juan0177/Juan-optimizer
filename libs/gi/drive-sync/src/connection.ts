@@ -1,16 +1,18 @@
 import { currentRelease } from '@genshin-optimizer/gi/ui'
+import { countUse } from '@genshin-optimizer/gi/usage'
 import { takeSignInAnswer } from './answer'
 import { accessToken, finishSignIn, goToGoogle } from './auth'
 import { forgetMark, thisDevice } from './device'
 import { deviceName } from './deviceName'
 import { type Account, Drive, DriveError } from './drive'
-import { alone, Driver } from './driver'
+import { alone, Driver, isOpen } from './driver'
 import { isFree, isRunElsewhere } from './inUse'
 import { isPossible } from './possible'
 import { getShown, show, showOff } from './shown'
 import { thisSite } from './site'
 import { kept } from './store'
 import { type Choice, type Env, restore } from './sync'
+import { newRunsMemory } from './syncRuns'
 import {
   newestFirst,
   notesKey,
@@ -64,6 +66,7 @@ async function signedIn(grant: string) {
   showOff({ isConnecting: true })
   try {
     const account = await finishSignIn(grant)
+    countUse('drive-connected')
     // (the page goes on with it by itself from now on)
     await alone(true, () => thisDevice(() => false).sign())
     channel?.postMessage('connected')
@@ -84,12 +87,11 @@ async function signedIn(grant: string) {
 function run(account: Account): Driver {
   showOff({ account })
   let isAsked = false
-  const drive = new Drive(accessToken)
   const env: Env = {
     account: account.id,
     site: thisSite(currentRelease.version),
     deviceName: deviceName(navigator),
-    drive,
+    drive: new Drive(accessToken),
     device: thisDevice(() => isFree(isAsked), isRunElsewhere),
     notes: {
       get: (slot) => kept.get(notesKey(slot)),
@@ -97,6 +99,8 @@ function run(account: Account): Driver {
     },
     now: Date.now,
     recent: new Map(),
+    asked: new Map(),
+    runs: newRunsMemory(),
   }
   const driver = new Driver({
     env,
@@ -105,7 +109,8 @@ function run(account: Account): Driver {
     },
     onSignedOut: () => void signedOut(),
   })
-  connection = { env, drive, driver }
+  // (another one for what the player looks at: what it lists, no round has seen yet)
+  connection = { env, drive: new Drive(accessToken), driver }
   driver.start()
   return driver
 }
@@ -121,6 +126,7 @@ async function signedOut() {
 }
 
 export async function connect() {
+  countUse('drive-connect')
   show({ isConnecting: true, signInProblem: undefined })
   try {
     await goToGoogle()
@@ -135,6 +141,10 @@ export async function connect() {
 }
 /** Ends the sync on this device: the databases stay here and in Drive */
 export async function disconnect() {
+  countUse('drive-disconnect')
+  await disconnected()
+}
+async function disconnected() {
   end()
   showOff()
   // (first: a round still under way in any tab can do nothing more in Drive)
@@ -150,7 +160,8 @@ export async function disconnect() {
 export async function deleteCopy() {
   const { drive } = connected()
   await alone(true, () => drive.clear())
-  await disconnect()
+  countUse('drive-delete')
+  await disconnected()
 }
 
 /** The copy in Drive was deleted elsewhere: saves this device's databases there again */
@@ -165,8 +176,11 @@ export async function saveAgain() {
 
 export const syncNow = () => connected().driver.ask()
 
-export async function choose(slot: Slot, choice: Choice) {
-  await connected().driver.ask(new Map([[slot, choice]]))
+/** Whether all of it is done (if not: once a round gets through) */
+export async function choose(choices: ReadonlyMap<Slot, Choice>) {
+  countUse('drive-answered')
+  const results = await connected().driver.ask(choices)
+  return [...choices.keys()].every((slot) => !isOpen(results?.get(slot)))
 }
 
 export interface EarlierVersion extends Version {
@@ -193,8 +207,9 @@ export async function goBackTo(version: Version) {
   if (!result || result === 'failed' || result === 'gone' || result === 'newer')
     throw new DriveError('other', `Could not sync first: ${result}`)
   await alone(true, () => restore(env, version))
-  await driver.ask()
-  // (no other device's change, and the player just asked for it)
+  countUse('drive-back')
+  // (it is no other device's change, and what was told of one before is over)
+  await driver.ask(undefined, false)
   show({ news: undefined })
 }
 

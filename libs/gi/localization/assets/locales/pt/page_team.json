@@ -3291,6 +3291,7 @@
         "burst": "Supremo · Q? usa só quando pronto, Q?/N4 usa uma alternativa, [Q E]?/[N3 N3] um grupo",
         "caArlecchino": "Arlecchino: CA[cancel] D absorve o Comando da Dívida de Sangue sem acertar o golpe",
         "caChasca": "Chasca: CA[bullets=4] dispara depois de 4 projéteis (6 por padrão)",
+        "caMitya": "Mitya: CA[beacons=2] D sai da Explosão Concentrada Alternada com uma corrida depois de 2 Sinalizadores Alternados (todos por padrão)",
         "caGanyu": "Ganyu: CA[ground] atira a Flecha Congelante no chão, então só a explosão dela acerta",
         "caMavuika": "Mavuika: C3F gira 3 vezes e finaliza; C2D gira 2 vezes e corre",
         "caSandrone": "Sandrone: 3 raios congelantes, CA[beams=2] para 2 (até 6 a partir da C1)",
@@ -3412,6 +3413,7 @@
         "beamsC1": "Sandrone (C1+): carga completa de 6 raios (CA sozinho continua com 3; escreva de CA[beams=1] a CA[beams=6])",
         "block": "Um bloco de passos inteiros, de quaisquer membros: decidido no começo pela primeira Habilidade ou Supremo com \"?\" (onde estiver). Pronto: jogam-se os passos antes de \"|\"; não pronto: os passos depois dele, sem trocar para quem fica de fora (o if … else do gcsim).",
         "bullets": "Chasca: dispara depois de carregar 4 projéteis (6 por padrão)",
+        "beacons": "Mitya: segura a Explosão Concentrada Alternada até gastar 2 Sinalizadores Alternados e depois corre ou pula. Os outros ficam, e não há golpe final",
         "cancel": "Arlecchino: cancele o Ataque Carregado com uma corrida ou um pulo antes que ele acerte. Ela ainda absorve o Comando da Dívida de Sangue (Contrato de Vida, o fogo de sangue da C2), sem gastar a aura de Fusão",
         "charged": "Ataque Carregado",
         "conditions": "Um bloco decidido por uma condição do gcsim, lida na luta no começo dele: se algo está pronto e as recargas (.x.skill.ready, .x.burst.cd), a Stamina da equipe (.stam), a contagem de Ataques Normais (.x.normal), a aura do inimigo (.element.t0.pyro), f() e rand(), e o que um kit acrescenta. \"while\" repete os passos enquanto ela valer (por até 60 s).",
@@ -3442,6 +3444,7 @@
         "plungeTeam": "{{names}}: imersivo alto ou baixo (P sozinho: altura normal); HP[collision] adiciona o golpe da queda (HP[collision=0.5], em metade deles)",
         "plunges": "Ataque Imersivo: P na altura normal, HP um imersivo alto, LP um baixo; [collision] adiciona o golpe da queda ([collision=0.5]: em metade deles). As alturas e o golpe da queda são simulados para Xiao, Hu Tao, Diluc e Furina; os outros usam o imersivo normal deles",
         "ready": "Usa só quando pronto: pulado em vez de esperar, em recarga ou (linha do tempo da Energia) sem Energia suficiente (Calc. de RE: Q? conta 1 a cada 2 Supremos por padrão; defina a sua frequência no chip do Supremo)",
+        "readyWithin": "Espera até 1 s · 30 frames para ficar pronto; se não ficar, é pulado. Pulado na hora se não puder ficar pronto a tempo",
         "repeat": "Um grupo repetido esse número de vezes (até 20), como N5 CD quatro vezes",
         "skill": "Habilidade Elemental, pressionada · mantida",
         "spins": "Mavuika: 3 giros do Ignimoto, depois o golpe final · 2 giros, depois uma corrida (sem golpe final)",
@@ -3456,7 +3459,16 @@
         "xiaoRotation": "Xiao: as duas cargas da Habilidade, depois Q, depois 12 pulos com imersivo: 12 cabem nos 15 s da Dança Nuo da Conquista do Mal, 13 só por pouco. [collision] adiciona o golpe da queda ([collision=0.5]: em metade deles)."
       },
       "syntaxTitle": "Como escrever",
-      "firstLength": "a primeira {{seconds}} s"
+      "firstLength": "a primeira {{seconds}} s",
+      "dpsTip": "DPS da equipe com a rotação como está escrita aqui e o equipamento usado agora",
+      "dpsTipKqm": "DPS da equipe com a rotação como está escrita aqui e as builds KQM mostradas",
+      "vsSaved": "vs a salva",
+      "compareSaved": "Rascunho e rotação salva",
+      "savedRotation": "Rotação salva",
+      "colSaved": "Salva",
+      "colDraft": "Rascunho",
+      "colChange": "Mudança",
+      "length": "Duração da rotação"
     },
     "sheet": {
       "colWeapon": "Arma",
