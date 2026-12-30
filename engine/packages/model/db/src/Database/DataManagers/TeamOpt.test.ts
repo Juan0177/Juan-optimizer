@@ -336,6 +336,24 @@ describe('team.teamOpt (Team Optimize settings)', () => {
     for (const bad of [{ Xingqiu: [] }, { Xingqiu: 'Emblem' }, 'x', undefined])
       expect(kqm(bad)?.lockedSets).toBeUndefined()
   })
+  it('keeps each member’s locked main stats, dropping those its slot cannot have', () => {
+    const kqm = (lockedMains: unknown) =>
+      validateTeamOpt({
+        kqm: { refinement5: 1, refinement4: 5, lockedMains },
+      })?.kqm
+    expect(
+      kqm({
+        Xingqiu: { sands: 'enerRech_', goblet: 'critRate_', flower: 'hp' },
+        Nobody: { sands: 'atk_' },
+        Bennett: { circlet: 'heal_', goblet: 'pyro_dmg_' },
+      })?.lockedMains
+    ).toEqual({
+      Xingqiu: { sands: 'enerRech_' },
+      Bennett: { circlet: 'heal_', goblet: 'pyro_dmg_' },
+    })
+    for (const bad of [{ Xingqiu: {} }, { Xingqiu: null }, 'x', undefined])
+      expect(kqm(bad)?.lockedMains).toBeUndefined()
+  })
   it('keeps each member’s artifact standard, dropping unknown members and standards', () => {
     const kqm = (memberStandards: unknown) =>
       validateTeamOpt({

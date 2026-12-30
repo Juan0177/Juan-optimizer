@@ -92,6 +92,7 @@ export {
   needsRotationCalculation,
   TALENT_LEVEL_KITS,
 } from './rotationCalculation'
+export { matchMember } from './rotationMembers'
 export { namedCharacters } from './rotationOutsiders'
 export { rewriteRotation } from './rotationRewrite'
 export {

@@ -94,6 +94,7 @@ export type { KqmWeaponSource } from './kqmWeaponSources'
 export { KQM_ONE_COPY, kqmWeaponSource } from './kqmWeaponSources'
 export type { KqmWeaponGroup } from './kqmWeapons'
 export {
+  KQM_NOT_IN_GAME,
   KQM_WEAPON_LIST,
   kqmBuiltRefinement,
   kqmDefaultExcludedWeapons,

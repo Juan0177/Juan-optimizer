@@ -347,7 +347,9 @@ export async function runTeamOpt(
     onStep,
   }: TeamOptRunUpdates,
   isCancelled?: () => boolean,
-  onSolver: (stop: (() => void) | undefined) => void = () => {}
+  onSolver: (stop: (() => void) | undefined) => void = () => {},
+  /** Solves for a member's artifacts; default: the device's workers or GPU (`teamOptSolver`) */
+  solve?: TeamOptSolver
 ) {
   if (job.refreshFrom) {
     onResult(recalculateTeamOpt(database, job, job.refreshFrom))
@@ -381,10 +383,12 @@ export async function runTeamOpt(
     rotationKey: rotation?.key,
     attackStates,
     rankingBonusStats,
-    solve: teamOptSolver(status, maxWorkers, onSolver, {
-      responsive: true,
-      lowImpact,
-    }),
+    solve:
+      solve ??
+      teamOptSolver(status, maxWorkers, onSolver, {
+        responsive: true,
+        lowImpact,
+      }),
     isCancelled,
     onStep: async (step) => {
       // (the counters are the step's own: it starts with none of the last search's)

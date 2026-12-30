@@ -77,6 +77,7 @@ export type {
   TeamOptEnergyMember,
   TeamOptEnergyRotationField,
   TeamOptKqm,
+  TeamOptLockedMains,
   TeamOptLockedWeapon,
   TeamOptOpeningEnergy,
   TeamOptSavedRun,

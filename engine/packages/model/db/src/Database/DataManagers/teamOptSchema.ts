@@ -32,7 +32,11 @@ import {
   parseRotationBuffs,
   parseTeamOptAttacks,
 } from './teamOptAttackSchema'
-import { lockedSetsSchema, lockedWeaponsSchema } from './teamOptLocks'
+import {
+  lockedMainsSchema,
+  lockedSetsSchema,
+  lockedWeaponsSchema,
+} from './teamOptLocks'
 
 const locationCharacterKeySet: ReadonlySet<string> = new Set(
   allLocationCharacterKeys
@@ -469,6 +473,7 @@ const teamOptSchema = z.object({
         }),
       lockedWeapons: lockedWeaponsSchema,
       lockedSets: lockedSetsSchema,
+      lockedMains: lockedMainsSchema,
       weaponEnergy: z
         .unknown()
         .optional()
