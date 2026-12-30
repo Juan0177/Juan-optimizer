@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.3.1",
+    "date": "2026-12-30",
+    "fixed": [
+      "**Artifacts.** What you enter for an artifact stays when something else changes meanwhile, for example in another tab."
+    ]
+  },
+  {
     "version": "2.3.0",
     "date": "2026-12-30",
     "new": [
