@@ -1,0 +1,40 @@
+import { readFile, stat } from 'node:fs/promises'
+import { homedir } from 'node:os'
+import { extname, resolve } from 'node:path'
+import { parentPort } from 'node:worker_threads'
+import { createEngine } from '@genshin-optimizer/gi/agent'
+import type { EngineCall } from '@genshin-optimizer/gi/agent/threads'
+import { packagedFile } from './packaged'
+import { SITE_URL } from './site'
+
+const MAX_FILE_BYTES = 64 * 1024 * 1024
+
+async function readInventoryFile(path: string) {
+  const file = resolve(path.trim().replace(/^~(?=$|[/\\])/, homedir()))
+  if (extname(file).toLowerCase() !== '.json')
+    throw new Error('it is not a .json file.')
+  const { size } = await stat(file)
+  if (size > MAX_FILE_BYTES) throw new Error('it is larger than 64 MB.')
+  return readFile(file, 'utf8')
+}
+
+let texts: Promise<Record<string, unknown>> | undefined
+const readTexts = async () =>
+  JSON.parse(await readFile(packagedFile('texts.json'), 'utf8')) as Record<
+    string,
+    unknown
+  >
+
+const answer = createEngine(
+  {
+    siteUrl: SITE_URL,
+    readFile: readInventoryFile,
+    text: async (namespace) => {
+      texts ??= readTexts()
+      return (await texts)[namespace]
+    },
+  },
+  (reply) => parentPort?.postMessage(reply)
+)
+
+parentPort?.on('message', (call: EngineCall) => void answer(call))

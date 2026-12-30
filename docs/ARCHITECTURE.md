@@ -8,9 +8,10 @@ and rules: [engine/AGENTS.md](../engine/AGENTS.md).
 
 ```
 apps/frontend      the site
+apps/mcp           the tools for AI agents, on the player's computer (uses gi/agent, no UI)
   libs/gi/page-*   one library per route, loaded when the route opens
     libs/gi/ui, sheets, db-ui, theme, i18n, assets, svgicons, char-cards, art-scanner, upopt,
-            usage, team-link
+            usage, team-link, agent
       libs/common/*   generic React and UI code (no game knowledge)
       engine/         the calculation engine (`@genshin-optimizer/engine/*`, and the older
                       `gi/consts`, `gi/db`, `gi/wr`… aliases of its packages)
@@ -24,6 +25,7 @@ A library uses only libraries below it. Nothing imports a page (the app loads th
 | Folder | What |
 |---|---|
 | `apps/frontend` | The site: routes, header, footer, banners, error pages, the service worker; its Vite plugins make the released build (no beta content), the SEO pages and the WebP images |
+| `apps/mcp` | The MCP server and command line AI agents run on the player's computer (`npx stellar-optimizer`): `libs/gi/agent`'s tools, each call on a thread of its own. `nx build mcp` makes the npm package (no beta content), `tools/smoke.mjs` tries it as an agent would |
 
 ## Pages (`libs/gi/page-*`)
 
@@ -58,6 +60,7 @@ A library uses only libraries below it. Nothing imports a page (the app loads th
 | `libs/gi/art-scanner` | Reads artifacts from screenshots |
 | `libs/gi/upopt` | Artifact upgrade optimizer (the odds of what an upgrade rolls) |
 | `libs/gi/team-link` | The public team format (`docs/import-spec.html`): a team as JSON or as a link, read, checked and made a team of a database; no UI |
+| `libs/gi/agent` | What an AI agent can do here: the tools' names, descriptions and inputs (`catalog`), and each tool over a database it is given: a team played as its page plays it, rankings, known teams, game data, a player's own gear; no UI |
 | `libs/gi/usage` | Counts what a visit uses (pages, parts, runs, languages: only the names in `names.json`) and sends its errors, to `tools/usage-worker` |
 | `libs/gi/drive-sync` | Keeps the databases the same on all of a player's devices, through their own Google Drive: the versions there, how two devices' changes are put together, the results of runs, when a round runs, and its card, dialogs and icon (`ui`) |
 
