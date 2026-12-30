@@ -23,6 +23,7 @@ import {
   useLocation,
   useNavigate,
 } from 'react-router-dom'
+import { calculateOnOpen } from '../TeamOptimize/calculateOnOpen'
 import { hairline, tokens, type } from '../TeamOptimize/ui'
 import { addOwnTeam, takeBackTeam } from './addOwnTeam'
 import { keepGuest, useGuest } from './guest'
@@ -55,7 +56,15 @@ export function SharedTeam({
   })
   const database = state.status === 'ready' ? state.database : undefined
   const guestContext = useMemo(
-    () => database && { ...context, database },
+    () =>
+      database && {
+        ...context,
+        database,
+        setDatabase: () => {
+          throw new Error('A shared team keeps its own database')
+        },
+        own: context,
+      },
     [context, database]
   )
   // (only once its own page is left: that page has nowhere to be without its team)
@@ -110,6 +119,8 @@ export function SharedTeam({
             ownTeamOf(state.database, teamId, { withResults: true })
           )
           if (!added) return
+          if (state.database.teamOptResults.getRun(teamId))
+            calculateOnOpen(own, added)
           countUse('team-share-add')
           navigate(pathname.replace(teamId, added))
           showUndoToast({

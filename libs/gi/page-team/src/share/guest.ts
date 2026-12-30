@@ -4,6 +4,7 @@ import { ArtCharDatabase, packTeamAttacks } from '@genshin-optimizer/gi/db'
 import { sharedTeamData, TeamShareError } from '@genshin-optimizer/gi/ui'
 import type { i18n } from 'i18next'
 import { useEffect, useRef, useState } from 'react'
+import { calculateOnOpen } from '../TeamOptimize/calculateOnOpen'
 import { saveDrafts } from '../TeamOptimize/rotationStore'
 import { importTeamFromLink } from '../teamLinkApply'
 import { addOwnTeam } from './addOwnTeam'
@@ -67,7 +68,9 @@ function keptGuest(own: ArtCharDatabase, shareId: string): Guest | undefined {
     if (!kept) return undefined
     const database = guestDatabase(own, shareId)
     const teamId = addOwnTeam(database, JSON.parse(kept) as OwnTeam)
-    return teamId ? { database, teamId, tab: 'optimize' } : undefined
+    if (!teamId) return undefined
+    calculateOnOpen(database, teamId)
+    return { database, teamId, tab: 'optimize' }
   } catch {
     return undefined
   }
@@ -101,6 +104,7 @@ async function openShared(
       ...settings,
       source: link.source,
     }))
+  calculateOnOpen(database, teamId)
   return { status: 'ready', database, teamId, tab: whole?.tab ?? 'optimize' }
 }
 

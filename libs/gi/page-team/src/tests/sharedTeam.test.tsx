@@ -1,5 +1,6 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
 import { evaluateTeamRotation } from '@genshin-optimizer/engine/optimizers/team'
+import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { encodeTeamLink, TEAM_LINK_FORMAT } from '@genshin-optimizer/gi/ui'
@@ -26,6 +27,7 @@ import type { GuestState } from '../share/guest'
 import { keepGuest, shareIdOfTeam, useGuest } from '../share/guest'
 import { ownTeamOf, teamToShare } from '../share/makeLink'
 import { packSharedTeam, readSharedTeam } from '../share/ownTeam'
+import { showFoundBuilds } from '../TeamOptimize/foundBuilds'
 import { shownKqm } from '../TeamOptimize/kqmShownBuilds'
 import { i18nStub, replayTeam } from '../TeamOptimize/tests/replayTeam'
 import { click, control, text } from './onPage'
@@ -154,6 +156,69 @@ describe('what a short link keeps', () => {
     expect(again.link).toEqual(link)
   })
 
+  it('has the builds Team optimize shows, for members who don’t wear them', async () => {
+    const { database, teamId } = playedTeam()
+    const [bennett, sucrose] = teamOptMembers(database, teamId)
+    const weapon = database.weapons.new({
+      key: 'AquilaFavonia',
+      level: 90,
+      ascension: 6,
+      refinement: 2,
+      location: '',
+      lock: false,
+    })
+    const flower = database.arts.new({
+      setKey: 'NoblesseOblige',
+      slotKey: 'flower',
+      rarity: 5,
+      level: 20,
+      mainStatKey: 'hp',
+      substats: [{ key: 'critRate_', value: 3.9 }],
+      location: '',
+      lock: false,
+    })
+    const result = {
+      builds: {
+        Bennett: { ...bennett.artifactIds, flower },
+        Sucrose: sucrose.artifactIds,
+      },
+      weapons: { Bennett: weapon, Sucrose: sucrose.weaponId },
+      optimized: MEMBERS,
+    } as never
+    const shared = async () => {
+      const { own, link } = readSharedTeam(
+        await teamToShare(database, teamId, inventory)
+      )
+      const other = nobodys()
+      const team = other.teams.get(addOwnTeam(other, own!))!
+      return {
+        reference: link.teams[0].team.reference,
+        builds: teamOptMembers(other, team.id).map(({ loadoutDatum }) => {
+          const { name, weapon, artifact } = other.buildTcs.get(
+            loadoutDatum.buildTcId
+          )!
+          return [name, weapon.key, artifact.slots.flower.piece?.setKey]
+        }),
+      }
+    }
+    const worn = await shared()
+    expect(worn.builds.map(([name]) => name)).toEqual([
+      'Equipped(Converted)',
+      'Equipped(Converted)',
+    ])
+
+    const damage = { total: 1_000_000, seconds: 20 }
+    const close = showFoundBuilds(database, teamId, { result, damage })
+    const found = await shared()
+    expect(found.reference).toMatchObject({ dps: 50_000 })
+    expect(found.builds).toEqual([
+      ['Two of them (team optimized)', 'AquilaFavonia', 'NoblesseOblige'],
+      worn.builds[1],
+    ])
+    close()
+    expect(await shared()).toEqual(worn)
+  })
+
   it('has the KQM results shown, and the members on those builds', async () => {
     const { database, teamId } = teamWithKqmRun()
     const { own } = readSharedTeam(await teamToShare(database, teamId, kqm))
@@ -180,10 +245,7 @@ describe('what a short link keeps', () => {
 
   it('leaves the results out rather than the team where both are too much', () => {
     const { database, teamId } = teamWithKqmRun()
-    const own = ownTeamOf(database, teamId, {
-      kqmName: 'KQM',
-      withResults: true,
-    })
+    const own = ownTeamOf(database, teamId, { withResults: true })
     const noise = Array.from({ length: 40_000 }, (_, i) =>
       Math.sin(i).toString(36)
     )
@@ -348,12 +410,20 @@ describe('its page', () => {
     // (it is no team of theirs to delete)
     expect(control('Delete')).toBeUndefined()
     expect(own.teams.keys).toEqual([])
+    // (with its result, worked out by itself)
+    const hasResult = () =>
+      waitFor(() => expect(text()).toContain('Run as it is'), {
+        timeout: 30_000,
+      })
+    await hasResult()
 
     act(() => click('Add to my teams'))
     await waitFor(() => expect(own.teams.keys).toHaveLength(1))
     const [added] = own.teams.keys
     await waitFor(() => expect(address).toBe(`/teams/${added}/optimize`))
     expect(text()).not.toContain('Shared team')
+    await hasResult()
+    expect(own.teamOptResults.getRun(added)).toBeTruthy()
     act(() => click('Undo'))
     await waitFor(() => expect(own.teams.keys).toEqual([]))
     expect(address).toBe(`/teams/team_shared-${id}/optimize`)

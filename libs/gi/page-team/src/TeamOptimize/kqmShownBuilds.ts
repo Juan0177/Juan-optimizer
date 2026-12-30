@@ -11,7 +11,7 @@ import type {
   TeamOpt,
 } from '@genshin-optimizer/gi/db'
 import { kqmBuildTc } from './kqmBuildTc'
-import { teamRunKey } from './runScope'
+import { shownOnTab } from './shownOnTab'
 import { kqmFinishedRun } from './useKqmRun'
 
 /** A KQM result and the settings its run had */
@@ -21,27 +21,15 @@ interface ShownKqm {
 }
 
 /** What the open KQM tab shows of a team: its run's builds, or with other equipment picked there */
-const onTab = new Map<string, ShownKqm>()
-
-/** Keeps what the KQM tab shows, for what the team's header exports; gives back what ends it */
-export function showKqmBuilds(
-  database: ArtCharDatabase,
-  teamId: string,
-  shown: ShownKqm
-) {
-  const key = teamRunKey(database, teamId)
-  onTab.set(key, shown)
-  return () => {
-    if (onTab.get(key) === shown) onTab.delete(key)
-  }
-}
+const onTab = shownOnTab<ShownKqm>()
+export const showKqmBuilds = onTab.show
 
 /** What the KQM tab shows of a team: with the equipment picked there, else its last run's */
 export function shownKqm(
   database: ArtCharDatabase,
   teamId: string
 ): ShownKqm | undefined {
-  const shown = onTab.get(teamRunKey(database, teamId))
+  const shown = onTab.get(database, teamId)
   if (shown) return shown
   const run = kqmFinishedRun(database, teamId)
   return run && { result: run.result, kqm: run.runTeamOpt.kqm }

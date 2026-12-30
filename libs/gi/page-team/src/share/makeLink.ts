@@ -11,20 +11,21 @@ import {
 import type { i18n } from 'i18next'
 import { kqmEnemyTeam } from '../Enemy/enemyScope'
 import { currentDamage, currentDpsKey } from '../TeamOptimize/currentDps'
+import { foundTcBuilds, shownFoundBuilds } from '../TeamOptimize/foundBuilds'
 import { kqmExactDps } from '../TeamOptimize/kqmDps'
 import { kqmTcBuilds, shownKqm } from '../TeamOptimize/kqmShownBuilds'
 import { rotationIdOf, writtenRotationOf } from '../TeamOptimize/rotationStore'
 import { kqmFinishedRun, kqmRunCurrent } from '../TeamOptimize/useKqmRun'
 import { teamExportSettings } from '../teamExport'
 import { enemyInBrief, memberInBrief, rotationInBrief } from './brief'
-import type { OwnTeam } from './ownTeam'
+import type { OwnTeam, SharedTab } from './ownTeam'
 import { packSharedTeam } from './ownTeam'
 
 /** How long a link may wait for a DPS that was not worked out yet */
 const DPS_TIME = 2_500
 
 export interface ShareSettings {
-  /** On the KQM tab: its builds, and the results shown there */
+  /** On the KQM tab: its builds, and the results shown there; else those Team optimize shows */
   kqm: boolean
   /** The KQM builds' name in the members' lists */
   kqmName: string
@@ -48,13 +49,22 @@ export async function teamToShare(
   const { kqm } = settings
   const saved = database.teams.get(teamId)
   const shown = kqm ? shownKqm(database, teamId) : undefined
-  const reference = shown
-    ? kqmReference(database, teamId, shown.result)
-    : await ownReference(database, teamId, settings)
+  const builds = kqm
+    ? kqmTcBuilds(database, teamId, settings.kqmName)
+    : foundTcBuilds(database, teamId)
+  const found = Object.keys(builds).length
+    ? shownFoundBuilds(database, teamId)
+    : undefined
   const own = ownTeamOf(database, teamId, {
-    kqmName: kqm ? settings.kqmName : undefined,
+    tab: kqm ? 'kqm' : 'optimize',
+    builds,
     withResults: kqm,
   })
+  const reference = shown
+    ? kqmReference(database, teamId, shown.result)
+    : found
+      ? found.damage && referenceOf(found.damage.total, found.damage.seconds)
+      : await ownReference(database, teamId, settings)
   const whole = own.team as ExportedTeam
   // (what is typed but not used yet stays with who types it)
   for (const document of Object.values(whole.rotationDocuments ?? {})) {
@@ -85,12 +95,20 @@ export async function teamToShare(
 
 /**
  * A team as it is now, to be added elsewhere (`addOwnTeam`): with its last KQM results if asked for,
- * and its members on the KQM builds shown when these are given a name
+ * and the members in `builds` on those instead of their own
  */
 export function ownTeamOf(
   database: ArtCharDatabase,
   teamId: string,
-  { kqmName, withResults }: { kqmName?: string; withResults: boolean }
+  {
+    tab = 'optimize',
+    builds,
+    withResults,
+  }: {
+    tab?: SharedTab
+    builds?: Partial<Record<CharacterKey, BuildTc>>
+    withResults: boolean
+  }
 ): OwnTeam {
   const shown = withResults ? shownKqm(database, teamId) : undefined
   const run = withResults ? kqmFinishedRun(database, teamId) : undefined
@@ -100,10 +118,7 @@ export function ownTeamOf(
         teamId,
         teamExportSettings(database, teamId, {
           everyBuild: false,
-          kqmBuilds:
-            kqmName !== undefined
-              ? kqmTcBuilds(database, teamId, kqmName)
-              : undefined,
+          buildsInUse: builds,
         })
       )
     )
@@ -123,7 +138,7 @@ export function ownTeamOf(
   }
   return {
     team,
-    tab: kqmName === undefined ? 'optimize' : 'kqm',
+    tab,
     ...(shown &&
       run &&
       kqmRunCurrent(database, teamId, run) && {

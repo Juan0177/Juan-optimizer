@@ -27,6 +27,7 @@ import {
   teamEnergyAuto,
   teamOptExtraBuffs,
   teamOptMembers,
+  withAttackStates,
 } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type {
@@ -99,6 +100,7 @@ import {
   useTeamOptBuffs,
   useTeamOptResultBuffs,
 } from './buffs'
+import { useCalculateOnOpen } from './calculateOnOpen'
 import { DirectStatsButton } from './DirectStatsButton'
 import { ExtraBuffs } from './ExtraBuffs'
 import { expandStore } from './expandStore'
@@ -109,6 +111,7 @@ import {
   formatGain,
   formatRateFull,
 } from './format'
+import { showFoundBuilds } from './foundBuilds'
 import { applyFoundRotation } from './foundRotation'
 import { ImportStrip } from './ImportStrip'
 import { KqmInterrupted, KqmSettings } from './KqmMode'
@@ -809,6 +812,21 @@ export default memo(function TeamBuildWorkspace({
       ? shown
       : undefined
   const teamShownTime = teamShown ? shownResultTime : rotationTime
+  // (what the team's short link takes from here: not with other gear put on since)
+  const isFoundShown = mode === 'inventory' && !!shown && !gearChanged
+  useEffect(
+    () =>
+      isFoundShown
+        ? showFoundBuilds(database, teamId, {
+            result: shown,
+            damage: teamShown && {
+              total: teamShown.after.total,
+              seconds: teamShownTime,
+            },
+          })
+        : undefined,
+    [database, teamId, isFoundShown, shown, teamShown, teamShownTime]
+  )
   const shownTotal = teamShown ? teamShown.after.total : evaluation?.total
   // the DPS the Team page shows, beside a result's that differs from it: "Team DPS" is always the
   // gear the team has now
@@ -1329,6 +1347,14 @@ export default memo(function TeamBuildWorkspace({
     if (calculateSelected) startInventoryRun()
     else setRunDialog(true)
   }
+  useCalculateOnOpen(teamId, {
+    isIdle: state.type === 'idle' && !running,
+    can: mode === 'inventory' && calculateSelected && !!evaluation?.total,
+    isSettled: () =>
+      JSON.stringify(evaluationSettings?.attacks) ===
+      JSON.stringify(withAttackStates(teamOpt.attacks, enemyStates)),
+    start: startInventoryRun,
+  })
 
   const memberActions = useMemo(
     () => (

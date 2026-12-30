@@ -98,7 +98,7 @@ export function TeamActions({
         teamId,
         teamExportSettings(database, teamId, {
           everyBuild: allBuilds,
-          kqmBuilds: withKqm
+          buildsInUse: withKqm
             ? kqmTcBuilds(
                 database,
                 teamId,
