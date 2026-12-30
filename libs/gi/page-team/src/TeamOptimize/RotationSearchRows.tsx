@@ -5,6 +5,7 @@ import type {
   RotationWordStep,
 } from '@genshin-optimizer/engine/sim'
 import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
+import type { RotationPlayed } from '@genshin-optimizer/gi/rotation-search'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import { alpha, Box } from '@mui/material'
 import {
@@ -18,7 +19,6 @@ import { useTranslation } from 'react-i18next'
 import { MemberAvatar } from './MemberAvatar'
 import { Arrow, mono } from './RotationInline'
 import { laneColor } from './RotationTimeline'
-import type { RotationPlayed } from './rotationSearchSource'
 import { numSx, tokens, type } from './ui'
 
 export const reducedMotion = () =>

@@ -34,7 +34,6 @@ import type {
   WrittenRotation,
 } from '@genshin-optimizer/engine/team'
 import {
-  KQM_REPEATS,
   kqmBurstEvery,
   measuredEnergy,
   parseFrameData,
@@ -54,6 +53,11 @@ import { allArtifactSetKeys } from '@genshin-optimizer/gi/consts'
 import type { Team, TeamOpt, TeamOptKqm } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import {
+  energyPlay,
+  loggedFailure,
+  yieldToPage,
+} from '@genshin-optimizer/gi/rotation-search'
 import type { i18n } from 'i18next'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -85,10 +89,8 @@ import {
   writeStored,
   writtenRotationOf,
 } from './rotationStore'
-import { loggedFailure } from './runFailure'
 import type { TeamOptUpdate } from './useTeamOpt'
 import { kqmRotationUpdate } from './useTeamOpt'
-import { yieldToPage } from './yieldToPage'
 
 /**
  * The tab's ER calculator "Burst: Every 2nd / 3rd" (Team optimize's or KQM's), played as its runs
@@ -655,26 +657,23 @@ function teamEnergyPlay(
     return undefined
   const text = given ?? readStored(database, storageKey(teamId)) ?? ''
   if (!text.trim()) return undefined
-  return {
-    text,
-    opener: saved?.opener ?? readStored(database, openerKey(teamId)) ?? '',
-    timing:
-      saved?.timing ?? parseTiming(readStored(database, timingKey(teamId))),
-    frameData:
-      saved?.frameData ?? parseFrameData(readStored(database, frameDataKey)),
-    names,
-    members,
-    database,
-    teamId,
-    gender,
-    openerWarning: (w: string) => w,
-    team,
-    repeats: KQM_REPEATS,
-    keep: 'last2' as const,
-    samples: 32,
-    burstEvery,
-    sacrificial: false,
-  }
+  return energyPlay(
+    {
+      text,
+      opener: saved?.opener ?? readStored(database, openerKey(teamId)) ?? '',
+      timing:
+        saved?.timing ?? parseTiming(readStored(database, timingKey(teamId))),
+      frameData:
+        saved?.frameData ?? parseFrameData(readStored(database, frameDataKey)),
+      names,
+      members,
+      database,
+      teamId,
+      gender,
+      team,
+    },
+    burstEvery
+  )
 }
 
 /** The saved rotation to replay for a gear search, with localized member aliases. */

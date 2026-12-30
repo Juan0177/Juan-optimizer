@@ -14,6 +14,12 @@ import {
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm, initTeamOpt } from '@genshin-optimizer/gi/db'
+import type {
+  FoundRun,
+  RotationPlayed,
+  TabRotation,
+} from '@genshin-optimizer/gi/rotation-search'
+import { usedSettings } from '@genshin-optimizer/gi/rotation-search'
 import { runEnemyKey } from '@genshin-optimizer/gi/ui'
 import type { i18n } from 'i18next'
 import { startTransition } from 'react'
@@ -23,12 +29,6 @@ import { withBurstEvery, withoutBursts } from './burstSettings'
 import { kqmEnergyRotationKey, kqmEnergyUpdate } from './kqmEnergy'
 import { playGivenRotation } from './rotationReplay'
 import { keepSearch } from './rotationSearchMemory'
-import type {
-  FoundRun,
-  RotationPlayed,
-  TabRotation,
-} from './rotationSearchSource'
-import { usedSettings } from './rotationSearchSource'
 import {
   frameDataKey,
   keepRotations,

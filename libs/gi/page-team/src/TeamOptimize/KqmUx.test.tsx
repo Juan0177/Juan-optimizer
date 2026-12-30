@@ -321,6 +321,7 @@ vi.mock('@genshin-optimizer/engine/optimizers/kqm', () => ({
       .join('+'),
   kqmWeaponData: (weapon: object) => weapon,
   kqmBuildRarity: () => ({ four: 0, subScale: 1, rolls: 20 }),
+  kqmPieceIsFour: () => false,
   kqmArtifactStats: () => [
     {
       key: 'critRate_',

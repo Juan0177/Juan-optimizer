@@ -1,6 +1,8 @@
 import { Fold } from '@genshin-optimizer/common/ui'
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
 import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
+import type { FoundRotation } from '@genshin-optimizer/gi/rotation-search'
+import { gainOver } from '@genshin-optimizer/gi/rotation-search'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
 import EditRoundedIcon from '@mui/icons-material/EditRounded'
@@ -27,8 +29,6 @@ import {
 } from './RotationSearchRows'
 import { laneColor } from './RotationTimeline'
 import { shownLength } from './rotationLength'
-import type { FoundRotation } from './rotationSearchView'
-import { gainOver } from './rotationSearchView'
 import { focusSx, numSx, tokens, type } from './ui'
 
 /** What a rotation changes of yours is only told of up to this many things */

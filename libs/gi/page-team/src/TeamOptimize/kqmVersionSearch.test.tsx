@@ -2,18 +2,24 @@
  * What a search gives a variant: which rotation wins (one found, the one it had, one tried from
  * another of the same members), with builds compared like for like, and what leaves it as it was
  */
+
 import { SandboxStorage } from '@genshin-optimizer/common/database'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
+import type {
+  FoundRotation,
+  FoundRun,
+  RotationPlayed,
+} from '@genshin-optimizer/gi/rotation-search'
+import {
+  kqmBuilds,
+  LONGEST_ROTATION,
+  startRotationSearch,
+} from '@genshin-optimizer/gi/rotation-search'
 import type { i18n } from 'i18next'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { applyFoundRotation } from './foundRotation'
 import { searchVersionRotation, tryVersionRotation } from './kqmVersionSearch'
-import type { FoundRun, RotationPlayed } from './rotationSearchSource'
-import { kqmBuilds } from './rotationSearchSource'
-import { startRotationSearch } from './rotationSearchStart'
-import type { FoundRotation } from './rotationSearchView'
-import { LONGEST_ROTATION } from './rotationSearchView'
 import { kqmRotationId, setWrittenRotation } from './rotationStore'
 
 vi.mock('@genshin-optimizer/engine/optimizers/kqm', async (original) => ({
@@ -26,12 +32,9 @@ vi.mock('./foundRotation', async (original) => ({
   ...(await original<typeof import('./foundRotation')>()),
   applyFoundRotation: vi.fn(async () => () => {}),
 }))
-vi.mock('./rotationSearchSource', async (original) => ({
-  ...(await original<typeof import('./rotationSearchSource')>()),
+vi.mock('@genshin-optimizer/gi/rotation-search', async (original) => ({
+  ...(await original<typeof import('@genshin-optimizer/gi/rotation-search')>()),
   kqmBuilds: vi.fn(),
-}))
-vi.mock('./rotationSearchStart', async (original) => ({
-  ...(await original<typeof import('./rotationSearchStart')>()),
   startRotationSearch: vi.fn(),
 }))
 

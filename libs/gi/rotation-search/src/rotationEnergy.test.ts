@@ -1,9 +1,9 @@
 import { defaultEnergyCalculator } from '@genshin-optimizer/engine/energy'
 import { describe, expect, it } from 'vitest'
-import { handSetCadences } from './draftEnergy'
+import { handSetCadences } from './rotationEnergy'
 
-describe("the writer's draft cadence", () => {
-  it('plays the Burst cadences set by hand on their chips, and only those (a player report)', () => {
+describe('the Burst cadences set by hand', () => {
+  it('are those of the Burst chips changed, and only those', () => {
     const calculator = defaultEnergyCalculator(['Sucrose', 'Bennett'])
     expect(handSetCadences(calculator)).toBeUndefined()
     expect(handSetCadences(undefined)).toBeUndefined()

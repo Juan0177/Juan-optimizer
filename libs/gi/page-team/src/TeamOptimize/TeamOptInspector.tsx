@@ -19,6 +19,7 @@ import type {
 } from '@genshin-optimizer/gi/consts'
 import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import { loggedFailure } from '@genshin-optimizer/gi/rotation-search'
 import type { KqmSets } from '@genshin-optimizer/gi/solver'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import {
@@ -48,7 +49,6 @@ import { MemberAvatar } from './MemberAvatar'
 import { workingSx } from './motion'
 import { RankList, type RankOption } from './RankList'
 import { RankPiecesButton } from './RankPieces'
-import { loggedFailure } from './runFailure'
 import { slotNames } from './SlotsUnfilled'
 import { numSx, quickSx, Segmented, smallLabelSx, tokens, type } from './ui'
 

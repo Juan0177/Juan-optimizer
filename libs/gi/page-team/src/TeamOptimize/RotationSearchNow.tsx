@@ -4,6 +4,11 @@ import type {
   RotationWordStep,
 } from '@genshin-optimizer/engine/sim'
 import { rotationWords } from '@genshin-optimizer/engine/sim'
+import type {
+  CheckedNow,
+  SearchStage,
+  TriedNow,
+} from '@genshin-optimizer/gi/rotation-search'
 import TrendingUpRoundedIcon from '@mui/icons-material/TrendingUpRounded'
 import { Box, Typography } from '@mui/material'
 import type { TFunction } from 'i18next'
@@ -15,7 +20,6 @@ import {
   firstTold,
   RotationView,
 } from './RotationSearchRows'
-import type { CheckedNow, SearchStage, TriedNow } from './rotationSearchView'
 import { hairline, insetSx, tokens, type } from './ui'
 
 /** The tries a phone shows (the rest on a wider screen) */

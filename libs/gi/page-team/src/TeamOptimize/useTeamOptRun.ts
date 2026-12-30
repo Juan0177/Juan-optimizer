@@ -22,6 +22,12 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import { initTeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import type { RunFailure } from '@genshin-optimizer/gi/rotation-search'
+import {
+  loggedFailure,
+  needsWorker,
+  whyOf,
+} from '@genshin-optimizer/gi/rotation-search'
 import { nextPaint } from '@genshin-optimizer/gi/solver'
 import type { RunEnemy } from '@genshin-optimizer/gi/ui'
 import {
@@ -44,8 +50,6 @@ import { whenIdle } from '../whenIdle'
 import { readAutoRankEquipment } from './autoRankEquipment'
 import { teamRunRotationForRun } from './rotationReplay'
 import { playedRotationKey, runPlayedRotationKey } from './rotationStore'
-import type { RunFailure } from './runFailure'
-import { loggedFailure, needsWorker, whyOf } from './runFailure'
 import { captureRunGear, useRunGear } from './runGear'
 import {
   runAsPlaced,

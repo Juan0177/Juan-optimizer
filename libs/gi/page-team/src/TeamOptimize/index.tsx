@@ -42,6 +42,7 @@ import {
   onFieldByHand,
 } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
+import type { RotationSearchBase } from '@genshin-optimizer/gi/rotation-search'
 import {
   teamLinkOwnGear,
   teamLinkUseImported,
@@ -160,7 +161,6 @@ import {
   useSimTeam,
   useTimedSetsAhead,
 } from './rotationReplay'
-import type { RotationSearchBase } from './rotationSearchSource'
 import {
   changedMembers,
   copyRotationFromKqm,

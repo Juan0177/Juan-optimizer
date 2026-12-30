@@ -17,7 +17,6 @@ import type {
 } from '@genshin-optimizer/engine/sim'
 import {
   favoniusHolders,
-  KQM_REPEATS,
   measuredEnergy,
   parseFrameData,
   parseTiming,
@@ -29,6 +28,7 @@ import {
 } from '@genshin-optimizer/engine/team'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
+import { energyPlay } from '@genshin-optimizer/gi/rotation-search'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
 import { AgentError } from './catalog/types'
 
@@ -72,7 +72,7 @@ function rotationEnergy({
   opener,
 }: PlayArgs): { energy: RotationEnergy; rotationTime: number } | undefined {
   const members = teamOptMembers(database, teamId)
-  const args = {
+  const played = {
     text,
     opener,
     timing: parseTiming(null),
@@ -82,18 +82,13 @@ function rotationEnergy({
     database,
     teamId,
     gender,
-    openerWarning: (warning: string) => warning,
     team: simTeamOf(members, database),
-    repeats: KQM_REPEATS,
-    keep: 'last2' as const,
-    samples: 32,
-    sacrificial: false,
   }
   return measuredEnergy(
     members.map((m) => m.characterKey),
     (burstEvery) => {
-      const played = { ...args, burstEvery }
-      return teamEnergyOf(played, simulateWritten(played))
+      const play = energyPlay(played, burstEvery)
+      return teamEnergyOf(play, simulateWritten(play))
     }
   )
 }

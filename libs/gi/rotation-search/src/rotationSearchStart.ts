@@ -17,7 +17,6 @@ import { tabStartsWithoutEnergy } from '@genshin-optimizer/engine/team'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
-import { holdDatabases } from '@genshin-optimizer/gi/ui'
 import type { RotationSearchRun } from './rotationSearchRun'
 import { runRotationSearch } from './rotationSearchRun'
 import type { RotationSearchBase, TabRotation } from './rotationSearchSource'
@@ -67,7 +66,7 @@ export function sharedThreads(
   plays: number,
   most: number
 ) {
-  const { hardwareConcurrency: cores = 4 } = navigator
+  const { hardwareConcurrency: cores = 4 } = globalThis.navigator ?? {}
   const memory = deviceMemoryGb() ?? BOTH_MEMORY
   const free = Math.max(1, cores - 1)
   if (cores < BOTH_CORES || memory < BOTH_MEMORY)
@@ -156,7 +155,6 @@ export async function startRotationSearch({
   const calculator = runner
     ? teamOpt.kqm?.energyCalculator
     : teamOpt.energyCalculator
-  const letGo = holdDatabases()
   try {
     return await runRotationSearch({
       ...search,
@@ -192,6 +190,5 @@ export async function startRotationSearch({
     pool.release()
     thread.release()
     runner?.release()
-    letGo()
   }
 }

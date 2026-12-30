@@ -52,6 +52,7 @@ import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack, TeamOptKqm } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { i18n, useSimText } from '@genshin-optimizer/gi/i18n'
+import type { RotationPlayed } from '@genshin-optimizer/gi/rotation-search'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
 import { CharacterName, Toast } from '@genshin-optimizer/gi/ui'
@@ -140,7 +141,6 @@ import {
   useMemberNames,
   useSimTeam,
 } from './rotationReplay'
-import type { RotationPlayed } from './rotationSearchSource'
 import type { WriterUndo } from './rotationStore'
 import {
   cadenceKey,

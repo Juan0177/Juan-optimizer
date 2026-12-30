@@ -4,6 +4,7 @@ import type { TeamOptPoolCauses } from '@genshin-optimizer/engine/optimizers/tea
 import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { initTeamOpt } from '@genshin-optimizer/gi/db'
 import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
+import type { RunFailure } from '@genshin-optimizer/gi/rotation-search'
 import {
   cleanup,
   fireEvent,
@@ -16,7 +17,6 @@ import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useFailureText } from './failureText'
 import { RunProblem } from './RunProblem'
-import type { RunFailure } from './runFailure'
 import { replayTeam } from './tests/replayTeam'
 
 afterEach(cleanup)

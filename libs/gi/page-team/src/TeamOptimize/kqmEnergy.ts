@@ -22,9 +22,9 @@ import type {
   TeamOptEnergyCalculator,
   TeamOptKqm,
 } from '@genshin-optimizer/gi/db'
+import { loggedFailure } from '@genshin-optimizer/gi/rotation-search'
 import type { i18n } from 'i18next'
 import { kqmEnergyEstimate } from './energyEstimate'
-import { loggedFailure } from './runFailure'
 import { kqmSettingsJson } from './settingsJson'
 import { kqmBackgroundReplayOf, kqmReplayOf } from './useKqmRun'
 

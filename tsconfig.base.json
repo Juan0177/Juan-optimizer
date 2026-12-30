@@ -148,6 +148,9 @@
       "@genshin-optimizer/gi/page-weapons": [
         "./libs/gi/page-weapons/src/index.tsx"
       ],
+      "@genshin-optimizer/gi/rotation-search": [
+        "./libs/gi/rotation-search/src/index.ts"
+      ],
       "@genshin-optimizer/gi/schema": [
         "./engine/packages/model/schema/src/index.ts"
       ],

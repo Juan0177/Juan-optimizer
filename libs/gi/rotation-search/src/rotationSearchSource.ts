@@ -30,6 +30,8 @@ import type {
   TeamOptShortfall,
 } from '@genshin-optimizer/engine/optimizers/team'
 import {
+  initStatus,
+  previewMeasurement,
   runTeamOpt,
   startTeamOptWorker,
   TeamOptCancelled,
@@ -69,13 +71,10 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import { kqmRollValue } from '@genshin-optimizer/gi/solver'
 import { uiInput } from '@genshin-optimizer/gi/wr'
-import type { RefObject } from 'react'
-import { handSetCadences } from './draftEnergy'
 import { kqmExactDps, kqmResultDps } from './kqmDps'
-import { teamRotationEnergyAsync } from './rotationReplay'
+import { energyPlay, handSetCadences } from './rotationEnergy'
 import type { RunFailure } from './runFailure'
 import { needsWorker, runFailureOf } from './runFailure'
-import { initStatus } from './useTeamOptRun'
 import { yieldToPage } from './yieldToPage'
 
 /** The builds a search starts from: the KQM tab's shown result, or Team optimize's team build */
@@ -97,9 +96,12 @@ export type RotationSearchBase =
       seconds?: number
       rotationKey?: string
       /** The bonus stats a run ranks builds with now (the fight's averaged buffs) */
-      rankingBonusStats?: RefObject<
-        Partial<Record<CharacterKey, BonusStats>> | undefined
-      >
+      rankingBonusStats?: {
+        readonly current:
+          | Partial<Record<CharacterKey, BonusStats>>
+          | null
+          | undefined
+      }
     }
 
 /** A tab's rotation settings: how it plays the rotation it has */
@@ -713,20 +715,22 @@ export async function teamRotationRun({
   let measured: TeamOptEnergyCalculator | undefined
   if (teamOpt.energySource !== 'manual') {
     // (before the play: a "Q?" is played as often as Automatic ER counts it)
-    const worked = await teamRotationEnergyAsync(
-      {
-        database,
-        teamId,
-        members,
-        gender,
-        names,
-        team: own,
-        text,
-        saved,
-        fixed: handSetCadences(teamOpt.energyCalculator),
-      },
-      isCancelled
-    )
+    const worked = text.trim()
+      ? await previewMeasurement(
+          energyPlay({
+            database,
+            teamId,
+            members,
+            gender,
+            names,
+            team: own,
+            text,
+            ...saved,
+          }),
+          handSetCadences(teamOpt.energyCalculator),
+          isCancelled
+        )
+      : undefined
     if (isCancelled()) return undefined
     if (worked?.energy) {
       measured = automaticEnergyCalculator(

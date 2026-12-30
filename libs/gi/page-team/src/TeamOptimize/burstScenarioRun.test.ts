@@ -4,12 +4,15 @@ import type {
 } from '@genshin-optimizer/engine/optimizers/rotation'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { initTeamOpt } from '@genshin-optimizer/gi/db'
+import type {
+  FindBuilds,
+  RotationSearchSource,
+} from '@genshin-optimizer/gi/rotation-search'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { burstBoards, burstEntry, otherPlan } from './burstBoard'
 import { burstStore, forgetBursts } from './burstMemory'
 import type { BurstComparison } from './burstScenarioRun'
 import { compareBursts, planBuilds } from './burstScenarioRun'
-import type { FindBuilds, RotationSearchSource } from './rotationSearchSource'
 
 const team: CharacterKey[] = ['Furina', 'Bennett']
 const names = team.map((characterKey) => ({ characterKey, name: characterKey }))

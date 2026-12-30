@@ -10,6 +10,7 @@ import type {
 } from '@genshin-optimizer/gi/consts'
 import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import type { RunFailure } from '@genshin-optimizer/gi/rotation-search'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
 import { Alert, Box, Button, Typography } from '@mui/material'
 import type { MutableRefObject, ReactNode } from 'react'
@@ -23,7 +24,6 @@ import {
   withNames,
 } from './failureText'
 import { RequirementsUnmet, SetRulesUnmet } from './RunUnmet'
-import type { RunFailure } from './runFailure'
 import { listOf, SlotsUnfilled, slotName } from './SlotsUnfilled'
 import { numSx } from './ui'
 import type { SetTeamOpt } from './useTeamOpt'

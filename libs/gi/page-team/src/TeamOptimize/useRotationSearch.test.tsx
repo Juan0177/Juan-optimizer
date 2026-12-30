@@ -1,8 +1,15 @@
 // @vitest-environment jsdom
+
+import { fightStart } from '@genshin-optimizer/engine/optimizers/rotation'
 import type { RotationTimingSettings } from '@genshin-optimizer/engine/sim'
+import { tabStartsWithoutEnergy } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { initTeamOpt } from '@genshin-optimizer/gi/db'
 import { DatabaseContext, useTeam } from '@genshin-optimizer/gi/db-ui'
+import type {
+  RotationSearchStart,
+  SearchView,
+} from '@genshin-optimizer/gi/rotation-search'
 import { followAppBusy, isAppBusy } from '@genshin-optimizer/gi/ui'
 import { act, renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
@@ -10,8 +17,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { scopedEnemyTeam } from '../Enemy/enemyScope'
 import { setTeamGameMode } from '../Enemy/gameMode'
 import { forgetSearches, searchMemory } from './rotationSearchMemory'
-import type { RotationSearchRun } from './rotationSearchRun'
-import type { SearchView } from './rotationSearchView'
 import {
   rotationIdOf,
   saveRotationTiming,
@@ -21,31 +26,28 @@ import { chooseForSearches, readChoicesAgain } from './searchChoices'
 import { replayTeam } from './tests/replayTeam'
 import { rememberSearch, useRotationSearch } from './useRotationSearch'
 
-/** The searches started: each ends at once, with nothing found */
-const runs = vi.hoisted((): RotationSearchRun[] => [])
-vi.mock('./rotationSearchRun', () => ({
-  NoFirstBuilds: class extends Error {},
-  runRotationSearch: async (run: RotationSearchRun) => {
-    runs.push(run)
+/** What each search is started with: it ends at once, with nothing found */
+const runs = vi.hoisted((): RotationSearchStart[] => [])
+vi.mock('@genshin-optimizer/gi/rotation-search', async (original) => ({
+  ...(await original<object>()),
+  startRotationSearch: async (search: RotationSearchStart) => {
+    runs.push(search)
     return { ended: 'time', found: [], played: 0 }
   },
 }))
-const held = vi.hoisted(() => () => ({
-  release: () => undefined,
-  threads: () => 1,
-}))
-vi.mock(
-  '@genshin-optimizer/engine/optimizers/rotation',
-  async (importOriginal) => ({
-    ...(await importOriginal<object>()),
-    rotationSearchPool: held,
-    climbThread: held,
-  })
-)
-vi.mock('@genshin-optimizer/engine/optimizers/kqm', async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  kqmRunner: held,
-}))
+
+/** How the fight begins that a search plays its rotations in */
+const fightOf = ({
+  database,
+  teamId,
+  tab,
+  teamOpt,
+  saved,
+}: RotationSearchStart) =>
+  fightStart(
+    saved.timing,
+    tabStartsWithoutEnergy(database, teamId, tab === 'kqm', teamOpt)
+  )
 
 afterEach(() => {
   runs.length = 0
@@ -115,7 +117,7 @@ describe('whether a search counts the first rotations it finds', () => {
   it('counts them from the start, where the tab has none of its own', async () => {
     const { search, start } = open(first6)
     expect(search().settings.counted).toBe(true)
-    expect((await start()).start).toMatchObject({
+    expect(fightOf(await start())).toMatchObject({
       counted: true,
       fromStart: true,
     })
@@ -124,7 +126,7 @@ describe('whether a search counts the first rotations it finds', () => {
   it('never at the steady pace', async () => {
     const { search, start } = open({ edits: {}, countOpener: true }, 'Furina E')
     expect(search().settings.counted).toBe(false)
-    expect((await start()).start).toMatchObject({
+    expect(fightOf(await start())).toMatchObject({
       counted: false,
       fromStart: false,
     })
@@ -135,10 +137,10 @@ describe('whether a search counts the first rotations it finds', () => {
     const { search, start } = open(timing, 'Furina E')
     expect(search().settings.counted).toBe(isCounted)
     const run = await start()
-    expect(run.start.counted).toBe(isCounted)
-    expect(run.written?.opener).toEqual({
-      text: 'Furina E',
+    expect(fightOf(run).counted).toBe(isCounted)
+    expect(run).toMatchObject({
       counted: isCounted,
+      saved: { opener: 'Furina E' },
     })
   })
 
@@ -146,7 +148,7 @@ describe('whether a search counts the first rotations it finds', () => {
     const { search, count, start, onTiming } = open(first6)
     count(false)
     expect(search().settings).toMatchObject({ timing: first6, counted: false })
-    expect((await start()).start.counted).toBe(false)
+    expect(fightOf(await start()).counted).toBe(false)
     expect(onTiming).not.toHaveBeenCalled()
   })
 
@@ -257,7 +259,7 @@ describe('what a search is set to, for a team nobody chose anything for', () => 
     const run = await start()
     expect(runs).toHaveLength(1)
     expect(run).toMatchObject({ seconds: 900, longest: 30 })
-    expect(run.start).toMatchObject({ zeroEnergy: true, counted: false })
+    expect(fightOf(run)).toMatchObject({ zeroEnergy: true, counted: false })
     expect(has()).toEqual({
       particles: 0,
       fullEnergy: false,

@@ -1,6 +1,7 @@
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, BuildTc, Team } from '@genshin-optimizer/gi/db'
 import { packTeamAttacks } from '@genshin-optimizer/gi/db'
+import { kqmExactDps } from '@genshin-optimizer/gi/rotation-search'
 import type { TeamLinkTeamJson } from '@genshin-optimizer/gi/team-link'
 import {
   TEAM_LINK_FORMAT,
@@ -11,7 +12,6 @@ import type { i18n } from 'i18next'
 import { kqmEnemyTeam } from '../Enemy/enemyScope'
 import { currentDamage, currentDpsKey } from '../TeamOptimize/currentDps'
 import { foundTcBuilds, shownFoundBuilds } from '../TeamOptimize/foundBuilds'
-import { kqmExactDps } from '../TeamOptimize/kqmDps'
 import { kqmTcBuilds, shownKqm } from '../TeamOptimize/kqmShownBuilds'
 import { rotationIdOf, writtenRotationOf } from '../TeamOptimize/rotationStore'
 import { kqmFinishedRun, kqmRunCurrent } from '../TeamOptimize/useKqmRun'

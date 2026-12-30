@@ -24,6 +24,12 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import { onFieldByHand } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import type { RunFailure } from '@genshin-optimizer/gi/rotation-search'
+import {
+  kqmExactDps,
+  loggedFailure,
+  whyOf,
+} from '@genshin-optimizer/gi/rotation-search'
 import { KQM_TIER_MODEL, nextPaint } from '@genshin-optimizer/gi/solver'
 import type { RunEnemy } from '@genshin-optimizer/gi/ui'
 import {
@@ -43,13 +49,10 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { kqmEnemyTeam } from '../Enemy/enemyScope'
-import { kqmExactDps } from './kqmDps'
 import { familyTiming, kqmSharedKey } from './kqmVersions'
 import { shownField } from './rotationLength'
 import { kqmRotationReplay, kqmRotationReplayOptions } from './rotationReplay'
 import { attacksPrint, NO_TIMING, runPlayedRotationKey } from './rotationStore'
-import type { RunFailure } from './runFailure'
-import { loggedFailure, whyOf } from './runFailure'
 import {
   sameBuildRoster,
   sameRoster,
