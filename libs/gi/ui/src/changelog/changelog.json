@@ -1,5 +1,16 @@
 [
   {
+    "version": "2.4.0",
+    "date": "2026-12-31",
+    "new": [
+      "**Share link.** Every team has a short link to share. Whoever opens it can look at the team, change it and run everything on it without importing it, and share their version as a new link. \"Add to my teams\" keeps it."
+    ],
+    "fixed": [
+      "**Export team.** An artifact slot that is empty stays empty in the exported team.",
+      "**Rotation search.** KQM builds that miss the Energy Recharge a rotation needs by less than one roll count as enough."
+    ]
+  },
+  {
     "version": "2.3.2",
     "date": "2026-12-30",
     "fixed": [

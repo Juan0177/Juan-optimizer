@@ -4,6 +4,17 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.4.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.4.0) (2026-12-31)
+
+### New
+
+- **Share link.** Every team has a short link to share. Whoever opens it can look at the team, change it and run everything on it without importing it, and share their version as a new link. "Add to my teams" keeps it.
+
+### Fixed
+
+- **Export team.** An artifact slot that is empty stays empty in the exported team.
+- **Rotation search.** KQM builds that miss the Energy Recharge a rotation needs by less than one roll count as enough.
+
 ## [v2.3.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.3.2) (2026-12-30)
 
 ### Fixed

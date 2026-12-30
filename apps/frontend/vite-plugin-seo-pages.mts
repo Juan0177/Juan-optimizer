@@ -1025,7 +1025,7 @@ function privacyPage(opts: Options) {
   const name = esc(opts.siteName)
   const body = `<h1>Privacy</h1>
 <p class="lead">What you enter in ${name} stays in your browser. With Google Drive sync, a copy is in your own Google Drive as well.</p>
-<p class="note">Last changed on December 30, 2026</p>
+<p class="note">Last changed on December 31, 2026</p>
 <h2>Your characters, gear and teams</h2>
 <p>They are kept in your browser's storage on your own device. There is no account, and nobody else can see them unless you share a team. You can download them as a file or delete them in Settings at any time.</p>
 <h2>Google Drive sync</h2>
