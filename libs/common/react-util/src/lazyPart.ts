@@ -1,7 +1,11 @@
-import type { ComponentType } from 'react'
+import type { ComponentType, LazyExoticComponent } from 'react'
 import { lazy } from 'react'
 
 type PartModule = { default: ComponentType<any> }
+type Part<T extends ComponentType<any>> = LazyExoticComponent<T> & {
+  preload: () => Promise<unknown>
+  ahead: () => Promise<unknown>
+}
 
 /** The scripts that are fetched before anything on the page needs them */
 const fetchedAhead = new Set<string>()
@@ -24,6 +28,11 @@ export function fetchAhead<T>(load: () => Promise<T>): Promise<T> {
  * that may never be. Once loaded it renders without suspending (no skeleton flash, e.g. when
  * switching pages).
  */
+export function lazyPart<T extends ComponentType<any>>(
+  load: () => Promise<{ default: T }>
+): Part<T>
+// (a page's package: TypeScript takes the whole module for its default export)
+export function lazyPart(load: () => Promise<unknown>): Part<ComponentType<any>>
 export function lazyPart(load: () => Promise<unknown>) {
   const script = scriptOf(load)
   let loaded: PartModule | undefined

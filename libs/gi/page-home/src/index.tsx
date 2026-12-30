@@ -8,10 +8,10 @@ import { preloadNamespaces } from '@genshin-optimizer/gi/i18n'
 import { Box, Skeleton } from '@mui/material'
 import { Suspense, useMemo } from 'react'
 import GettingStartedCard from './GettingStartedCard'
-import InventoryCard from './InventoryCard'
+import InventoryCard, { tileArtAhead } from './InventoryCard'
 import WhatsNewCard from './WhatsNewCard'
 
-// (its pictures and team cards are only needed once there is a team: a first visit loads none)
+// (its pictures and team cards are only needed once there is a team: a first visit waits for none)
 const RecentTeams = lazyPart(() =>
   import('./RecentTeams.js').then((m) => ({ default: m.RecentTeams }))
 )
@@ -24,6 +24,14 @@ export function preloadRecentTeams() {
     'charNames_gen',
     'elementalResonance_gen',
   ])
+}
+
+/**
+ * What Home shows once there are data. A tab left open for long may get its first ones when the site
+ * no longer has the scripts of its build.
+ */
+export const homeParts = {
+  ahead: () => Promise.all([RecentTeams.ahead(), tileArtAhead()]),
 }
 
 /** The latest team, then the ones before it */

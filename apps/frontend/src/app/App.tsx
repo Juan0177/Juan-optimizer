@@ -11,7 +11,10 @@ import {
   preloadNamespaces,
   teamPageNamespaces,
 } from '@genshin-optimizer/gi/i18n' // also initializes translations
-import PageHome, { preloadRecentTeams } from '@genshin-optimizer/gi/page-home'
+import PageHome, {
+  homeParts,
+  preloadRecentTeams,
+} from '@genshin-optimizer/gi/page-home'
 import { theme } from '@genshin-optimizer/gi/theme'
 import {
   BusySignal,
@@ -159,6 +162,7 @@ const prefetchOrder = [
   PageCharacters,
   PageTeams,
   PageTeam,
+  homeParts,
   PageArtifacts,
   PageWeapons,
   PageSettings,
@@ -205,7 +209,7 @@ const menuPages: readonly AheadPage[] = [
   { path: '/teams', load: PageTeams.ahead },
   { path: '/artifacts', load: PageArtifacts.ahead },
   { path: '/weapons', load: PageWeapons.ahead },
-  { path: '/' },
+  { path: '/', load: homeParts.ahead },
 ]
 /** With little memory (GB), only the page on screen is kept */
 const LITTLE_MEMORY = 2
