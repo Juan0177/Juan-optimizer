@@ -3,7 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
-- 2026-12-30 14:01 +05:30 · pending · energy: `filledWeaponTriggers` is exported: the page tells an Energy weapon’s count set by hand from one the rotation filled in by it. foundRotation.test.ts
+- 2026-12-30 14:01 +05:30 · 186792fd · energy: `filledWeaponTriggers` is exported: the page tells an Energy weapon’s count set by hand from one the rotation filled in by it. foundRotation.test.ts
 - 2026-12-30 13:48 +05:30 · e130c5e4 · model/db: an artifact whose slot changes leaves the saved builds and generated lists that have it in the slot it had: until the next load they counted two pieces in one slot. ArtifactDataManager.test.ts
 - 2026-12-30 13:27 +05:30 · cb94d7d1 · sim: Zibai gains the 35 Phase Shift Radiance of a Lunar-Crystallize reaction with Ascendant Gleam only (two Moonsign characters), as her tooltip and game file have it; as the team’s only one she had them too, and her Strides came twice as fast as in the game. geo.test.ts
 - 2026-12-30 09:00 +05:30 · 6494ff10 · optimizers/rotation: a supporting Traveler may play `N1 CA` and a supporting Columbina `CA` (`KIT_WORDS`): the Charged Attacks that spend what their kits stored were never tried, only their Skill and Burst
