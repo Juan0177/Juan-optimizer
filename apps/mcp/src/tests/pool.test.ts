@@ -72,6 +72,26 @@ describe('the engine threads', () => {
     expect(third).toMatchObject({ value: { text: 'simulate_team' } })
   })
 
+  it('search one after the other, beside the rest, and end right after', async () => {
+    const { run } = start({ maxThreads: 1 })
+    const over: string[] = []
+    const timed = async (label: string, name: string, ms: number) => {
+      const thread = await threadOf(run(name, { ms }))
+      over.push(label)
+      return thread
+    }
+    const [first, second] = await Promise.all([
+      timed('long search', 'search_rotations', 150),
+      timed('short search', 'search_rotations', 0),
+      timed('calculation', 'simulate_team', 0),
+    ])
+    expect(over).toEqual(['calculation', 'long search', 'short search'])
+    // (the one that waits takes over from the first)
+    expect(second).toBe(first)
+    await pause(50)
+    expect(await timed('later', 'search_rotations', 0)).not.toBe(first)
+  })
+
   it('tell the caller’s mistakes from their own', async () => {
     const { run } = start()
     const mistake = run('simulate_team', {

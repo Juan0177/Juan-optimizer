@@ -26,7 +26,8 @@ export const knownRotationSource = ({
   source: { name, url },
 }: RotationTemplate): RotationSource & { name: string } => ({
   kind: 'curated',
-  name,
+  // ("Community calcs (beta)": from before the character was out)
+  name: name.replace(/ \(beta\)$/, ''),
   ...(url && { url }),
 })
 
@@ -34,7 +35,7 @@ export const knownRotationSource = ({
 export const rotationNote = ({ kind, name, url }: RotationSource) =>
   kind === 'curated'
     ? `Rotation from ${name}${url ? ` (${url})` : ''}.`
-    : 'Rotation generated for this team: a better one may exist.'
+    : 'Rotation generated for this team: a better one may exist (search_rotations looks for it).'
 
 /** How many of the likeliest rotations are played */
 const TRIED = 24

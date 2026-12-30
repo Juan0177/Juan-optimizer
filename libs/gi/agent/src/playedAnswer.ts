@@ -19,6 +19,9 @@ function waitedFor(label: string, names: AgentNames) {
     : `${name(first)}'s ${rest.join(' ')}`
 }
 
+/** How much Energy Recharge (%) may lack unsaid: how many particles come varies by more */
+const HARDLY_SHORT = 1
+
 /** What stands in the way of the number: too little Energy, waits, what the rotation didn't play */
 function warningsOf(
   { members }: TeamOutcome,
@@ -30,7 +33,7 @@ function warningsOf(
     if (needs === undefined) return []
     if (typeof needs === 'string')
       return [`No Energy Recharge charges ${character}'s Burst in time.`]
-    return has !== undefined && has + 0.05 < needs
+    return has !== undefined && has + HARDLY_SHORT < needs
       ? [
           `${character} needs ${needs}% ER for these Bursts and has ${has}%: in game some come late, so the DPS is lower.`,
         ]

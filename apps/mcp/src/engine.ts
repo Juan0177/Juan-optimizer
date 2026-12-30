@@ -2,11 +2,21 @@ import './node18'
 import { readFile, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { extname, resolve } from 'node:path'
-import { parentPort } from 'node:worker_threads'
+import { parentPort, workerData } from 'node:worker_threads'
 import { createEngine } from '@genshin-optimizer/gi/agent'
 import type { EngineCall } from '@genshin-optimizer/gi/agent/threads'
 import { packagedFile } from './packaged'
 import { SITE_URL } from './site'
+import type { Machine } from './workers'
+import { giveWorkers } from './workers'
+
+/** What an engine that may start threads of its own is started with */
+export interface EngineStart {
+  machine?: Machine
+}
+
+const { machine } = (workerData ?? {}) as EngineStart
+if (machine) giveWorkers(machine)
 
 const MAX_FILE_BYTES = 64 * 1024 * 1024
 

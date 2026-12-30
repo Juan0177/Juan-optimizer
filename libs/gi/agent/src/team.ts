@@ -4,6 +4,7 @@ import {
   kqmConstellation,
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
+import { parseRotation } from '@genshin-optimizer/engine/sim'
 import type {
   ArtifactSetKey,
   ArtifactSlotKey,
@@ -105,19 +106,24 @@ const mostAscended = (level: number) =>
     ascensionMaxLevel.filter((most) => most <= level).length
   )
 
-/** The best pieces the sets come in: 4★ ones at +16 for a set that has no 5★ */
+const comesInFiveStars = (key: ArtifactSetKey) =>
+  Math.max(...getArtSetStat(key).rarities) >= 5
+
+/**
+ * The best pieces the sets come in: 4★ ones at +16 for a set that has no 5★, the flower and plume
+ * first (`kqmPieceIsFour`)
+ */
 function bestPieces({ sets, fiveStarSlot = 'circlet' }: AskedBuild) {
-  const isFourStar = Object.entries(sets ?? {}).some(
-    ([key, count]) =>
-      count >= 4 &&
-      Math.max(...getArtSetStat(key as ArtifactSetKey).rarities) < 5
+  const fourStars = Object.entries(sets ?? {}).reduce(
+    (sum, [key, count]) =>
+      comesInFiveStars(key as ArtifactSetKey) ? sum : sum + count,
+    0
   )
+  const slots = allArtifactSlotKeys.filter((slot) => slot !== fiveStarSlot)
   return Object.fromEntries(
-    allArtifactSlotKeys.map((slot) => [
+    [...slots, fiveStarSlot].map((slot, i) => [
       slot,
-      isFourStar && slot !== fiveStarSlot
-        ? { rarity: 4, level: 16 }
-        : { rarity: 5, level: 20 },
+      i < fourStars ? { rarity: 4, level: 16 } : { rarity: 5, level: 20 },
     ])
   ) as Record<ArtifactSlotKey, { rarity: number; level: number }>
 }
@@ -162,6 +168,32 @@ function askedBuild(
     build.pieces = { ...bestPieces(build), ...given(artifacts.pieces) }
   if (stats && !isEmpty(given(stats))) build.stats = given(stats)
   return build
+}
+
+/** What of a rotation's mistakes an error lists */
+const MISTAKES = 6
+
+/** A number for a rotation played without some of its actions would be another rotation's */
+function checkWritten(team: AskedTeam, names: AgentNames) {
+  const members = rotationNames(team, names)
+  const read = [team.rotation, team.opener].flatMap((text) =>
+    text ? parseRotation(text, members) : []
+  )
+  const mistakes = read.flatMap(({ skipped = [] }) => skipped)
+  if (mistakes.length)
+    throw new AgentError(
+      [
+        'Nothing was calculated: the rotation cannot be played as it is written.',
+        ...mistakes
+          .slice(0, MISTAKES)
+          .map((mistake) => `- ${mistake.replace(/ \([^()]*skipped\)$/, '')}`),
+        `The team: ${members.map(({ name }) => name).join(', ')}. get_guide "rotation" has the notation.`,
+      ].join('\n')
+    )
+  if (read.some(({ steps }) => !steps.length))
+    throw new AgentError(
+      'The rotation has no actions. Write each step as "Name actions" (get_guide "rotation"), or leave it out to have one made.'
+    )
 }
 
 const usualMember = (characterKey: CharacterKey): AskedMember => ({
@@ -211,12 +243,14 @@ export function askedTeam(
     throw new AgentError(
       `${names.characterName(twice.characterKey)} is in the team twice.`
     )
-  return {
+  const team: AskedTeam = {
     members,
     ...(input.rotation?.trim() && { rotation: input.rotation.trim() }),
     ...(input.opener?.trim() && { opener: input.opener.trim() }),
     ...(input.enemy && { enemy: input.enemy }),
   }
+  checkWritten(team, names)
+  return team
 }
 
 export const keysOf = (team: Pick<AskedTeam, 'members'>) =>

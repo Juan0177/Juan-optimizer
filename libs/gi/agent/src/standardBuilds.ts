@@ -20,7 +20,7 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import type { AgentNames } from './names'
 import type { AskedTeam, WholeTeam } from './team'
-import { keysOf, rotationNames } from './team'
+import { filledBuild, isWhole, keysOf, rotationNames } from './team'
 import { scratchTeam } from './teamDatabase'
 
 /** What the members' builds keep to: whatever was given of them */
@@ -78,6 +78,26 @@ function everyWeaponFor(
   }
 }
 
+/** A team in a database of its own, set to get KQM-standard builds that keep to what is given of each */
+export function standardTeam(
+  team: AskedTeam,
+  names: AgentNames,
+  everyWeaponOf?: CharacterKey
+) {
+  const { database, teamId } = scratchTeam(team, names, { builds: false })
+  const saved = database.teams.get(teamId)!.teamOpt!
+  const teamOpt: TeamOpt = {
+    ...saved,
+    kqm: {
+      ...saved.kqm!,
+      ...locksOf(team),
+      ...(everyWeaponOf && everyWeaponFor(everyWeaponOf, keysOf(team))),
+      energySource: 'calculator',
+    },
+  }
+  return { database, teamId, teamOpt }
+}
+
 /**
  * KQM-standard builds for a team's members, keeping to what is given of each (its weapon, its sets,
  * its main stats). `isQuick`: without every weapon and set ranked, a few percent less sure.
@@ -100,17 +120,8 @@ export async function standardBuilds(
     isCancelled?: () => boolean
   }
 ): Promise<StandardBuildsRun | undefined> {
-  const { database, teamId } = scratchTeam(team, names, { builds: false })
-  const saved = database.teams.get(teamId)!.teamOpt!
-  const teamOpt: TeamOpt = {
-    ...saved,
-    kqm: {
-      ...saved.kqm!,
-      ...locksOf(team),
-      ...(everyWeaponOf && everyWeaponFor(everyWeaponOf, keysOf(team))),
-      energySource: 'calculator',
-    },
-  }
+  const standard = standardTeam(team, names, everyWeaponOf)
+  const { database, teamId, teamOpt } = standard
   const run = await kqmRunner(database).run({
     teamId,
     gender,
@@ -130,5 +141,22 @@ export async function standardBuilds(
       database,
     },
   })
-  return run?.result && { result: run.result, database, teamId, teamOpt }
+  return run?.result && { ...standard, result: run.result }
 }
+
+/** A team with each build that is not whole completed with the KQM-standard one found */
+export const withStandardBuilds = <Team extends AskedTeam>(
+  team: Team,
+  { builds }: Pick<KqmResult, 'builds'>
+): Team => ({
+  ...team,
+  members: team.members.map((member) => {
+    const found = builds[member.characterKey]
+    return found && !isWhole(member.build)
+      ? {
+          ...member,
+          build: filledBuild(member.build, member.characterKey, found),
+        }
+      : member
+  }),
+})

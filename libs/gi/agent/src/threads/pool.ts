@@ -1,7 +1,7 @@
 import type { AgentAnswer, AgentProgress } from '../catalog'
 import { AgentError } from '../catalog'
 import type { EngineCall, EngineReply, PlayerData } from './messages'
-import { changesData } from './messages'
+import { changesData, sharesWork } from './messages'
 
 /** A thread with the engine on it, in Node or in a browser */
 export interface EngineThread {
@@ -18,6 +18,8 @@ export type StartEngine = (heard: {
 
 export interface EnginePoolOptions {
   start: StartEngine
+  /** One that may start threads of its own, for a call that shares its work (default: any may) */
+  startSharing?: StartEngine
   maxThreads: number
   /** A thread without a call for this long ends: it holds the whole engine in memory */
   idleMs?: number
@@ -36,7 +38,8 @@ export interface EngineRunOptions {
 export interface EnginePool {
   /**
    * Runs a tool on a thread of its own: several calls at once each get one, up to a few. A call that
-   * changes the player's data is over before those after it start.
+   * changes the player's data is over before those after it start; those that share their work
+   * between threads of their own come one after the other.
    */
   run: (
     name: string,
@@ -57,81 +60,103 @@ interface PooledThread {
   idle?: ReturnType<typeof setTimeout>
 }
 
-/** The threads calculations run on, started when they are needed */
-export function createEnginePool({
-  start,
-  maxThreads,
-  idleMs = 2 * 60_000,
-  playerData,
-}: EnginePoolOptions): EnginePool {
-  const threads = new Set<PooledThread>()
-  const waiting: (() => void)[] = []
-  let loaded = { version: 0, read: (): PlayerData => ({}) }
+/** Threads that are started when they are needed, up to `most` at once */
+class ThreadGroup {
+  private readonly threads = new Set<PooledThread>()
+  private readonly waiting: (() => void)[] = []
 
-  async function end(thread: PooledThread) {
+  constructor(
+    private readonly start: StartEngine,
+    private readonly most: number,
+    /** One without a call for this long ends */
+    private readonly idleMs: number,
+    /** The version of the player's data one begins with */
+    private readonly firstVersion: () => unknown
+  ) {}
+
+  async end(thread: PooledThread) {
     clearTimeout(thread.idle)
-    threads.delete(thread)
+    this.threads.delete(thread)
     await thread.engine.end()
   }
 
-  function startThread(): PooledThread {
+  private startThread() {
     const thread: PooledThread = {
       isBusy: false,
-      version: loaded.version && undefined,
-      engine: start({
+      version: this.firstVersion(),
+      engine: this.start({
         onReply: (reply) => thread.onReply?.(reply),
         onEnd: (error) => {
-          threads.delete(thread)
+          this.threads.delete(thread)
           thread.onEnd?.(error)
         },
       }),
     }
-    threads.add(thread)
+    this.threads.add(thread)
     return thread
   }
 
-  const nextFree = (signal?: AbortSignal) =>
+  private readonly nextFree = (signal?: AbortSignal) =>
     new Promise<void>((resolve, reject) => {
       const stopWaiting = () => {
-        waiting.splice(waiting.indexOf(go), 1)
+        this.waiting.splice(this.waiting.indexOf(go), 1)
         reject(signal?.reason)
       }
       const go = () => {
         signal?.removeEventListener('abort', stopWaiting)
         resolve()
       }
-      waiting.push(go)
+      this.waiting.push(go)
       signal?.addEventListener('abort', stopWaiting, { once: true })
     })
 
-  async function take(signal?: AbortSignal) {
+  async take(signal?: AbortSignal) {
     for (;;) {
       signal?.throwIfAborted()
       const free =
-        [...threads].find(({ isBusy }) => !isBusy) ??
-        (threads.size < maxThreads ? startThread() : undefined)
+        [...this.threads].find(({ isBusy }) => !isBusy) ??
+        (this.threads.size < this.most ? this.startThread() : undefined)
       if (free) {
         clearTimeout(free.idle)
         free.isBusy = true
         free.engine.setBusy?.(true)
         return free
       }
-      await nextFree(signal)
+      await this.nextFree(signal)
     }
   }
 
-  function release(thread: PooledThread) {
+  release(thread: PooledThread) {
     thread.isBusy = false
     delete thread.onReply
     delete thread.onEnd
-    if (threads.has(thread)) {
+    if (this.threads.has(thread)) {
       thread.engine.setBusy?.(false)
-      thread.idle = setTimeout(() => void end(thread), idleMs)
+      thread.idle = setTimeout(() => void this.end(thread), this.idleMs)
       // (Node waits for a timer before it exits)
       ;(thread.idle as { unref?: () => void }).unref?.()
     }
-    waiting.shift()?.()
+    this.waiting.shift()?.()
   }
+
+  async close() {
+    await Promise.all([...this.threads].map((thread) => this.end(thread)))
+  }
+}
+
+/** The threads calculations run on, started when they are needed */
+export function createEnginePool({
+  start,
+  startSharing = start,
+  maxThreads,
+  idleMs = 2 * 60_000,
+  playerData,
+}: EnginePoolOptions): EnginePool {
+  let loaded = { version: 0, read: (): PlayerData => ({}) }
+  const firstVersion = () => loaded.version && undefined
+  const single = new ThreadGroup(start, maxThreads, idleMs, firstVersion)
+  // (it holds an engine per thread it started: too much to keep for a next call)
+  const sharing = new ThreadGroup(startSharing, 1, 0, firstVersion)
 
   const ask = (
     thread: PooledThread,
@@ -167,18 +192,19 @@ export function createEnginePool({
     call: EngineCall,
     { onProgress, signal }: EngineRunOptions
   ) {
-    const thread = await take(signal)
+    const group = sharesWork(call.name) ? sharing : single
+    const thread = await group.take(signal)
     // (a thread in the middle of a calculation hears nothing: it can only be ended)
     const stop = () => {
       thread.onEnd?.(signal?.reason)
-      void end(thread)
+      void group.end(thread)
     }
     signal?.addEventListener('abort', stop, { once: true })
     try {
       return await ask(thread, call, onProgress)
     } finally {
       signal?.removeEventListener('abort', stop)
-      release(thread)
+      group.release(thread)
     }
   }
 
@@ -191,7 +217,7 @@ export function createEnginePool({
       return answer
     },
     async close() {
-      await Promise.all([...threads].map(end))
+      await Promise.all([single.close(), sharing.close()])
     },
   }
 }

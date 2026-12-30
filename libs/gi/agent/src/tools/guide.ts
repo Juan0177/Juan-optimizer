@@ -54,7 +54,7 @@ const methodGuide = `What the numbers are:
 
 How sure it is:
   - The same team always gives the same number. Between two builds or teams, a difference under about 2% is a tie.
-  - Rotations matter most: a team with a rotation made here can do better with a hand-made one. Human play loses some time; no ping is counted.
+  - Rotations matter most: a team with a rotation made here can do better with another one, and search_rotations looks for it. Human play loses some time; no ping is counted.
   - Other calculators give other numbers for the same team when their rotation, enemy, Energy or artifact standard differs. Compare numbers from one tool with each other.`
 
 const statsGuide = `Percent stats end in "_" and are written as the game shows them (46.6 for 46.6%).

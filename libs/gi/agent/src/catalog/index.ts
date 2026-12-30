@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { en } from 'zod/locales'
 import {
   artifactsInput,
+  MOST_SEARCH_SECONDS,
   memberInput,
   statsInput,
   teamInput,
@@ -54,6 +55,36 @@ export const agentTools = {
         .describe('How many of each. Default 10'),
     }),
     isHeavy: true,
+  }),
+  search_rotations: tool({
+    name: 'search_rotations',
+    title: 'Search for a better rotation',
+    description:
+      "Use this when someone asks for the best or a better rotation for a Genshin Impact team, or how much another way to play it would add. Plays thousands of rotations, finds the good ones builds of their own that meet everyone's Energy needs, and returns the best with their DPS, beside the rotation it started from. It searches for a set time: tell the player it is running. For the DPS of one rotation use simulate_team.",
+    input: teamInput.extend({
+      mainDps: z
+        .string()
+        .optional()
+        .describe('Whom to play around. Default: the usual main DPS'),
+      seconds: z
+        .int()
+        .min(10)
+        .max(MOST_SEARCH_SECONDS)
+        .optional()
+        .describe(
+          'How long to search. Default 30: the answer comes in under a minute. Longer may find a little more'
+        ),
+      longest: z
+        .int()
+        .min(10)
+        .max(90)
+        .optional()
+        .describe(
+          'The longest a rotation may be, in seconds. Default 25, or as long as the one it starts from'
+        ),
+    }),
+    isHeavy: true,
+    sharesWork: true,
   }),
   find_teams: tool({
     name: 'find_teams',
@@ -232,5 +263,6 @@ export const agentInstructions = `Stellar Optimizer calculates Genshin Impact te
 - A team's DPS needs only the characters' names. Give what the player told you (constellations, weapons, refinements, sets, stats) and leave the rest out: it is filled in and listed under "assumptions". Tell the player what was assumed.
 - "My team" with no builds given: answer with the standard builds first, say so, and offer the exact number from their UID or GOOD file. Never search their computer for files.
 - Compare by calling simulate_team once per variant with one thing changed. Start from the "team" of the last answer. Differences under about 2% are ties.
+- For a better rotation: search_rotations. It takes about 40 seconds: tell the player before you call it.
 - Use its numbers rather than remembered ones, and say they are for a standard single-target fight unless an enemy was given.
 - For a player's own gear: load_inventory, then optimize_artifacts or members with "equipped": true.`

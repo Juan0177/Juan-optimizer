@@ -25,7 +25,7 @@ import type { TeamInput } from '../catalog/inputs'
 import type { AgentAnswer, AgentGear } from '../catalog/types'
 import { AgentError } from '../catalog/types'
 import type { AgentCall } from '../context'
-import { mainStatName } from '../describe'
+import { mainStatName, percentGain, thousands } from '../describe'
 import {
   equippedMember,
   inventoryCopy,
@@ -360,8 +360,8 @@ export async function optimizeArtifacts(
     },
     text: [
       changes.length
-        ? `${before.outcome.dps.toLocaleString('en-US')} DPS as equipped, ${after.outcome.dps.toLocaleString('en-US')} with the best of these artifacts (${gainPercent >= 0 ? '+' : ''}${gainPercent}%). To change:`
-        : `The team already wears the best of these artifacts: ${before.outcome.dps.toLocaleString('en-US')} DPS.`,
+        ? `${thousands(before.outcome.dps)} DPS as equipped, ${thousands(after.outcome.dps)} with the best of these artifacts (${percentGain(after.outcome.dps, before.outcome.dps)}). To change:`
+        : `The team already wears the best of these artifacts: ${thousands(before.outcome.dps)} DPS.`,
       ...changes.flatMap(changeLines),
       '',
       after.text(assumptions),

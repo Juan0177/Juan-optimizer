@@ -16,13 +16,11 @@ const DMG_BONUSES = [
   'physical_dmg_',
 ] as const
 
+/** The longest a rotation search may run (s) */
+export const MOST_SEARCH_SECONDS = 300
+
 const refinement = z.int().min(1).max(5)
-const ascension = z
-  .int()
-  .min(0)
-  .max(6)
-  .optional()
-  .describe('Default: the most its level allows (80 is 80/90)')
+const ascension = z.int().min(0).max(6).optional()
 const amount = z.number().min(0)
 
 export const weaponInput = z.object({
@@ -46,19 +44,21 @@ export const artifactsInput = z.object({
     .enum(['hp_', 'atk_', 'def_', 'eleMas', 'critRate_', 'critDMG_', 'heal_'])
     .optional(),
   substats: z
-    .object({
-      hp: amount,
-      hp_: amount,
-      atk: amount,
-      atk_: amount,
-      def: amount,
-      def_: amount,
-      eleMas: amount,
-      enerRech_: amount,
-      critRate_: amount,
-      critDMG_: amount,
-    })
-    .partial()
+    .partialRecord(
+      z.enum([
+        'hp',
+        'hp_',
+        'atk',
+        'atk_',
+        'def',
+        'def_',
+        'eleMas',
+        'enerRech_',
+        'critRate_',
+        'critDMG_',
+      ]),
+      amount
+    )
     .optional()
     .describe('Totals over all five pieces, main stats not counted'),
   pieces: z
@@ -73,26 +73,20 @@ export const artifactsInput = z.object({
     .describe('Only slots that are not 5★ +20 (4★ +16 for four of a 4★ set)'),
 })
 
-export const statsInput = z
-  .object({
-    hp: amount,
-    atk: amount,
-    def: amount,
-    eleMas: amount,
-    enerRech_: amount,
-    critRate_: amount,
-    critDMG_: amount,
-    heal_: amount,
-    pyro_dmg_: amount,
-    hydro_dmg_: amount,
-    electro_dmg_: amount,
-    cryo_dmg_: amount,
-    anemo_dmg_: amount,
-    geo_dmg_: amount,
-    dendro_dmg_: amount,
-    physical_dmg_: amount,
-  })
-  .partial()
+export const statsInput = z.partialRecord(
+  z.enum([
+    'hp',
+    'atk',
+    'def',
+    'eleMas',
+    'enerRech_',
+    'critRate_',
+    'critDMG_',
+    'heal_',
+    ...DMG_BONUSES,
+  ]),
+  amount
+)
 
 export const memberInput = z.object({
   character: z
@@ -102,14 +96,11 @@ export const memberInput = z.object({
     ),
   constellation: z.int().min(0).max(6).optional(),
   level: z.int().min(1).max(100).optional().describe('Default 90'),
-  ascension,
+  ascension: ascension.describe(
+    'Default: the most its level allows (80 is 80/90)'
+  ),
   talents: z
-    .object({
-      auto: z.int().min(1).max(10),
-      skill: z.int().min(1).max(10),
-      burst: z.int().min(1).max(10),
-    })
-    .partial()
+    .partialRecord(z.enum(['auto', 'skill', 'burst']), z.int().min(1).max(10))
     .optional()
     .describe('Levels without constellation bonuses. Default 10'),
   weapon: weaponInput.optional(),

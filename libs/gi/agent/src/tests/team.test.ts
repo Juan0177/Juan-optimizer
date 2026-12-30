@@ -88,6 +88,21 @@ describe('a team as an agent writes it', () => {
     ])
   })
 
+  it.each([
+    [{ Instructor: 4 }, ['flower', 'plume', 'sands', 'goblet']],
+    [{ Instructor: 2, 'Noblesse Oblige': 2 }, ['flower', 'plume']],
+    [{ 'Noblesse Oblige': 4 }, []],
+  ])('has 4★ pieces where %j has no others', (sets, slots) => {
+    const { members } = teamInputOf(
+      asked({ members: [{ character: 'Bennett', artifacts: { sets } }] }),
+      names
+    )
+    const pieces = members[0]!.artifacts?.pieces ?? {}
+    expect(Object.keys(pieces)).toEqual(slots)
+    for (const piece of Object.values(pieces))
+      expect(piece).toEqual({ rarity: 4, level: 16 })
+  })
+
   it('gives what KQM gives when nothing is said', () => {
     const { members } = asked(team)
     expect(members.map(({ constellation }) => constellation)).toEqual([
@@ -124,5 +139,52 @@ describe('a team as an agent writes it', () => {
         artifacts: { sets: { Emblem: 4, Noblesse: 2 } },
       })
     ).toThrow('Raiden Shogun has 6 artifact pieces; five fit.')
+  })
+})
+
+describe('a rotation as an agent writes it', () => {
+  const written = (rotation: string, opener?: string) =>
+    asked({ ...team, rotation, opener })
+
+  it('is told what of it cannot be played, instead of being played without it', () => {
+    expect(() =>
+      written(
+        'Raiden E -> Furina E Q -> Bennett E Z Q -> Raiden Q N4C',
+        'Xiangling (E'
+      )
+    ).toThrow(
+      [
+        'Nothing was calculated: the rotation cannot be played as it is written.',
+        '- "Furina": no team member with that name',
+        '- Bennett: "Z" is not an action',
+        '- Xiangling: "(E": no ")" closes it',
+        'The team: Raiden Shogun, Bennett, Xiangling, Traveler. get_guide "rotation" has the notation.',
+      ].join('\n')
+    )
+  })
+
+  it('has actions', () => {
+    for (const nothing of ['Raiden', '->', '(to be written)'])
+      expect(() => written(nothing), nothing).toThrow('has no actions')
+  })
+
+  it('takes what is only read otherwise than written', () => {
+    expect(() => written('Raiden E W999 -> Bennett E Q')).not.toThrow()
+  })
+
+  it('knows everyone as players write them', () => {
+    for (const traveler of [
+      'Traveler',
+      'Hydro Traveler',
+      'Traveler Hydro',
+      'Traveler (Hydro)',
+      'HMC',
+      'Aether',
+      'Lumine',
+    ])
+      expect(
+        () => written(`${traveler} E Q -> Raiden Q N3C`),
+        traveler
+      ).not.toThrow()
   })
 })

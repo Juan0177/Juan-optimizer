@@ -9,6 +9,7 @@ Ask for things like:
 - "How much DPS does Raiden, Xingqiu, Bennett, Xiangling do?"
 - "Is Homa or a refined Dragon's Bane better for my Hu Tao team, and by how much?"
 - "How much Energy Recharge does my Xiangling need in this rotation?"
+- "Find a better rotation for this team."
 - "Here is my GOOD file. Which artifacts should each of them wear?"
 
 ## Install
@@ -65,6 +66,7 @@ code --add-mcp '{"name":"stellar-optimizer","command":"npx","args":["-y","stella
 |---|---|
 | `simulate_team` | A team's DPS from its rotation: each member's share, stats and Energy Recharge needs. Names are enough; whatever is missing is filled in and named |
 | `rank_builds` | The best weapons and artifact sets for a character in a team, and where each weapon comes from |
+| `search_rotations` | A better rotation for a team: plays thousands of them for half a minute, or as long as you say, and gives the good ones builds of their own |
 | `find_teams` | Known teams and rotations for a character, with their sources |
 | `search_game_data`, `get_game_data` | Characters, talents, constellations, weapons and sets, with the exact numbers |
 | `load_inventory`, `list_inventory` | Your own characters and gear, from a UID or a GOOD file of a scanner |

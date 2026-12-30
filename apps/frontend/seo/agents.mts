@@ -37,6 +37,7 @@ const EXAMPLES = [
   "Is Staff of Homa or a refined Dragon's Bane better for Hu Tao in this team, and by how much?",
   'How much Energy Recharge does Xiangling need in this rotation?',
   'What does C1 change for my Neuvillette team?',
+  'Find a better rotation for this team.',
   'Here is my GOOD file. Which artifacts should each of them wear?',
 ]
 
@@ -123,6 +124,7 @@ ${
 <table><tbody>
 <tr><td>Calculate a team</td><td>Its DPS, what each member adds, their stats, and how much Energy Recharge each of them needs. The names are enough: builds and a rotation are filled in, and it says which.</td></tr>
 <tr><td>Compare</td><td>Weapons, artifact sets, main stats, constellations, teammates and rotations, by what they do for the whole team.</td></tr>
+<tr><td>Find a better rotation</td><td>It plays thousands of rotations for a team, finds builds for the good ones, and says how much the best one adds.</td></tr>
 <tr><td>Use what you own</td><td>From the UID of your in-game showcase or the GOOD file of a scanner, it finds who should wear which artifact.</td></tr>
 <tr><td>Look things up</td><td>Talents, constellations, weapons and artifact sets, with the numbers of the current version.</td></tr>
 <tr><td>Go on by hand</td><td>It opens a team in ${name}, with its rotation and builds.</td></tr>
@@ -221,6 +223,7 @@ const catalogOf = (opts: Options, { version, description }: Downloads) => ({
       capabilities: [
         'simulate_team',
         'rank_builds',
+        'search_rotations',
         'find_teams',
         'optimize_artifacts',
         'get_game_data',

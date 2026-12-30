@@ -11,7 +11,15 @@ import { keysOf } from './team'
 const rounded = (value: number, digits = 0) =>
   Math.round(value * 10 ** digits) / 10 ** digits
 
-const thousands = (value: number) => Math.round(value).toLocaleString('en-US')
+/** "226,608" */
+export const thousands = (value: number) =>
+  Math.round(value).toLocaleString('en-US')
+
+/** "+2.1%", what a value is over another */
+export function percentGain(value: number, from: number) {
+  const percent = rounded((value / from - 1) * 100, 1)
+  return `${percent > 0 ? '+' : ''}${percent}%`
+}
 
 /** The stats that tell a build, as the game shows them (46.6 for 46.6%) */
 function statsOf(data: UIData | undefined, key: CharacterKey) {
@@ -43,7 +51,9 @@ const KINDS: Record<string, string> = {
   passive1: 'Passive 1',
   passive2: 'Passive 2',
   passive3: 'Passive 3',
+  lockedPassive: 'Locked Passive',
   sprint: 'Alternate Sprint',
+  nicole: "Nicole's Astral Projections",
 }
 
 const spaced = (key: string) =>
@@ -180,6 +190,7 @@ export function outcomeText(
       return `- ${member.character}: ${thousands(member.dps)} DPS, ${member.sharePercent}% (${buildLine(team.members[i]!, names)}; ER ${has}%${needs === undefined ? '' : `, needs ${typeof needs === 'number' ? `${needs}%` : needs}`})`
     }),
     `Rotation: ${team.rotation}`,
+    ...(team.opener ? [`First rotation: ${team.opener}`] : []),
     ...(assumptions.length ? [`Assumed: ${assumptions.join(' ')}`] : []),
     ...(warnings.length ? [`Notes: ${warnings.join(' ')}`] : []),
   ].join('\n')

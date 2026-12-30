@@ -2,9 +2,9 @@ import type { KqmStep } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { AgentCall } from './context'
 import { withRotation } from './rotations'
 import type { StandardBuildsRun } from './standardBuilds'
-import { standardBuilds } from './standardBuilds'
+import { standardBuilds, withStandardBuilds } from './standardBuilds'
 import type { AskedTeam, RotationSource, WholeTeam } from './team'
-import { filledBuild, isWhole } from './team'
+import { isWhole } from './team'
 
 export interface CompletedTeam {
   team: WholeTeam
@@ -64,18 +64,7 @@ async function complete(
   })
   if (!run) throw new Error('No builds could be found for this team.')
   return {
-    team: {
-      ...team,
-      members: team.members.map((member) => {
-        const found = run.result.builds[member.characterKey]
-        return found && !isWhole(member.build)
-          ? {
-              ...member,
-              build: filledBuild(member.build, member.characterKey, found),
-            }
-          : member
-      }),
-    },
+    team: withStandardBuilds(team, run.result),
     ...rotationSource,
     run,
   }

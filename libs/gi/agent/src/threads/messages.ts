@@ -1,14 +1,17 @@
-import type { AgentAnswer, AgentProgress } from '../catalog'
+import type { AgentAnswer, AgentProgress, AgentToolDef } from '../catalog'
 import { agentTools } from '../catalog'
 
 /** The player's data, as a database's storage keeps it */
 export type PlayerData = Record<string, string>
 
+const toolOf = (name: string): AgentToolDef | undefined =>
+  Object.values<AgentToolDef>(agentTools).find((tool) => tool.name === name)
+
 /** Whether a tool changes what is loaded: the other threads are then told */
-export const changesData = (name: string) =>
-  Object.values(agentTools).some(
-    (tool) => tool.name === name && 'changesData' in tool && tool.changesData
-  )
+export const changesData = (name: string) => !!toolOf(name)?.changesData
+
+/** Whether a tool shares its work between threads of its own */
+export const sharesWork = (name: string) => !!toolOf(name)?.sharesWork
 
 /** To an engine thread, one at a time */
 export interface EngineCall {

@@ -13,6 +13,8 @@ export interface AgentToolDef<
   input: Input
   /** It calculates for seconds, sometimes a minute: progress is worth showing */
   isHeavy?: boolean
+  /** It shares its work between threads of its own: one such call runs at a time */
+  sharesWork?: boolean
   /** It changes what the player has loaded or saved (absent: it only reads) */
   changesData?: boolean
   /** It reads the player's saved teams (absent: at most their characters and gear) */

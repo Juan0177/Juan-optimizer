@@ -44,6 +44,7 @@ assert.deepEqual(tools.map(({ name }) => name).sort(), [
   'optimize_artifacts',
   'rank_builds',
   'search_game_data',
+  'search_rotations',
   'simulate_team',
 ])
 done(`${client.getServerVersion().version} answers, ${tools.length} tools`)
@@ -64,6 +65,14 @@ assert.equal(again.dps, national.dps, 'the same team does the same DPS')
 assert.match(JSON.stringify(homa), /HP increased by 20%/)
 assert.equal(ranking.weapons.length, 3)
 done('played again, looked up and ranked side by side')
+
+const found = await call('search_rotations', { members, seconds: 10 })
+assert(found.dps >= national.dps, `${found.dps} DPS is worse than the start`)
+// (alone it would come to a tenth of that: it has threads of its own)
+assert(found.rotationsTried > 300, `only ${found.rotationsTried} were tried`)
+const { dps: foundAgain } = await call('simulate_team', found.team)
+assert.equal(foundAgain, found.dps, 'the rotation found does what was said')
+done(`${found.rotationsTried} rotations tried, the best: ${found.dps} DPS`)
 
 const { link } = await call('open_team', {
   team: national.name,

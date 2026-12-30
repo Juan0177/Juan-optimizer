@@ -201,7 +201,7 @@ export function listTeams(
     return {
       data: { name: saved.name, team: input, notes },
       text: [
-        `${saved.name}, as simulate_team, rank_builds and optimize_artifacts take it:`,
+        `${saved.name}, as simulate_team, rank_builds, search_rotations and optimize_artifacts take it:`,
         JSON.stringify(input),
         ...notes,
       ].join('\n'),

@@ -1,5 +1,11 @@
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
 import type { AgentProgress, TeamInput } from '../catalog'
+import { loadNames } from '../names'
+import { curatedRotation } from '../rotations'
+import { standardBuilds } from '../standardBuilds'
+import { askedTeam } from '../team'
+import { englishText } from './englishText'
 import { named, testAgent } from './testAgent'
 
 interface Answer {
@@ -8,6 +14,7 @@ interface Answer {
     character: string
     sharePercent: number
     energyRecharge: { has?: number; needs?: number | string }
+    damageBySource: { source: string }[]
   }[]
   team: TeamInput
   assumptions: string[]
@@ -86,6 +93,34 @@ describe('an answer to four names', () => {
   })
 })
 
+describe('the DPS of an answer', () => {
+  // (states a run counts must not get lost on the way: a quest done, what gear does)
+  it.each<CharacterKey[]>([
+    ['Varesa', 'Chevreuse', 'Durin', 'Nicole'],
+    ['Cyno', 'Fischl', 'Zhongli', 'Nahida'],
+    ['Freminet', 'Furina', 'Shenhe', 'Escoffier'],
+  ])('is what %s, %s, %s and %s did as their builds were found', async (...keys) => {
+    const names = await loadNames(englishText)
+    const { text: rotation, opener } = curatedRotation(keys)!
+    const asked = askedTeam(
+      { members: named(...keys), rotation, opener },
+      names,
+      () => {
+        throw new Error('nobody is equipped here')
+      }
+    )
+    const run = await standardBuilds({ ...asked, rotation }, names, {
+      gender: 'F',
+    })
+    const { after, played } = run!.result
+    const { dps, members } = await simulate({ members: named(...keys) })
+    expect(dps).toBe(Math.round(after.total / played!.rotationTime!))
+    // (each source by a name, not by the key it has in the kits)
+    for (const { source } of members.flatMap((m) => m.damageBySource))
+      expect(source).toMatch(/^\p{Lu}/u)
+  })
+})
+
 describe('a ranking', () => {
   it('has the best first, and keeps what is given', async () => {
     const { data } = await agent.call('rank_builds', {
@@ -126,6 +161,57 @@ describe('a ranking', () => {
     expect(artifactSets).toHaveLength(3)
     expect(assumptions.join('\n')).toMatch(/Raiden Shogun's own .* left out/)
   })
+})
+
+describe('a rotation search', () => {
+  interface Searched extends Answer {
+    rotation: string
+    rotationsTried: number
+    startedFrom?: { dps: number; source?: { name: string } }
+    gainPercent?: number
+    otherRotations: { dps: number; rotation: string }[]
+  }
+  const search = async (input: object) => {
+    const { data, text } = await agent.call('search_rotations', {
+      seconds: 10,
+      ...input,
+    })
+    return { ...(data as unknown as Searched), text }
+  }
+
+  it('starts from the known rotation, and answers with what simulate_team gives for the best', async () => {
+    const { team, dps, startedFrom, gainPercent, rotationsTried, ...found } =
+      await search({ members: NATIONAL })
+    const known = await simulate({ members: NATIONAL })
+    expect(startedFrom).toMatchObject({
+      dps: known.dps,
+      source: { name: expect.stringContaining('KQM') },
+    })
+    expect(dps).toBeGreaterThanOrEqual(known.dps)
+    expect(gainPercent).toBeCloseTo((dps / known.dps - 1) * 100, 1)
+    expect(rotationsTried).toBeGreaterThan(1)
+    // (a slow or busy computer: more time is worth asking for)
+    expect(found.text.includes('"seconds": 40 may find a better one')).toBe(
+      rotationsTried < 1000
+    )
+    expect(team.rotation).toBe(found.rotation)
+    expect((await simulate(team)).dps).toBe(dps)
+    for (const other of found.otherRotations)
+      expect(other.dps).toBeLessThanOrEqual(dps)
+  }, 60_000)
+
+  it('keeps builds given in full, and says when another main DPS leaves the rotation out', async () => {
+    const { team } = await simulate({ members: NATIONAL })
+    const found = await search({ ...team, mainDps: 'Xiangling' })
+    expect(found.team.members).toEqual(team.members)
+    if (!found.startedFrom)
+      expect(found.assumptions.join('\n')).toMatch(
+        /started without the rotation given: Raiden Shogun is its main DPS/
+      )
+    await expect(
+      search({ members: NATIONAL, mainDps: 'Furina' })
+    ).rejects.toThrow('Furina is not in the team.')
+  }, 60_000)
 })
 
 it('stops when it is told to', async () => {

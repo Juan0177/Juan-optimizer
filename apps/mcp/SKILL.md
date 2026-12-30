@@ -1,6 +1,6 @@
 ---
 name: stellar-optimizer
-description: Calculates Genshin Impact damage with the Stellar Optimizer engine instead of guessing. Use it whenever someone asks for a Genshin Impact team's DPS, compares characters, teams, weapons, artifact sets, main stats, constellations or rotations, asks how much Energy Recharge someone needs, wants builds from their own artifacts (GOOD file or UID), or asks what a talent, constellation, weapon or artifact set does.
+description: Calculates Genshin Impact damage with the Stellar Optimizer engine instead of guessing. Use it whenever someone asks for a Genshin Impact team's DPS, compares characters, teams, weapons, artifact sets, main stats, constellations or rotations, asks how much Energy Recharge someone needs, wants a better rotation or builds from their own artifacts (GOOD file or UID), or asks what a talent, constellation, weapon or artifact set does.
 license: AGPL-3.0-or-later
 compatibility: Needs Node.js 18 or newer. Works without internet access; only reading a UID needs it.
 ---
@@ -22,8 +22,8 @@ node ${CLAUDE_SKILL_DIR}/scripts/main.mjs simulate_team '{"members": [{"characte
 `${CLAUDE_SKILL_DIR}` is this skill's folder. Where it is not filled in, use the folder's path. If the
 script is not there, `npx -y stellar-optimizer` in place of `node …/main.mjs` does the same.
 
-It prints the answer as text; `--json` prints all of it. A calculation takes about 10 to 40 seconds.
-Give it up to 5 minutes.
+It prints the answer as text; `--json` prints all of it. A calculation takes about 10 to 40 seconds, a
+rotation search about a minute, or longer where you give it more `"seconds"`. Give it up to 5 minutes.
 
 ## Which tool
 
@@ -31,6 +31,7 @@ Give it up to 5 minutes.
 |---|---|
 | A team's DPS, or two teams, weapons or constellations compared | `simulate_team`, once per variant with one thing changed |
 | The best weapon, artifact set or main stats for someone | `rank_builds` with `"rankFor"` |
+| A better rotation for a team | `search_rotations` |
 | Teams or a rotation for a character | `find_teams` |
 | What a talent, constellation, weapon or set does | `get_game_data`; to find its name, `search_game_data` |
 | Builds from their own artifacts | `optimize_artifacts` with `--inventory <file or UID>` |

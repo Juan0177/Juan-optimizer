@@ -9,6 +9,7 @@ import {
 } from '../frontend/vite-plugin-released.mts'
 import { SCRIPTS } from './manifests.mts'
 import { packagePlugin } from './vite-plugin-package.mts'
+import { engineWorkersPlugin } from './vite-plugin-workers.mts'
 
 const beta = readBetaContent(
   resolve(import.meta.dirname, '../frontend/beta-content.json')
@@ -22,14 +23,18 @@ export default defineConfig(() => ({
   plugins: [
     releasedOnlyPlugin(beta, { locales: false }),
     nxViteTsPaths(),
+    engineWorkersPlugin(),
     packagePlugin(beta),
   ],
 
   define: {
     __VERSION__: JSON.stringify(pkg.version),
     __GO_BETA_KITS__: 'false',
-    // (Node has no web workers, Bun and Deno have: the engine must not look for the site's)
-    Worker: 'undefined',
+    // (`giveWorkers`; Bun's and Deno's own can't run the engine's scripts)
+    Worker: 'globalThis.EngineWorker',
+    // (Node's own asks for a file to keep it in)
+    localStorage: 'undefined',
+    'globalThis.localStorage': 'undefined',
   },
 
   // everything goes into the scripts: npx then has one small package to fetch
@@ -43,7 +48,11 @@ export default defineConfig(() => ({
     minify: true,
     license: { fileName: 'THIRD-PARTY-LICENSES.md' },
     rolldownOptions: {
-      input: { main: 'src/main.ts', engine: 'src/engine.ts' },
+      input: {
+        main: 'src/main.ts',
+        engine: 'src/engine.ts',
+        worker: 'src/worker.ts',
+      },
       output: {
         entryFileNames: `${SCRIPTS}/[name].mjs`,
         chunkFileNames: `${SCRIPTS}/[name]-[hash].mjs`,
