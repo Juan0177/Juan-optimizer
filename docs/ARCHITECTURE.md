@@ -94,6 +94,7 @@ A library uses only libraries below it. Nothing imports a page (the app loads th
 | `tools/enka-worker` | Cloudflare worker: the Enka.Network import proxy |
 | `tools/feedback-worker` | Cloudflare worker: the feedback button's store |
 | `tools/gcsim-worker` | Cloudflare worker: the Import from gcsim share-link proxy |
+| `tools/share-worker` | Cloudflare worker: short links to teams (`/t/<id>`): it keeps a team link’s data. The site’s half is `libs/gi/ui/src/util/teamShare.ts` and `libs/gi/page-team/src/share`, where a link opens the team’s pages on a database of its own (`guest.ts`) |
 | `tools/usage-worker` | Cloudflare worker: the usage counts' and errors' store, and what reads it for the viewer and the terminal (`viewer/`) |
 | `tools/enka` | Generates the Enka id tables |
 | `tools/dump-import` | Imports a game data dump, deploy script for the beta site |

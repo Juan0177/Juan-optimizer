@@ -1,0 +1,30 @@
+# Stellar Optimizer's short team links: a Cloudflare Worker that keeps a team somebody shares in D1
+# and gives it out again at `stellaroptimizer.com/t/<id>`. Anyone with a link can read its team; one
+# not opened for a year is deleted.
+# Local: `npx wrangler@4 d1 migrations apply stellar-share --local`, then `npx wrangler@4 dev --port 8795`
+# (a site on localhost asks there).
+# Deploy: `npx wrangler@4 d1 migrations apply stellar-share --remote`, then `npx wrangler@4 deploy`.
+# Delete one: `npx wrangler@4 d1 execute stellar-share --remote --command "DELETE FROM team WHERE id = '...'"`.
+name = "stellar-share"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+# (served on the site's own domain; no workers.dev address)
+workers_dev = false
+routes = [
+  { pattern = "stellaroptimizer.com/api/share*", zone_name = "stellaroptimizer.com" },
+  { pattern = "stellaroptimizer.com/t/*", zone_name = "stellaroptimizer.com" },
+]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "stellar-share"
+database_id = "e927738f-6195-4b77-8a77-1f3ee06760c0"
+
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1105"
+simple = { limit = 10, period = 60 }
+
+# (off, though new Workers have them: the logs would keep the visitors' addresses for days)
+[observability]
+enabled = false
