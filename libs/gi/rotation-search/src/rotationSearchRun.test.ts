@@ -2003,6 +2003,23 @@ describe('how long a rotation may be', () => {
     expect(asked.slice(1).filter(({ text }) => roundsOf(text) > 1)).toEqual([])
   })
 
+  it('a shorter lap that the search does not keep sets no limit', async () => {
+    const own = /^(CA|N\d CA)/
+    for (const more of [
+      { warnings: ['Neuvillette: charged attack is not modelled'] },
+      { profile: { field: { Furina: 9, Neuvillette: 5 }, damage: {} } },
+    ] as Partial<RotationScore>[]) {
+      const score: ScoreOf = (play) =>
+        wordsOf(play.text, 'Neuvillette').some((w) => own.test(w))
+          ? scoreOf(dealt(play.text), { time: 15, ...more })
+          : waits(play)
+      const { outcome } = await search({ score, longest: 25 })
+      const { found } = outcome
+      expect(found[0].time).toBe(25.3)
+      expect(found.filter(({ time }) => time > 25).length).toBeGreaterThan(1)
+    }
+  })
+
   it('one written that takes a lap of the team’s is to beat; twice in a row it is not', async () => {
     const own = await search({
       score: waits,

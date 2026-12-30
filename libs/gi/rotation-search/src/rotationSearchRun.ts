@@ -24,6 +24,7 @@ import {
   handSetCadence,
   heldWeapons,
   isSetUpApart,
+  keepRule,
   likelyRotations,
   loopKey,
   loopSeconds,
@@ -530,7 +531,8 @@ class RotationSearch {
 
   /**
    * The limit a search has, or a little more than one lap of the team takes where that is longer:
-   * one that waits for a 25 s cooldown takes 25.3 s
+   * one that waits for a 25 s cooldown takes 25.3 s. It has to be one the search keeps: one it does
+   * not may be shorter than all of those, which would then be too long
    */
   private async longestOf(player: RotationSearchPlayer) {
     const { thread, names: members, main, only, longest } = this.args
@@ -539,12 +541,17 @@ class RotationSearch {
       likelyRotations(thread, { members, main }, LAPS_ASKED)
     )
     const single = texts.filter((text) => isOneLap(this.wordsOf(text), main))
-    const laps = await Promise.all(
-      (single.length ? single : texts)
-        .slice(0, FIRST_TRIES)
-        .map((text) => player.play(this.plainly(text)))
+    const played = await Promise.all(
+      (single.length ? single : texts).map((text) =>
+        player.play(this.plainly(text))
+      )
     )
-    const times = laps.flatMap((lap) => (lap ? [loopSeconds(lap)] : []))
+    const keeps = keepRule({ main, written: this.written })
+    const laps = played.filter((lap) => !!lap)
+    const kept = laps.filter((lap) => keeps(lap))
+    const times = (kept.length ? kept : laps)
+      .slice(0, FIRST_TRIES)
+      .map(loopSeconds)
     return times.length
       ? Math.max(longest, Math.min(...times) + LAP_MORE)
       : longest
@@ -772,8 +779,10 @@ class RotationSearch {
   }: FirstBuilds): Promise<Tries> {
     const { text, opener } = rotation
     const tries = await this.triesWith(source, text)
-    this.longest = await this.longestOf(tries.player)
     const own = await this.ownPlay(tries, rotation)
+    const isYours = text === this.own?.text
+    if (isYours || this.args.only) this.written = { text, ...own }
+    this.longest = await this.longestOf(tries.player)
     const { play } = own
     const { dps, time, pace } = source.shown
     const base = await this.builtWith(source, tries.player, {
@@ -784,7 +793,6 @@ class RotationSearch {
       play: { ...play, time, pace, er: { ...play.er, ...er } },
       run,
     })
-    const isYours = text === this.own?.text
     if (isYours && this.args.asLongAsYours)
       this.longest = Math.max(this.longest, loopSeconds(base.row.play))
     this.builtFor = base.worth
@@ -794,7 +802,6 @@ class RotationSearch {
       this.mine = base
     } else if (base.row.isLong) this.tooLong = base
     else this.built.set(this.loopOf(text), base)
-    if (isYours || this.args.only) this.written = { text, ...own }
     // (others may need as much Energy as yours, unless nobody can play that)
     const { short } = base.row
     if (this.written && short && !this.args.only)
