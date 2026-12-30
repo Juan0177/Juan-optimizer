@@ -573,7 +573,9 @@
       "othersCount": "{{allowed}}/{{total}} nhân vật",
       "slot": "Vị trí",
       "useFound_other": "Dùng lại {{count}} món này",
-      "usedAgain_other": "Đã dùng lại {{count}} Thánh Di Vật"
+      "usedAgain_other": "Đã dùng lại {{count}} Thánh Di Vật",
+      "mainStats20": "Dòng chính ở +20",
+      "mainStats20Note": "Dòng phụ giữ nguyên"
     },
     "requirements": {
       "mainStats": "Dòng chính",

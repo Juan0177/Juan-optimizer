@@ -573,7 +573,9 @@
       "othersCount": "캐릭터 {{allowed}}/{{total}}",
       "slot": "부위",
       "useFound_other": "이 {{count}}개 다시 사용",
-      "usedAgain_other": "성유물 {{count}}개 다시 사용"
+      "usedAgain_other": "성유물 {{count}}개 다시 사용",
+      "mainStats20": "주옵션을 +20으로 계산",
+      "mainStats20Note": "부옵션은 그대로"
     },
     "requirements": {
       "mainStats": "주옵션",

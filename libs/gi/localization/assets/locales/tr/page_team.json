@@ -616,7 +616,9 @@
       "useFound_one": "Bunları yeniden kullan ({{count}})",
       "useFound_other": "Bunları yeniden kullan ({{count}})",
       "usedAgain_one": "{{count}} yadigar yeniden kullanılıyor",
-      "usedAgain_other": "{{count}} yadigar yeniden kullanılıyor"
+      "usedAgain_other": "{{count}} yadigar yeniden kullanılıyor",
+      "mainStats20": "Ana özellikler +20",
+      "mainStats20Note": "Alt özellikler aynı kalır"
     },
     "requirements": {
       "mainStats": "Ana özellikler",

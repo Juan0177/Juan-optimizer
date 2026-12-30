@@ -943,6 +943,16 @@ export function TeamOptResults({
                         seconds < 10 ? seconds.toFixed(1) : Math.round(seconds),
                     })}
                   </span>
+                  {runTeamOpt.assumeMaxMain && (
+                    <>
+                      <Box component="span" aria-hidden sx={{ opacity: 0.5 }}>
+                        ·
+                      </Box>
+                      <span>
+                        {t('teamOpt.pool.mainStats20', 'Main stats at +20')}
+                      </span>
+                    </>
+                  )}
                   {enemy && (
                     <>
                       <Box component="span" aria-hidden sx={{ opacity: 0.5 }}>

@@ -616,7 +616,9 @@
       "useFound_one": "Dieses {{count}} wieder nutzen",
       "useFound_other": "Diese {{count}} wieder nutzen",
       "usedAgain_one": "{{count}} Artefakt wird wieder genutzt",
-      "usedAgain_other": "{{count}} Artefakte werden wieder genutzt"
+      "usedAgain_other": "{{count}} Artefakte werden wieder genutzt",
+      "mainStats20": "Mainstats auf +20",
+      "mainStats20Note": "Substats unverändert"
     },
     "requirements": {
       "mainStats": "Mainstats",

@@ -702,7 +702,9 @@
       "usedAgain_one": "{{count}} артефакт снова используется",
       "usedAgain_few": "{{count}} артефакта снова используются",
       "usedAgain_many": "{{count}} артефактов снова используются",
-      "usedAgain_other": "{{count}} артефакта снова используются"
+      "usedAgain_other": "{{count}} артефакта снова используются",
+      "mainStats20": "Основные статы на +20",
+      "mainStats20Note": "Сабстаты без изменений"
     },
     "requirements": {
       "mainStats": "Основные статы",

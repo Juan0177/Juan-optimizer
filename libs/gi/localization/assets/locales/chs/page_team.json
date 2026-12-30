@@ -573,7 +573,9 @@
       "othersCount": "{{allowed}}/{{total}}名角色",
       "slot": "部位",
       "useFound_other": "恢复使用这{{count}}件",
-      "usedAgain_other": "已恢复使用{{count}}件圣遗物"
+      "usedAgain_other": "已恢复使用{{count}}件圣遗物",
+      "mainStats20": "主词条按+20计算",
+      "mainStats20Note": "副词条不变"
     },
     "requirements": {
       "mainStats": "主词条",

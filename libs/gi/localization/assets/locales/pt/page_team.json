@@ -659,7 +659,9 @@
       "useFound_many": "Voltar a usar estes {{count}}",
       "usedAgain_one": "{{count}} artefato volta a ser usado",
       "usedAgain_other": "{{count}} artefatos voltam a ser usados",
-      "usedAgain_many": "{{count}} artefatos voltam a ser usados"
+      "usedAgain_many": "{{count}} artefatos voltam a ser usados",
+      "mainStats20": "Atributos principais em +20",
+      "mainStats20Note": "Atributos secundários iguais"
     },
     "requirements": {
       "mainStats": "Atributos principais",

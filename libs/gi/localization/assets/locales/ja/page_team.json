@@ -573,7 +573,9 @@
       "othersCount": "{{allowed}}/{{total}}人",
       "slot": "部位",
       "useFound_other": "この{{count}}個を使用に戻す",
-      "usedAgain_other": "聖遺物{{count}}個を使用に戻しました"
+      "usedAgain_other": "聖遺物{{count}}個を使用に戻しました",
+      "mainStats20": "メインステータスを+20で計算",
+      "mainStats20Note": "サブステータスはそのまま"
     },
     "requirements": {
       "mainStats": "メインステータス",

@@ -58,14 +58,7 @@ export function rotationTimeReadout(
 export function useTeamOpt(teamId: string) {
   const database = useDatabase()
   const stored = useTeam(teamId, (team) => team?.teamOpt)
-  const teamOpt = useMemo(
-    () =>
-      // ("Main stats at +20" is no longer offered: a team that had it on runs without it)
-      stored?.assumeMaxMain
-        ? { ...stored, assumeMaxMain: false }
-        : (stored ?? initTeamOpt()),
-    [stored]
-  )
+  const teamOpt = useMemo(() => stored ?? initTeamOpt(), [stored])
   const setTeamOpt = useCallback<SetTeamOpt>(
     (update, byItself) => {
       const save = (team: Team) => {
@@ -295,8 +288,12 @@ const KQM_OWN = [
  * The KQM tab's settings as the page reads them: its own rotation (`TeamOptKqm.attacks`), its
  * length, extra buffs and on-field member as `attacks`, `rotationTime`, `bonusStats` and
  * `onField`; the rest as they are. Before it has one of its own (not set up yet): Team optimize's.
+ * Its builds' main stats are always at +20: Team optimize's switch for the inventory's is not its.
  */
-export function kqmRotationView(teamOpt: TeamOpt): TeamOpt {
+export function kqmRotationView(stored: TeamOpt): TeamOpt {
+  const teamOpt = stored.assumeMaxMain
+    ? { ...stored, assumeMaxMain: false }
+    : stored
   const kqm = teamOpt.kqm
   if (kqm?.attacks === undefined) return teamOpt
   const view: TeamOpt = { ...teamOpt, attacks: kqm.attacks }
@@ -310,10 +307,7 @@ export function kqmRotationView(teamOpt: TeamOpt): TeamOpt {
 
 /** A team's KQM settings as its KQM tab runs them (`useTeamOpt`, `kqmRotationView`) */
 export function kqmRunTeamOpt(stored: TeamOpt | undefined): TeamOpt {
-  const teamOpt = stored ?? initTeamOpt()
-  return kqmRotationView(
-    teamOpt.assumeMaxMain ? { ...teamOpt, assumeMaxMain: false } : teamOpt
-  )
+  return kqmRotationView(stored ?? initTeamOpt())
 }
 
 /**

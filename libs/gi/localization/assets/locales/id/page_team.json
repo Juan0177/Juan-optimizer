@@ -573,7 +573,9 @@
       "othersCount": "{{allowed}}/{{total}} karakter",
       "slot": "Slot",
       "useFound_other": "Pakai lagi {{count}} ini",
-      "usedAgain_other": "{{count}} artefak dipakai lagi"
+      "usedAgain_other": "{{count}} artefak dipakai lagi",
+      "mainStats20": "Main stat di +20",
+      "mainStats20Note": "Substat tetap"
     },
     "requirements": {
       "mainStats": "Main stat",

@@ -659,7 +659,9 @@
       "useFound_many": "Réutiliser ces {{count}} artéfacts",
       "usedAgain_one": "{{count}} artéfact réutilisé",
       "usedAgain_other": "{{count}} artéfacts réutilisés",
-      "usedAgain_many": "{{count}} artéfacts réutilisés"
+      "usedAgain_many": "{{count}} artéfacts réutilisés",
+      "mainStats20": "Stats principales à +20",
+      "mainStats20Note": "Substats inchangées"
     },
     "requirements": {
       "mainStats": "Stats principales",

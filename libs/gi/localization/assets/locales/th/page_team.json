@@ -573,7 +573,9 @@
       "othersCount": "{{allowed}}/{{total}} ตัวละคร",
       "slot": "ช่อง",
       "useFound_other": "ใช้ {{count}} ชิ้นนี้อีกครั้ง",
-      "usedAgain_other": "กลับมาใช้ {{count}} อาร์ติแฟกต์แล้ว"
+      "usedAgain_other": "กลับมาใช้ {{count}} อาร์ติแฟกต์แล้ว",
+      "mainStats20": "ค่าหลักที่ +20",
+      "mainStats20Note": "ค่ารองคงเดิม"
     },
     "requirements": {
       "mainStats": "ค่าหลัก",

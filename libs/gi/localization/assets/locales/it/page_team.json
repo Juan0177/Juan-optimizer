@@ -659,7 +659,9 @@
       "useFound_many": "Riusa questi {{count}}",
       "usedAgain_one": "{{count}} manufatto di nuovo in uso",
       "usedAgain_other": "{{count}} manufatti di nuovo in uso",
-      "usedAgain_many": "{{count}} manufatti di nuovo in uso"
+      "usedAgain_many": "{{count}} manufatti di nuovo in uso",
+      "mainStats20": "Stat principali a +20",
+      "mainStats20Note": "Substat invariate"
     },
     "requirements": {
       "mainStats": "Stat principali",

@@ -1558,6 +1558,9 @@ export default memo(function TeamBuildWorkspace({
                 }
                 notWorn={notWorn}
                 wornDps={wornDps}
+                hasMainStats20={
+                  (teamShown ? shownTeamOpt : teamOpt).assumeMaxMain
+                }
               />
             ) : (
               kqmShown && (
@@ -2522,6 +2525,7 @@ function HeaderStats({
   source = 'current',
   notWorn,
   wornDps,
+  hasMainStats20,
 }: {
   total: number | undefined
   rotationTime: number
@@ -2530,6 +2534,8 @@ function HeaderStats({
   /** Those are not the team's own yet: they say so, with the DPS of its own (`wornDps`) beside */
   notWorn?: boolean
   wornDps?: string
+  /** They count lower artifacts' main stats at +20 */
+  hasMainStats20?: boolean
 }) {
   const { t } = useTranslation('page_team')
   // (the same builds' damage changing: other builds shown is not a change)
@@ -2654,6 +2660,14 @@ function HeaderStats({
           {t('teamOpt.header.dmgShort', 'DMG')}
         </Box>
       </Box>
+      {hasMainStats20 && (
+        <>
+          <HeaderDot wideOnly />
+          <Box component="span" sx={headerFigureSx}>
+            <span>{t('teamOpt.pool.mainStats20', 'Main stats at +20')}</span>
+          </Box>
+        </>
+      )}
       {notWorn && wornDps && (
         <>
           {/* (on a phone it has a line of its own) */}

@@ -1,4 +1,5 @@
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
+import { artMaxLevel } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, BuildTc, Team } from '@genshin-optimizer/gi/db'
 import { packTeamAttacks } from '@genshin-optimizer/gi/db'
 import { kqmExactDps } from '@genshin-optimizer/gi/rotation-search'
@@ -70,6 +71,16 @@ export async function teamToShare(
     delete document.Draft
     delete document.OpenerDraft
   }
+  // (a theorycraft build is counted at its own levels: at those the tab counts these at)
+  if (!kqm && saved?.teamOpt?.assumeMaxMain)
+    whole.loadoutData.forEach((loadout, i) => {
+      if (!loadout) return
+      const isTc = saved.loadoutData[i]?.buildType === 'tc'
+      if (isTc && !builds[loadout.key]) return
+      for (const { artifact } of loadout.buildTcs)
+        for (const slot of Object.values(artifact.slots))
+          slot.level = Math.max(slot.level, artMaxLevel[slot.rarity])
+    })
   const rotation = rotationInBrief(
     writtenRotationOf(database, rotationIdOf(teamId, kqm))
   )
