@@ -205,7 +205,7 @@ export function ShareLinkPopover({
       >
         {t(
           'teamShare.note',
-          'Whoever has the link can open this team as it is now and change a copy of it. What you change later is not in it. A link nobody opens for a year is deleted.'
+          'Anyone with the link can view and edit a copy of this team as it is now.'
         )}
       </Typography>
     </Popover>

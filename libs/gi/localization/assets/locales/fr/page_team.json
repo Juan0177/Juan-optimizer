@@ -3857,7 +3857,7 @@
     "ready": "Le lien est prêt",
     "copied": "Lien copié",
     "copy": "Copier",
-    "note": "Toute personne ayant le lien peut ouvrir cette équipe telle qu’elle est maintenant et en modifier une copie. Ce que vous changez ensuite n’y figure pas. Un lien que personne n’ouvre pendant un an est supprimé.",
+    "note": "Toute personne ayant le lien peut voir et modifier une copie de cette équipe telle qu’elle est maintenant.",
     "failed": "Le lien n’a pas pu être créé. Vérifiez votre connexion et réessayez.",
     "busy": "Beaucoup de liens en peu de temps. Réessayez dans une minute.",
     "again": "Réessayer",

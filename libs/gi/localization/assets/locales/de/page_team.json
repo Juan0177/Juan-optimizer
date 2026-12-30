@@ -3712,7 +3712,7 @@
     "ready": "Der Link ist fertig",
     "copied": "Link kopiert",
     "copy": "Kopieren",
-    "note": "Wer den Link hat, kann dieses Team so öffnen, wie es jetzt ist, und eine Kopie davon ändern. Spätere Änderungen von dir sind nicht dabei. Ein Link, den ein Jahr lang niemand öffnet, wird gelöscht.",
+    "note": "Wer den Link hat, kann eine Kopie dieses Teams, wie es jetzt ist, ansehen und ändern.",
     "failed": "Der Link konnte nicht erstellt werden. Prüfe deine Verbindung und versuch es noch einmal.",
     "busy": "Das waren viele Links in kurzer Zeit. Versuch es in einer Minute noch einmal.",
     "again": "Noch einmal versuchen",

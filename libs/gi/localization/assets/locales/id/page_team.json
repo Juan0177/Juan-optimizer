@@ -3569,7 +3569,7 @@
     "ready": "Link sudah siap",
     "copied": "Link disalin",
     "copy": "Salin",
-    "note": "Siapa pun yang punya link ini bisa membuka tim ini seperti keadaannya sekarang dan mengubah salinannya. Perubahanmu setelah ini tidak ikut masuk. Link yang tidak dibuka siapa pun selama setahun akan dihapus.",
+    "note": "Siapa pun yang punya link ini bisa melihat dan mengubah salinan tim ini seperti keadaannya sekarang.",
     "failed": "Link tidak bisa dibuat. Periksa koneksimu dan coba lagi.",
     "busy": "Terlalu banyak link dalam waktu singkat. Coba lagi dalam satu menit.",
     "again": "Coba lagi",

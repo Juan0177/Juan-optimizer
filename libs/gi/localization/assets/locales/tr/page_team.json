@@ -3712,7 +3712,7 @@
     "ready": "Bağlantı hazır",
     "copied": "Bağlantı kopyalandı",
     "copy": "Kopyala",
-    "note": "Bağlantıya sahip olan herkes bu takımı şu anki haliyle açıp bir kopyasını değiştirebilir. Sonradan yaptığın değişiklikler bağlantıda yer almaz. Bir yıl boyunca kimsenin açmadığı bağlantı silinir.",
+    "note": "Bağlantıya sahip olan herkes bu takımın şu anki halinin bir kopyasını görüp değiştirebilir.",
     "failed": "Bağlantı oluşturulamadı. İnternet bağlantını kontrol edip yeniden dene.",
     "busy": "Kısa sürede çok fazla bağlantı oluşturuldu. Bir dakika sonra yeniden dene.",
     "again": "Yeniden dene",

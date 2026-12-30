@@ -3855,7 +3855,7 @@
     "ready": "El enlace está listo",
     "copied": "Enlace copiado",
     "copy": "Copiar",
-    "note": "Quien tenga el enlace puede abrir este equipo tal como está ahora y cambiar una copia. Lo que cambies después no aparecerá en él. Un enlace que nadie abre durante un año se elimina.",
+    "note": "Quien tenga el enlace puede ver y cambiar una copia de este equipo tal como está ahora.",
     "failed": "No se pudo crear el enlace. Comprueba tu conexión e inténtalo de nuevo.",
     "busy": "Han sido muchos enlaces en poco tiempo. Inténtalo de nuevo en un minuto.",
     "again": "Intentar de nuevo",

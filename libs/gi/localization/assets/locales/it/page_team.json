@@ -3855,7 +3855,7 @@
     "ready": "Il link è pronto",
     "copied": "Link copiato",
     "copy": "Copia",
-    "note": "Chi ha il link può aprire questa squadra com’è ora e modificarne una copia. Ciò che cambi in seguito non vi compare. Un link che nessuno apre per un anno viene eliminato.",
+    "note": "Chi ha il link può vedere e modificare una copia di questa squadra com’è ora.",
     "failed": "Impossibile creare il link. Controlla la connessione e riprova.",
     "busy": "Hai creato molti link in poco tempo. Riprova tra un minuto.",
     "again": "Riprova",
