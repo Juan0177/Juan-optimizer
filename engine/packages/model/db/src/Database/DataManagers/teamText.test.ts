@@ -22,7 +22,7 @@ const settings = () => ({
 })
 
 /** A database with a team of two and its settings, plus a team without any */
-function saved(name = 'Vape') {
+function saved(name = 'Vape', teamOpt: object = settings()) {
   const database = new ArtCharDatabase(1, new SandboxStorage())
   const loadoutData = (['Bennett', 'Xiangling'] as const).map((key) => {
     database.chars.set(key, initialCharacter(key))
@@ -33,7 +33,7 @@ function saved(name = 'Vape') {
     name,
     loadoutData,
     enemyHp: 1000,
-    teamOpt: settings(),
+    teamOpt,
   } as unknown as Partial<Team>)
   const plain = database.teams.new({ name: 'No settings' })
   return { database, id, plain, entries: database.storage.entries }
@@ -238,6 +238,73 @@ describe('a team’s settings in the storage', () => {
       )
     // (cut off: read as an empty team, its members gone, as it always was)
     expect(open(text.slice(0, -30))?.loadoutData.filter(Boolean)).toEqual([])
+  })
+})
+
+describe('a team in letters that take two bytes', () => {
+  const name = 'Équipe 隊伍 \\도리\\" 😀'
+  const inKorean = { ...settings(), energyRotation: '베넷 Q → 향릉 Q' }
+  const isOneByte = (text: string | undefined) => /^[ -\u00ff]+$/.test(text!)
+  /** Its text as it was saved before: the letters as they are */
+  const asItWas = (entries: [string, string][], id: string) =>
+    entries.map(([key, text]): [string, string] => [
+      key,
+      key === id
+        ? text.replace(/\\u[0-9a-f]{4}/g, (l) => JSON.parse(`"${l}"`))
+        : text,
+    ])
+
+  it('is saved in letters of one byte that say the same', () => {
+    const { database, id, entries } = saved(name, inKorean)
+    const text = Object.fromEntries(entries)[id]
+    expect(isOneByte(text)).toBe(true)
+    expect(JSON.parse(text).name).toBe(name)
+    expect(JSON.parse(text).teamOpt.energyRotation).toBe('베넷 Q → 향릉 Q')
+    const opened = new ArtCharDatabase(1, cachedStorage(entries).storage)
+    expect(opened.exportGOOD()).toEqual(database.exportGOOD())
+    expect(opened.tidy()).toBe(false)
+    expect(opened.storage.getString(id)).toBe(text)
+  })
+
+  it('saved as it is by an older version, opens the same and gets them when the page is idle', async () => {
+    const { database, id, entries } = saved(name, inKorean)
+    const text = Object.fromEntries(entries)[id]
+    const older = asItWas(entries, id)
+    expect(isOneByte(Object.fromEntries(older)[id])).toBe(false)
+    const { storage, store, writes } = cachedStorage(older)
+    const opened = new ArtCharDatabase(1, storage)
+    const team = opened.teams.get(id)!
+    await settled()
+    expect(store.get(id)).toBe(Object.fromEntries(older)[id])
+    expect(opened.tidy()).toBe(true)
+    expect(opened.tidy()).toBe(false)
+    await settled()
+    expect(store.get(id)).toBe(text)
+    expect(storage.getString(id)).toBe(text)
+    expect(writes).toEqual([])
+    // (the same team, its settings read from the new text)
+    expect(opened.teams.get(id)).toBe(team)
+    expect(team.teamOpt).toEqual(database.teams.get(id)!.teamOpt)
+    expect(opened.exportGOOD()).toEqual(database.exportGOOD())
+  })
+
+  it('keeps its settings where another tab changed it before it was put in them', async () => {
+    const { id, entries } = saved(name, inKorean)
+    const { storage } = cachedStorage(asItWas(entries, id))
+    const opened = new ArtCharDatabase(1, storage)
+    const theirs = { ...content(storage.getString(id)), name: '그들' }
+    theirs.teamOpt = { ...theirs.teamOpt, energyRotation: '그들의' }
+    storage.applyRemote({
+      clear: false,
+      entries: [[id, JSON.stringify(theirs)]],
+    })
+    expect(opened.tidy()).toBe(true)
+    await settled()
+    expect(isOneByte(storage.getString(id))).toBe(true)
+    expect(content(storage.getString(id))).toEqual(theirs)
+    expect(opened.teams.get(id)!.teamOpt!.energyRotation).toBe(
+      '베넷 Q → 향릉 Q'
+    )
   })
 })
 

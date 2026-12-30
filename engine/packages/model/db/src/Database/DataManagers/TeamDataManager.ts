@@ -64,12 +64,15 @@ import {
 } from './teamLoadouts'
 import { validateTeamOpt, validateTeamOptFrom } from './teamOptSchema'
 import {
-  markNextTeam,
+  isWide,
+  narrow,
   openedTeam,
   parsedJson,
+  savedAs,
   settingsMayHave,
   splitTeamText,
   teamText,
+  tidyNextTeam,
 } from './teamText'
 import type { ICachedWeapon } from './WeaponDataManager'
 import { defaultInitialWeapon } from './WeaponDataManager'
@@ -87,13 +90,12 @@ export class TeamDataManager extends DataManager<
       if (key.startsWith('team_') && !this.open(key))
         this.database.storage.remove(key)
   }
-  /** Teams with settings that an older version saved, without the marks of `teamText` */
-  private unmarked: string[] = []
+  /** Teams that an older version saved in another form than `teamText` */
+  private untidy: string[] = []
   /** Opens a saved team: its settings are left as text, and one still as it was is not saved again */
   private open(key: string): boolean {
-    const { fields, settings, isMarked } = splitTeamText(
-      this.database.storage.getString(key) ?? ''
-    )
+    const text = this.database.storage.getString(key) ?? ''
+    const { fields, settings, isMarked } = splitTeamText(text)
     const saved = parsedJson(fields)
     const team = saved ? this.validate(saved, key) : undefined
     if (!team) return this.set(key, {})
@@ -103,13 +105,16 @@ export class TeamDataManager extends DataManager<
       this.members(team)
     )
     this.hold(key, opened)
-    if (JSON.stringify(team) !== fields) this.saveStorageEntry(key, opened)
-    else if (!isMarked) this.unmarked.push(key)
+    if (narrow(JSON.stringify(team)) !== narrow(fields))
+      this.saveStorageEntry(key, opened)
+    else if (!isMarked || isWide(text)) this.untidy.push(key)
     return true
   }
-  /** Gives the next unmarked team its marks (some work: when idle); false: none is left */
+  /** Puts the next untidy team into today's form (some work: when idle); false: none is left */
   tidy() {
-    return markNextTeam(this.database.storage, this.unmarked)
+    return tidyNextTeam(this.database.storage, this.untidy, (key) =>
+      this.get(key)
+    )
   }
   /**
    * A change copies all of a team, its thousands of attacks too: what it left as it was stays the
@@ -119,7 +124,9 @@ export class TeamDataManager extends DataManager<
     super.setCached(key, keepSame(this.data[key], team))
   }
   override saveStorageEntry(key: string, team: Team) {
-    this.database.storage.setString(this.toStorageKey(key), teamText(team))
+    const text = teamText(team)
+    this.database.storage.setString(this.toStorageKey(key), text)
+    savedAs(team, text)
   }
   private members({ loadoutData }: Pick<Team, 'loadoutData'>) {
     return loadoutData.flatMap((datum) =>
