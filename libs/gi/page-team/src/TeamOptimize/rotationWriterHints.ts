@@ -187,6 +187,13 @@ export function teamQuickTokens(
         'Chasca: CA[bullets=4] fires after 4 bullets (6 by default)'
       )
     )
+  if (has('Mitya'))
+    caNotes.push(
+      t(
+        'teamOpt.writer.token.caMitya',
+        'Mitya: CA[beacons=2] D dashes out of Gradient Detonation once 2 Gradient Beacons are spent (all by default)'
+      )
+    )
   if (aimedBowMembers.length)
     caNotes.push(
       t('teamOpt.writer.token.caWeakspot', {
@@ -391,6 +398,16 @@ export function teamQuickTokens(
       label: t(
         'teamOpt.writer.syntax.bullets',
         'Chasca: fire after loading 4 bullets (6 by default)'
+      ),
+    })
+  if (has('Mitya'))
+    tokens.push({
+      text: 'CA[beacons=2] D',
+      key: 'mityaBeacons',
+      characterKey: 'Mitya',
+      label: t(
+        'teamOpt.writer.syntax.beacons',
+        'Mitya: hold Gradient Detonation until 2 Gradient Beacons are spent, then dash or jump. The others stay, and there is no finishing strike'
       ),
     })
   if (has('Mavuika'))
@@ -618,6 +635,15 @@ export function teamSyntaxRows(
       meaning: t(
         'teamOpt.writer.syntax.bullets',
         'Chasca: fire after loading 4 bullets (6 by default)'
+      ),
+    })
+  if (has('Mitya'))
+    teamRows.push({
+      code: 'CA[beacons=2] D',
+      characterKey: 'Mitya',
+      meaning: t(
+        'teamOpt.writer.syntax.beacons',
+        'Mitya: hold Gradient Detonation until 2 Gradient Beacons are spent, then dash or jump. The others stay, and there is no finishing strike'
       ),
     })
   if (has('Mavuika'))

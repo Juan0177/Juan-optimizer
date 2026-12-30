@@ -261,6 +261,7 @@ function same(a: RotationAction, b: RotationAction) {
     'foresight',
     'beams',
     'bullets',
+    'beacons',
     'spins',
     'final',
     'cancel',

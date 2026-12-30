@@ -61,12 +61,12 @@ export function wordParts(
   return own.parts
 }
 
-const CANCELLED = /\[(?:early_)?cancel(?:=1)?\]$/i
+const CANCELLED = /\[(?:(?:early_)?cancel(?:=1)?|beacons=\d+)\]$/i
 
 /** Whether a word is a dash or a jump */
 export const isCancel = (word: string) => /^[DJ](?![a-z])/i.test(word)
 
-/** A cancelled Charged Attack and the dash or jump that cancels it, one word ("CA[cancel] D") */
+/** A Charged Attack cut short and the dash or jump that does it, one word ("CA[cancel] D") */
 function withCancels(words: readonly string[]) {
   const out: string[] = []
   for (const word of words)

@@ -9,6 +9,11 @@ const CHARGE_BEAMS: Partial<
 /** Members whose Charged Attack loads a number of bullets ("CA[bullets=4]"), and the most */
 const CHARGE_BULLETS: Partial<Record<CharacterKey, number>> = { Chasca: 6 }
 
+/** Members whose Charged Attack can stop after a number of Beacons ("CA[beacons=2] D"), and the most they carry */
+const CHARGE_BEACONS: Partial<
+  Record<CharacterKey, (constellation: number) => number>
+> = { Mitya: (constellation) => (constellation >= 1 ? 5 : 4) }
+
 /** The Charged Attacks held for spins with a finisher (KQM's "C3F"), at most this many spins */
 export const MOST_SPINS = 8
 const CHARGE_SPINS: Partial<Record<CharacterKey, number>> = {
@@ -80,8 +85,8 @@ export const LONGEST_WAIT = 60
 
 /**
  * The ways a member's kit lets its actions be written beyond the plain ones, for a rotation
- * search to try: Charged Attacks with beams (Sandrone) or bullets (Chasca), Flamestrider spins and
- * finisher (Mavuika), a cancelled Charged Attack (Arlecchino, then a dash), a held Skill's stacks
+ * search to try: Charged Attacks with beams (Sandrone) or bullets (Chasca), or stopped after some
+ * Beacons (Mitya, by a dash), Flamestrider spins and finisher (Mavuika), a cancelled Charged Attack (Arlecchino, then a dash), a held Skill's stacks
  * (Beidou). Not Fischl's E[recast]: written by the player, not tried by a search. Sandrone's beams
  * go up to what her constellation allows (3, 6 from C1); what else the member's constellations do
  * not allow, the simulation warns about.
@@ -96,6 +101,9 @@ export function actionVariants(
   }
   counted(CHARGE_BEAMS[characterKey]?.(constellation), (n) => `CA[beams=${n}]`)
   counted(CHARGE_BULLETS[characterKey], (n) => `CA[bullets=${n}]`)
+  // (all of them is the plain one)
+  const beacons = CHARGE_BEACONS[characterKey]?.(constellation)
+  counted(beacons && beacons - 1, (n) => `CA[beacons=${n}] D`)
   const spins = CHARGE_SPINS[characterKey]
   counted(spins, (n) => `C${n}`)
   counted(spins, (n) => `C${n}F`)
@@ -125,7 +133,7 @@ const TOKEN =
   /(?:(w)[^\S\n]*((?:k[^\S\n]*)?[\d.]+f?|k)|([ht])?(e)|(q)|(n)[^\S\n]*(\d+(?:[-–]n?\d+)?)|(ca|c)(\d+)?(f)?|([hl])?(p)|(d)|(j))/iy
 /** A setting in brackets after an action ("[movement=4]", "[recast]", "[beams = 2]") */
 const SETTING =
-  /^\s*(movement|stacks|recast|beams|bullets|cancel|early_cancel|weakspot|ground|collision|short|pyro|hydro|electro|cryo|[a-z_]+(?=\s*=))\s*(?:=\s*(.*?))?\s*$/i
+  /^\s*(movement|stacks|recast|beams|bullets|beacons|cancel|early_cancel|weakspot|ground|collision|short|pyro|hydro|electro|cryo|[a-z_]+(?=\s*=))\s*(?:=\s*(.*?))?\s*$/i
 
 /** Seconds of a wait written "1.5", "1.5s" or "90f" (NaN: not a length) */
 const seconds = (length: string) =>
@@ -416,6 +424,7 @@ const SETTING_FIELD: Partial<
     | 'foresight'
     | 'beams'
     | 'bullets'
+    | 'beacons'
     | 'cancel'
     | 'weakspot'
     | 'ground'
@@ -432,6 +441,7 @@ const SETTING_FIELD: Partial<
   foresight: 'foresight',
   beams: 'beams',
   bullets: 'bullets',
+  beacons: 'beacons',
   cancel: 'cancel',
   early_cancel: 'cancel',
   weakspot: 'weakspot',
@@ -558,6 +568,21 @@ function applySetting(
         say(`"${text}": 1 to ${most} ${key} (played as a plain Charged Attack)`)
       else if (bullets) action.bullets = count
       else action.beams = count
+      return
+    }
+    case 'beacons': {
+      if (!plainCharge) return ignored()
+      const n = whole(value)
+      const most = characterKey && CHARGE_BEACONS[characterKey]?.(6)
+      if (!most)
+        say(
+          `"${text}": only Mitya's Charged Attack spends Beacons (played as a plain Charged Attack)`
+        )
+      else if (n === undefined || n < 1 || n > most)
+        say(
+          `"${text}": 1 to ${most} Beacons (played as a plain Charged Attack)`
+        )
+      else action.beacons = n
       return
     }
     case 'cancel':

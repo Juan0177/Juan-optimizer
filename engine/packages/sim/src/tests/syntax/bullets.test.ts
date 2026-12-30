@@ -129,6 +129,28 @@ describe("Chasca's bullets (CA[bullets=N], gcsim aim[bullets=N])", () => {
     expect(other.bullets).toEqual([undefined])
     expect(other.warnings.join(' ')).toContain("only Chasca's")
   })
+  it("reads Mitya's Beacons (CA[beacons=2]), 1 to 5, and nobody else's", () => {
+    const read = (text: string, who: CharacterKey[]) => {
+      const r = parse(text, who)
+      return [
+        r.steps[0].actions
+          .filter((a) => a.kind === 'charged')
+          .map((a) => a.beacons),
+        r.warnings.length,
+      ]
+    }
+    expect(read('Mitya CA[beacons=2] D 2[CA[beacons=1] D]', ['Mitya'])).toEqual(
+      [[2, 1, 1], 0]
+    )
+    expect(read('Mitya CA[beacons=0] CA[beacons=6]', ['Mitya'])).toEqual([
+      [undefined, undefined],
+      2,
+    ])
+    expect(read('Sandrone CA[beacons=2]', ['Sandrone'])).toEqual([
+      [undefined],
+      1,
+    ])
+  })
   it("leaves Sandrone's beams as they were", () => {
     const r = parse('Sandrone CA[beams=2]', ['Sandrone'])
     expect(r.steps[0].actions[0].beams).toBe(2)

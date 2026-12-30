@@ -610,5 +610,9 @@
   "Particle data or inputs are missing for {{0}}.": "Thiếu dữ liệu hạt hoặc số liệu nhập cho {{0}}.",
   "Check the energy inputs for {{0}}.": "Hãy kiểm tra số liệu Năng Lượng của {{0}}.",
   "{{0}} has no particle energy. Add particle sources or disable its burst.": "{{0}} không có Năng Lượng từ hạt. Hãy thêm nguồn hạt hoặc tắt Nộ của nhân vật này.",
-  "Worker Error: {{0}}": "Lỗi tiến trình tính toán: {{0}}"
+  "Worker Error: {{0}}": "Lỗi tiến trình tính toán: {{0}}",
+  "{{0}}: {{1}}: gcsim spends all Gradient Beacons (a plain Charged Attack)": "{{0}}: {{1}}: gcsim dùng hết Tín Hiệu Biến Đổi (chơi như Trọng Kích thông thường)",
+  "Mitya: \"{{0}}\" is a plain Charged Attack: only Gradient Detonation (Detection Core: Overload) spends Beacons.": "Mitya: \"{{0}}\" là Trọng Kích thông thường: chỉ Bùng Nổ Biến Đổi (Lõi Dò Tìm - Quá Tải) mới dùng Tín Hiệu.",
+  "\"{{0}}\": only Mitya's Charged Attack spends Beacons (played as a plain Charged Attack)": "\"{{0}}\": chỉ Trọng Kích của Mitya mới dùng Tín Hiệu (chơi như Trọng Kích thông thường)",
+  "\"{{0}}\": 1 to {{1}} Beacons (played as a plain Charged Attack)": "\"{{0}}\": từ 1 đến {{1}} Tín Hiệu (chơi như Trọng Kích thông thường)"
 }

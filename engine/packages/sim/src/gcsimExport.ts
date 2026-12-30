@@ -174,6 +174,10 @@ export function rotationToGcsim({
             ].join(', '),
           }
         }
+        if (a.beacons)
+          note(
+            `${who}: ${a.text}: gcsim spends all Gradient Beacons (a plain Charged Attack)`
+          )
         return {
           part: `charge${params([
             ['beams', a.beams],

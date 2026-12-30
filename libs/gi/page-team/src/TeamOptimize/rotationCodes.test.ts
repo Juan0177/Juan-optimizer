@@ -30,6 +30,16 @@ describe("the writer's codes (parser audit RP-62)", () => {
     expect(read('Ganyu CA[ground] CA')).toEqual(['CA[ground]', 'CA'])
     expect(parseRotation('Ganyu CA[ground]', ganyu).warnings).toEqual([])
   })
+  it('keeps the Beacons Mitya stops after, read back the same', () => {
+    const mitya: RotationMember[] = [{ characterKey: 'Mitya', name: 'Mitya' }]
+    const { steps, warnings } = parseRotation('Mitya CA[beacons=2] D CA', mitya)
+    expect(warnings).toEqual([])
+    expect(steps.flatMap((s) => s.actions.map(actionCode))).toEqual([
+      'CA[beacons=2]',
+      'D',
+      'CA',
+    ])
+  })
   it('keeps Qingping’s Subtle Foresight order, read back the same', () => {
     const qingping: RotationMember[] = [
       { characterKey: 'Qingping', name: 'Qingping' },

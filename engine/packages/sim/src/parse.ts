@@ -25,6 +25,9 @@ import { closings, shownText, stepSyntax } from './rotationSyntax'
  *                down (HP[collision=0.5]: on half of them, as gcsim's collision=rand()>0.5)
  *   CA[beams=2]  Sandrone's charge released after 2 condensed beams (3 by default; up to 6 from C1)
  *   CA[bullets=4]  Chasca's Shadowhunt fired after loading 4 bullets (6 by default)
+ *   CA[beacons=2] D  Mitya's Gradient Detonation cut short by a dash or jump once 2 Gradient Beacons
+ *                are spent (all by default); let go into anything else, his finishing strike spends
+ *                one more
  *   CA[weakspot]  an aimed shot that hits a weak point (Prototype Crescent's passive)
  *   N3[movement=4]  after any action: the metres the active member moves with it, each normal attack
  *                of a string counted (gcsim's movement param; only Iansan's Scale uses it)
@@ -145,6 +148,8 @@ export interface RotationAction {
   beams?: number
   /** Charged: Chasca's Shadowhunt bullets loaded before she fires ("CA[bullets=4]") */
   bullets?: number
+  /** Charged: the Gradient Beacons Mitya spends before he stops ("CA[beacons=2]") */
+  beacons?: number
   /** Charged: Mavuika's Flamestrider spins held ("C3": 3) */
   spins?: number
   /** Charged: Mavuika's Flamestrider finisher, waited for ("C3F", "CF") */

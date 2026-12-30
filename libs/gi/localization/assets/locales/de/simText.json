@@ -610,5 +610,9 @@
   "Particle data or inputs are missing for {{0}}.": "Teilchendaten oder Eingaben fehlen für {{0}}.",
   "Check the energy inputs for {{0}}.": "Prüfe die Energie-Eingaben für {{0}}.",
   "{{0}} has no particle energy. Add particle sources or disable its burst.": "{{0}} bekommt keine Energie aus Teilchen. Füge Teilchenquellen hinzu oder schalte den Burst aus.",
-  "Worker Error: {{0}}": "Fehler eines Rechenprozesses: {{0}}"
+  "Worker Error: {{0}}": "Fehler eines Rechenprozesses: {{0}}",
+  "{{0}}: {{1}}: gcsim spends all Gradient Beacons (a plain Charged Attack)": "{{0}}: {{1}}: gcsim verbraucht alle Umwandlungsbaken (ein einfacher heftiger Schlag)",
+  "Mitya: \"{{0}}\" is a plain Charged Attack: only Gradient Detonation (Detection Core: Overload) spends Beacons.": "Mitya: „{{0}}“ ist ein einfacher heftiger Schlag: Nur die Umwandlungssprengung (Erkennungskern: Hochspannung) verbraucht Umwandlungsbaken.",
+  "\"{{0}}\": only Mitya's Charged Attack spends Beacons (played as a plain Charged Attack)": "„{{0}}“: Nur Mityas heftiger Schlag verbraucht Umwandlungsbaken (als einfacher heftiger Schlag gespielt)",
+  "\"{{0}}\": 1 to {{1}} Beacons (played as a plain Charged Attack)": "„{{0}}“: 1 bis {{1}} Umwandlungsbaken (als einfacher heftiger Schlag gespielt)"
 }

@@ -610,5 +610,9 @@
   "Particle data or inputs are missing for {{0}}.": "{{0}}缺少微粒資料或輸入。",
   "Check the energy inputs for {{0}}.": "請檢查{{0}}的能量輸入。",
   "{{0}} has no particle energy. Add particle sources or disable its burst.": "{{0}}沒有微粒能量。請加入微粒來源或停用其元素爆發。",
-  "Worker Error: {{0}}": "計算程序錯誤：{{0}}"
+  "Worker Error: {{0}}": "計算程序錯誤：{{0}}",
+  "{{0}}: {{1}}: gcsim spends all Gradient Beacons (a plain Charged Attack)": "{{0}}：{{1}}：gcsim 會消耗全部遞變信標（以一般重擊執行）",
+  "Mitya: \"{{0}}\" is a plain Charged Attack: only Gradient Detonation (Detection Core: Overload) spends Beacons.": "米提亞：「{{0}}」以一般重擊執行：只有遞變聚爆（偵測爐心·過載）會消耗信標。",
+  "\"{{0}}\": only Mitya's Charged Attack spends Beacons (played as a plain Charged Attack)": "「{{0}}」：只有米提亞的重擊會消耗信標（以一般重擊執行）",
+  "\"{{0}}\": 1 to {{1}} Beacons (played as a plain Charged Attack)": "「{{0}}」：1 至 {{1}} 枚信標（以一般重擊執行）"
 }

@@ -610,5 +610,9 @@
   "Particle data or inputs are missing for {{0}}.": "{{0}}의 입자 데이터나 입력값이 없습니다.",
   "Check the energy inputs for {{0}}.": "{{0}}의 에너지 입력값을 확인하세요.",
   "{{0}} has no particle energy. Add particle sources or disable its burst.": "{{0}}의 입자 에너지가 없습니다. 입자 공급원을 추가하거나 원소폭발을 끄세요.",
-  "Worker Error: {{0}}": "계산 프로세스 오류: {{0}}"
+  "Worker Error: {{0}}": "계산 프로세스 오류: {{0}}",
+  "{{0}}: {{1}}: gcsim spends all Gradient Beacons (a plain Charged Attack)": "{{0}}: {{1}}: gcsim은 융합 비콘을 모두 소모합니다(보통 강공격으로 실행)",
+  "Mitya: \"{{0}}\" is a plain Charged Attack: only Gradient Detonation (Detection Core: Overload) spends Beacons.": "미탸: \"{{0}}\"은(는) 보통 강공격입니다. 비콘은 융합 폭발(탐지 융합로·과열)만 소모합니다.",
+  "\"{{0}}\": only Mitya's Charged Attack spends Beacons (played as a plain Charged Attack)": "\"{{0}}\": 비콘을 소모하는 것은 미탸의 강공격뿐입니다(보통 강공격으로 실행)",
+  "\"{{0}}\": 1 to {{1}} Beacons (played as a plain Charged Attack)": "\"{{0}}\": 비콘 1~{{1}}개(보통 강공격으로 실행)"
 }
