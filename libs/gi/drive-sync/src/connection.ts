@@ -12,6 +12,7 @@ import { getShown, show, showOff } from './shown'
 import { thisSite } from './site'
 import { kept } from './store'
 import { type Choice, type Env, restore } from './sync'
+import { newRunsMemory } from './syncRuns'
 import {
   newestFirst,
   notesKey,
@@ -99,6 +100,7 @@ function run(account: Account): Driver {
     now: Date.now,
     recent: new Map(),
     asked: new Map(),
+    runs: newRunsMemory(),
   }
   const driver = new Driver({
     env,

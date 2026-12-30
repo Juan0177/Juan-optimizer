@@ -957,7 +957,7 @@ function faqPage(opts: Options, all: Character[]) {
     },
     {
       q: 'Can I use it on more than one device?',
-      a: 'Yes. Connect Google Drive in Settings on each device, and your characters, gear, teams and rotations are the same on all of them. They are kept in your own Google Drive, in a hidden folder that only this site can open, together with earlier versions you can go back to. Without it, download the database on one device and upload the file on the other.',
+      a: 'Yes. Connect Google Drive in Settings on each device, and your characters, gear, teams, rotations and their results are the same on all of them. They are kept in your own Google Drive, in a hidden folder that only this site can open, together with earlier versions you can go back to. Without it, download the database on one device and upload the file on the other.',
     },
     {
       q: 'How do I import my artifacts?',
@@ -1032,7 +1032,7 @@ function privacyPage(opts: Options) {
 <p>It is off until you connect Google Drive in Settings.</p>
 <ul>
 <li><strong>What the site may do.</strong> It asks Google for one permission: to keep its own data in a hidden folder of your Google Drive. It can't see, change or delete any of your other files.</li>
-<li><strong>What it saves there.</strong> Your databases (characters, weapons, artifacts, builds, teams and rotations) with earlier versions of them, and which browser and system each one was saved with.</li>
+<li><strong>What it saves there.</strong> Your databases (characters, weapons, artifacts, builds, teams and rotations) with earlier versions of them, the last results of your teams' Team optimize and KQM runs, and which browser and system each version was saved with.</li>
 <li><strong>Your Google account.</strong> The site reads your e-mail address from Google Drive to show which account is connected, and keeps it on your device only.</li>
 <li><strong>Signing in.</strong> Google gives lasting access only through a server, so the sign-in passes through ours, at Cloudflare. It keeps nothing: the access goes back to your browser, encrypted so that only that browser can use it. Your data go straight from your browser to Google.</li>
 <li><strong>Ending it.</strong> <em>Disconnect</em> in Settings ends the sync on that device. <em>Delete the copy</em> removes all that the site has in your Google Drive. You can also remove the site from <a href="https://myaccount.google.com/connections">your Google account's connections</a>.</li>

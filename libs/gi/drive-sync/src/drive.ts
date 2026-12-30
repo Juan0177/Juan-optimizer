@@ -1,4 +1,12 @@
 import {
+  type NewRunFile,
+  type RunFile,
+  runFileName,
+  runIn,
+  runProperties,
+  runsAmong,
+} from './runFiles'
+import {
   type DriveFile,
   fileNameOf,
   type NewVersion,
@@ -43,6 +51,10 @@ const FILE_FIELDS = 'id,createdTime,size,appProperties'
 /** An answer takes no longer than this, and a file so much longer with each byte (20 kB a second) */
 const TIMEOUT = 60_000
 const TIMEOUT_A_BYTE = 1 / 20
+/** How long Drive may take to list a file it has */
+export const LISTED_AFTER = 10 * 60_000
+/** ...and for how long a result saved from here is taken for one that is there and not listed yet */
+const RUN_LISTED_AFTER = 60_000
 
 async function problemOf(response: Response): Promise<DriveProblem> {
   const { status } = response
@@ -64,6 +76,9 @@ const json = <T>(response: Response): Promise<T> => response.json()
 export class Drive {
   /** The files that `versions` found, and those saved from here since */
   private known = new Set<string>()
+  private listed: readonly DriveFile[] = []
+  /** The results saved from here, and when: a list can be a little late */
+  private savedRuns: { run: RunFile; at: number }[] = []
 
   /** `token`: an access token; `isStale`: the last one was refused, a new one is needed */
   constructor(private token: (isStale?: boolean) => Promise<string>) {}
@@ -104,9 +119,25 @@ export class Drive {
   }
 
   async versions(): Promise<Version[]> {
-    const files = await this.files()
-    this.known = new Set(files.map(({ id }) => id))
-    return versionsIn(files)
+    this.listed = await this.files()
+    this.known = new Set(this.listed.map(({ id }) => id))
+    // (the copy was deleted, and what was just saved from here with it)
+    if (!this.listed.length) this.savedRuns = []
+    return versionsIn(this.listed)
+  }
+  /** What runs found, as of the last `versions` */
+  listedRuns(): RunFile[] {
+    return runsAmong(this.listed)
+  }
+  /** ...with what was saved from here since, or just before it */
+  runs(): RunFile[] {
+    const oldest = Date.now() - RUN_LISTED_AFTER
+    this.savedRuns = this.savedRuns.filter(({ at }) => at > oldest)
+    const files = new Map(
+      this.savedRuns.map(({ run }) => [run.file, run] as const)
+    )
+    for (const run of this.listedRuns()) files.set(run.file, run)
+    return [...files.values()]
   }
   /**
    * Whether something was saved there since the last `versions`, by another device or another tab: a
@@ -147,13 +178,24 @@ export class Drive {
     return files
   }
 
-  async save(version: NewVersion, content: ArrayBuffer): Promise<Version> {
-    const boundary = `stellar-${version.id}`
-    const metadata = {
-      name: fileNameOf(version),
-      parents: ['appDataFolder'],
-      appProperties: propertiesOf(version, content.byteLength),
-    }
+  save(version: NewVersion, content: ArrayBuffer): Promise<Version> {
+    const properties = propertiesOf(version, content.byteLength)
+    return this.upload(fileNameOf(version), properties, content, versionIn)
+  }
+  async saveRun(run: NewRunFile, content: ArrayBuffer): Promise<void> {
+    const properties = runProperties(run, content.byteLength)
+    const name = runFileName(run)
+    const saved = await this.upload(name, properties, content, runIn)
+    this.savedRuns.push({ run: saved, at: Date.now() })
+  }
+  private async upload<T>(
+    name: string,
+    appProperties: Record<string, string>,
+    content: ArrayBuffer,
+    fileIn: (file: DriveFile) => T | undefined
+  ): Promise<T> {
+    const boundary = crypto.randomUUID()
+    const metadata = { name, parents: ['appDataFolder'], appProperties }
     const body = new Blob([
       `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: application/gzip\r\n\r\n`,
       content,
@@ -171,14 +213,17 @@ export class Drive {
         size: content.byteLength,
       }
     )
-    const saved = versionIn(file)
+    const saved = fileIn(file)
     this.known.add(file.id)
     if (saved) return saved
     await this.delete(file.id).catch(() => undefined)
     throw new DriveError('other', 'Drive did not keep the whole file')
   }
 
-  async read({ file, size }: Version): Promise<ArrayBuffer> {
+  async read({
+    file,
+    size,
+  }: Pick<Version, 'file' | 'size'>): Promise<ArrayBuffer> {
     const content = await this.ask(
       `${API}/files/${file}?alt=media`,
       (response) => response.arrayBuffer(),
@@ -206,10 +251,11 @@ export class Drive {
     while (files.length)
       await Promise.all(files.splice(0, 5).map(({ id }) => this.delete(id)))
   }
-  remove({ file }: Version): Promise<void> {
+  remove({ file }: Pick<Version, 'file'>): Promise<void> {
     return this.delete(file)
   }
   private async delete(file: string): Promise<void> {
+    this.savedRuns = this.savedRuns.filter(({ run }) => run.file !== file)
     try {
       await this.ask(`${API}/files/${file}`, async () => undefined, {
         method: 'DELETE',

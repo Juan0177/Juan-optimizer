@@ -6,6 +6,7 @@ import { isChanged } from './compare'
 import { savesNothing } from './device'
 import { DriveError } from './drive'
 import { followInput, wasUsed } from './inUse'
+import { placeOf, runsIn } from './runs'
 import { getShown, type Problem, show } from './shown'
 import {
   type Choice,
@@ -14,6 +15,7 @@ import {
   syncAll,
   type Taken,
 } from './sync'
+import { syncRuns } from './syncRuns'
 import { SLOTS, type Slot } from './versions'
 
 /*
@@ -79,7 +81,8 @@ export class Driver {
   private stops: (() => void)[] = []
   private isStopped = false
   private timer: ReturnType<typeof setTimeout> | undefined
-  /** Looks for a moment to take in what waits */
+  /** Something is to be taken in: looks for a moment to do it */
+  private isWaiting = false
   private waiting: ReturnType<typeof setTimeout> | undefined
   /** When the next round is due anyway, when for a change made here, and when it asks for news */
   private lookAt = Number.POSITIVE_INFINITY
@@ -142,9 +145,12 @@ export class Driver {
       return
     }
     this.activeAt = Date.now()
-    if (this.activeAt - this.lastRound > RECENT) this.look(0)
-    else if (getShown().isWaiting) this.takeInLater()
-    else if (!this.failures) this.lookOn()
+    if (this.activeAt - this.lastRound > RECENT) {
+      this.look(0)
+      return
+    }
+    if (this.isWaiting) this.takeInLater()
+    if (!this.failures && !getShown().isWaiting) this.lookOn()
   }
   private onSave() {
     const now = Date.now()
@@ -158,6 +164,11 @@ export class Driver {
   private look(delay: number) {
     this.lookAt = Math.min(this.lookAt, Date.now() + delay)
     this.arm()
+  }
+  /** A round after `delay`. It asks for no news before that: they would bring it sooner, or put it off */
+  private comeBack(delay: number) {
+    this.askAt = Number.POSITIVE_INFINITY
+    this.look(delay)
   }
   /** While all is well and the page is shown */
   private lookOn() {
@@ -212,33 +223,44 @@ export class Driver {
     this.lookOn()
   }
 
-  /** Whether a database is no longer as the last round left it */
+  /** Whether a database is no longer as the last round left it, or a run found something */
   private hasChanged() {
-    const { device, recent } = this.options.env
+    const { device, recent, runs } = this.options.env
     const active = device.activeSlot()
-    return SLOTS.some((slot) => {
+    const isDatabase = SLOTS.some((slot) => {
       const held = device.read(slot)
       if (slot !== active) return held.copy !== this.copies.get(slot)
       const last = recent.get(slot)
       return !last || isChanged(last.before, held.texts, last.byPages)
     })
+    return (
+      isDatabase ||
+      runsIn(device.stored).some(
+        (run) => runs.known.get(placeOf(run)) !== run.at
+      )
+    )
   }
 
-  private run(isAsked = false, isNews = true) {
-    const round = this.running.then(() => this.round(isAsked, isNews))
-    this.running = round
-    return round
+  /** (its answer comes once the databases are done: what runs found can take longer) */
+  private run(isAsked = false, isNews = true): Promise<Results | undefined> {
+    return new Promise((resolve) => {
+      this.running = this.running
+        .then(() => this.round(isAsked, isNews, resolve))
+        .then(() => resolve(undefined))
+    })
   }
 
   private async round(
     isAsked: boolean,
-    isNews: boolean
-  ): Promise<Results | undefined> {
+    isNews: boolean,
+    onDone: (databases: Results) => void
+  ): Promise<void> {
     if (savesNothing()) this.stop()
-    if (this.isStopped) return undefined
+    if (this.isStopped) return
     clearTimeout(this.timer)
     clearTimeout(this.waiting)
     this.isRunning = true
+    this.isWaiting = false
     this.rounds++
     // (what is changed from here on is for the next one)
     this.lookAt = this.changeAt = this.askAt = Number.POSITIVE_INFINITY
@@ -252,24 +274,21 @@ export class Driver {
     )
     onAsked(isAsked)
     try {
-      const results = await alone(isAsked, () => syncAll(env, answers))
-      if (this.isStopped) return undefined
-      if (!results) {
-        this.look(LOOK_AGAIN)
-        return undefined
-      }
-      // (not one that was given while the round went on)
-      for (const [slot, choice] of answers)
-        if (
-          !isOpen(results.done.get(slot)) &&
-          this.answers.get(slot) === choice
-        )
-          this.answers.delete(slot)
-      this.onResults(results.done, isNews)
-      return results.done
+      const round = await alone(isAsked, async () => {
+        const databases = await syncAll(env, answers)
+        if (this.isStopped) return
+        // (not one that was given while the round went on)
+        for (const [slot, choice] of answers)
+          if (!isOpen(databases.get(slot)) && this.answers.get(slot) === choice)
+            this.answers.delete(slot)
+        this.onResults(databases, isNews)
+        onDone(databases)
+        onAsked(false)
+        await this.syncRuns(databases)
+      })
+      if (!round && !this.isStopped) this.look(LOOK_AGAIN)
     } catch (e) {
       if (!this.isStopped) this.onError(e)
-      return undefined
     } finally {
       this.isRunning = false
       this.restsUntil = Date.now() + REST * (Date.now() - began)
@@ -330,8 +349,21 @@ export class Driver {
       if (!isWaiting) this.lookOn()
     }
   }
-  /** (nothing is asked of Drive before there is such a moment) */
+  /** What runs found, after the databases: they are in order, whatever comes of it */
+  private async syncRuns(databases: Results) {
+    try {
+      const { hasMore, isWaiting } = await syncRuns(this.options.env, databases)
+      if (this.isStopped) return
+      if (hasMore) this.comeBack(LOOK_AGAIN)
+      if (isWaiting) this.takeInLater()
+    } catch (e) {
+      if (this.isStopped) return
+      if (e instanceof DriveError) this.onError(e)
+      else console.error(e)
+    }
+  }
   private takeInLater() {
+    this.isWaiting = true
     clearTimeout(this.waiting)
     if (this.isStopped || document.visibilityState !== 'visible') return
     this.waiting = setTimeout(async () => {
@@ -355,6 +387,6 @@ export class Driver {
   }
   private tryAgain(delay = PAUSES[Math.min(this.failures, PAUSES.length - 1)]) {
     this.failures++
-    this.look(delay)
+    this.comeBack(delay)
   }
 }

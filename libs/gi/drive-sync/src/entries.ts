@@ -7,9 +7,9 @@ export type Texts = ReadonlyMap<string, string>
 export const kindOf = (key: string) => key.slice(0, key.indexOf('_'))
 
 /*
- * What of a database goes to Drive: everything the player has made or changed. Not the results of
- * runs (large, and found again), nor how each device shows its lists (sorting, filters), except the
- * teams' own order.
+ * What a version of a database in Drive has: everything the player has made or changed. Not how each
+ * device shows its lists (sorting, filters), except the teams' own order. What runs found goes to
+ * Drive on its own (`runs.ts`).
  */
 const KINDS = [
   'artifact',

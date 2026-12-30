@@ -3,10 +3,12 @@ import { DriveError } from './drive'
 import { Driver } from './driver'
 import { getShown, showOff } from './shown'
 import type { Env, SlotResult } from './sync'
+import type { RunsLeft } from './syncRuns'
 import type { Slot } from './versions'
 
 const mocks = vi.hoisted(() => ({
   round: vi.fn(),
+  runs: vi.fn(),
   hasNews: vi.fn(),
   isUsed: true,
   storage: undefined as DBCachedStorage | undefined,
@@ -16,6 +18,7 @@ vi.mock('@genshin-optimizer/common/database', async (original) => ({
   getAppStorage: () => mocks.storage,
 }))
 vi.mock('./sync', () => ({ syncAll: mocks.round }))
+vi.mock('./syncRuns', () => ({ syncRuns: mocks.runs }))
 vi.mock('./inUse', () => ({
   followInput: () => () => undefined,
   wasUsed: () => mocks.isUsed,
@@ -31,6 +34,14 @@ const showPage = (state: DocumentVisibilityState) => {
   visibility = state
   document.dispatchEvent(new Event('visibilitychange'))
 }
+/** What a round left of what runs found */
+const left = (more: Partial<RunsLeft> = {}): RunsLeft => ({
+  hasMore: false,
+  isWaiting: false,
+  ...more,
+})
+/** The results that the last round knew of */
+let known: Map<string, number>
 let isFree: boolean
 let isOtherTabBusy: boolean
 let driver: Driver
@@ -73,19 +84,23 @@ beforeEach(async () => {
   texts = new Map()
   mocks.storage = new DBCachedStorage([], { write: async () => undefined })
   const recent: Env['recent'] = new Map()
+  known = new Map()
   const env = {
     recent,
+    runs: { known },
     drive: { hasNews: mocks.hasNews },
     device: {
       activeSlot: () => 1,
       read: (slot: Slot) => (slot === 1 ? { texts } : { texts, copy: '' }),
       isFree: async () => isFree,
+      stored: (key: string) => mocks.storage!.getString(key),
     },
   } as unknown as Env
   mocks.round.mockReset().mockImplementation(async () => {
     recent.set(1, { before: texts } as never)
     return results()
   })
+  mocks.runs.mockReset().mockResolvedValue(left())
   mocks.hasNews.mockReset().mockResolvedValue(false)
   mocks.isUsed = true
   onSignedOut.mockReset()
@@ -254,9 +269,114 @@ describe('a change', () => {
   })
 
   it('is none where a save changed none of the data', async () => {
-    mocks.storage!.setString('teamOptRun_1', '{}')
+    mocks.storage!.setString('display_weapon', '{}')
     await seconds(60)
     expect(rounds()).toBe(0)
+  })
+})
+
+describe('what runs found', () => {
+  const find = (changedAt: number) => {
+    const run = { savedAt: 1, changedAt, summary: { members: ['HuTao'] } }
+    const runs = JSON.stringify({ runs: { team_1: run } })
+    mocks.storage!.setString('teamOptResults', runs)
+  }
+
+  it('is a change where the last round knew of another result, or of none', async () => {
+    find(5)
+    await seconds(3)
+    expect(rounds()).toBe(1)
+    known.set('teamOpt team_1 HuTao', 5)
+    mocks.storage!.setString('teamOptRun_team_1', '{}')
+    await seconds(20)
+    expect(rounds()).toBe(1)
+    find(6)
+    await seconds(3)
+    expect(rounds()).toBe(2)
+  })
+
+  it('comes after the databases, and what the player asked for does not wait for it', async () => {
+    let done: (left: RunsLeft) => void = () => undefined
+    mocks.runs.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          done = resolve
+        })
+    )
+    const databases = results('sent')
+    mocks.round.mockResolvedValueOnce(databases)
+    const asked = driver.ask()
+    expect(await asked).toBe(databases)
+    await seconds(0)
+    expect(mocks.runs.mock.lastCall?.[1]).toBe(databases)
+    expect(onAsked.mock.calls.slice(-2)).toEqual([[true], [false]])
+    expect(getShown()).toMatchObject({ isSyncing: true, syncedAt: Date.now() })
+    // (nor does another round begin meanwhile)
+    somethingComes()
+    await seconds(8)
+    expect(rounds()).toBe(1)
+    done(left())
+    await seconds(0)
+    expect(getShown().isSyncing).toBe(false)
+    await seconds(1)
+    expect(rounds()).toBe(2)
+  })
+
+  it('is gone on with soon where there was more than a round has time for', async () => {
+    mocks.runs.mockImplementationOnce(
+      () =>
+        new Promise((resolve) =>
+          setTimeout(resolve, 8000, left({ hasMore: true }))
+        )
+    )
+    await nextRound()
+    await seconds(8 + 2)
+    expect(rounds()).toBe(1)
+    await seconds(1)
+    expect(rounds()).toBe(2)
+    await seconds(60)
+    expect(rounds()).toBe(2)
+  })
+
+  it('is taken in once the player is not in the middle of something', async () => {
+    isFree = false
+    mocks.runs.mockResolvedValueOnce(left({ isWaiting: true }))
+    await nextRound()
+    await seconds(60)
+    expect(rounds()).toBe(1)
+    isFree = true
+    await seconds(1)
+    expect(rounds()).toBe(2)
+  })
+
+  it('is tried again after a while where Drive has a problem', async () => {
+    mocks.runs.mockRejectedValueOnce(new DriveError('full', ''))
+    await nextRound()
+    expect(getShown().problem).toBe('full')
+    await seconds(29)
+    expect(rounds()).toBe(1)
+    await seconds(1)
+    expect(rounds()).toBe(2)
+    expect(getShown().problem).toBeUndefined()
+  })
+
+  it('leaves the databases in order where it fails', async () => {
+    const log = vi.spyOn(console, 'error').mockReturnValue()
+    mocks.runs.mockRejectedValue(new Error('No result'))
+    await nextRound()
+    expect(log).toHaveBeenCalledTimes(1)
+    expect(getShown()).toMatchObject({
+      problem: undefined,
+      syncedAt: Date.now(),
+    })
+    await nextRound()
+    expect(rounds()).toBe(2)
+  })
+
+  it('is left alone once the sign-in has ended', async () => {
+    mocks.runs.mockRejectedValueOnce(new DriveError('signin', ''))
+    await nextRound()
+    expect(onSignedOut).toHaveBeenCalledTimes(1)
   })
 })
 

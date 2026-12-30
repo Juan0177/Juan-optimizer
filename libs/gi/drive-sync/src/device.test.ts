@@ -1,5 +1,10 @@
 import { DBCachedStorage } from '@genshin-optimizer/common/database'
-import { thisDevice } from './device'
+import {
+  compressToB64Gzip,
+  unzipFromB64Gzip,
+} from '@genshin-optimizer/common/util'
+import { forgetMark, isSyncKey, thisDevice } from './device'
+import type { Changes } from './entries'
 
 const mocks = vi.hoisted(() => ({
   storage: undefined as DBCachedStorage | undefined,
@@ -15,6 +20,8 @@ vi.mock('@genshin-optimizer/common/database', async (original) => {
     getAppStorage,
     flushAppStorage: () => mocks.storage!.flush(),
     readSavedEntry: async (key: string) => saved.get(key),
+    loadJsonOrB64GzipFromStorage: (key: string) =>
+      JSON.parse(unzipFromB64Gzip(mocks.storage!.getString(key)!)),
     takeInEntries: (changes: [string, string | null][]) => {
       for (const [key, text] of changes)
         if (text === null) mocks.storage!.remove(key)
@@ -109,4 +116,79 @@ it('brings an older database up to date, with what it can not read', () => {
   const next = device.upToDate(texts, 25)
   expect(next).toEqual(texts)
   expect(device.opened(1, texts, 25).has('char_Newcomer')).toBe(false)
+})
+
+describe('what runs found', () => {
+  const brief = (members: string[]) => ({ savedAt: 5, summary: { members } })
+  const RUNS = JSON.stringify({
+    runs: { team_1: brief(['HuTao']), team_2: brief(['Xingqiu']) },
+    current: { team_2: { total: 1, members: [] } },
+  })
+  /** A database's storage with two teams that were run */
+  const entries: [string, string][] = [
+    ['team_1', team],
+    ['team_2', team],
+    ['teamOptResults', RUNS],
+    ['teamOptRun_team_1', 'first'],
+    ['teamOptRun_team_2', 'second'],
+  ]
+  const copyOf = (slot: number) =>
+    JSON.parse(unzipFromB64Gzip(saved.get(`extraDatabase_${slot}`)!))
+
+  it('is changed as asked at that moment, while nothing goes on', async () => {
+    let isBusy = true
+    const device = thisDevice(() => !isBusy)
+    const make = vi.fn((): Changes => [['teamOptRun_team_1', 'new']])
+    expect(await device.change(make)).toBe(false)
+    expect(make).not.toHaveBeenCalled()
+    isBusy = false
+    expect(await device.change(make)).toBe(true)
+    expect(device.stored('teamOptRun_team_1')).toBe('new')
+    expect(saved.get('teamOptRun_team_1')).toBe('new')
+  })
+
+  it('is noted for each database, with the data', async () => {
+    const device = thisDevice(() => true)
+    expect(device.seen(1)).toEqual(new Map())
+    const seen = new Map([['teamOpt team_1 HuTao', 5]])
+    device.see(1, seen)
+    expect(device.seen(1)).toEqual(seen)
+    expect(device.seen(2)).toEqual(new Map())
+    await device.sign()
+    expect([...saved.keys()].every(isSyncKey)).toBe(true)
+    await forgetMark()
+    expect(device.seen(1)).toEqual(new Map())
+  })
+
+  it('goes with a team that another device deleted', async () => {
+    for (const entry of entries) mocks.storage!.setString(...entry)
+    const device = thisDevice(() => true)
+    await device.takeIn(1, device.read(1), new Map([['team_1', team]]), 'id')
+    expect(device.stored('teamOptRun_team_1')).toBe('first')
+    expect(device.stored('teamOptRun_team_2')).toBeUndefined()
+    expect(JSON.parse(device.stored('teamOptResults')!)).toEqual({
+      runs: { team_1: brief(['HuTao']) },
+      current: {},
+    })
+  })
+
+  it('goes with one in a database that is not the active one, and stays with the others', async () => {
+    const copy = { ...Object.fromEntries(entries), db_ver: '26' }
+    mocks.storage!.setString('extraDatabase_2', compressToB64Gzip(copy))
+    const device = thisDevice(() => true)
+    await device.takeIn(2, device.read(2), new Map([['team_1', team]]), 'id')
+    expect(copyOf(2)).toMatchObject({ teamOptRun_team_1: 'first' })
+    expect(JSON.stringify(copyOf(2))).not.toContain('team_2')
+  })
+
+  it('is kept in a copy of the database, for the teams it has', async () => {
+    for (const entry of entries) mocks.storage!.setString(...entry)
+    const device = thisDevice(() => true)
+    await device.put(3, new Map([['team_1', team]]), 1)
+    expect(copyOf(3)).toMatchObject({
+      team_1: team,
+      teamOptRun_team_1: 'first',
+    })
+    expect(JSON.stringify(copyOf(3))).not.toContain('team_2')
+  })
 })

@@ -2,7 +2,7 @@ import { SandboxStorage } from '@genshin-optimizer/common/database'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { syncedEntries } from './entries'
 
-/** Left out on purpose: how each device shows its lists, and what runs found */
+/** Left out on purpose: how each device shows its lists, and what runs found (`runs.ts`) */
 const NOT_SYNCED = [
   'display_weapon',
   'display_artifact',

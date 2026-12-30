@@ -1,7 +1,7 @@
 import { hasNews, isChanged, isMuchGone, isReplaced } from './compare'
 import { type Device, type Held, isSameHeld } from './device'
 import { digest } from './digest'
-import { type Drive, DriveError } from './drive'
+import { type Drive, DriveError, LISTED_AFTER } from './drive'
 import {
   aboutOf,
   editedAt,
@@ -24,8 +24,10 @@ import {
   stateOf,
 } from './notes'
 import { pack, unpack } from './pack'
+import { sendRuns, timed } from './sendRuns'
 import { readsAllOf, siteForBoth } from './site'
 import type { SlotState } from './store'
+import type { RunsMemory } from './syncRuns'
 import {
   type About,
   allIn,
@@ -63,7 +65,15 @@ export interface Env {
   deviceName: string
   drive: Pick<
     Drive,
-    'versions' | 'hasNews' | 'read' | 'save' | 'remove' | 'has'
+    | 'versions'
+    | 'hasNews'
+    | 'read'
+    | 'save'
+    | 'remove'
+    | 'has'
+    | 'runs'
+    | 'listedRuns'
+    | 'saveRun'
   >
   device: Device
   notes: Notes
@@ -71,6 +81,7 @@ export interface Env {
   /** The last round's texts of the active database (they are nearly all its own) */
   recent: Map<Slot, Base & { state: SlotState }>
   asked: Map<Slot, Asked>
+  runs: RunsMemory
 }
 
 /** This device and Drive have different databases in a slot: which one is it to be */
@@ -114,8 +125,6 @@ export type SlotResult =
   /** An error that is not Drive's */
   | 'failed'
 
-/** How long Drive may take to list a file it has (for one that this device does not know the id of) */
-const LISTED_AFTER = 10 * 60_000
 /** Old versions removed in one round */
 const REMOVED_AT_ONCE = 10
 /** What was set aside no longer ago is not again when a round goes on from there */
@@ -181,14 +190,18 @@ async function openLastUsed(
   return true
 }
 
+const isDone = (result: SlotResult | undefined) =>
+  result === 'sent' || (typeof result === 'object' && 'from' in result)
+/** Whether a database is here and in Drive with all that either had */
+export const isInOrder = (result: SlotResult | undefined) =>
+  result === 'same' || isDone(result)
+
 /** Removes what is no longer kept, after a round that did something */
 async function tidy(
   { drive }: Env,
   versions: readonly Version[],
   results: ReadonlyMap<Slot, SlotResult>
 ) {
-  const isDone = (result: SlotResult) =>
-    result === 'sent' || (typeof result === 'object' && 'from' in result)
   if (![...results.values()].some(isDone)) return
   const old = SLOTS.flatMap((slot) => outdated(versions, slot))
   for (const version of old.slice(0, REMOVED_AT_ONCE))
@@ -437,7 +450,7 @@ async function pick(
   if (!(await device.isFree())) return 'waiting'
   if (choice === 'device')
     return finish(env, slot, { ...own, replaces: 'most' })
-  if (choice === 'both') await device.put(free[0], own.held.texts)
+  if (choice === 'both') await device.put(free[0], own.held.texts, slot)
   else await setAside(env, slot, versions, { ...own, replaces: 'most' })
   // (where this device had saved its own here: that is in Drive too, and the other one follows it)
   const result = await finish(env, slot, {
@@ -595,7 +608,10 @@ async function finish(
   }
 }
 
-/** Keeps `texts` to go back to; once, also when the round breaks off after it and is done again */
+/**
+ * Keeps `texts` to go back to, and what runs found for its teams (all of it, however long that takes:
+ * it can go from here with them); once, also when the round breaks off after it and is done again
+ */
 async function setAside(
   env: Env,
   slot: Slot,
@@ -613,6 +629,12 @@ async function setAside(
       now - v.at < SAME_ROUND
   )
   if (!isKept) await save(env, slot, { has: [], texts, packed, site, replaces })
+  await sendRuns(
+    env,
+    slot,
+    env.device.storedIn(slot),
+    timed(env, Number.POSITIVE_INFINITY)
+  )
 }
 
 /** Saves a version; without an `id`, one that is only kept to go back to */
@@ -649,7 +671,10 @@ async function save(
   )
 }
 
-/** Whether what this device has is still in Drive, though Drive does not list it */
+/**
+ * Whether what this device has is still in Drive, though Drive does not list it (a file that this
+ * device does not know the id of may not be in the list yet)
+ */
 async function isInDrive({ drive, now }: Env, { file, savedAt }: SlotState) {
   return file ? drive.has(file) : now() - savedAt <= LISTED_AFTER
 }
