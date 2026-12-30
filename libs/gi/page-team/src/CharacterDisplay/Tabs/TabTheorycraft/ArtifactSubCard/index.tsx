@@ -139,6 +139,7 @@ export function ArtifactSubCard({
         </DropdownButton>
         <Tooltip
           arrow
+          describeChild
           placement="top"
           title={t(
             'tabTheorycraft.fineTuneHint',

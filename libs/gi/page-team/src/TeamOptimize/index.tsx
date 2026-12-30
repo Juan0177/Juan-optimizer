@@ -1502,6 +1502,7 @@ export default memo(function TeamBuildWorkspace({
           {!showStart && canCopyInventoryRotation && (
             <Tooltip
               arrow
+              describeChild
               title={t(
                 'teamOpt.kqm.copyRotationTip',
                 'Replace the KQM rotation with the Team optimize rotation'
@@ -1525,6 +1526,7 @@ export default memo(function TeamBuildWorkspace({
           {!showStart && canCopyKqmRotation && (
             <Tooltip
               arrow
+              describeChild
               title={t(
                 'teamOpt.copyKqmRotationTip',
                 'Replace the Team optimize rotation with the KQM Theorycrafting rotation'

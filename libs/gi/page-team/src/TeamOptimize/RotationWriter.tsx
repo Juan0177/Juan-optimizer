@@ -686,6 +686,7 @@ export function RotationConfigureButton({
   return (
     <Tooltip
       arrow
+      describeChild
       title={
         edited
           ? t(

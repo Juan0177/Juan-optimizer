@@ -306,7 +306,10 @@ export function TeamActions({
             </MenuItem>
           )}
           {!noChars && (
-            <ListSubheader sx={{ bgcolor: 'transparent', lineHeight: '32px' }}>
+            <ListSubheader
+              role="presentation"
+              sx={{ bgcolor: 'transparent', lineHeight: '32px' }}
+            >
               {t('teamSettings.exportBtn')}
             </ListSubheader>
           )}

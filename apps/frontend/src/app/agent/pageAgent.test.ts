@@ -167,7 +167,7 @@ describe('a team', () => {
     const [id = ''] = database.teams.keys
     expect(saved.text).toContain(`#/teams/${id}/optimize`)
     const page = await currentDamage(database, id, { i18n, gender: 'F' })
-    expect(Math.round(page!.total / page!.rotationTime)).toBe(data['dps'])
+    expect(Math.round(page!.total / page!.rotationTime!)).toBe(data['dps'])
     expect(toasts).toHaveLength(1)
     expect(toasts[0]!.message).toBe('An AI agent saved the team “National”.')
 

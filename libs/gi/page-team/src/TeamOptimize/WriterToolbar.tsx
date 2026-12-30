@@ -128,6 +128,7 @@ export function RotationSearchButton({
   return (
     <Tooltip
       arrow
+      describeChild
       placement="top"
       title={
         <Box component="span" sx={{ display: 'block' }}>

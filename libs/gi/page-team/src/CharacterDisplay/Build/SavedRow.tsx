@@ -143,6 +143,7 @@ export const SavedRow = memo(function SavedRow({
           />
           <Tooltip
             arrow
+            describeChild
             title={
               worn
                 ? t('buildList.worn', 'The character wears it already')

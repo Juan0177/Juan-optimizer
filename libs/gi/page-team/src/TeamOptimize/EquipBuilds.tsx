@@ -98,6 +98,7 @@ export function EquipTeamBuildsButton({
     <>
       <Tooltip
         arrow
+        describeChild
         title={
           locked ??
           t('equipBuilds.tip', {
@@ -152,6 +153,7 @@ export function EquipMemberBuildButton({
     <>
       <Tooltip
         arrow
+        describeChild
         title={t(
           'equipBuilds.memberTip',
           'Put this saved build’s artifacts and weapon on the character, taken from whoever wears them. You see what moves first.'

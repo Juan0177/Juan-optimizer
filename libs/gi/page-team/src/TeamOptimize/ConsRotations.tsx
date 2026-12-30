@@ -1066,7 +1066,7 @@ export function ComboRotations({
                   sx={editorSx}
                 />
                 <Box sx={{ display: 'flex', gap: 1 }}>
-                  <Tooltip title={shortcut} arrow>
+                  <Tooltip describeChild title={shortcut} arrow>
                     <Button
                       size="small"
                       variant="contained"

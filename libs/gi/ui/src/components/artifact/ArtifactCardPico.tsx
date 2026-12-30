@@ -5,6 +5,7 @@ import type { ICachedArtifact } from '@genshin-optimizer/gi/db'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
 import { Box, Typography } from '@mui/material'
 import { ArtifactTooltip } from './ArtifactTooltip'
+import { useArtifactAlt } from './ArtifactTrans'
 
 export function ArtifactCardPico({
   artifactObj: art,
@@ -21,6 +22,7 @@ export function ArtifactCardPico({
   /** No main stat icon (it is written under the piece instead) */
   hideMainStat?: boolean
 }) {
+  const alt = useArtifactAlt(art)
   // Blank artifact slot icon
   if (!art)
     return (
@@ -41,6 +43,7 @@ export function ArtifactCardPico({
             component="img"
             loading="lazy"
             src={imgAssets.slot[key]}
+            alt=""
           />
         </Box>
       </CardThemed>
@@ -63,6 +66,7 @@ export function ArtifactCardPico({
             ? artifactAsset(art.setKey, art.slotKey)
             : imgAssets.slot[art.slotKey]
         }
+        alt={alt}
         maxWidth="100%"
         maxHeight="100%"
         sx={art.setKey ? undefined : { p: '15%' }}

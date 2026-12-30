@@ -180,6 +180,7 @@ export function VersionsShare({
   return (
     <>
       <Tooltip
+        describeChild
         title={
           shown.length < 2
             ? t('teamOpt.versions.shareNeeds', 'Run at least two of them first')

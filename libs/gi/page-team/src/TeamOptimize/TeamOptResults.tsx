@@ -1139,7 +1139,7 @@ export function TeamOptResults({
                     </AppliedStatus>
                   ) : (
                     <>
-                      <Tooltip arrow title={equipBlocked}>
+                      <Tooltip arrow describeChild title={equipBlocked}>
                         <span>
                           <Button
                             variant="outlined"

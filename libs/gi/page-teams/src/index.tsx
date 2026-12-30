@@ -404,6 +404,7 @@ export default function PageTeams() {
             <>
               {hiddenVersionCount > 0 && (
                 <Tooltip
+                  describeChild
                   title={t(
                     'page_teams:toolbar.showVersionsTip',
                     'Variants stay hidden here by default; toggle to include them, or show single ones from their team’s variants.'

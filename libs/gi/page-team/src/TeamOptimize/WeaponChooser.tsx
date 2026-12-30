@@ -2694,6 +2694,7 @@ function TeamEnergy({
         {onOpenCalculator && (
           <Tooltip
             arrow
+            describeChild
             title={t(
               'teamOpt.weapons.useCalculatorTip',
               'Calculate Favonius and energy weapon ER automatically instead of entering reductions by hand.'

@@ -415,6 +415,7 @@ function SaveAsTcButton({
   return (
     <Tooltip
       arrow
+      describeChild
       title={t(
         'kqmSave.tip',
         'Keeps this KQM build (level 90, its constellation and KQM talents) in the character’s saved builds: compare your own build with it, or tweak its rolls on the Theorycraft tab.'

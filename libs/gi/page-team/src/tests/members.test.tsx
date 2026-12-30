@@ -83,7 +83,7 @@ describe('a member on Team optimize', () => {
     const before = shownDps()
     click('Edit levels and gear…', panel('Members'))
     expect(text(dialog())).toContain('Bennett')
-    click('Constellation Lv. 0', dialog())
+    click('C0', dialog())
     expect(database.chars.get('Bennett')!.constellation).toBe(0)
     await waitFor(() => {
       expect(shownDps()).toBeLessThan(before)

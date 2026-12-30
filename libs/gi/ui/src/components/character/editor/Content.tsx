@@ -368,6 +368,7 @@ function Gear() {
         wearing && (
           <Tooltip
             arrow
+            describeChild
             title={t(
               'unequipArtifactsTip',
               'Move every artifact this character wears to the inventory, as when gearing another team. The weapon stays: a character always holds one.'

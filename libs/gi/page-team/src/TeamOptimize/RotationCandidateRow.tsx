@@ -72,7 +72,7 @@ function UseButton({
   const { t } = useTranslation('page_team')
   const isBusy = using === 'this'
   return (
-    <Tooltip arrow title={tip} placement="top" enterDelay={400}>
+    <Tooltip arrow describeChild title={tip} placement="top" enterDelay={400}>
       <Box
         component="span"
         sx={{ display: 'inline-flex', mr: { xs: 0.75, sm: 1.25 } }}
@@ -587,6 +587,7 @@ export const CandidateRow = memo(function CandidateRow({
             )}
             <Tooltip
               arrow
+              describeChild
               title={t(
                 'teamOpt.search.openWriterTip',
                 'See how it plays, or change it, before you use it'

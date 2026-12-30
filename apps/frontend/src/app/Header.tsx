@@ -385,6 +385,7 @@ const SettingsPill = memo(function SettingsPill({
         }}
       >
         <ListSubheader
+          role="presentation"
           sx={{
             position: 'static',
             bgcolor: 'transparent',

@@ -624,7 +624,7 @@ describe('a member’s pages', () => {
     const constellation = () => database.chars.get('HuTao')!.constellation
     const page = await openTeam(team, 'HuTao')
     click(/Edit level, constellation/)
-    click('Constellation Lv. 2', dialog())
+    click('C2', dialog())
     expect(constellation()).toBe(2)
     page.unmount()
 
@@ -632,7 +632,7 @@ describe('a member’s pages', () => {
     await openTeam(team, 'HuTao')
     click(/Edit level, constellation/)
     click(/Own levels for this build/, dialog())
-    click('Constellation Lv. 6', dialog())
+    click('C6', dialog())
     expect(constellation()).toBe(2)
     expect(buildTc().character!.constellation).toBe(6)
     click(/Own levels for this build/, dialog())

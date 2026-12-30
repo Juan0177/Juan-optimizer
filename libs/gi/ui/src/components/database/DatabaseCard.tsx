@@ -125,11 +125,8 @@ export function DatabaseCard({
     <CardThemed bgt="light" component="section" aria-labelledby={titleId}>
       <CardHeaderCustom
         avatar={<StorageIcon sx={{ fontSize: 20, color: 'text.secondary' }} />}
-        title={
-          <Box component="h2" id={titleId} sx={{ m: 0, font: 'inherit' }}>
-            {t('DatabaseCard.title')}
-          </Box>
-        }
+        titleId={titleId}
+        title={t('DatabaseCard.title')}
       />
       <Divider />
       {/* (over the line: nothing moves) */}
@@ -490,6 +487,7 @@ function DataCard({
         )}
         {!current && !readOnly && (
           <Tooltip
+            describeChild
             title={t(
               'DatabaseCard.swapTip',
               'Use this database: the one in use now is kept.'

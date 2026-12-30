@@ -28,6 +28,7 @@ import { useCallback } from 'react'
 import { CharIconSide } from '../character'
 import { StatColoredWithUnit } from '../stat/StatDisplay'
 import { ArtifactTooltip } from './ArtifactTooltip'
+import { useArtifactAlt } from './ArtifactTrans'
 import { artifactLevelVariant } from './util'
 
 type Data = {
@@ -56,6 +57,7 @@ export function ArtifactCardNano({
     [onClick]
   )
   const theme = useTheme()
+  const alt = useArtifactAlt(art)
   if (!art)
     return (
       <Box
@@ -70,6 +72,7 @@ export function ArtifactCardNano({
         <Box
           component="img"
           src={imgAssets.slot[pSlotKey]}
+          alt=""
           sx={{ width: '25%', height: 'auto', opacity: 0.7 }}
         />
       </Box>
@@ -113,6 +116,7 @@ export function ArtifactCardNano({
               component="img"
               loading="lazy"
               src={artifactAsset(art.setKey, slotKey)}
+              alt={alt}
               sx={{ m: -1, maxHeight: '110%', maxWidth: '110%' }}
             />
           </ArtifactTooltip>

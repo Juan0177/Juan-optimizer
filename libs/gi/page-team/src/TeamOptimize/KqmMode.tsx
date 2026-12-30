@@ -2608,6 +2608,7 @@ export function KqmResults({
           {onCompareInvestments && (
             <Tooltip
               arrow
+              describeChild
               title={t(
                 'teamOpt.invest.jumpTip',
                 'Compare pull budgets across constellations, signature refinements, and conditional rotations'

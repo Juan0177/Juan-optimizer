@@ -670,14 +670,14 @@ describe('a found rotation’s row', () => {
   it('Use says whether its builds come with it, and that a search ends', () => {
     row()
     expect(
-      screen.getByLabelText(
+      screen.getByTitle(
         'Use this rotation with its builds: the tab shows this DPS.'
       )
     ).toBeTruthy()
     cleanup()
     row({ withBuilds: false, running: true })
     expect(
-      screen.getByLabelText(
+      screen.getByTitle(
         'Its builds were found with other settings: only the rotation is used. The search ends.'
       )
     ).toBeTruthy()

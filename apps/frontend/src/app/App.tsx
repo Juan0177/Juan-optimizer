@@ -541,7 +541,12 @@ function Content() {
       <Header anchor="back-to-top-anchor" />
       <UpdateBanner />
       {/* Main content */}
-      <Box display="flex" justifyContent="center" alignItems="flex-start">
+      <Box
+        component="main"
+        display="flex"
+        justifyContent="center"
+        alignItems="flex-start"
+      >
         <Pages />
       </Box>
 

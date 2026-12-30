@@ -86,6 +86,7 @@ export function VersionNote({
       {teamId && (
         <Tooltip
           arrow
+          describeChild
           title={
             shownInTeams
               ? t(

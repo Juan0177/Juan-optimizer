@@ -493,7 +493,7 @@ export function RotationInline({
               {t('teamOpt.writer.revertShort', 'Revert')}
             </Button>
           )}
-          <Tooltip arrow title={canUse ? shortcut : ''}>
+          <Tooltip arrow describeChild title={canUse ? shortcut : ''}>
             <span>
               <Button
                 size="small"
