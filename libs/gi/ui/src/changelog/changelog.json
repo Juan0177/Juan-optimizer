@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.5.2",
+    "date": "2026-12-31",
+    "fixed": [
+      "**Teams page.** Group by on-field DPS puts a team under the member who plays longest. A support who only waited on the field for a cooldown no longer counts as the on-field DPS."
+    ]
+  },
+  {
     "version": "2.5.1",
     "date": "2026-12-31",
     "fixed": [

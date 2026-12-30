@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.5.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.5.2) (2026-12-31)
+
+### Fixed
+
+- **Teams page.** Group by on-field DPS puts a team under the member who plays longest. A support who only waited on the field for a cooldown no longer counts as the on-field DPS.
+
 ## [v2.5.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.5.1) (2026-12-31)
 
 ### Fixed
