@@ -3,6 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
+- 2026-12-31 00:21 +05:30 · pending · sim: Mitya’s Gradient Beacons come from a timer that a Stellar-Conduct reaction starts, one at every 1.5 s counted and none at the reaction itself (game file, and the first Prism Surge 8.4 s after the first reaction in three recordings); a Prism Surge strikes 0.75 s after its Beacon. gradientBeacons.test.ts
 - 2026-12-30 23:55 +05:30 · 87094e47 · model/db, calc/wr, optimizers/team: a worn build with an empty slot, exported with its team, keeps the slot empty (`isEmpty` on a theorycraft build’s slot, read with `wornSlots`): it came back with a +20 main stat there, so a member without artifacts dealt more in the copy than in the team it was from. Other readers of the export see what they saw. TeamBuilds.test.ts
 - 2026-12-30 23:55 +05:30 · 87094e47 · model/db: one team can be imported with its attack lists packed (`TeamDataManager.import`), as a database export’s are, and `packTeamAttacks`, `packKqmRun` and `unpackKqmRun` are exported: the site’s short links keep a team this way. teamExportPack.test.ts
 - 2026-12-30 23:49 +05:30 · c5609dcb · common/database: a frame that is replaced stays till what waits in it is answered, and a database that could not be filled again is closed
