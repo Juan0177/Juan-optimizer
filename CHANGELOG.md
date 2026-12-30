@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.3.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.3.2) (2026-12-30)
+
+### Fixed
+
+- **Saving.** When Safari loses the connection to its database, your changes go on being saved without reloading the page.
+
 ## [v2.3.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.3.1) (2026-12-30)
 
 ### Fixed

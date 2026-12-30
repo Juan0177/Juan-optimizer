@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.3.2",
+    "date": "2026-12-30",
+    "fixed": [
+      "**Saving.** When Safari loses the connection to its database, your changes go on being saved without reloading the page."
+    ]
+  },
+  {
     "version": "2.3.1",
     "date": "2026-12-30",
     "fixed": [
