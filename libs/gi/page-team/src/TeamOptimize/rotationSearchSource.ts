@@ -53,6 +53,7 @@ import {
   simTeamOf,
   teamCalculatorTargets,
   teamEnergyAuto,
+  teamOptCurrentWeapons,
   teamOptExtraBuffs,
   teamOptMembers,
 } from '@genshin-optimizer/engine/team'
@@ -831,9 +832,7 @@ export async function teamRotationRun({
     if (error instanceof TeamOptRequirementsUnmet) {
       const needs = teamCalculatorTargets(
         keys,
-        Object.fromEntries(
-          members.map((m) => [m.characterKey, database.weapons.get(m.weaponId)])
-        ),
+        teamOptCurrentWeapons(database, members),
         nextTeamOpt
       )
       // (one who misses another stat for the Energy Recharge has all of what it needs)

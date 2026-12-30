@@ -41,7 +41,7 @@ import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { buildConditionals } from './buildConditionals'
 import type { TeamDataOverrides } from './data'
 import type { TeamOptMember } from './members'
-import { memberCharacter } from './members'
+import { memberCharacter, memberWeapon } from './members'
 import { isRotationBuff } from './rotationBuffs'
 import { rotationCalculation, rotationTalents } from './rotationCalculation'
 import { rotationPace } from './rotationPace'
@@ -134,9 +134,7 @@ export function simTeamOf(members: TeamOptMember[], database: ArtCharDatabase) {
             const setKey = id ? database.arts.get(id)?.setKey : undefined
             if (setKey) sets[setKey] = (sets[setKey] ?? 0) + 1
           }
-        const weapon = m.isTc
-          ? database.buildTcs.get(m.loadoutDatum.buildTcId)?.weapon
-          : database.weapons.get(m.weaponId)
+        const weapon = memberWeapon(database, m)
         return [
           m.characterKey,
           { sets, weapon: weapon?.key, refinement: weapon?.refinement },

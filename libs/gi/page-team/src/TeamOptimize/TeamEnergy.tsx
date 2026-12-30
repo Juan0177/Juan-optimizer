@@ -17,6 +17,7 @@ import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import {
   canWield,
   isWeaponExcludedFor,
+  memberWeapon,
   teamCalculatorEnergy,
   teamCalculatorTargets,
   teamEnergyAuto,
@@ -390,7 +391,7 @@ export function useTeamEnergy(
       weapons: (key) => {
         const member = members.find((m) => m.characterKey === key)
         if (!member) return []
-        const current = database.weapons.get(member.weaponId)
+        const current = memberWeapon(database, member)
         const list =
           teamOpt.optimizeWeapons && !member.isTc && !teamOpt.keep.includes(key)
             ? teamOptWeaponCandidates(

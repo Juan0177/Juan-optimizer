@@ -4,6 +4,7 @@ import {
 } from '@genshin-optimizer/engine/energy'
 import {
   type BonusStats,
+  keptTeamWeapons,
   type RunAttackState,
   simTeamOf,
   teamOptExtraBuffs,
@@ -237,6 +238,7 @@ function scoreInventoryGear(
         : (database.optConfigs.get(teamChar.optConfigId)?.statFilters ?? {}),
     ])
   )
+  const keptWeapons = keptTeamWeapons(database, members)
   const equippedWeapons = () =>
     Object.fromEntries(
       members.flatMap((member) => {
@@ -289,7 +291,11 @@ function scoreInventoryGear(
       ownBonusStats,
       mainStatAssumptionLevel,
       onField: teamOpt.onField,
-      statFilters: teamStatFilters(filters, weapons, settings),
+      statFilters: teamStatFilters(
+        filters,
+        { ...keptWeapons, ...weapons },
+        settings
+      ),
     })
     if (!evaluation) throw new Error('The team could not be computed.')
     return { evaluation, attacks, rotationTime, energyCalculator, played }
