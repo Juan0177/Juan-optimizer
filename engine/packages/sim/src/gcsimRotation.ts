@@ -1,5 +1,6 @@
 import { actionWords, shortText } from './gcsimActions'
 import { GCSIM_NAMES, type GcsimName, gcsimFound } from './gcsimNames'
+import { withPatience } from './gcsimPatience'
 import {
   actionActors,
   bodyActs,
@@ -29,6 +30,7 @@ import { type GcsimExpr, type GcsimStmt, parseGcsimScript } from './gcsimScript'
 import { withoutShardPickups } from './gcsimShards'
 import { type Item, textOf, toSteps } from './gcsimSteps'
 import type { RotationMember } from './parse'
+import { patienceText } from './rotationTokens'
 
 export interface GcsimNote {
   line?: number
@@ -423,6 +425,7 @@ class Player {
           action: c.action,
           ready: c.negated ? b.otherwise : b.ready,
           otherwise: c.negated ? b.ready : b.otherwise,
+          ...(s.patience && { patience: patienceText(s.patience / 60) }),
           line: s.line,
         })
         return b.overflow ? 'return' : 'normal'
@@ -678,7 +681,7 @@ export function gcsimRotation(
     player.note(line, text)
   if (script.error)
     player.note(script.error.line, `${script.error.message} (read up to here)`)
-  const top = withoutShardPickups(script.body)
+  const top = withPatience(withoutShardPickups(script.body))
   for (const s of top)
     if (s.kind === 'fn')
       player.fns.set(s.name, { params: s.params, body: s.body })

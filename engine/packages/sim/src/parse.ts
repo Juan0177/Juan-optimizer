@@ -114,6 +114,11 @@ export interface RotationAction {
   shard?: 'any' | 'pyro' | 'hydro' | 'electro' | 'cryo'
   /** Used only when ready ("E?", "Q?"): left out, not waited for, when it is not */
   optional?: boolean
+  /**
+   * An optional action waits this long for it to be ready, seconds ("Q?1", "Q?30f"), and is left out
+   * at once when its cooldown is longer
+   */
+  patience?: number
   /** "E!": an optional Skill that a Sacrificial weapon's reset is assumed to make ready */
   assumeReset?: true
   /** An optional action's alternative ("Q?/N3", "E?/N2 CA"): played instead when it is not ready */
@@ -236,7 +241,9 @@ export const playedText = (action: RotationAction) =>
       ? action.leadText
       : `${action.leadText}?`
     : action.otherwise?.length
-      ? action.text.slice(0, action.text.indexOf('/')).replace(/\?$/, '')
+      ? action.text
+          .slice(0, action.text.indexOf('/'))
+          .replace(/\?[\d.]*[fs]?$/i, '')
       : action.text
 
 /**

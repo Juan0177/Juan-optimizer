@@ -45,6 +45,15 @@ describe("rewriteBursts: a rotation with members' Bursts used as often as chosen
     ).toBe('Columbina E Q -> Zibai E N1 Q N4 E')
   })
 
+  it('keeps how long a Skill waits, and a Burst used in every rotation waits for nothing', () => {
+    expect(zibai('Zibai E?1 Q?1 N4', 1)).toBe('Zibai E?1 Q N4')
+    expect(zibai('Zibai [E Q N1]?1/[N4] N2', 2, 'N3')).toBe(
+      'Zibai [E Q/N3 N1]?1/[N4] N2'
+    )
+    expect(zibai('Zibai [E?20f Q : N4] N2', 0)).toBe('Zibai [E?20f : N4] N2')
+    expect(zibai('Zibai E?1/Q N2', 0, 'N3')).toBe('Zibai E?1/N3 N2')
+  })
+
   it('keeps notes, line breaks and separators as they are written', () => {
     const text = `# opener is below
 Columbina E Q -> Illuga EQ   # snapshot first

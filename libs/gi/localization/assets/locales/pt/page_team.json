@@ -3442,6 +3442,7 @@
         "plungeTeam": "{{names}}: imersivo alto ou baixo (P sozinho: altura normal); HP[collision] adiciona o golpe da queda (HP[collision=0.5], em metade deles)",
         "plunges": "Ataque Imersivo: P na altura normal, HP um imersivo alto, LP um baixo; [collision] adiciona o golpe da queda ([collision=0.5]: em metade deles). As alturas e o golpe da queda são simulados para Xiao, Hu Tao, Diluc e Furina; os outros usam o imersivo normal deles",
         "ready": "Usa só quando pronto: pulado em vez de esperar, em recarga ou (linha do tempo da Energia) sem Energia suficiente (Calc. de RE: Q? conta 1 a cada 2 Supremos por padrão; defina a sua frequência no chip do Supremo)",
+        "readyWithin": "Espera até 1 s · 30 frames para ficar pronto; se não ficar, é pulado. Pulado na hora se não puder ficar pronto a tempo",
         "repeat": "Um grupo repetido esse número de vezes (até 20), como N5 CD quatro vezes",
         "skill": "Habilidade Elemental, pressionada · mantida",
         "spins": "Mavuika: 3 giros do Ignimoto, depois o golpe final · 2 giros, depois uma corrida (sem golpe final)",

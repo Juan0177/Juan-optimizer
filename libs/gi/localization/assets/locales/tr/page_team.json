@@ -3317,6 +3317,7 @@
         "plungeTeam": "{{names}}: yüksekten veya alçaktan havadan saldırı (tek başına P: olağan yükseklik); HP[collision] inerkenki çarpışma vuruşunu ekler (HP[collision=0.5] yarısında)",
         "plunges": "Havadan Saldırı: P olağan yükseklikten, HP yüksekten, LP alçaktan; [collision] inerkenki vuruşu ekler ([collision=0.5]: yarısında). Yükseklikler ve çarpışma vuruşu Xiao, Hu Tao, Diluc ve Furina için oynanır; diğerleri olağan havadan saldırısını yapar",
         "ready": "Yalnızca hazırken kullanır: bekleme süresindeyse veya (Enerji zaman çizelgesinde) Enerjisi yetmiyorsa beklemek yerine atlar (ER hesabı: Q? varsayılan olarak her 2. rotasyonda Patlama; kendininkini Patlama çipinden ayarla)",
+        "readyWithin": "Hazır olması için en çok 1 sn · 30 kare bekler, olmazsa atlar; bu sürede hazır olamayacaksa hemen atlar",
         "repeat": "Bir grubu o kadar kez oynar (en fazla 20), ör. dört kez N5 CD",
         "skill": "Element Becerisi, dokunuş · basılı",
         "spins": "Mavuika: 3 Alevgezer dönüşü, sonra bitiriş · 2 dönüş, sonra depar (bitiriş yok)",

@@ -481,6 +481,7 @@
   "\"{{0}}\": a shot at the ground hits no weak point (played without weakspot)": "“{{0}}”: ยิงลงพื้นไม่โดนจุดอ่อน (เล่นโดยไม่มี weakspot)",
   "\"{{0}}\" is not a wait: write its length, as W1.5 or W90f (skipped)": "“{{0}}” ไม่ใช่การรอ: เขียนความยาว เช่น W1.5 หรือ W90f (ข้าม)",
   "\"{{0}}\": at most {{1}} s (played as W{{2}})": "“{{0}}”: ไม่เกิน {{1}} วิ (เล่นเป็น W{{2}})",
+  "\"{{0}}\": at most {{1}} s (played as ?{{2}})": "“{{0}}”: ไม่เกิน {{1}} วิ (เล่นเป็น ?{{2}})",
   "\"{{0}}\": write how many hits, as N3 (skipped)": "“{{0}}”: เขียนจำนวนฮิต เช่น N3 (ข้าม)",
   "\"{{0}}\": at most N{{1}} in one, write a longer run as N10 N10 (skipped)": "“{{0}}”: ครั้งละไม่เกิน N{{1}} หากยาวกว่านั้นให้เขียน N10 N10 (ข้าม)",
   "\"{{0}}\": a string runs forward, as N3-4 (hits 3 to 4) (skipped)": "“{{0}}”: ชุดโจมตีต้องเรียงไปข้างหน้า เช่น N3-4 (ฮิต 3 ถึง 4) (ข้าม)",

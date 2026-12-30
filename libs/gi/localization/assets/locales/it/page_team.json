@@ -3442,6 +3442,7 @@
         "plungeTeam": "{{names}}: picchiata alta o bassa (P da solo: altezza abituale); HP[collision] aggiunge il colpo da collisione durante la caduta (HP[collision=0.5] su metà)",
         "plunges": "Attacco in picchiata: P dall'altezza abituale, HP picchiata alta, LP bassa; [collision] aggiunge il colpo durante la caduta ([collision=0.5]: su metà). Altezza e colpo da collisione valgono per Xiao, Hu Tao, Diluc e Furina; gli altri giocano la loro picchiata abituale",
         "ready": "Lancia solo quando è pronto: saltato invece di aspettare, in TdR o (timeline dell'energia) senza energia (calcolatore RE: Q? vale di norma ogni 2ª rotazione; imposta la tua sul chip del Tripudio)",
+        "readyWithin": "Aspetta fino a 1 s · 30 frame che sia pronto, altrimenti saltato; saltato subito se non può esserlo in tempo",
         "repeat": "Un gruppo ripetuto quel numero di volte (fino a 20), come N5 CD quattro volte",
         "skill": "Abilità elementale, pressione · prolungata",
         "spins": "Mavuika: 3 giri in Pyromoto, poi il colpo finale · 2 giri, poi uno scatto (senza colpo finale)",

@@ -7,6 +7,7 @@ import type {
   SyntaxProblem,
 } from './rotationNodes'
 import { compactText, MAX_REPEAT, MOST_STEP_ACTIONS } from './rotationNodes'
+import { patienceOf, withoutMarks } from './rotationTokens'
 
 /** Whether any action a Skill or Burst is in what `nodes` play */
 export const decidesAny = (s: string, nodes: SyntaxNode[]) =>
@@ -152,6 +153,10 @@ function lowerGroup(
     )
     return actions
   }
+  const patience =
+    patienceOf(node.patience ?? '', written, (message) =>
+      say(L, node, message)
+    ) || lead.patience
   const id = ++L.ids.next
   const from = otherwiseNodes ?? node.otherwise
   const otherwise = from ? lower(L, from) : undefined
@@ -160,8 +165,11 @@ function lowerGroup(
       ...lead,
       optional: true,
       group: id,
+      ...(patience && { patience }),
       text: written,
-      leadText: lead.text,
+      leadText: node.patience
+        ? `${withoutMarks(lead.text)}?${node.patience}`
+        : lead.text,
       ...(otherwise?.length ? { otherwise } : {}),
     }),
     ...rest.map((a) =>
@@ -197,7 +205,7 @@ function lowerAlternative(
       optional: true,
       text: shown.length
         ? `${lead.text}/${shown.map((a) => a.text).join(' ')}`
-        : /\?$/.test(lead.text)
+        : lead.optional
           ? lead.text
           : `${lead.text}?`,
       ...(otherwise.length ? { otherwise } : {}),

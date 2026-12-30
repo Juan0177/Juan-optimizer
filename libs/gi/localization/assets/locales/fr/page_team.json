@@ -3444,6 +3444,7 @@
         "plungeTeam": "{{names}} : attaque plongeante haute ou basse (P seul : hauteur habituelle) ; HP[collision] ajoute le coup porté pendant la chute (HP[collision=0.5] une fois sur deux)",
         "plunges": "Attaque plongeante : P à la hauteur habituelle, HP pour une chute élevée, LP pour une chute basse ; [collision] ajoute le coup porté pendant la chute ([collision=0.5] : une fois sur deux). Les hauteurs et le coup pendant la chute sont joués pour Xiao, Hu Tao, Diluc et Furina ; les autres jouent leur attaque plongeante habituelle",
         "ready": "Lancé seulement si prêt : sauté au lieu d’attendre, si en TdR ou (chronologie d’énergie) sans assez d’énergie (calculateur de RE : Q? compte par défaut un déchaînement sur 2 ; réglez la vôtre sur sa pastille Déchaînement)",
+        "readyWithin": "Attend jusqu’à 1 s · 30 frames que ce soit prêt, sinon sauté ; sauté tout de suite si ça ne peut pas être prêt à temps",
         "repeat": "Un groupe répété ce nombre de fois (jusqu’à 20), par exemple N5 CD quatre fois",
         "skill": "Compétence élémentaire, appui simple · appui long",
         "spins": "Mavuika : 3 tours de flambécane, puis le coup final · 2 tours, puis un sprint (sans coup final)",

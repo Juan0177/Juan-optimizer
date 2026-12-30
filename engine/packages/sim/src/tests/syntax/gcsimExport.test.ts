@@ -94,6 +94,25 @@ describe('rotation to gcsim', () => {
     )
   })
 
+  it('"Q?1" waits up to that long before its if, and reads back', () => {
+    const team = names(['Xiangling', 'Bennett'])
+    const { script } = roundTrip('Xiangling N1 Q?1/N3 -> Bennett E', team)
+    expect(script).toContain(
+      [
+        '  xiangling attack;',
+        '  for let i = 0; i < 60 && !.xiangling.burst.ready && .xiangling.burst.cd <= 60 - i; i = i + 1 {',
+        '    wait(1);',
+        '  }',
+        '  if .xiangling.burst.ready {',
+        '    xiangling burst;',
+        '  } else {',
+      ].join('\n')
+    )
+    roundTrip('Xiangling [E?20f N1 : N3 D] -> Bennett Q?0.5', team)
+    roundTrip('{Xiangling N1 Q?1 | Xiangling N2 D} -> Bennett E', team)
+    roundTrip('Xiangling E -> {Bennett Q?1 -> Xiangling N2} -> Bennett E', team)
+  })
+
   it('a group and a block decided by readiness, as nested if/else', () => {
     const team = names(['Xiangling', 'Fischl', 'Bennett'])
     // (gcsim's attacks carry the string on, as "N3 N3" does: read back as one N6)

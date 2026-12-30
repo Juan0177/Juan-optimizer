@@ -481,6 +481,7 @@
   "\"{{0}}\": a shot at the ground hits no weak point (played without weakspot)": "“{{0}}”: tembakan ke tanah tidak mengenai titik lemah (dimainkan tanpa weakspot)",
   "\"{{0}}\" is not a wait: write its length, as W1.5 or W90f (skipped)": "“{{0}}” bukan waktu tunggu: tulis durasinya, seperti W1.5 atau W90f (dilewati)",
   "\"{{0}}\": at most {{1}} s (played as W{{2}})": "“{{0}}”: maksimum {{1}} s (dimainkan sebagai W{{2}})",
+  "\"{{0}}\": at most {{1}} s (played as ?{{2}})": "“{{0}}”: maksimum {{1}} s (dimainkan sebagai ?{{2}})",
   "\"{{0}}\": write how many hits, as N3 (skipped)": "“{{0}}”: tulis jumlah hit-nya, seperti N3 (dilewati)",
   "\"{{0}}\": at most N{{1}} in one, write a longer run as N10 N10 (skipped)": "“{{0}}”: maksimum N{{1}} sekaligus, tulis yang lebih panjang seperti N10 N10 (dilewati)",
   "\"{{0}}\": a string runs forward, as N3-4 (hits 3 to 4) (skipped)": "“{{0}}”: rangkaian berjalan maju, seperti N3-4 (hit 3 sampai 4) (dilewati)",

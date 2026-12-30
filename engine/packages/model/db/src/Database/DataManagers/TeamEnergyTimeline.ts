@@ -39,6 +39,8 @@ const event = z.discriminatedUnion('kind', [
     drainDelay: frame.optional(),
     /** Written optional ("Q?") or played as a fallback ("tE/Q"): left out, not waited for, when short of Energy */
     optional: z.literal(true).optional(),
+    /** The frames an optional one waits for its Energy before it is left out ("Q?1") */
+    patience: frame.optional(),
   }),
   z.object({
     kind: z.literal('favonius'),

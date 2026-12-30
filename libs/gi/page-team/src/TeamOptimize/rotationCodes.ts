@@ -1,5 +1,5 @@
 import type { RotationAction } from '@genshin-optimizer/engine/sim'
-import { compactText } from '@genshin-optimizer/engine/sim'
+import { compactText, patienceText } from '@genshin-optimizer/engine/sim'
 
 /** An optional action's alternative, as written ("/N3", several in brackets: "/[OUT0.8 E]") */
 const otherwiseCode = (a: RotationAction): string => {
@@ -18,15 +18,19 @@ const manChaiCode = (a: RotationAction): string =>
 const movementCode = (a: RotationAction): string =>
   a.movement !== undefined ? `[movement=${a.movement}]` : ''
 
+/** "?", with how long it is waited for ("?1", "?20f") */
+const optionalCode = ({ optional, patience }: RotationAction): string =>
+  optional ? `?${patience ? patienceText(patience) : ''}` : ''
+
 /** An action as the writer's short code */
 export const actionCode = (a: RotationAction): string => {
   switch (a.kind) {
     case 'skill':
-      return `${a.hold ? 'hE' : 'E'}${a.stacks ? `[stacks=${a.stacks}]` : ''}${a.recast ? '[recast]' : ''}${a.foresight ? `[foresight=${a.foresight}]` : ''}${movementCode(a)}${a.assumeReset ? '!' : a.optional ? '?' : ''}${otherwiseCode(a)}`
+      return `${a.hold ? 'hE' : 'E'}${a.stacks ? `[stacks=${a.stacks}]` : ''}${a.recast ? '[recast]' : ''}${a.foresight ? `[foresight=${a.foresight}]` : ''}${movementCode(a)}${a.assumeReset ? '!' : optionalCode(a)}${otherwiseCode(a)}`
     case 'burst':
-      return `Q${manChaiCode(a)}${movementCode(a)}${a.optional ? '?' : ''}${otherwiseCode(a)}`
+      return `Q${manChaiCode(a)}${movementCode(a)}${optionalCode(a)}${otherwiseCode(a)}`
     case 'dash':
-      return `D${movementCode(a)}${a.optional ? '?' : ''}${otherwiseCode(a)}`
+      return `D${movementCode(a)}${optionalCode(a)}${otherwiseCode(a)}`
     default:
       return `${baseCode(a)}${movementCode(a)}`
   }

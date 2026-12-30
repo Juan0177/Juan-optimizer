@@ -750,6 +750,13 @@ export function teamSyntaxRows(
       ),
     },
     {
+      code: 'Q?1 · E?30f',
+      meaning: t(
+        'teamOpt.writer.syntax.readyWithin',
+        'Waits up to 1 s · 30 frames for it to be ready, else skipped; skipped at once when it can’t be ready in that time'
+      ),
+    },
+    {
       code: 'E!',
       meaning: t(
         'teamOpt.writer.syntax.assumeReset',

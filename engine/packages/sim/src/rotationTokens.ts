@@ -127,9 +127,45 @@ const TOKEN =
 const SETTING =
   /^\s*(movement|stacks|recast|beams|bullets|cancel|early_cancel|weakspot|ground|collision|short|pyro|hydro|electro|cryo|[a-z_]+(?=\s*=))\s*(?:=\s*(.*?))?\s*$/i
 
-/** Seconds of a wait written "1.5" or "90f" (NaN: not a length) */
+/** Seconds of a wait written "1.5", "1.5s" or "90f" (NaN: not a length) */
 const seconds = (length: string) =>
-  /f$/i.test(length) ? Number(length.slice(0, -1)) / 60 : Number(length)
+  /f$/i.test(length)
+    ? Number(length.slice(0, -1)) / 60
+    : Number(length.replace(/s$/i, ''))
+
+/** A "?" with how long it waits ("?1", "?0.5s", "?30f"), or a "!" */
+const MARKS = /\?(?:(?:\d+(?:\.\d*)?|\.\d+)[fs]?)?|!/gi
+/** An action's text without its "?" or "!" ("Q?1[movement=4]" → "Q[movement=4]") */
+export const withoutMarks = (text: string) => text.replace(MARKS, '')
+
+const PATIENCE = /(?:\d+(?:\.\d*)?|\.\d+)[fs]?(?![\p{L}\p{N}.(])/iuy
+/**
+ * The end of how long a "?" waits, written right after it at `i` ("1", "30f"); `i`: nothing is
+ * ("E?2[N1 CA]": the group twice)
+ */
+export function patienceEnd(s: string, i: number, to: number) {
+  PATIENCE.lastIndex = i
+  const end = PATIENCE.test(s) ? PATIENCE.lastIndex : i
+  const repeats =
+    s[end] === '[' && !SETTING.test(s.slice(end + 1, s.indexOf(']', end)))
+  return end <= to && !repeats ? end : i
+}
+/** How long a "?" waits as it is written: "1", "0.5", frames where seconds don't come out even */
+export const patienceText = (patience: number) => {
+  const frames = Math.round(patience * 60)
+  return frames % 3 ? `${frames}f` : `${+(frames / 60).toFixed(2)}`
+}
+/** The seconds a "?" waits, as written (`text`), at most `LONGEST_WAIT` (said by `say`); none: 0 */
+export function patienceOf(
+  text: string,
+  written: string,
+  say: (message: string) => void
+) {
+  const patience = text ? seconds(text) : 0
+  if (patience <= LONGEST_WAIT) return Math.round(patience * 60) / 60
+  say(`"${written}": at most ${LONGEST_WAIT} s (played as ?${LONGEST_WAIT})`)
+  return LONGEST_WAIT
+}
 
 /**
  * The action at `i` in `s` ("E", "hE[stacks=1]?", "N3-4", "W 15f", "OUT0.8", "CA[beams=2]"), its
@@ -196,6 +232,7 @@ export function readAction(
   let optional = false
   let reset = false
   let marks = 0
+  let waits = ''
   const settings: { key: string; value: string | undefined; text: string }[] =
     []
   for (;;) {
@@ -204,6 +241,9 @@ export function readAction(
     if (c === '?') {
       optional = true
       marks++
+      const until = patienceEnd(s, end + 1, to)
+      waits = s.slice(end + 1, until)
+      end = until - 1
     } else if (c === '!') {
       reset = true
       marks++
@@ -241,7 +281,11 @@ export function readAction(
     say(
       `"${text}": "!" is a Skill's, one a Sacrificial weapon resets (played without it)`
     )
-  if (optional && decides) action.optional = true
+  if (optional && decides) {
+    action.optional = true
+    const patience = resets ? 0 : patienceOf(waits, text, say)
+    if (patience) action.patience = patience
+  }
   if (resets) {
     action.optional = true
     action.assumeReset = true
@@ -449,7 +493,7 @@ function applySetting(
         )
       else if (!action.hold)
         say(
-          `"${text}": stacks come from holding, write h${text.replace(/^[ht]?/i, '').replace(/[?!]/g, '')} (played as a tap)`
+          `"${text}": stacks come from holding, write h${withoutMarks(text).replace(/^[ht]?/i, '')} (played as a tap)`
         )
       else if (n === undefined || n < 1 || n > most)
         say(`"${text}": 1 to ${most} stacks (played as hE, ${most} stacks)`)

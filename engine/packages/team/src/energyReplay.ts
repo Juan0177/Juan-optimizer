@@ -62,7 +62,8 @@ export interface EnergyReplay {
  * nothing on its way has its member use its Skill again first, once it is ready (as a player gets
  * the Energy), up to `SKILLS_AGAIN` times, when that Skill gives Energy. A steady play from a full
  * gauge holds only the Bursts of its counted rotations, the ones the ER calculator checks. An
- * optional Burst ("Q?") short of Energy, in any rotation, is left out instead, as one not ready.
+ * optional Burst ("Q?") short of Energy, in any rotation, is left out instead, as one not ready,
+ * unless it has the Energy within the time it is waited for ("Q?1").
  */
 export async function replayWithEnergy(
   args: WrittenOptions,
@@ -212,7 +213,9 @@ export async function replayWithEnergy(
       }
     }
     const attempt = attemptOf(next.character, next.cast)
-    if (next.optional) {
+    const waited = waits[next.character]?.[attempt] ?? 0
+    if (next.optional && waited + next.wait > (next.patience ?? 0)) {
+      if (waited) waits[next.character]![attempt] = 0
       ;(skips[next.character] ??= []).push(attempt)
       continue
     }
@@ -225,9 +228,7 @@ export async function replayWithEnergy(
       ;(skills[next.character] ??= [])[attempt] = again + 1
       continue
     }
-    const list = (waits[next.character] ??= [])
-    const waited = list[attempt] ?? 0
-    list[attempt] = Math.min(
+    ;(waits[next.character] ??= [])[attempt] = Math.min(
       LONGEST,
       waited + (Number.isFinite(next.wait) ? next.wait : LONGEST)
     )

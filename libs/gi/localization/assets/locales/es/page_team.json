@@ -3442,6 +3442,7 @@
         "plungeTeam": "{{names}}: caída alta o baja (P a secas: altura habitual); HP[collision] añade el golpe de choque durante el descenso (HP[collision=0.5] en la mitad)",
         "plunges": "Ataque Descendente: P a la altura habitual, HP caída alta, LP caída baja; [collision] añade el golpe durante el descenso ([collision=0.5]: en la mitad). Las alturas y el golpe de choque valen para Xiao, Hu Tao, Diluc y Furina; los demás usan su caída habitual",
         "ready": "Se usa solo cuando está listo: se omite en vez de esperar, tanto en TdE como (línea de tiempo de Energía) sin Energía suficiente (calc. de RE: Q? es por defecto 1 de cada 2; pon la tuya en la etiqueta de su Definitiva)",
+        "readyWithin": "Espera hasta 1 s · 30 frames a que esté listo; si no, se omite. Se omite enseguida si no puede estar listo a tiempo",
         "repeat": "Un grupo repetido tantas veces (hasta 20), como N5 CD cuatro veces",
         "skill": "Habilidad Elemental, pulsada · mantenida",
         "spins": "Mavuika: 3 giros con el pirociclo y el golpe final · 2 giros y un esprint (sin golpe final)",

@@ -8,6 +8,7 @@ import {
   parseRotation,
   rewriteRotation,
   stepSyntax,
+  withoutMarks,
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { anyBurst, wordActions } from './rotationWordParts'
@@ -51,9 +52,6 @@ export function validateInsteadAction(
   return { valid: true }
 }
 
-/** An action's text without "?" or "!" ("Q?[movement=4]" → "Q[movement=4]") */
-const mandatory = (text: string) => text.replace(/[?!]/g, '')
-
 /** One word (as the parser reads it) with its Bursts used as often as chosen */
 export function rewriteBurstWord(
   word: string,
@@ -73,18 +71,20 @@ export function rewriteBurstWord(
    * what is played in its place; never, that alone
    */
   const burst = (text: string, own: string[] = []) => {
-    if (choice.cadence === 1) return [mandatory(text)]
+    if (choice.cadence === 1) return [withoutMarks(text)]
     const words = insteadOf(own)
     if (choice.cadence === 0) return words
     return [
-      words.length ? `${mandatory(text)}/${oneWord(words)}` : mandatory(text),
+      words.length
+        ? `${withoutMarks(text)}/${oneWord(words)}`
+        : withoutMarks(text),
     ]
   }
   /** A Skill or dash with what is left to play when it is not ready ("E/E" is "E") */
   const orElse = (lead: string, words: string[]) => {
     const alt = oneWord(words)
     if (!alt) return /[?!]/.test(lead) ? lead : `${lead}?`
-    return alt === mandatory(lead) ? alt : `${lead}/${alt}`
+    return alt === withoutMarks(lead) ? alt : `${lead}/${alt}`
   }
   /** A repeat's or fallback's own brackets taken off: "4[CA]" is not "4[[CA]]" */
   const inner = (nodes: readonly SyntaxNode[]) => {
@@ -180,7 +180,7 @@ export function rewriteBurstWord(
     const [lead, ...rest] = node.body
     if (lead?.type === 'action' && lead.action.kind === 'burst') {
       const restWords = rest.flatMap((n) => rewrite(s, n))
-      const head = mandatory(lead.action.text)
+      const head = withoutMarks(lead.action.text)
       if (choice.cadence === 1) return [head, ...restWords]
       const words = insteadOf(
         inner(otherwise ?? []).flatMap((n) => rewrite(s, n))
@@ -190,18 +190,25 @@ export function rewriteBurstWord(
     }
     const then = node.body.flatMap((n) => rewrite(s, n))
     const alt = inner(otherwise ?? []).flatMap((n) => rewrite(s, n))
-    return then.length ? [groupText(node.ternary, then, alt)] : alt
+    return then.length
+      ? [groupText(node.ternary, then, alt, node.patience)]
+      : alt
   }
   return stepSyntax(word, characterKey).nodes.flatMap((n) => rewrite(word, n))
 }
 
 /** A group written back, in the form it was written ("[Q N1]?/[N2]" or "[Q? N1 : N2]") */
-function groupText(ternary: boolean, then: string[], alt: string[]) {
+function groupText(
+  ternary: boolean,
+  then: string[],
+  alt: string[],
+  patience?: string
+) {
   const [lead, ...rest] = then
   // (a Skill keeps its "!": "[E! Q : N2]")
   if (ternary)
-    return `[${[/[?!]/.test(lead) ? lead : `${lead}?`, ...rest].join(' ')}${alt.length ? ` : ${alt.join(' ')}` : ''}]`
-  return `[${then.join(' ')}]?${alt.length ? `/[${alt.join(' ')}]` : ''}`
+    return `[${[/[?!]/.test(lead) ? lead : `${lead}?`, ...rest].join(' ')}${alt.length ? ` : ${alt.join(' ')}` : ''}]${patience ? `?${patience}` : ''}`
+  return `[${then.join(' ')}]?${patience ?? ''}${alt.length ? `/[${alt.join(' ')}]` : ''}`
 }
 
 /**

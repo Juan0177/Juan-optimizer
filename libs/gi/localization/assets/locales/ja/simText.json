@@ -481,6 +481,7 @@
   "\"{{0}}\": a shot at the ground hits no weak point (played without weakspot)": "「{{0}}」：地面撃ちは弱点に当たりません（weakspotなしで再生）",
   "\"{{0}}\" is not a wait: write its length, as W1.5 or W90f (skipped)": "「{{0}}」は待機になりません。W1.5やW90fのように長さを書いてください（飛ばしました）",
   "\"{{0}}\": at most {{1}} s (played as W{{2}})": "「{{0}}」：最大{{1}}秒です（W{{2}}として再生）",
+  "\"{{0}}\": at most {{1}} s (played as ?{{2}})": "「{{0}}」：最大{{1}}秒です（?{{2}}として再生）",
   "\"{{0}}\": write how many hits, as N3 (skipped)": "「{{0}}」：N3のように段数を書いてください（飛ばしました）",
   "\"{{0}}\": at most N{{1}} in one, write a longer run as N10 N10 (skipped)": "「{{0}}」：1回に書けるのはN{{1}}までです。それより長い場合は「N10 N10」のように書いてください（飛ばしました）",
   "\"{{0}}\": a string runs forward, as N3-4 (hits 3 to 4) (skipped)": "「{{0}}」：連撃はN3-4（3～4段目）のように小さい順に書きます（飛ばしました）",

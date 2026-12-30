@@ -454,6 +454,7 @@ export function energyFromRotation(
           ...((action.optional ||
             action.fallback ||
             /\?$/.test(action.text)) && { optional: true as const }),
+          ...(action.patience && { patience: action.patience }),
         })
       }
     }

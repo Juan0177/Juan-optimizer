@@ -481,6 +481,7 @@
   "\"{{0}}\": a shot at the ground hits no weak point (played without weakspot)": "\"{{0}}\": um disparo no chão não acerta ponto fraco (jogado sem weakspot)",
   "\"{{0}}\" is not a wait: write its length, as W1.5 or W90f (skipped)": "\"{{0}}\" não é uma espera: escreva a duração, como W1.5 ou W90f (pulado)",
   "\"{{0}}\": at most {{1}} s (played as W{{2}})": "\"{{0}}\": no máximo {{1}} s (jogado como W{{2}})",
+  "\"{{0}}\": at most {{1}} s (played as ?{{2}})": "\"{{0}}\": no máximo {{1}} s (jogado como ?{{2}})",
   "\"{{0}}\": write how many hits, as N3 (skipped)": "\"{{0}}\": escreva quantos golpes, como N3 (pulado)",
   "\"{{0}}\": at most N{{1}} in one, write a longer run as N10 N10 (skipped)": "\"{{0}}\": no máximo N{{1}} de uma vez; escreva uma sequência maior como N10 N10 (pulado)",
   "\"{{0}}\": a string runs forward, as N3-4 (hits 3 to 4) (skipped)": "\"{{0}}\": uma sequência vai para a frente, como N3-4 (golpes 3 a 4) (pulado)",

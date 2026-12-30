@@ -481,6 +481,7 @@
   "\"{{0}}\": a shot at the ground hits no weak point (played without weakspot)": "“{{0}}”：射击地面不会命中弱点（执行时不含weakspot）",
   "\"{{0}}\" is not a wait: write its length, as W1.5 or W90f (skipped)": "“{{0}}”不是等待：请写明时长，如W1.5或W90f（已跳过）",
   "\"{{0}}\": at most {{1}} s (played as W{{2}})": "“{{0}}”：至多{{1}}秒（按W{{2}}执行）",
+  "\"{{0}}\": at most {{1}} s (played as ?{{2}})": "“{{0}}”：至多{{1}}秒（按?{{2}}执行）",
   "\"{{0}}\": write how many hits, as N3 (skipped)": "“{{0}}”：请写明段数，如N3（已跳过）",
   "\"{{0}}\": at most N{{1}} in one, write a longer run as N10 N10 (skipped)": "“{{0}}”：单个至多N{{1}}，更长的请写作N10 N10（已跳过）",
   "\"{{0}}\": a string runs forward, as N3-4 (hits 3 to 4) (skipped)": "“{{0}}”：连段应按从小到大书写，如N3-4（第3至4段）（已跳过）",

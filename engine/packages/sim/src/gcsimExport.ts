@@ -1,6 +1,7 @@
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import { getCharStat } from '@genshin-optimizer/gi/stats'
 import { chargeFollows } from './chargedAttacks'
+import { waitLoop } from './gcsimPatience'
 import { shardDue, shardWaits } from './gcsimShards'
 import { kitModels } from './kits'
 import {
@@ -10,6 +11,7 @@ import {
   type RotationMember,
   type RotationStep,
 } from './parse'
+import { patienceFrames } from './simulationTypes'
 
 export interface GcsimExport {
   /** gcsim's action lines: who starts, the first rotation, then the rotation in a loop */
@@ -315,8 +317,21 @@ export function rotationToGcsim({
     steps.flatMap((s) =>
       s.actions.map((action) => ({ characterKey: s.characterKey, action }))
     )
+  const abilityOf = (key: CharacterKey, a: RotationAction) =>
+    `.${nameOf(key)}.${a.kind === 'burst' ? 'burst' : 'skill'}`
   const ready = (key: CharacterKey, a: RotationAction) =>
-    `.${nameOf(key)}.${a.kind === 'burst' ? 'burst' : 'skill'}.ready`
+    `${abilityOf(key, a)}.ready`
+
+  /** "Q?1": waits for it as long as it may, unless its cooldown is longer */
+  const waitFor = (out: Stmt[], key: CharacterKey, a: RotationAction) => {
+    const most = patienceFrames(a)
+    if (!most) return
+    out.push({
+      kind: 'for',
+      head: waitLoop(abilityOf(key, a), most),
+      body: [{ kind: 'line', text: 'wait(1);' }],
+    })
+  }
 
   /** Members of `CHARGE_AFTER_SKILL` after their Skill, with no attack since */
   const freed = new Set<CharacterKey>()
@@ -429,10 +444,7 @@ export function rotationToGcsim({
     const root: Stmt[] = []
     // (the blocks open now, outermost first, each with the list its branch writes into)
     const open: { ref: RotationBlockRef; stmt: Stmt; into: Stmt[] }[] = []
-    const gateOf = (id: number) => {
-      const gate = items.find((i) => i.action.blockLead === id)
-      return gate && ready(gate.characterKey, gate.action)
-    }
+    const gateOf = (id: number) => items.find((i) => i.action.blockLead === id)
     const here = () => (open.length ? open[open.length - 1].into : root)
     for (let i = 0; i < items.length; i++) {
       const { characterKey: key, action: a } = items[i]
@@ -456,8 +468,11 @@ export function rotationToGcsim({
           }
           continue
         }
-        const cond = ref.condText ?? gateOf(ref.id) ?? '1'
+        const gate = ref.condText ? undefined : gateOf(ref.id)
+        const cond =
+          ref.condText ?? (gate ? ready(gate.characterKey, gate.action) : '1')
         const parent = d ? open[d - 1].into : root
+        if (gate) waitFor(parent, gate.characterKey, gate.action)
         const stmt: Stmt = ref.loop
           ? { kind: 'while', cond, body: branch(parent) }
           : {
@@ -484,6 +499,7 @@ export function rotationToGcsim({
         put(out, key, plain(a))
         continue
       }
+      if (a.optional) waitFor(out, key, a)
       if (a.group !== undefined) {
         const rest: Item[] = []
         while (items[i + 1]?.action.inGroup === a.group) rest.push(items[++i])

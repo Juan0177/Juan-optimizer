@@ -41,6 +41,8 @@ export interface BracketNode extends Range {
   /** Played only when its first action is ("[Q EEE]?", a ternary) */
   group: boolean
   ternary: boolean
+  /** How long its "?" waits for its first action, as written ("1" in "[Q EEE]?1") */
+  patience?: string
   /** Its "]" */
   close: number
 }
@@ -167,7 +169,7 @@ function shown(s: string, node: SyntaxNode): string {
         !node.noted &&
         last?.type === 'action' &&
         ['skill', 'burst', 'dash'].includes(last.action.kind) &&
-        !/[?!]$/.test(first.trim())
+        !last.action.optional
       return optional ? `${first.trim()}?` : first
     }
   }

@@ -3317,6 +3317,7 @@
         "plungeTeam": "{{names}}: Fall aus großer oder niedriger Höhe (P allein: übliche Höhe); HP[collision] fügt den Kollisionstreffer auf dem Weg nach unten hinzu (HP[collision=0.5]: bei der Hälfte)",
         "plunges": "Angriff aus dem Fall: P aus üblicher, HP aus großer, LP aus niedriger Höhe; [collision] fügt den Treffer auf dem Weg nach unten hinzu ([collision=0.5]: bei der Hälfte). Höhen und Kollisionstreffer gelten für Xiao, Hu Tao, Diluc und Furina; andere spielen ihren üblichen Fall",
         "ready": "Nur einsetzen, wenn bereit: übersprungen statt abgewartet, in der Abklingzeit oder (Energie in der Zeitleiste) ohne genug Energie (ER-Rechner: Q? gilt standardmäßig jede 2.; stell es am Burst-Chip um)",
+        "readyWithin": "Wartet bis zu 1 s · 30 Frames, bis es bereit ist, sonst übersprungen; sofort übersprungen, wenn es in der Zeit nicht bereit sein kann",
         "repeat": "Eine Gruppe so oft (bis zu 20), hier N5 CD viermal",
         "skill": "Elementarfähigkeit, gedrückt · gehalten",
         "spins": "Mavuika: 3 Drehungen mit dem Flammenreiter, dann der Abschluss · 2 Drehungen, dann ein Sprint (ohne Abschluss)",

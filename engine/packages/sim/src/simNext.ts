@@ -7,6 +7,7 @@ import type { SimCore } from './simCore'
 import type { SimTimeline } from './simTimeline'
 import type { SimulationRequest } from './simulate'
 import type { SimulationResult } from './simulationTypes'
+import { patienceFrames } from './simulationTypes'
 import { afterGroup } from './timing'
 import type { ActionResult, SimContext } from './types'
 
@@ -72,7 +73,7 @@ export function createCancels(
     setup: boolean
   ) =>
     (asked.kind === 'burst' && skipOptionalBursts(setup)) ||
-    (actionReadyAt(characterKey, asked, at) > at &&
+    (actionReadyAt(characterKey, asked, at) > at + patienceFrames(asked) &&
       // ("E!": a Skill its Sacrificial weapon is taken to reset is played)
       !(
         asked.assumeReset &&

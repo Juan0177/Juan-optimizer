@@ -3192,6 +3192,7 @@
         "plungeTeam": "{{names}}: đáp từ cao hoặc từ thấp (chỉ P: độ cao thường dùng); HP[collision] thêm đòn va chạm trên đường rơi (HP[collision=0.5] ở một nửa)",
         "plunges": "Tấn Công Khi Đáp: P ở độ cao thường dùng, HP đáp từ cao, LP đáp từ thấp; [collision] thêm đòn trên đường rơi ([collision=0.5]: ở một nửa số lần). Độ cao và đòn va chạm được mô phỏng cho Xiao, Hu Tao, Diluc và Furina; những người khác chơi cú đáp thường dùng",
         "ready": "Chỉ dùng khi sẵn sàng: bỏ qua thay vì chờ, khi đang CD hoặc (Năng Lượng theo thời gian) thiếu Năng Lượng (máy tính HQ Nạp: Q? mặc định mỗi 2 rotation; tự đặt ở chip Nộ của nó)",
+        "readyWithin": "Chờ tối đa 1 s · 30 frame cho đến khi sẵn sàng, nếu không thì bỏ qua; bỏ qua ngay nếu không thể sẵn sàng kịp",
         "repeat": "Lặp một nhóm bấy nhiêu lần (tối đa 20), như N5 CD bốn lần",
         "skill": "Kỹ Năng Nguyên Tố, nhấn · nhấn giữ",
         "spins": "Mavuika: 3 vòng xoay Mô Tô Vượt Lửa rồi đòn kết · 2 vòng xoay rồi lướt (không đòn kết)",

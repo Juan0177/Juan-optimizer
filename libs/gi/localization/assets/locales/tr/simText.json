@@ -481,6 +481,7 @@
   "\"{{0}}\": a shot at the ground hits no weak point (played without weakspot)": "“{{0}}”: yere atılan bir atış zayıf noktaya isabet etmez (weakspot olmadan oynandı)",
   "\"{{0}}\" is not a wait: write its length, as W1.5 or W90f (skipped)": "“{{0}}” bir bekleme değil: uzunluğunu yaz, ör. W1.5 veya W90f (atlandı)",
   "\"{{0}}\": at most {{1}} s (played as W{{2}})": "“{{0}}”: en fazla {{1}} sn (W{{2}} olarak oynandı)",
+  "\"{{0}}\": at most {{1}} s (played as ?{{2}})": "“{{0}}”: en fazla {{1}} sn (?{{2}} olarak oynandı)",
   "\"{{0}}\": write how many hits, as N3 (skipped)": "“{{0}}”: kaç vuruş olduğunu yaz, ör. N3 (atlandı)",
   "\"{{0}}\": at most N{{1}} in one, write a longer run as N10 N10 (skipped)": "“{{0}}”: tek seferde en fazla N{{1}}, daha uzun bir seriyi N10 N10 olarak yaz (atlandı)",
   "\"{{0}}\": a string runs forward, as N3-4 (hits 3 to 4) (skipped)": "“{{0}}”: bir seri ileri gider, ör. N3-4 (3. ile 4. vuruş) (atlandı)",

@@ -2,6 +2,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ParsedRotation, RotationAction } from './parse'
 import { playedText } from './parse'
 import type { PlayerSkill } from './playerSkill'
+import { withoutMarks } from './rotationTokens'
 import { FPS } from './types'
 
 /** A frame edit, kept only while the action at that position is still the same one */
@@ -139,7 +140,7 @@ export function movedEdits(
   const named = (rotation: ParsedRotation) =>
     flatActions(rotation).map(
       ({ characterKey, action }) =>
-        `${characterKey} ${playedText(action).replace(/[?!]$/, '')}`
+        `${characterKey} ${withoutMarks(playedText(action))}`
     )
   const before = named(from)
   const after = named(to)

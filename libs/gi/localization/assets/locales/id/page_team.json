@@ -3192,6 +3192,7 @@
         "plungeTeam": "{{names}}: plunge tinggi atau rendah (P saja: ketinggian biasa); HP[collision] menambah hit tabrakan saat turun (HP[collision=0.5] pada separuhnya)",
         "plunges": "Plunging Attack: P pada ketinggian biasa, HP plunge tinggi, LP plunge rendah; [collision] menambah hit saat turun ([collision=0.5]: pada separuhnya). Ketinggian dan hit tabrakan dimainkan untuk Xiao, Hu Tao, Diluc, dan Furina; yang lain memainkan plunge biasanya",
         "ready": "Hanya dipakai saat siap: dilewati alih-alih menunggu, saat cooldown atau (linimasa Energy) kekurangan Energy (kalk. ER: Q? bawaannya setiap Burst ke-2; atur sendiri di chip Burst-nya)",
+        "readyWithin": "Menunggu siap hingga 1 s · 30 frame, jika tidak maka dilewati; langsung dilewati jika tidak mungkin siap dalam waktu itu",
         "repeat": "Grup sebanyak itu (hingga 20), seperti N5 CD empat kali",
         "skill": "Elemental Skill, tekan · tahan",
         "spins": "Mavuika: 3 putaran Flamestrider, lalu serangan akhir · 2 putaran, lalu dash (tanpa serangan akhir)",

@@ -481,6 +481,7 @@
   "\"{{0}}\": a shot at the ground hits no weak point (played without weakspot)": "\"{{0}}\": 지면 사격은 약점에 맞지 않습니다(weakspot 없이 실행)",
   "\"{{0}}\" is not a wait: write its length, as W1.5 or W90f (skipped)": "\"{{0}}\"은(는) 대기가 아닙니다. W1.5나 W90f처럼 길이를 쓰세요(건너뜀)",
   "\"{{0}}\": at most {{1}} s (played as W{{2}})": "\"{{0}}\": 최대 {{1}}초(W{{2}}(으)로 실행)",
+  "\"{{0}}\": at most {{1}} s (played as ?{{2}})": "\"{{0}}\": 최대 {{1}}초(?{{2}}(으)로 실행)",
   "\"{{0}}\": write how many hits, as N3 (skipped)": "\"{{0}}\": N3처럼 타수를 쓰세요(건너뜀)",
   "\"{{0}}\": at most N{{1}} in one, write a longer run as N10 N10 (skipped)": "\"{{0}}\": 한 번에 최대 N{{1}}까지이며, 더 길면 N10 N10처럼 쓰세요(건너뜀)",
   "\"{{0}}\": a string runs forward, as N3-4 (hits 3 to 4) (skipped)": "\"{{0}}\": 평타는 N3-4(3~4타)처럼 앞에서 뒤로 씁니다(건너뜀)",
