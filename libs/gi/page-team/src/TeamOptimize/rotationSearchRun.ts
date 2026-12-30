@@ -145,7 +145,7 @@ const REST = 1.2
  */
 const TYPED_SHORT = 52
 /** After its time those listed get what is set up before them for so long (ms), or once stopped */
-const SET_UPS_MS = 6_000
+const SET_UPS_MS = 10_000
 const STOPPED_MS = 1_000
 /** What it is at is told at most this often (ms) */
 const SHOWN_MS = 100

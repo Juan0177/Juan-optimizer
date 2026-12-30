@@ -1157,7 +1157,7 @@ describe('the first rotation of what it lists', () => {
       const after = asked.filter((a) => a.began > until)
       const last = asked.findLast((a) => a.began <= until)!
       expect(after.length).toBeGreaterThan(0)
-      expect(ended).toBeLessThanOrEqual(Math.max(until, last.ended!) + 6_100)
+      expect(ended).toBeLessThanOrEqual(Math.max(until, last.ended!) + 10_100)
       expect(listed[0].opener).toEqual({ text: setUp, counted: false })
       expect(listed.at(-1)!.opener?.text ?? '').not.toContain(setUp)
     })
@@ -1180,7 +1180,7 @@ describe('the first rotation of what it lists', () => {
         seconds: 40,
       })
       const have = listed.filter((f) => f.opener?.text.includes(setUp))
-      expect(have.length).toBeGreaterThan(5)
+      expect(have.length).toBeGreaterThan(8)
     })
 
     it('…told to stop only where builds are quick', async () => {
