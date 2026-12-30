@@ -82,20 +82,42 @@ interface Tried<T> {
   result: T
 }
 
+/**
+ * Members played as written: at the cadence they measured they never burst (the fallback of "E?/Q",
+ * ready in the rotations between), so as written they burst as rarely as they measured
+ */
+const asWritten = (
+  keys: readonly CharacterKey[],
+  tried: Tried<{ energy?: RotationEnergy }>[]
+) =>
+  keys.filter((k) =>
+    tried.some(
+      ({ at, result }) =>
+        Math.round(at?.[k] ?? 1) >= 2 &&
+        burstEveryMeasured(keys, result.energy)?.[k] === 0
+    )
+  )
+
 /** The search's next step: the play to keep, or the cadence to play next */
 function nextStep<T extends { energy?: RotationEnergy }>(
   keys: readonly CharacterKey[],
   tried: Tried<T>[],
   fixed: BurstEvery | undefined
 ): { keep: T } | { play: BurstEvery | undefined } {
+  const written = asWritten(keys, tried).filter((k) => fixed?.[k] === undefined)
+  const set = { ...Object.fromEntries(written.map((k) => [k, 1])), ...fixed }
+  const nextOf = ({ result }: Tried<T>) =>
+    withFixed(burstEveryMeasured(keys, result.energy), set)
   const last = tried[tried.length - 1]!
-  const next = withFixed(burstEveryMeasured(keys, last.result.energy), fixed)
+  const next = nextOf(last)
   if (samePlayedCadence(keys, next, last.at)) return { keep: last.result }
-  const seen = tried.findIndex(
-    (t) => playedPrint(keys, t.at) === playedPrint(keys, next)
-  )
-  if (seen >= 0) return { keep: mostBursts(keys, tried.slice(seen)) }
-  if (tried.length >= CADENCE_PLAYS) return { keep: mostBursts(keys, tried) }
+  const seen = tried.findIndex((t) => samePlayedCadence(keys, t.at, next))
+  const before = tried[seen]
+  if (before && samePlayedCadence(keys, nextOf(before), before.at))
+    return { keep: before.result }
+  if (seen >= 0) return { keep: mostBursts(keys, tried.slice(seen), written) }
+  if (tried.length >= CADENCE_PLAYS)
+    return { keep: mostBursts(keys, tried, written) }
   return { play: next }
 }
 
@@ -106,8 +128,9 @@ function nextStep<T extends { energy?: RotationEnergy }>(
  * member's cadence can change another's: a copy without one's Burst is shorter). A cadence measured
  * before is never the start: fed back, one a play does not measure again stuck or flipped for good
  * (an optional "Q?" written as "Q" stayed every 2nd). Plays measuring each other in a cycle: the
- * one with the most Bursts, kept at its cadence (Energy for every Burst it may play). `fixed`: the
- * members whose cadence is set (a Burst scenario's), played so in every play.
+ * one with the most Bursts, kept at its cadence (Energy for every Burst it may play). A member that
+ * never bursts at the cadence it measured is played as written (`asWritten`). `fixed`: the members
+ * whose cadence is set (a Burst scenario's), played so in every play.
  */
 export function measuredEnergy<T extends { energy?: RotationEnergy }>(
   keys: readonly CharacterKey[],
@@ -146,10 +169,14 @@ export async function measuredEnergyAsync<
   }
 }
 
-/** Of plays that measure each other's cadence, the one with the most Bursts, kept at its cadence */
+/**
+ * Of plays that measure each other's cadence, the one with the most Bursts, kept at its cadence
+ * (`written`: the members kept as they measure, see `asWritten`)
+ */
 function mostBursts<T extends { energy?: RotationEnergy }>(
   keys: readonly CharacterKey[],
-  tried: Tried<T>[]
+  tried: Tried<T>[],
+  written: readonly CharacterKey[]
 ): T {
   const bursts = (at: BurstEvery | undefined) =>
     keys.reduce((n, k) => {
@@ -166,6 +193,7 @@ function mostBursts<T extends { energy?: RotationEnergy }>(
   for (const key of keys)
     if (
       members[key] &&
+      !written.includes(key) &&
       playedPrint([key], measured) !== playedPrint([key], at)
     ) {
       members[key] = { ...members[key], burstEvery: at?.[key] ?? 1 }
