@@ -16,7 +16,8 @@ Ask for things like:
 **Claude Desktop**: download
 [stellar-optimizer.mcpb](https://stellaroptimizer.com/ai-agents/stellar-optimizer.mcpb) and open it.
 
-All others need [Node.js](https://nodejs.org) 18 or newer.
+All others need [Node.js](https://nodejs.org) 18 or newer. If one of them can't start it on Windows, put
+`cmd /c` before `npx`.
 
 **Claude Code**
 

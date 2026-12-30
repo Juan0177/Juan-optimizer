@@ -85,7 +85,7 @@ ${
 `
     : ''
 }<h3>Claude Code</h3>
-<p>This and the ones below need <a href="https://nodejs.org">Node.js</a> 18 or newer. The program is small and downloads on first use.</p>
+<p>This and the ones below need <a href="https://nodejs.org">Node.js</a> 18 or newer. The program is small and downloads on first use. If one of them can't start it on Windows, put <code>cmd /c</code> before <code>npx</code>.</p>
 ${code(`claude mcp add --scope user ${NAME} -- ${RUN}`)}
 <h3>The ChatGPT desktop app and Codex</h3>
 <p>They share their settings, so this is for both:</p>
