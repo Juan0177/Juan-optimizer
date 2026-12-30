@@ -1,5 +1,13 @@
 [
   {
+    "version": "2.2.2",
+    "date": "2026-12-30",
+    "fixed": [
+      "**KQM Theorycrafting.** A build with four pieces of a 4★ set shows its 5★ off-piece as a plain artifact, no longer as a fifth piece of that set.",
+      "**KQM Theorycrafting.** A saved build with two pieces of a 4★ set counts them as 4★ artifacts, like the build it was saved from."
+    ]
+  },
+  {
     "version": "2.2.1",
     "date": "2026-12-30",
     "improved": [

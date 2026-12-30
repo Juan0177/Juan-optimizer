@@ -4,6 +4,25 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.2.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.2.2) (2026-12-30)
+
+### Fixed
+
+- **KQM Theorycrafting.** A build with four pieces of a 4★ set shows its 5★ off-piece as a plain artifact, no longer as a fifth piece of that set.
+- **KQM Theorycrafting.** A saved build with two pieces of a 4★ set counts them as 4★ artifacts, like the build it was saved from.
+
+## [v2.2.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.2.1) (2026-12-30)
+
+### Improved
+
+- **Google Drive sync.** What you change on one device shows up on your other open devices within seconds.
+- **Google Drive sync.** Where a device and your Google Drive have several different databases, one window asks about all of them at once.
+
+### Fixed
+
+- **Google Drive sync.** Rotations always come along with their teams, also where the team is open on another device.
+- **Google Drive sync.** Databases with very many teams sync too.
+
 ## [v2.2.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.2.0) (2026-12-30)
 
 _See what a rotation deals while you write it._
