@@ -15,6 +15,7 @@ import { i18n } from '@genshin-optimizer/gi/i18n'
 import { readTeamLink, teamLinkFromText } from '@genshin-optimizer/gi/team-link'
 import { showUndoToast } from '@genshin-optimizer/gi/ui'
 import { z } from 'zod'
+import type { UndoChange } from './changes'
 import { addTeam, wear } from './changes'
 import { createEngineThreads } from './engineThreads'
 import type { AgentPage } from './page'
@@ -84,21 +85,27 @@ export function createPageAgent(
   const threads = createEngineThreads(() => page().database, start)
   const answers = createAnsweredTeams()
   /** The changes made for an agent, each until it is undone here or by the player */
-  const changes: { said: string; undo: () => void }[] = []
+  const changes: { said: string; undo: () => boolean }[] = []
 
-  function changed(said: string, message: string, undo: () => void) {
+  function changed(said: string, message: string, undo: UndoChange) {
+    const { dbIndex } = page().database
     const change = {
       said,
       undo: () => {
+        const { database } = page()
         const at = changes.indexOf(change)
-        if (at < 0) return
+        if (at < 0 || database.dbIndex !== dbIndex) return false
         changes.splice(at, 1)
         closeToast()
-        undo()
+        undo(database)
+        return true
       },
     }
     changes.push(change)
-    const closeToast = showUndoToast({ message, undo: change.undo })
+    const closeToast = showUndoToast({
+      message,
+      undo: () => void change.undo(),
+    })
   }
 
   function answered(name: string) {
@@ -195,7 +202,10 @@ export function createPageAgent(
       throw new AgentError(
         'There is nothing to undo: these tools changed nothing on this page, or it was undone.'
       )
-    last.undo()
+    if (!last.undo())
+      throw new AgentError(
+        `The last change (${last.said}) is in another of the player's databases. Ask them to switch back to it in Settings, then call undo_change again.`
+      )
     return { data: { undone: last.said }, text: `Undone: ${last.said}.` }
   }
 

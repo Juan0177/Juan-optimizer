@@ -111,6 +111,20 @@ function openPage({ hasGear = false } = {}) {
   return { database, agent }
 }
 
+/** A page whose database is built again, as after a save in another tab, or switched */
+function openChangingPage({ hasGear = false } = {}) {
+  toasts.length = 0
+  const storage = new SandboxStorage()
+  let database = new ArtCharDatabase(1, storage)
+  if (hasGear) wearSomething(database)
+  const agent = createPageAgent(() => ({ database, gender: 'F' }), startHere)
+  return {
+    agent,
+    rebuild: () => (database = new ArtCharDatabase(1, storage)),
+    show: (shown: ArtCharDatabase) => (database = shown),
+  }
+}
+
 /** All that is saved, aside from when */
 const savedIn = (database: ArtCharDatabase) =>
   Object.fromEntries(
@@ -196,6 +210,87 @@ describe('a team', () => {
     const { text } = await agent.call('undo_change')
     expect(text).toContain('First')
     expect(database.teams.keys).toEqual([])
+  })
+})
+
+describe('undoing once the database was built again', () => {
+  const own = { level: 80, ascension: 6, constellation: 3 } as const
+
+  it.each([
+    ['set to their own levels', false],
+    ['given an artifact', true],
+  ])('leaves a character the player has %s', async (_, isWearing) => {
+    const { agent, rebuild } = openChangingPage()
+    const { name } = await simulate(agent)
+    await agent.call('save_team', { answer: name })
+    const database = rebuild()
+    if (isWearing)
+      database.arts.new(
+        randomizeArtifact({
+          rarity: 5,
+          level: 20,
+          setKey: 'NoblesseOblige',
+          slotKey: 'flower',
+          location: 'Bennett',
+        })
+      )
+    else database.chars.set('Bennett', own)
+    const kept = database.chars.get('Bennett')!
+    await agent.call('undo_change')
+    const after = rebuild()
+    expect(after.teams.keys).toEqual([])
+    expect(after.chars.keys).toEqual(['Bennett'])
+    expect(after.chars.get('Bennett')).toMatchObject({
+      level: kept.level,
+      constellation: kept.constellation,
+    })
+  })
+
+  it('leaves nothing of a team nobody touched', async () => {
+    const { agent, rebuild } = openChangingPage()
+    const { name } = await simulate(agent)
+    await agent.call('save_team', { answer: name })
+    rebuild()
+    toasts[0]!.undo()
+    const after = rebuild()
+    for (const manager of ['teams', 'teamChars', 'chars', 'weapons'] as const)
+      expect(after[manager].keys).toEqual([])
+  })
+
+  it('leaves a piece the player has moved since', async () => {
+    const { agent, rebuild } = openChangingPage({ hasGear: true })
+    const found = await agent.call('optimize_artifacts', { members, rotation })
+    const before = rebuild()
+    const at = new Map(
+      before.arts.values.map(({ id, location }) => [id, location])
+    )
+    await agent.call('equip_artifacts', { answer: found.name })
+    const database = rebuild()
+    const moved = database.arts.values.find(
+      ({ id, location }) => location && !at.get(id)
+    )!
+    database.arts.set(moved.id, { location: 'Diluc' })
+    await agent.call('undo_change')
+    const after = rebuild()
+    expect(after.arts.get(moved.id)!.location).toBe('Diluc')
+    const others = after.arts.values.filter(({ id }) => id !== moved.id)
+    expect(
+      others.filter(({ id, location }) => at.get(id) !== location)
+    ).toEqual([])
+  })
+
+  it('waits while the page shows another database', async () => {
+    const { agent, rebuild, show } = openChangingPage()
+    const { name } = await simulate(agent)
+    await agent.call('save_team', { answer: name })
+    const other = show(new ArtCharDatabase(2, new SandboxStorage()))
+    other.chars.getWithInitWeapon('Bennett')
+    await expect(agent.call('undo_change')).rejects.toThrow('switch back')
+    toasts[0]!.undo()
+    expect(other.chars.keys).toEqual(['Bennett'])
+    rebuild()
+    await agent.call('undo_change')
+    expect(rebuild().teams.keys).toEqual([])
   })
 })
 

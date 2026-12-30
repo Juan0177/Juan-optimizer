@@ -18,6 +18,12 @@ const loadTeamImport = onDemand(
   () => import('@genshin-optimizer/gi/page-team/teamLinkApply')
 )
 
+/**
+ * Undoes a change in the database the page has by then: a save in another tab, or changes from
+ * another device, bring a newly built one
+ */
+export type UndoChange = (database: ArtCharDatabase) => void
+
 /** The entries a new team brings: itself, its members' loadouts and builds, characters it lacked */
 const MADE_WITH_A_TEAM = [
   'teams',
@@ -31,6 +37,13 @@ const keysOf = (database: ArtCharDatabase) =>
   new Set<string>(
     MADE_WITH_A_TEAM.flatMap((manager) => [...database[manager].keys])
   )
+
+/** What a player sets on a character */
+function levelsOf(database: ArtCharDatabase, key: CharacterKey) {
+  const { level, ascension, constellation, talent } = database.chars.get(key)!
+  const { auto, skill, burst } = talent
+  return [level, ascension, constellation, auto, skill, burst].join()
+}
 
 /** Adds a team as its link would be imported; what comes back undoes it */
 export async function addTeam(
@@ -49,29 +62,36 @@ export async function addTeam(
         database[manager].keys.filter((key) => !before.has(key)),
       ] as const
   )
+  const levels = new Map(
+    [...database.chars.keys].map((key) => [key, levelsOf(database, key)])
+  )
   const teamId = await adding
   if (!teamId) throw new Error('the team could not be saved')
-  const isUsed = (manager: (typeof MADE_WITH_A_TEAM)[number], key: string) =>
-    manager === 'chars'
-      ? database.teamChars.values.some((loadout) => loadout.key === key) ||
-        Object.values(
-          database.chars.get(key as CharacterKey)?.equippedArtifacts ?? {}
-        ).some(Boolean)
-      : manager === 'weapons'
-        ? !!database.weapons.get(key)?.location
-        : manager === 'teamChars' &&
-          database.teams.values.some(({ loadoutData }) =>
-            loadoutData.some((datum) => datum?.teamCharId === key)
-          )
-  return {
-    teamId,
-    undo: () => {
-      for (const [manager, keys] of made)
-        for (const key of keys)
-          if (!isUsed(manager, key))
-            (database[manager] as { remove: (key: string) => void }).remove(key)
-    },
+  const undo: UndoChange = (database) => {
+    const isTheirs = (key: CharacterKey) => {
+      const character = database.chars.get(key)
+      return (
+        !!character &&
+        (levelsOf(database, key) !== levels.get(key) ||
+          Object.values(character.equippedArtifacts).some(Boolean) ||
+          database.teamChars.values.some((loadout) => loadout.key === key))
+      )
+    }
+    const isUsed = (manager: (typeof MADE_WITH_A_TEAM)[number], key: string) =>
+      manager === 'chars'
+        ? isTheirs(key as CharacterKey)
+        : manager === 'weapons'
+          ? !!database.weapons.get(key)?.location
+          : manager === 'teamChars' &&
+            database.teams.values.some(({ loadoutData }) =>
+              loadoutData.some((datum) => datum?.teamCharId === key)
+            )
+    for (const [manager, keys] of made)
+      for (const key of keys)
+        if (!isUsed(manager, key))
+          (database[manager] as { remove: (key: string) => void }).remove(key)
   }
+  return { teamId, undo }
 }
 
 /** Where every artifact and weapon is */
@@ -119,21 +139,19 @@ export function wear(database: ArtCharDatabase, gear: AgentGear) {
   }
   const after = locationsOf(database)
   const moved = [...after].filter(([id, at]) => before.get(id) !== at)
-  const put = (id: string) => {
-    const location = before.get(id) ?? ''
-    if (database.arts.get(id)) database.arts.set(id, { location })
-    // (a character always holds a weapon: one from the inventory leaves with the swap back)
-    else if (location && database.weapons.get(id))
-      database.weapons.set(id, { location })
+  /** Pieces moved again since then stay where they are now */
+  const undo: UndoChange = (database) => {
+    const put = (id: string) => {
+      const location = before.get(id) ?? ''
+      if (database.arts.get(id)) database.arts.set(id, { location })
+      // (a character always holds a weapon: one from the inventory leaves with the swap back)
+      else if (location && database.weapons.get(id))
+        database.weapons.set(id, { location })
+    }
+    const now = locationsOf(database)
+    const back = moved.flatMap(([id, at]) => (now.get(id) === at ? id : []))
+    for (const id of back) if (before.get(id)) put(id)
+    for (const id of back) if (!before.get(id)) put(id)
   }
-  return {
-    moved: moved.length,
-    /** Pieces moved again since then stay where they are now */
-    undo: () => {
-      const now = locationsOf(database)
-      const back = moved.flatMap(([id, at]) => (now.get(id) === at ? id : []))
-      for (const id of back) if (before.get(id)) put(id)
-      for (const id of back) if (!before.get(id)) put(id)
-    },
-  }
+  return { moved: moved.length, undo }
 }
