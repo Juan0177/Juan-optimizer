@@ -1,5 +1,15 @@
 [
   {
+    "version": "2.0.39",
+    "date": "2026-12-30",
+    "improved": [
+      "**Search rotations.** Your settings are remembered: game mode, Energy at the start, rotations counted, player skill, longest rotation and time limit start at what you chose last, for every team and after a reload. A team where you chose something yourself keeps that."
+    ],
+    "fixed": [
+      "**Search rotations.** On the KQM tab, a finished search no longer says that the tab's settings changed when they did not."
+    ]
+  },
+  {
     "version": "2.0.38",
     "date": "2026-12-30",
     "fixed": [
