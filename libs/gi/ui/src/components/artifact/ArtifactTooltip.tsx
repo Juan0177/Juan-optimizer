@@ -83,21 +83,19 @@ export function ArtifactDetails({ art }: { art: ICachedArtifact }) {
     >
       <Box>
         <SlotLine slotKey={slotKey} level={level} />
-        <Typography
-          sx={{
-            mt: 0.5,
-            fontSize: '0.9375rem',
-            fontWeight: 600,
-            lineHeight: 1.3,
-            color: 'text.primary',
-          }}
-        >
-          {setKey ? (
+        {setKey && (
+          <Typography
+            sx={{
+              mt: 0.5,
+              fontSize: '0.9375rem',
+              fontWeight: 600,
+              lineHeight: 1.3,
+              color: 'text.primary',
+            }}
+          >
             <ArtifactSetSlotName setKey={setKey} slotKey={slotKey} />
-          ) : (
-            <ArtifactSlotName slotKey={slotKey} />
-          )}
-        </Typography>
+          </Typography>
+        )}
         <Box
           sx={{ mt: 0.5, display: 'flex', fontSize: 13, lineHeight: 1 }}
           aria-label={`${rarity}★`}

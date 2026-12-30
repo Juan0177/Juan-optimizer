@@ -14,9 +14,7 @@ import {
 import { artifactAsset } from '@genshin-optimizer/gi/assets'
 import type {
   ArtifactSetKey,
-  ArtifactSlotKey,
   CharacterKey,
-  MainStatKey,
   SubstatKey,
 } from '@genshin-optimizer/gi/consts'
 import { allSubstatKeys } from '@genshin-optimizer/gi/consts'
@@ -45,7 +43,12 @@ import { Fragment, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { uniqueName } from '../buildNames'
 import { mainStatLabel } from './format'
-import { kqmBuildTc, sameTcGear } from './kqmBuildTc'
+import {
+  kqmBuildTc,
+  kqmPieceIsFour,
+  kqmTcSlots,
+  sameTcGear,
+} from './kqmBuildTc'
 import { TcBuildGear } from './TcBuildGear'
 import { WeaponDetails, WeaponThumb } from './TeamOptResults'
 import { hairline, numSx, type } from './ui'
@@ -84,8 +87,6 @@ export function KqmBuildView({
   const rarity = kqmBuildRarity(build)
   const tier = !!build.standard && build.standard !== 'kqms'
   const fourStar = rarity.four
-  const slotFour = (slot: 'sands' | 'goblet' | 'circlet') =>
-    fourStar >= 4 && (build.mains.off ?? 'circlet') !== slot
   const stats = kqmArtifactStats(build).sort(
     (a, b) => order.indexOf(a.key) - order.indexOf(b.key)
   )
@@ -153,7 +154,7 @@ export function KqmBuildView({
                   component="span"
                   sx={{ ml: 0.75, fontSize: 11.5, color: 'text.secondary' }}
                 >
-                  {slotFour(slot) ? '4★' : '5★'}
+                  {kqmPieceIsFour(build, slot) ? '4★' : '5★'}
                 </Box>
               )}
             </Typography>
@@ -167,7 +168,7 @@ export function KqmBuildView({
             >
               {artifactStatValue(
                 build.mains[slot],
-                slotFour(slot)
+                kqmPieceIsFour(build, slot)
                   ? getMainStatValue(build.mains[slot], 4, 16)
                   : getMainStatValue(build.mains[slot], 5, 20)
               )}
@@ -314,13 +315,6 @@ export function KqmBuildGear({
     talent: number
   }
 }) {
-  // (a 4★ set: its four pieces are 4★ +16, the off-piece of sands, goblet and circlet 5★)
-  const fourStar = kqmBuildRarity(build).four >= 4
-  const off = build.mains.off ?? 'circlet'
-  const piece = (slotKey: ArtifactSlotKey, statKey: MainStatKey) => {
-    const four = fourStar && slotKey !== off
-    return { level: four ? 16 : 20, rarity: four ? 4 : 5, statKey }
-  }
   const weapon = kqmWeaponData(build.weapon, characterKey)
   const gear = {
     weapon: {
@@ -331,13 +325,7 @@ export function KqmBuildGear({
     },
     artifact: {
       sets: build.sets,
-      slots: {
-        flower: piece('flower', 'hp'),
-        plume: piece('plume', 'atk'),
-        sands: piece('sands', build.mains.sands),
-        goblet: piece('goblet', build.mains.goblet),
-        circlet: piece('circlet', build.mains.circlet),
-      },
+      slots: kqmTcSlots(build),
       substats: { type: 'max', stats: {}, rarity: 5 },
     },
   } as unknown as Pick<BuildTc, 'artifact' | 'weapon' | 'directStats'>

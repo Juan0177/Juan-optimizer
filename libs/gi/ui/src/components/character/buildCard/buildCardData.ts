@@ -3,6 +3,7 @@ import {
   artifactAsset,
   artifactDefIcon,
   characterAsset,
+  imgAssets,
   weaponAsset,
 } from '@genshin-optimizer/gi/assets'
 import {
@@ -40,7 +41,11 @@ import {
 } from '@genshin-optimizer/gi/db-ui'
 import type { TalentSheetElementKey } from '@genshin-optimizer/gi/sheets'
 import { getCharDataBundle, getCharSheet } from '@genshin-optimizer/gi/sheets'
-import { getWeaponStat, weaponHasRefinement } from '@genshin-optimizer/gi/stats'
+import {
+  getArtSetStat,
+  getWeaponStat,
+  weaponHasRefinement,
+} from '@genshin-optimizer/gi/stats'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
 import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
 import {
@@ -185,27 +190,63 @@ export type BuildCardGear = {
 }
 
 /**
+ * Which set each of a theorycraft build's five pieces is shown with, by slot order: those of a slot
+ * and rarity the set has first, then any left. The fifth shows the first set that has such a piece,
+ * or none (the 5★ off-piece beside four of a 4★ set)
+ */
+function setOfSlots({
+  sets,
+  slots,
+}: Pick<BuildTc['artifact'], 'sets' | 'slots'>) {
+  const counts = (Object.entries(sets) as [ArtifactSetKey, number][]).sort(
+    ([, a], [, b]) => b - a
+  )
+  const has = (setKey: ArtifactSetKey, slotKey: ArtifactSlotKey) => {
+    const set = getArtSetStat(setKey)
+    return (
+      (set.slots as ArtifactSlotKey[]).includes(slotKey) &&
+      (set.rarities as number[]).includes(slots[slotKey].rarity)
+    )
+  }
+  const best = (setKey: ArtifactSetKey) =>
+    Math.max(...getArtSetStat(setKey).rarities)
+  const shown: Partial<Record<ArtifactSlotKey, ArtifactSetKey>> = {}
+  const free = () => allArtifactSlotKeys.filter((slotKey) => !shown[slotKey])
+  const left = [...counts]
+    .sort(([a], [b]) => best(a) - best(b))
+    .map(([setKey, n]) => {
+      const fitting = free().filter((slotKey) => has(setKey, slotKey))
+      for (const slotKey of fitting.slice(0, n)) shown[slotKey] = setKey
+      return [setKey, Math.max(0, n - fitting.length)] as const
+    })
+  for (const [setKey, n] of left)
+    for (const slotKey of free().slice(0, n)) shown[slotKey] = setKey
+  for (const slotKey of free()) {
+    const first = counts.find(([setKey]) => has(setKey, slotKey))
+    if (first) shown[slotKey] = first[0]
+  }
+  return shown
+}
+
+/**
  * A theorycraft build's pieces as artifacts to show: each slot's rarity, level and main stat, with
  * its own substats and set where the build kept them (`buildTcPieces`). Else none, and its set from
- * the build's sets in slot order (4 + the off-piece, or 2 + 2 + the off-piece, which shows the
- * first set)
+ * the build's sets (`setOfSlots`): a piece can be without one, and is then drawn as its slot
  */
 export function tcPieces(
   artifact: BuildTc['artifact']
 ): Record<ArtifactSlotKey, ICachedArtifact> {
-  const order = (Object.entries(artifact.sets) as [ArtifactSetKey, number][])
-    .sort(([, a], [, b]) => b - a)
-    .flatMap(([key, n]) => Array<ArtifactSetKey>(n).fill(key))
+  const sets = setOfSlots(artifact)
   const own = buildTcPieces(artifact)
   return Object.fromEntries(
-    allArtifactSlotKeys.map((slotKey, i) => {
+    allArtifactSlotKeys.map((slotKey) => {
       const { rarity, level, statKey } = artifact.slots[slotKey]
       const piece = own?.[slotKey]
       return [
         slotKey,
         cachedArtifact(
           {
-            setKey: piece?.setKey ?? order[i] ?? order[0],
+            setKey: (piece?.setKey ?? sets[slotKey]) as ArtifactSetKey,
             slotKey,
             rarity,
             level,
@@ -395,8 +436,10 @@ export function makeBuildCardData(
     return {
       ...(!stored && !subs.length && { subsUnknown: true }),
       slotKey,
-      setName: t(`artifactNames_gen:${art.setKey}`),
-      icon: artifactAsset(art.setKey, slotKey),
+      setName: art.setKey ? t(`artifactNames_gen:${art.setKey}`) : '',
+      icon: art.setKey
+        ? artifactAsset(art.setKey, slotKey)
+        : imgAssets.slot[slotKey],
       rarity: art.rarity,
       level: art.level,
       main: {
