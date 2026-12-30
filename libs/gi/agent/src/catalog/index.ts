@@ -126,7 +126,7 @@ export const agentTools = {
     name: 'get_game_data',
     title: 'Read about a character, weapon or set',
     description:
-      "Use this when someone asks what a Genshin Impact character's talents, passives or constellations do, or a weapon's or artifact set's effect: exact texts, multipliers and stats from the game's data. Prefer it to memory: numbers change between versions.",
+      "Use this when someone asks what a Genshin Impact character's talents, passives or constellations do, or a weapon's or artifact set's effect: exact texts, multipliers and stats from the game's data, a character's signature weapon, and where a weapon comes from. Prefer it to memory: numbers change between versions.",
     input: z.object({
       name: z
         .string()
