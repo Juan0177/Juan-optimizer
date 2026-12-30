@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.0.33",
+    "date": "2026-12-30",
+    "fixed": [
+      "**Search rotations.** All rotations listed get their setup where one helps, also when many of them need one. A search may take up to 4 seconds longer to finish for that; Stop still ends it at once."
+    ]
+  },
+  {
     "version": "2.0.32",
     "date": "2026-12-30",
     "fixed": [

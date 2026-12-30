@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.0.33](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.33) (2026-12-30)
+
+### Fixed
+
+- **Search rotations.** All rotations listed get their setup where one helps, also when many of them need one. A search may take up to 4 seconds longer to finish for that; Stop still ends it at once.
+
 ## [v2.0.32](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.32) (2026-12-30)
 
 ### Fixed
