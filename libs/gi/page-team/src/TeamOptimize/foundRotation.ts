@@ -306,6 +306,8 @@ export async function applyFoundRotation({
       putBack()
       return undefined
     }
+    // (all of it was saved as the page saves by itself, but the player chose it)
+    database.teams.set(teamId, { lastEdit: Date.now() })
     const putRunBack =
       run &&
       (run.tab === 'kqm'
