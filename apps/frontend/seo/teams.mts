@@ -78,7 +78,9 @@ export function withPlayersNames(
 ): Teams {
   const named = (name: string) => byGameName.get(name)?.name ?? name
   const spaced = (rotation: string) =>
-    rotation.replace(/\b([A-Z][a-z]+)([A-Z][a-z]+)\b/g, '$1 $2')
+    rotation
+      .replace(/\b([A-Z][a-z]+)([A-Z][a-z]+)\b/g, '$1 $2')
+      .replace(/\b[A-Z][a-z]+\b/g, named)
   return {
     ...data,
     teams: data.teams.map((team) => ({
