@@ -75,14 +75,24 @@ interface Kept {
 
 const NAME = 'stellar-drive'
 const STORE = 'kv'
+/** How long opening it may take: a round that fails is tried again, one that waits is not */
+const OPEN_TIMEOUT_MS = 10_000
 
 const openIn = (factory: IDBFactory): Promise<IDBDatabase> =>
   new Promise((resolve, reject) => {
+    const fail = () => reject(new Error('The sync data would not open'))
+    const timer = setTimeout(fail, OPEN_TIMEOUT_MS)
     const request = factory.open(NAME, 1)
     request.onupgradeneeded = () => request.result.createObjectStore(STORE)
-    request.onsuccess = () => resolve(request.result)
-    request.onerror = () => reject(request.error)
-    request.onblocked = () => reject(new Error('The sync data would not open'))
+    request.onsuccess = () => {
+      clearTimeout(timer)
+      resolve(request.result)
+    }
+    request.onerror = () => {
+      clearTimeout(timer)
+      reject(request.error)
+    }
+    request.onblocked = fail
   })
 
 async function use<T>(

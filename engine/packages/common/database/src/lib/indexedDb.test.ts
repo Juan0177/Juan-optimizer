@@ -10,9 +10,10 @@ function browser() {
       message:
         'Connection to Indexed Database server lost. Refresh the page to try again',
     })
-  const answer = (value: () => unknown, after?: () => void) => {
+  const answer = (value: () => unknown, isAsked = () => true) => {
     const request: Record<string, unknown> = {}
     setTimeout(() => {
+      if (!isAsked()) return
       try {
         request['result'] = value()
       } catch (error) {
@@ -21,7 +22,6 @@ function browser() {
         return
       }
       ;(request['onsuccess'] as (() => void) | undefined)?.()
-      after?.()
     })
     return request
   }
@@ -52,12 +52,13 @@ function browser() {
     connections.add(db)
     return db
   }
-  const documentOf = (madeAt: number) => ({
+  /** (what waits in a frame that is gone gets no answer) */
+  const documentOf = (madeAt: number, isThere = () => true) => ({
     open: vi.fn(() =>
       answer(() => {
         if (madeAt !== server) throw lost()
         return connect()
-      })
+      }, isThere)
     ),
   })
   const frames: { hidden?: boolean; isThere: boolean }[] = []
@@ -77,7 +78,9 @@ function browser() {
     body: {
       append: (frame: (typeof frames)[number] & { contentWindow: unknown }) => {
         frame.isThere = true
-        frame.contentWindow = { indexedDB: documentOf(server) }
+        frame.contentWindow = {
+          indexedDB: documentOf(server, () => frame.isThere),
+        }
         frames.push(frame)
       },
     },
@@ -138,7 +141,7 @@ describe('a page that the browser cut off from its databases', () => {
     expect(frames).toMatchObject([{ hidden: true, isThere: true }])
     expect(page.open).toHaveBeenCalledTimes(4)
     lose()
-    await all()
+    expect(await all()).toHaveLength(2)
     expect(frames.map(({ isThere }) => isThere)).toEqual([false, true])
   })
 

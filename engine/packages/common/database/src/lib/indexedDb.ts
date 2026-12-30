@@ -5,6 +5,8 @@
  * an empty frame's, kept in the page as its connections end with it.
  */
 let frame: HTMLIFrameElement | undefined
+/** What still waits in a replaced frame is answered long before (ms): never, once that is gone */
+const FRAME_ENDS_MS = 60_000
 
 const isServerLost = (error: unknown) =>
   /Indexed Database server lost/.test(
@@ -33,7 +35,7 @@ export async function withIndexedDb<T>(
     if (!isServerLost(error) || typeof document === 'undefined') throw error
     // (unless it was replaced meanwhile, for another database)
     if (frame === used) {
-      used?.remove()
+      if (used) setTimeout(() => used.remove(), FRAME_ENDS_MS)
       frame = document.createElement('iframe')
       frame.hidden = true
       document.body.append(frame)

@@ -3,6 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
+- 2026-12-30 23:49 +05:30 · pending · common/database: a frame that is replaced stays till what waits in it is answered, and a database that could not be filled again is closed
 - 2026-12-30 23:39 +05:30 · 6ea40cdb · common/database: databases open in a frame once Safari has cut the page off from them, and one that comes back empty is filled again with what the page holds
 - 2026-12-30 22:23 +05:30 · c483d467 · model/db: the results of runs are saved compressed (`textOfRun`, `runInText`): 74 kB for a KQM run that took 637, 29 kB for a Team optimize result that took 207. Read as plain JSON, such a text is a result for no members: a tab with an older version of the site leaves it alone, where it would drop one it can’t read. Those saved before are read as they are, and `compactRunText` makes one small. TeamOptResultsEntry.test.ts, TeamKqmResultsEntry.test.ts
 - 2026-12-30 22:23 +05:30 · effe10d9 · model/db: a run’s result is added to those the storage has by then. A run keeps the database it began with, and what another tab or a sync had saved for other teams since then was gone with its own save. TeamOptResultsEntry.test.ts, TeamKqmResultsEntry.test.ts

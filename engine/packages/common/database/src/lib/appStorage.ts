@@ -721,7 +721,12 @@ class IdbBackend implements KVBackend {
   private async connection() {
     if (!this.db) {
       const db = await openDatabase(this.name)
-      await fillIfNew(db, this.held)
+      try {
+        await fillIfNew(db, this.held)
+      } catch (e) {
+        db.close()
+        throw e
+      }
       this.watch(db)
     }
     return this.db as IDBDatabase
