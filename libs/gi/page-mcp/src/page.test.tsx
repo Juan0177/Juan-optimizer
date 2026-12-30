@@ -11,7 +11,14 @@ import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import page_mcp from '../../localization/assets/locales/en/page_mcp.json'
 import PageMcp from './index'
-import { commands, cursorLink, settingsJson, vsCodeLink } from './install'
+import {
+  CONNECTOR,
+  claudeLink,
+  commands,
+  cursorLink,
+  settingsJson,
+  vsCodeLink,
+} from './install'
 
 const i18n = i18next.createInstance()
 void i18n.use(initReactI18next).init({
@@ -81,7 +88,7 @@ describe('how to add it to an app', () => {
     pick('Claude')
     expect(linkTo('Download for Claude')).toBe('mcp/stellar-optimizer.mcpb')
     unfold('On the web or on your phone')
-    expect(text()).toContain(say)
+    expect(linkTo('Add to Claude')).toBe(claudeLink)
     pick('ChatGPT')
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: `Copy: ${say}` }))
@@ -99,6 +106,8 @@ describe('how to add it to an app', () => {
     expect(linkTo('Add to VS Code')).toBe(vsCodeLink)
     pick('Others')
     expect(text()).toContain(settingsJson.replaceAll('\n', ''))
+    unfold('On the web or on your phone')
+    screen.getByRole('button', { name: `Copy: ${CONNECTOR}` })
   })
 
   it('leaves no text out', () => {

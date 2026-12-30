@@ -8,6 +8,7 @@
   "say": "Instal paket npm {{npm}}, lalu hitung DPS tim {{team}} dengannya.",
   "terminal": "Jalankan ini di terminal:",
   "settings": "Tambahkan ini ke pengaturan MCP aplikasimu:",
+  "connector": "Tambahkan alamat ini sebagai konektor, misalnya di Gemini, Grok, atau Perplexity:",
   "addTo": "Tambahkan ke {{app}}",
   "node": "Butuh <node>Node.js</node> 18 atau lebih baru.",
   "claude": {
