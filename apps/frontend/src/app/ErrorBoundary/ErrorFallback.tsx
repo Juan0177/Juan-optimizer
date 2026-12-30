@@ -1,5 +1,6 @@
 import { clearAppStorage } from '@genshin-optimizer/common/database'
 import { CardThemed, Fold } from '@genshin-optimizer/common/ui'
+import { forgetSync } from '@genshin-optimizer/gi/drive-sync'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import {
   askConfirm,
@@ -37,13 +38,14 @@ export function ErrorFallback({
         title: t('confirmNuke'),
         detail: t(
           'crash.deleteDetail',
-          'All four databases and this browser’s settings go. Download the databases first to keep a copy.'
+          'All databases and this browser’s settings go. Download the databases first to keep a copy.'
         ),
         action: t('nuke'),
         danger: true,
       }))
     )
       return
+    await forgetSync().catch(console.error)
     // the data (IndexedDB, saved before going on) and this device's settings (localStorage)
     await clearAppStorage().catch(console.error)
     const counted = isCounted()

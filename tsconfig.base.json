@@ -91,6 +91,10 @@
       "@genshin-optimizer/gi/db": ["./engine/packages/model/db/src/index.ts"],
       "@genshin-optimizer/gi/db-ui": ["./libs/gi/db-ui/src/index.ts"],
       "@genshin-optimizer/gi/dm": ["./libs/gi/dm/src/index.ts"],
+      "@genshin-optimizer/gi/drive-sync": ["./libs/gi/drive-sync/src/index.ts"],
+      "@genshin-optimizer/gi/drive-sync/card": [
+        "./libs/gi/drive-sync/src/card.ts"
+      ],
       "@genshin-optimizer/gi/good": [
         "./engine/packages/model/good/src/index.ts"
       ],

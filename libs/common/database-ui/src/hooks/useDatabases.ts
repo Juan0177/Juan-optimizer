@@ -1,6 +1,9 @@
 import {
+  copyKeyOf,
   type Database,
+  DB_SLOTS,
   type DBStorage,
+  type DbSlot,
   getAppStorage,
   loadJsonOrB64GzipFromStorage,
   SandboxStorage,
@@ -8,16 +11,15 @@ import {
 } from '@genshin-optimizer/common/database'
 import { useEffect, useState } from 'react'
 
-type Slot = 1 | 2 | 3 | 4
-type OpenDatabase<DB> = new (dbIndex: Slot, dbStorage: DBStorage) => DB
+type OpenDatabase<DB> = new (dbIndex: DbSlot, dbStorage: DBStorage) => DB
 
 /** Opens the database of a slot that is not the active one, from its saved copy */
 export function openSavedSlot<DB extends Database>(
   DatabaseClass: OpenDatabase<DB>,
-  slot: Slot,
+  slot: DbSlot,
   storageType?: StorageType
 ) {
-  const name = `${storageType ? `${storageType}_` : ''}extraDatabase_${slot}`
+  const name = `${storageType ? `${storageType}_` : ''}${copyKeyOf(slot)}`
   return new DatabaseClass(
     slot,
     new SandboxStorage(loadJsonOrB64GzipFromStorage(name), storageType)
@@ -48,7 +50,7 @@ export function useDatabases<DB extends Database>(
 ) {
   // (opening tells the other tabs nothing: the storage tells them as it saves)
   const state = useState(() =>
-    ([1, 2, 3, 4] as const).reduce(
+    DB_SLOTS.reduce(
       (slots, slot) =>
         withSlot(slots, slot - 1, () =>
           // the active database works on the app's storage (IndexedDB, or localStorage before it)

@@ -10,6 +10,7 @@ import {
   useDBMeta,
   useTeamCounts,
 } from '@genshin-optimizer/gi/db-ui'
+import { DriveSyncIcon } from '@genshin-optimizer/gi/drive-sync'
 import { FlowerIcon } from '@genshin-optimizer/gi/svgicons'
 import { giTokens, isHolidaySeason } from '@genshin-optimizer/gi/theme'
 import ArticleIcon from '@mui/icons-material/Article'
@@ -564,6 +565,7 @@ const DesktopHeader = memo(function DesktopHeader({
           <NavItem key={entry.value} entry={entry} showLabel={showLabels} />
         ))}
         <Box sx={{ flexGrow: 1 }} />
+        <DriveSyncIcon />
         <SettingsMenu showLabel={showLabels} />
       </Toolbar>
     </AppBar>
@@ -649,6 +651,7 @@ const MobileHeader = memo(function MobileHeader({
           <Brand compact />
           <BetaBadge />
           <Box flexGrow={1} />
+          <DriveSyncIcon />
           <IconButton
             aria-label={t('openMenu')}
             onClick={toggle}

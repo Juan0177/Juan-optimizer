@@ -34,10 +34,7 @@
     "category": "Catégorie",
     "size": "Espace utilisé",
     "activeGo": "Base de données active",
-    "goDb1": "Base de données 1",
-    "goDb2": "Base de données 2",
-    "goDb3": "Base de données 3",
-    "goDb4": "Base de données 4",
+    "goDb": "Base de données {{n}}",
     "notSaved": "Changements pas encore enregistrés : nouvel essai",
     "diskFull": "Votre appareil n’a plus d’espace libre : les changements ne sont pas enregistrés. Libérez de l’espace et ils le seront.",
     "blocked": "Ce navigateur bloque l’enregistrement de données pour ce site : tout est perdu à la fermeture de la page. Pour les garder, autorisez les cookies de ce site dans les réglages du navigateur."

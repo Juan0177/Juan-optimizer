@@ -34,10 +34,7 @@
     "category": "Categoria",
     "size": "Spazio usato",
     "activeGo": "Database attivo",
-    "goDb1": "Database 1",
-    "goDb2": "Database 2",
-    "goDb3": "Database 3",
-    "goDb4": "Database 4",
+    "goDb": "Database {{n}}",
     "notSaved": "Modifiche non ancora salvate: nuovo tentativo",
     "diskFull": "Sul dispositivo non c’è più spazio, quindi le modifiche non vengono salvate. Libera spazio e verranno salvate.",
     "blocked": "Questo browser blocca il salvataggio dei dati per questo sito: chiudendo la pagina si perde tutto. Per conservarli, consenti i cookie di questo sito nelle impostazioni del browser."

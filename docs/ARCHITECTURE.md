@@ -58,6 +58,7 @@ A library uses only libraries below it. Nothing imports a page (the app loads th
 | `libs/gi/art-scanner` | Reads artifacts from screenshots |
 | `libs/gi/upopt` | Artifact upgrade optimizer (the odds of what an upgrade rolls) |
 | `libs/gi/usage` | Counts what a visit uses (pages, parts, runs, languages: only the names in `names.json`) and sends its errors, to `tools/usage-worker` |
+| `libs/gi/drive-sync` | Keeps the databases the same on all of a player's devices, through their own Google Drive: the versions there, how two devices' changes are put together, when a round runs, and its card, dialogs and icon (`ui`) |
 
 ## Datamine (build time)
 
@@ -89,6 +90,7 @@ A library uses only libraries below it. Nothing imports a page (the app loads th
 
 | Folder | What |
 |---|---|
+| `tools/drive-worker` | Cloudflare worker: the sign-in with Google for `libs/gi/drive-sync` (it holds the client secret, and keeps nothing) |
 | `tools/enka-worker` | Cloudflare worker: the Enka.Network import proxy |
 | `tools/feedback-worker` | Cloudflare worker: the feedback button's store |
 | `tools/gcsim-worker` | Cloudflare worker: the Import from gcsim share-link proxy |

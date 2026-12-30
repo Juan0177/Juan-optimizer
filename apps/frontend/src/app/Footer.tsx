@@ -108,6 +108,10 @@ function FooterContent() {
             <Link href="faq/" color="inherit" underline="hover">
               {t('faq')}
             </Link>
+            {' · '}
+            <Link href="privacy/" color="inherit" underline="hover">
+              {t('privacy', 'Privacy')}
+            </Link>
           </Typography>
           <ReleasedSiteLink />
           {/* (phones have no floating Feedback button: here and in the menu) */}

@@ -1,4 +1,5 @@
 import { clearAppStorage } from '@genshin-optimizer/common/database'
+import { forgetSync } from '@genshin-optimizer/gi/drive-sync'
 import { askConfirm } from '@genshin-optimizer/gi/ui'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import i18next from 'i18next'
@@ -10,6 +11,9 @@ import { ErrorFallback } from './ErrorFallback'
 
 vi.mock('@genshin-optimizer/common/database', () => ({
   clearAppStorage: vi.fn(async () => undefined),
+}))
+vi.mock('@genshin-optimizer/gi/drive-sync', () => ({
+  forgetSync: vi.fn(async () => undefined),
 }))
 vi.mock('@genshin-optimizer/gi/ui', () => ({
   askConfirm: vi.fn(async () => false),
@@ -96,6 +100,17 @@ describe('the crash screen', () => {
     expect(clearAppStorage).not.toHaveBeenCalled()
     vi.mocked(askConfirm).mockResolvedValueOnce(true)
     await act(async () => fireEvent.click(button('Delete all data')))
+    expect(clearAppStorage).toHaveBeenCalledTimes(1)
+  })
+
+  it('ends the sync before it deletes the data: they would come back from Drive', async () => {
+    vi.mocked(askConfirm).mockResolvedValueOnce(true)
+    vi.mocked(forgetSync).mockImplementationOnce(async () => {
+      expect(clearAppStorage).not.toHaveBeenCalled()
+    })
+    show()
+    await act(async () => fireEvent.click(button('Delete all data')))
+    expect(forgetSync).toHaveBeenCalledTimes(1)
     expect(clearAppStorage).toHaveBeenCalledTimes(1)
   })
 })

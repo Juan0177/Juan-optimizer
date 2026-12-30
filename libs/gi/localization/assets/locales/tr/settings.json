@@ -28,6 +28,7 @@
   },
   "DatabaseCard": {
     "title": "Veritabanı",
+    "add": "Veritabanı ekle",
     "button": {
       "download": "İndir",
       "copy": "Pano",
@@ -40,7 +41,8 @@
     "deleteAsk": {
       "action": "Veritabanını sil",
       "detail": "İçinde {{characters}} karakter, {{artifacts}} yadigar, {{weapons}} silah ve {{teams}} takım var. Geri getirilemezler: bir kopya saklamak için önce veritabanını indir.",
-      "title": "{{name}} silinsin mi?"
+      "title": "{{name}} silinsin mi?",
+      "detailSynced": "İçinde {{characters}} karakter, {{artifacts}} yadigar, {{weapons}} silah ve {{teams}} takım var. Önce bu cihazın bağlantısını kesmezsen, Google Drive ile eşitlediğin tüm cihazlardan silinir. 30 gün boyunca geri getirebilirsin: Google Drive eşitlemesi → Önceki sürümler."
     },
     "edited": "Düzenlendi: {{when}}",
     "name": "Veritabanı adı",
@@ -133,5 +135,82 @@
   "usage": {
     "label": "Ziyaretlerimi say",
     "detail": "Geliştiriciye hangi sayfa ve özelliklerin kullanıldığını ve düzeltilebilmeleri için oluşan hataları bildirir. Çerez yok, sana ait bir kimlik yok, verilerinden veya yazdıklarından hiçbir şey yok."
+  },
+  "driveSync": {
+    "title": "Google Drive eşitlemesi",
+    "signIn": "Oturum aç",
+    "news": {
+      "from": "Diğer cihazındaki değişiklikler alındı ({{device}})",
+      "less": "Buradakilerin çoğu orada silinmiş.",
+      "replaced": "Bir kısmı iki cihazda da değiştirilmişti: daha yeni değişiklikler korundu. Bu cihazdakiler Önceki sürümler altında."
+    },
+    "versions": {
+      "title": "Önceki sürümler",
+      "ask": {
+        "title": "Bu sürüme dönülsün mü?",
+        "detail": "Tüm cihazlarında şu anki verilerinin yerini alır. Şu anki verilerin burada önceki bir sürüm olarak kalır."
+      },
+      "restore": "Geri yükle",
+      "about": "En yeniler ve son iki haftanın her günü için bir sürüm saklanır. Yerine başka bir sürüm geçenler 30 gün saklanır.",
+      "notLoaded": "Google Drive yanıt vermedi. Lütfen tekrar dene.",
+      "here": "bu cihaz",
+      "aside": "Kenara ayrıldı",
+      "current": "Şu anki"
+    },
+    "about": {
+      "what": "Karakterlerin, ekipmanların ve takımların tüm cihazlarında aynı olsun.",
+      "where": "Kendi Google Drive’ında, yalnızca bu sitenin açabildiği gizli bir klasörde saklanırlar. Site diğer dosyalarını göremez.",
+      "privacy": "Gizlilik"
+    },
+    "connecting": "Bağlanıyor…",
+    "connect": "Google Drive’ı bağla",
+    "signInProblem": {
+      "denied": "Google Drive bağlanmadı.",
+      "scope": "Google Drive bağlanmadı: Google’ın sayfasında, bu sitenin verilerini orada saklamasına izin veren kutu işaretli değildi.",
+      "expired": "Oturum açma çok uzun sürdü. Lütfen tekrar dene.",
+      "offline": "Bağlantı yok. Lütfen tekrar dene.",
+      "failed": "Google Drive bağlanamadı. Lütfen tekrar dene."
+    },
+    "deleteAsk": {
+      "title": "Google Drive’daki kopya silinsin mi?",
+      "detail": "Önceki sürümler de silinir ve eşitleme tüm cihazlarında durur. Cihazlardaki veritabanları olduğu gibi kalır.",
+      "action": "Kopyayı sil"
+    },
+    "syncedAt": "Son eşitleme: {{when}}",
+    "failed": "İşe yaramadı. Lütfen tekrar dene.",
+    "syncNow": "Şimdi eşitle",
+    "disconnect": "Bağlantıyı kes",
+    "delete": "Kopyayı sil",
+    "stays": "Takım optimizasyonu ve KQM sonuçları, filtreler ve diğer ayarlar her cihazda ayrı kalır.",
+    "saveAgain": "Yeniden kaydet",
+    "reload": "Yeniden yükle",
+    "choose": "Seç",
+    "question": {
+      "title": "Hangi veritabanını saklamak istiyorsun?",
+      "both": "İkisini de sakla",
+      "bothDetail": "Burada Google Drive’daki kullanılır. Bu cihazdaki, Veritabanı {{n}} yerine geçer; ayarlardan ikisi arasında geçiş yapabilirsin.",
+      "drive": "Google Drive’dakini kullan",
+      "driveDetail": "Bu cihazdaki, 30 gün boyunca Önceki sürümler altında kalır.",
+      "device": "Bu cihazdakini kullan",
+      "deviceDetail": "Tüm cihazlarında diğerinin yerini alır. Diğeri 30 gün boyunca Önceki sürümler altında kalır.",
+      "here": "Bu cihazda",
+      "there": "Google Drive’da",
+      "later": "Daha sonra",
+      "continue": "Devam et"
+    },
+    "status": {
+      "ok": "Güncel",
+      "syncing": "Eşitleniyor…",
+      "waiting": "Burada açık veya çalışan bir şey kalmayınca diğer cihazdaki değişiklikler alınır",
+      "questions": "Bu cihazda ve Google Drive’ında farklı veritabanları var",
+      "offline": "Bağlantı yok: değişikliklerin bu cihaza kaydedildi, daha sonra eşitlenecek",
+      "busy": "Google Drive yanıt vermiyor: yakında tekrar denenecek",
+      "full": "Google depolama alanın dolu: devam etmek için yer aç",
+      "signin": "Eşitleme durdu: Google yeniden oturum açmanı istiyor",
+      "gone": "Google Drive’ındaki kopya silindi",
+      "newer": "Başka bir cihaz bu sitenin daha yeni bir sürümünü kullanıyor: devam etmek için sayfayı yeniden yükle",
+      "other": "Bir sorun oluştu: yakında tekrar denenecek"
+    },
+    "counts": "{{characters}} karakter, {{artifacts}} yadigar, {{weapons}} silah, {{teams}} takım"
   }
 }

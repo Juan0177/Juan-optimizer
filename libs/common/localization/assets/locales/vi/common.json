@@ -34,10 +34,7 @@
     "category": "Danh mục",
     "size": "Dung lượng",
     "activeGo": "Cơ sở dữ liệu đang dùng",
-    "goDb1": "Cơ sở dữ liệu 1",
-    "goDb2": "Cơ sở dữ liệu 2",
-    "goDb3": "Cơ sở dữ liệu 3",
-    "goDb4": "Cơ sở dữ liệu 4",
+    "goDb": "Cơ sở dữ liệu {{n}}",
     "notSaved": "Thay đổi chưa được lưu: đang thử lại",
     "diskFull": "Thiết bị của bạn đã hết dung lượng nên các thay đổi không được lưu. Hãy giải phóng dung lượng, các thay đổi sẽ được lưu.",
     "blocked": "Trình duyệt này chặn trang web lưu dữ liệu: mọi thứ sẽ mất khi bạn đóng trang. Để giữ lại, hãy cho phép cookie của trang web này trong cài đặt trình duyệt."

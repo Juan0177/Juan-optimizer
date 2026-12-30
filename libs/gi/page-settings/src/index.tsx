@@ -1,5 +1,6 @@
 import { LocalStorageUsageCard } from '@genshin-optimizer/common/react-util'
 import { PageHeader } from '@genshin-optimizer/common/ui'
+import { DriveSyncCard, useShown } from '@genshin-optimizer/gi/drive-sync/card'
 import { DatabaseCard } from '@genshin-optimizer/gi/ui'
 import { Box } from '@mui/material'
 import { useTranslation } from 'react-i18next'
@@ -9,6 +10,7 @@ import { UsageCard } from './UsageCard'
 
 export default function PageSettings() {
   const { t } = useTranslation('ui')
+  const { account } = useShown()
 
   return (
     <Box display="flex" flexDirection="column" gap={2} sx={{ mb: 1 }}>
@@ -26,7 +28,8 @@ export default function PageSettings() {
         <LanguageCard />
         <SnowToggle />
       </Box>
-      <DatabaseCard />
+      <DriveSyncCard />
+      <DatabaseCard isSynced={!!account} />
       <LocalStorageUsageCard />
       <UsageCard />
     </Box>

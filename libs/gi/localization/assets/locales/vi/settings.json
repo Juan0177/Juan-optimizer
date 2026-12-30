@@ -27,6 +27,7 @@
   },
   "DatabaseCard": {
     "title": "Cơ sở dữ liệu",
+    "add": "Thêm cơ sở dữ liệu",
     "button": {
       "download": "Tải xuống",
       "copy": "Bộ nhớ tạm",
@@ -39,7 +40,8 @@
     "deleteAsk": {
       "action": "Xóa cơ sở dữ liệu",
       "detail": "Nó chứa {{characters}} nhân vật, {{artifacts}} Thánh Di Vật, {{weapons}} vũ khí và {{teams}} đội. Không thể lấy lại chúng: hãy tải cơ sở dữ liệu xuống trước để giữ một bản sao.",
-      "title": "Xóa {{name}}?"
+      "title": "Xóa {{name}}?",
+      "detailSynced": "Nó chứa {{characters}} nhân vật, {{artifacts}} Thánh Di Vật, {{weapons}} vũ khí và {{teams}} đội. Nó bị xóa trên mọi thiết bị bạn đồng bộ với Google Drive, trừ khi bạn ngắt kết nối thiết bị này trước. Bạn có thể lấy lại trong 30 ngày: Đồng bộ Google Drive → Các phiên bản trước."
     },
     "edited": "Đã sửa {{when}}",
     "name": "Tên cơ sở dữ liệu",
@@ -132,5 +134,82 @@
   "usage": {
     "label": "Đếm lượt truy cập của tôi",
     "detail": "Cho nhà phát triển biết trang và tính năng nào được dùng, cùng các lỗi xảy ra để sửa. Không cookie, không mã định danh của bạn, và không có gì trong dữ liệu của bạn hay những gì bạn gõ."
+  },
+  "driveSync": {
+    "title": "Đồng bộ Google Drive",
+    "signIn": "Đăng nhập",
+    "news": {
+      "from": "Đã cập nhật từ thiết bị khác của bạn ({{device}})",
+      "less": "Phần lớn dữ liệu ở đây đã bị xóa trên thiết bị đó.",
+      "replaced": "Một phần đã được thay đổi trên cả hai thiết bị: các thay đổi mới hơn được giữ lại. Những gì thiết bị này từng có nằm trong Các phiên bản trước."
+    },
+    "versions": {
+      "title": "Các phiên bản trước",
+      "ask": {
+        "title": "Quay lại phiên bản này?",
+        "detail": "Nó thay cho dữ liệu bạn đang có, trên mọi thiết bị. Dữ liệu hiện tại vẫn nằm ở đây như một phiên bản trước."
+      },
+      "restore": "Khôi phục",
+      "about": "Các bản mới nhất được giữ lại, và mỗi ngày một bản trong hai tuần gần đây. Những gì bị phiên bản khác thay thế được giữ 30 ngày.",
+      "notLoaded": "Google Drive không phản hồi. Vui lòng thử lại.",
+      "here": "thiết bị này",
+      "aside": "Để riêng",
+      "current": "Hiện tại"
+    },
+    "about": {
+      "what": "Giữ nhân vật, trang bị và đội của bạn giống nhau trên mọi thiết bị.",
+      "where": "Dữ liệu được lưu trong Google Drive của chính bạn, ở một thư mục ẩn chỉ trang này mở được. Trang không xem được các tệp khác của bạn.",
+      "privacy": "Quyền riêng tư"
+    },
+    "connecting": "Đang kết nối…",
+    "connect": "Kết nối Google Drive",
+    "signInProblem": {
+      "denied": "Chưa kết nối Google Drive.",
+      "scope": "Chưa kết nối Google Drive: trên trang của Google, ô cho phép trang này lưu dữ liệu ở đó chưa được đánh dấu.",
+      "expired": "Đăng nhập mất quá nhiều thời gian. Vui lòng thử lại.",
+      "offline": "Không có kết nối. Vui lòng thử lại.",
+      "failed": "Không thể kết nối Google Drive. Vui lòng thử lại."
+    },
+    "deleteAsk": {
+      "title": "Xóa bản sao trong Google Drive?",
+      "detail": "Các phiên bản trước cũng bị xóa theo, và việc đồng bộ dừng trên mọi thiết bị của bạn. Cơ sở dữ liệu trên các thiết bị vẫn giữ nguyên.",
+      "action": "Xóa bản sao"
+    },
+    "syncedAt": "Đồng bộ lần cuối: {{when}}",
+    "failed": "Không thành công. Vui lòng thử lại.",
+    "syncNow": "Đồng bộ ngay",
+    "disconnect": "Ngắt kết nối",
+    "delete": "Xóa bản sao",
+    "stays": "Kết quả của Tối ưu đội và KQM, bộ lọc và các cài đặt khác nằm riêng trên từng thiết bị.",
+    "saveAgain": "Lưu lại lần nữa",
+    "reload": "Tải lại",
+    "choose": "Chọn",
+    "question": {
+      "title": "Bạn muốn giữ cơ sở dữ liệu nào?",
+      "both": "Giữ cả hai",
+      "bothDetail": "Ở đây dùng cái từ Google Drive. Cái trên thiết bị này chuyển sang Cơ sở dữ liệu {{n}}, và bạn có thể chuyển qua lại trong phần cài đặt.",
+      "drive": "Dùng cái từ Google Drive",
+      "driveDetail": "Cái trên thiết bị này vẫn nằm trong Các phiên bản trước trong 30 ngày.",
+      "device": "Dùng cái trên thiết bị này",
+      "deviceDetail": "Nó thay cho cái kia trên mọi thiết bị của bạn. Cái kia vẫn nằm trong Các phiên bản trước trong 30 ngày.",
+      "here": "Trên thiết bị này",
+      "there": "Trong Google Drive",
+      "later": "Để sau",
+      "continue": "Tiếp tục"
+    },
+    "status": {
+      "ok": "Đã cập nhật",
+      "syncing": "Đang đồng bộ…",
+      "waiting": "Thay đổi từ thiết bị khác sẽ được nhận khi ở đây không còn gì đang mở hoặc đang chạy",
+      "questions": "Thiết bị này và Google Drive của bạn có cơ sở dữ liệu khác nhau",
+      "offline": "Không có kết nối: thay đổi của bạn đã được lưu trên thiết bị này và sẽ đồng bộ sau",
+      "busy": "Google Drive không phản hồi: sẽ sớm thử lại",
+      "full": "Bộ nhớ Google của bạn đã đầy: hãy giải phóng dung lượng để tiếp tục",
+      "signin": "Đồng bộ đã dừng: Google yêu cầu bạn đăng nhập lại",
+      "gone": "Bản sao trong Google Drive của bạn đã bị xóa",
+      "newer": "Một thiết bị khác dùng phiên bản mới hơn của trang này: hãy tải lại trang để tiếp tục",
+      "other": "Đã xảy ra lỗi: sẽ sớm thử lại"
+    },
+    "counts": "{{characters}} nhân vật, {{artifacts}} Thánh Di Vật, {{weapons}} vũ khí, {{teams}} đội"
   }
 }
