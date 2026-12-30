@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.0.32](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.32) (2026-12-30)
+
+### Fixed
+
+- **Search rotations.** More of the rotations found now get a setup for their first round, also where your main DPS needs their own Skill and then the supports’ turns before the first attacks. On slower devices, more of the rotations listed are looked at for one.
+
 ## [v2.0.31](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.31) (2026-12-30)
 
 ### Fixed
