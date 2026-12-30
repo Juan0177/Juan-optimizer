@@ -97,6 +97,7 @@ export {
   buildTcOrigins,
   cachedArtifact,
   characterSortKeys,
+  compactRunText,
   defaultInitialWeapon,
   defaultInitialWeaponKey,
   defaultTeamOptKqm,

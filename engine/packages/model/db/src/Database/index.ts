@@ -17,6 +17,7 @@ export type {
 } from './DataEntries'
 export {
   characterSortKeys,
+  compactRunText,
   RESIN_MAX,
   runChangedAt,
   TEAM_KQM_RUNS_KEPT,

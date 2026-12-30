@@ -1,4 +1,5 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import { unzipFromB64Gzip } from '@genshin-optimizer/common/util'
 import { ArtCharDatabase } from '../ArtCharDatabase'
 import { initTeamOpt } from '../DataManagers/TeamOpt'
 import type { TeamKqmSavedRun } from './TeamKqmResultsEntry'
@@ -20,6 +21,12 @@ const saved = (savedAt = 1_700_000_000_000): TeamKqmSavedRun => ({
     },
   },
 })
+
+/** A saved run as its packed JSON */
+const jsonIn = (storage: SandboxStorage, team: string): unknown => {
+  const { gzip } = JSON.parse(storage.getString(runStorageKey(team))!)
+  return JSON.parse(unzipFromB64Gzip(gzip))
+}
 
 describe('database.teamKqmResults (last KQM theorycrafting runs)', () => {
   it('keeps a team’s run across a reload of the database', () => {
@@ -214,14 +221,27 @@ describe('database.teamKqmResults (last KQM theorycrafting runs)', () => {
     const database = new ArtCharDatabase(1, storage)
     database.teamKqmResults.setRun('team_1', saved())
     // (the storage keeps each run packed under its own key: its settings are in `data`)
-    const raw = storage.get(runStorageKey('team_1')) as {
-      data: Record<string, unknown>
-    }
+    const raw = jsonIn(storage, 'team_1') as { data: Record<string, unknown> }
     raw.data['teamOpt'] = 'not settings'
     storage.set(runStorageKey('team_1'), raw)
     expect(
       new ArtCharDatabase(1, storage).teamKqmResults.getRun('team_1')
     ).toBeUndefined()
+  })
+
+  it('has no run in a text that is none', () => {
+    const storage = new SandboxStorage()
+    new ArtCharDatabase(1, storage).teamKqmResults.setRun('team_1', saved())
+    for (const broken of [
+      '{"$packed":1',
+      '{"gzip":"H4sIAAAAAAAA"}',
+      'no run',
+      'null',
+    ]) {
+      storage.setString(runStorageKey('team_1'), broken)
+      const { teamKqmResults } = new ArtCharDatabase(1, storage)
+      expect(teamKqmResults.getRun('team_1')).toBeUndefined()
+    }
   })
 
   it('knows when a team’s run last became what it is: later than the one before', () => {
@@ -372,11 +392,13 @@ describe('saved KQM runs are packed for the storage', () => {
     )!
     // (the result is kept as it is: every attack's states and limits, exactly)
     expect(reference.run.result).toEqual(saved.run.result)
-    // loading it moved it, packed, to its own key
-    const stored = legacy.get(runStorageKey('team_1')) as { $packed?: number }
+    // loading it moved it, packed and compressed, to its own key
+    const stored = jsonIn(legacy, 'team_1') as { $packed?: number }
     expect(stored.$packed).toBe(1)
-    expect(JSON.stringify(stored).length).toBeLessThan(
-      JSON.stringify(saved).length / 10
+    const json = JSON.stringify(stored)
+    expect(json.length).toBeLessThan(JSON.stringify(saved).length / 10)
+    expect(legacy.getString(runStorageKey('team_1'))!.length).toBeLessThan(
+      json.length / 2
     )
     expect(legacy.get('teamKqmResults')).toEqual({
       runs: { team_1: { savedAt: saved.savedAt, members: saved.members } },
@@ -384,6 +406,10 @@ describe('saved KQM runs are packed for the storage', () => {
     // and the packed run reads back the same, again and again
     const again = new ArtCharDatabase(1, legacy).teamKqmResults.getRun('team_1')
     expect(again).toEqual(reference)
+    // (as does the packed JSON alone, which older versions kept)
+    legacy.set(runStorageKey('team_1'), stored)
+    const older = new ArtCharDatabase(1, legacy).teamKqmResults.getRun('team_1')
+    expect(older).toEqual(reference)
     const fresh = new SandboxStorage()
     new ArtCharDatabase(1, fresh).teamKqmResults.setRun('team_1', reference)
     expect(

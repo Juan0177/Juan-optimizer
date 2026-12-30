@@ -3,7 +3,7 @@ import { DataEntry } from '../DataEntry'
 import type { Team } from '../DataManagers/Team'
 import type { TeamOpt, TeamOptAttack } from '../DataManagers/TeamOpt'
 import { validateTeamOpt } from '../DataManagers/teamOptSchema'
-import { isPackedKqmRun, packKqmRun, unpackKqmRun } from './packKqmRun'
+import { runInText, textOfRun } from './packKqmRun'
 
 /**
  * A team's last Team Optimize result, kept across reloads. The result's shape belongs to the
@@ -250,7 +250,7 @@ export class TeamOptResultsEntry extends DataEntry<
       if ('result' in saved) {
         const checked = checkedRun(saved)
         if (!checked) continue
-        packed = JSON.stringify(packKqmRun(checked))
+        packed = textOfRun(checked)
         if (!this.writePacked(teamId, packed)) continue
       } else
         packed =
@@ -330,14 +330,7 @@ export class TeamOptResultsEntry extends DataEntry<
     const index = this.get().runs[teamId]
     const packed = index && this.packedRuns.get(teamId)
     if (!packed) return undefined
-    let run: unknown
-    try {
-      run = JSON.parse(packed)
-      if (isPackedKqmRun(run)) run = unpackKqmRun(run)
-    } catch {
-      return undefined
-    }
-    const checked = checkedRun(run)
+    const checked = checkedRun(runInText(packed))
     return (
       checked && {
         ...checked,
@@ -380,7 +373,7 @@ export class TeamOptResultsEntry extends DataEntry<
       return
     }
     const { savedAt, sensitivity, ...rest } = run
-    const packed = JSON.stringify(packKqmRun(rest))
+    const packed = textOfRun(rest)
     const others = Object.entries(runs)
       .filter(([id]) => id !== teamId)
       .sort(([, a], [, b]) => b.savedAt - a.savedAt)

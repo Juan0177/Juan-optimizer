@@ -2,7 +2,12 @@ import type { ArtCharDatabase } from '../ArtCharDatabase'
 import { DataEntry } from '../DataEntry'
 import { validateTeamOpt } from '../DataManagers/teamOptSchema'
 import type { PackedKqmRun } from './packKqmRun'
-import { isPackedKqmRun, packKqmRun, unpackKqmRun } from './packKqmRun'
+import {
+  isPackedKqmRun,
+  runInText,
+  textOfRun,
+  unpackKqmRun,
+} from './packKqmRun'
 import type { TeamOptSavedSensitivity } from './TeamOptResultsEntry'
 import { nextRunChange, validSensitivity } from './TeamOptResultsEntry'
 
@@ -223,7 +228,7 @@ export class TeamKqmResultsEntry extends DataEntry<
           }
         const checked = checkedRun(run)
         if (!checked) continue
-        packed = JSON.stringify(packKqmRun(checked))
+        packed = textOfRun(checked)
         if (!this.writePacked(teamId, packed)) continue
       } else
         packed =
@@ -315,14 +320,7 @@ export class TeamKqmResultsEntry extends DataEntry<
     const index = this.get().runs[teamId]
     const packed = index && this.packedRuns.get(teamId)
     if (!packed) return undefined
-    let run: unknown
-    try {
-      run = JSON.parse(packed)
-      if (isPackedKqmRun(run)) run = unpackKqmRun(run)
-    } catch {
-      return undefined
-    }
-    const checked = checkedRun(run)
+    const checked = checkedRun(runInText(packed))
     return (
       checked && {
         savedAt: index.savedAt,
@@ -340,7 +338,7 @@ export class TeamKqmResultsEntry extends DataEntry<
       teamId,
       run && {
         index: { savedAt: run.savedAt, members: [...run.members] },
-        packed: JSON.stringify(packKqmRun(structuredClone(run.run))),
+        packed: textOfRun(structuredClone(run.run)),
       }
     )
   }

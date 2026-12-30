@@ -1,6 +1,8 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import { unzipFromB64Gzip } from '@genshin-optimizer/common/util'
 import { ArtCharDatabase } from '../ArtCharDatabase'
 import { initTeamOpt } from '../DataManagers/TeamOpt'
+import { validateTeamOpt } from '../DataManagers/teamOptSchema'
 import type { TeamOptSavedRun } from './TeamOptResultsEntry'
 import { runChangedAt, runStorageKey } from './TeamOptResultsEntry'
 
@@ -51,6 +53,12 @@ const sensitivity = {
   cells: { Mitya: { 'sub:critRate_': 0.0123, 'talent:burst': null } },
   done: true,
 }
+
+const textIn = (storage: SandboxStorage, team: string) =>
+  JSON.parse(storage.getString(runStorageKey(team))!)
+/** A saved result as its packed JSON */
+const jsonIn = (storage: SandboxStorage, team: string): unknown =>
+  JSON.parse(unzipFromB64Gzip(textIn(storage, team).gzip))
 
 describe('database.teamOptResults (last Team Optimize results)', () => {
   it('keeps a summary of each result (damage, rotation time, members) for the Teams page', () => {
@@ -172,8 +180,10 @@ describe('database.teamOptResults (last Team Optimize results)', () => {
       )
     )
     const packed = storage.getString(runStorageKey('team_1')) ?? ''
-    // (every attack's states written once)
-    expect(packed.length).toBeLessThan(raw.length / 10)
+    // (every attack's states written once, and compressed)
+    const json = unzipFromB64Gzip(textIn(storage, 'team_1').gzip)
+    expect(json.length).toBeLessThan(raw.length / 10)
+    expect(packed.length).toBeLessThan(json.length / 2)
     expect(storage.getString('teamOptResults')).not.toContain('artifact_1')
     expect(
       new ArtCharDatabase(1, storage).teamOptResults.getRun('team_1')
@@ -256,14 +266,42 @@ describe('database.teamOptResults (last Team Optimize results)', () => {
     new ArtCharDatabase(1, storage)
     expect(storage.getString(runStorageKey('team_7'))).toBeUndefined()
     expect(storage.getString(runStorageKey('team_1'))).toBeDefined()
-    const raw = storage.get(runStorageKey('team_1')) as {
-      data: Record<string, unknown>
-    }
+    const raw = jsonIn(storage, 'team_1') as { data: Record<string, unknown> }
     raw.data['teamOpt'] = 'not settings'
     storage.set(runStorageKey('team_1'), raw)
     expect(
       new ArtCharDatabase(1, storage).teamOptResults.getRun('team_1')
     ).toBeUndefined()
+  })
+
+  it('reads a result that an older version kept as its JSON, and none in a text that is no result', () => {
+    const storage = new SandboxStorage()
+    new ArtCharDatabase(1, storage).teamOptResults.setRun('team_1', playedRun())
+    storage.set(runStorageKey('team_1'), jsonIn(storage, 'team_1'))
+    expect(
+      new ArtCharDatabase(1, storage).teamOptResults.getRun('team_1')
+    ).toEqual(JSON.parse(JSON.stringify(playedRun())))
+    for (const broken of [
+      '{"$packed":1',
+      '{"gzip":"H4sIAAAAAAAA"}',
+      '{"gzip":1}',
+      'no result',
+      'null',
+    ]) {
+      storage.setString(runStorageKey('team_1'), broken)
+      const { teamOptResults } = new ArtCharDatabase(1, storage)
+      expect(teamOptResults.getRun('team_1')).toBeUndefined()
+      expect(teamOptResults.getSummary('team_1')?.total).toBe(2)
+    }
+  })
+
+  it('is one for no members to a tab with a version that does not know it compressed', () => {
+    const storage = new SandboxStorage()
+    new ArtCharDatabase(1, storage).teamOptResults.setRun('team_1', run())
+    // (as that one read it: what it can't read it drops)
+    const { teamOpt, result } = textIn(storage, 'team_1')
+    expect(validateTeamOpt(teamOpt)).toBeDefined()
+    expect(result).toEqual({ builds: {}, weapons: {} })
   })
 
   it('is never part of a GOOD export or import', () => {
