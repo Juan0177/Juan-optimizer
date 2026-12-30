@@ -12,8 +12,10 @@ export {
   hasStoredData,
   MOVED_KEY,
   openAppStorage,
+  readSavedEntry,
   StorageUnavailableError,
   stopAppStorage,
+  takeInEntries,
 } from './lib/appStorage'
 export type { TriggerString } from './lib/common'
 export { Database } from './lib/Database'
