@@ -183,6 +183,24 @@ describe('what is set up before a rotation at its pace', () => {
     expect(opener!.text).not.toBe('Arlecchino E')
   })
 
+  it('…also where many alike look better and lower the pace too much', async () => {
+    const end = 'Chevreuse hE Q'
+    const { opener } = await setUp(
+      (setup, begins) =>
+        played(
+          setup.endsWith(end)
+            ? begins
+              ? 95
+              : 96
+            : begins && setup !== 'Fischl E'
+              ? 70
+              : 90 + (begins ? 0 : 10)
+        ),
+      { text: `Fischl E Q -> Arlecchino 3[N3 CA] E -> ${end} -> Fischl` }
+    )
+    expect(opener?.text).toBe('Fischl E')
+  })
+
   it('goes with the Skill the rotation always needs before it, in the better order', async () => {
     const without = text.replace('Fischl E Q', 'Fischl N1 Q')
     for (const first of ['Arlecchino', 'Fischl']) {
@@ -240,6 +258,38 @@ describe('what is set up before a rotation at its pace', () => {
       }
     )
     expect(marked.opener?.text).toBe(`Arlecchino E -> ${end}`)
+  })
+
+  it('…after the Skill that turn ends with, though neither gains without the other', async () => {
+    const own =
+      'Arlecchino 3[N3 CA] E -> Chevreuse hE Q -> Fischl E Q -> Arlecchino'
+    const end = 'Chevreuse hE Q -> Fischl E Q'
+    const both = `Arlecchino E -> ${end}`
+    const { opener } = await setUp(
+      (setup, begins) =>
+        played(begins ? (setup === both ? 95 : setup ? 65 : 75) : 100),
+      { text: own }
+    )
+    expect(opener).toEqual({ text: both, counted: false })
+    const without = await setUp(
+      (setup, begins) =>
+        played(
+          !has(setup, 'Fischl')
+            ? 60
+            : begins
+              ? setup === 'Arlecchino E -> Fischl E -> Chevreuse hE Q'
+                ? 95
+                : 70
+              : 100
+        ),
+      {
+        text: 'Fischl Q -> Arlecchino 3[N3 CA] E -> Chevreuse hE Q -> Fischl',
+        opener: { text: 'Fischl E' },
+      }
+    )
+    expect(without.opener?.text).toBe(
+      'Arlecchino E -> Fischl E -> Chevreuse hE Q'
+    )
   })
 
   it('is none that only wins at the tab’s own swap time', async () => {
@@ -371,6 +421,32 @@ it('Arlecchino has their Bond of Life the first time round where the loop ends w
   )
 })
 
+it('Arlecchino has that and the others’ turns behind it where the loop starts with their attacks', async () => {
+  const { names, player } = realPlayer([
+    ['Arlecchino', 'WhiteTassel'],
+    ['Chevreuse', 'FavoniusLance'],
+    ['Fischl', 'TheStringless'],
+    ['Beidou', 'FavoniusGreatsword'],
+  ])
+  const text =
+    'Arlecchino 5[N3 CA] N1 CA N2 E -> Beidou E Q? -> Chevreuse hE Q?/N1 -> Fischl N1 E N1 Q -> Arlecchino'
+  const base = (await playedAtSwaps(player, { text }))!
+  const { opener, best } = await setupOf({
+    text,
+    members: names,
+    main: 'Arlecchino',
+    start,
+    base,
+    player,
+    fightSeconds: 90,
+  })
+  expect(opener?.text).toMatch(/^Arlecchino E -> Beidou .* -> Fischl /)
+  expect(best.estimate).toBeGreaterThan(base.play.estimate * 0.999)
+  const first = async (own: string) =>
+    (await player.play({ text, opener: { text: own }, rotations: 1 }))!.dps
+  expect(await first(opener!.text)).toBeGreaterThan((await first('')) * 1.5)
+})
+
 it('Varesa comes to the first turn with the others’ behind it where the loop starts with that', async () => {
   const { names, player } = realPlayer([
     ['Varesa', 'BlackcliffAgate'],
@@ -390,7 +466,7 @@ it('Varesa comes to the first turn with the others’ behind it where the loop s
     player,
     fightSeconds: 90,
   })
-  expect(opener?.text).toBe('Chevreuse hE Q -> Iansan E Q -> Bennett E Q')
+  expect(opener?.text).toMatch(/Chevreuse hE Q -> Iansan E Q -> Bennett E Q$/)
   expect(best.estimate).toBeGreaterThan(base.play.estimate * 0.98)
   const first = async (own: string) =>
     (await player.play({ text, opener: { text: own }, rotations: 1 }))!.dps

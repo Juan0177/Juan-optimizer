@@ -181,7 +181,7 @@ export function plainOpener(
     : undefined
 }
 
-const wordsIn = (steps: readonly RotationWordStep[]) =>
+export const wordsIn = (steps: readonly RotationWordStep[]) =>
   steps.reduce((sum, s) => sum + s.words.length, 0)
 
 /** An opener no longer than this is a setup, a longer one a first rotation */
@@ -337,7 +337,7 @@ export function openerParts(
 const MORE_COST = 0.01
 /** Played once before a rotation that goes on for a whole fight, it has to do more than that */
 export const SETUP_COST = 0.02
-const SETUP_WORD = 0.002
+export const SETUP_WORD = 0.002
 const OWN_WORD = 0.0005
 
 /** What more than the rotation itself costs its player, but for the Skills it goes on from */

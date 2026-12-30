@@ -205,7 +205,7 @@ function buildsOf(
       rotation: RotationPlayed & { way?: BuildsWay }
     ) => Awaited<ReturnType<FindBuilds>>
     takes?: number
-    quick?: number
+    quick?: number | ((rotation: RotationPlayed) => number)
     source?: Partial<RotationSearchSource>
   } = {}
 ) {
@@ -249,7 +249,9 @@ function buildsOf(
     const own: Asked = { text, opener, isAlone, from, way, began }
     asked.push(own)
     await new Promise<void>((resolve) => {
-      const timer = setTimeout(resolve, way === 'quick' ? quick : takes)
+      const quickly =
+        typeof quick === 'function' ? quick({ text, opener }) : quick
+      const timer = setTimeout(resolve, way === 'quick' ? quickly : takes)
       onAbort?.(() => {
         own.aborted = true
         clearTimeout(timer)
@@ -1167,6 +1169,18 @@ describe('the first rotation of what it lists', () => {
       })
       expect(listed.length).toBeGreaterThan(8)
       for (const { opener } of listed) expect(opener?.text).toContain(setUp)
+    })
+
+    it('…also where those took much longer beside the search', async () => {
+      const { listed } = await searched(withPace(1), 0, {
+        builds: buildsOf(withPace(1), {
+          takes: 12_000,
+          quick: ({ opener }) => (opener?.text.includes(setUp) ? 800 : 3_000),
+        }),
+        seconds: 40,
+      })
+      const have = listed.filter((f) => f.opener?.text.includes(setUp))
+      expect(have.length).toBeGreaterThan(5)
     })
 
     it('…told to stop only where builds are quick', async () => {
