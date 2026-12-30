@@ -266,6 +266,69 @@ describe('database.teamKqmResults (last KQM theorycrafting runs)', () => {
   })
 })
 
+describe('saved from a database that is not the newest one of its storage (a run’s)', () => {
+  const summary = (total: number) => ({
+    savedAt: total,
+    members: ['Flins'],
+    total,
+    memberTotals: {},
+    gear: {},
+    settings: '{}',
+    rotation: '',
+  })
+  /** The one a run started with, and one opened since: by another tab, or by Drive sync */
+  function open() {
+    const storage = new SandboxStorage()
+    const results = () => new ArtCharDatabase(1, storage).teamKqmResults
+    results().setRun('team_1', saved(1))
+    results().setSummary('team_1', summary(1))
+    return { older: results(), newer: results(), reload: results }
+  }
+  const savedAts = (results: ArtCharDatabase['teamKqmResults']) =>
+    Object.fromEntries(
+      Object.keys(results.get().runs)
+        .sort()
+        .map((team) => [team, results.getRun(team)?.savedAt])
+    )
+
+  it('is added to what was saved since', () => {
+    const { older, newer, reload } = open()
+    newer.setRun('team_2', saved(2))
+    newer.setSummary('team_2', summary(2))
+    older.setRun('team_3', saved(3))
+    older.setSummary('team_3', summary(3))
+    const now = reload()
+    expect(savedAts(now)).toEqual({ team_1: 1, team_2: 2, team_3: 3 })
+    for (const at of [1, 2, 3])
+      expect(now.getSummary(`team_${at}`)?.total).toBe(at)
+  })
+
+  it('leaves a team’s later run as it is', () => {
+    const { older, newer, reload } = open()
+    newer.setRun('team_1', saved(4))
+    older.setSensitivity('team_1', 1, { key: 'k', cells: {}, done: true })
+    older.setRun('team_2', saved(2))
+    for (const results of [older, reload()]) {
+      expect(savedAts(results)).toEqual({ team_1: 4, team_2: 2 })
+      expect(results.get().runs['team_1'].sensitivity).toBeUndefined()
+    }
+  })
+
+  it('brings none back that was discarded', () => {
+    const { older, newer, reload } = open()
+    newer.setRun('team_1', undefined)
+    newer.setSummary('team_1', undefined)
+    older.setRun('team_1', undefined)
+    older.setSummary('team_1', undefined)
+    expect(older.getRun('team_1')).toBeUndefined()
+    expect(older.getSummary('team_1')).toBeUndefined()
+    older.setRun('team_2', saved(2))
+    older.setSummary('team_2', summary(2))
+    expect(savedAts(reload())).toEqual({ team_2: 2 })
+    expect(Object.keys(reload().get().summaries ?? {})).toEqual(['team_2'])
+  })
+})
+
 describe('saved KQM runs are packed for the storage', () => {
   /** A run that played a written rotation: every attack with every buff's state, twice */
   const played = () => {

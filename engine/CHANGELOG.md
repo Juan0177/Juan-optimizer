@@ -3,6 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
+- 2026-12-30 22:23 +05:30 · pending · model/db: a run’s result is added to those the storage has by then. A run keeps the database it began with, and what another tab or a sync had saved for other teams since then was gone with its own save. TeamOptResultsEntry.test.ts, TeamKqmResultsEntry.test.ts
 - 2026-12-30 22:23 +05:30 · pending · model/db: a team’s saved result tells when it last became what it is (`changedAt`, read with `runChangedAt`): found, its equipment ranked, or put back by Undo. It is always later than the one it takes the place of, whatever the clock says: of two devices’ results one is the last. TeamOptResultsEntry.test.ts, TeamKqmResultsEntry.test.ts
 - 2026-12-30 20:09 +05:30 · 893f8c31 · model/db: a team’s text is saved with letters above U+00FF as `\uXXXX` (`narrow` in teamText.ts), the same JSON to any reader: one Korean letter in a name made a browser keep the whole text at two bytes a letter, and the app holds the text of every team. Older texts are rewritten when the page is idle (`tidyNextTeam`), and an opened team lets go of the text it was opened from. 150 teams with Korean names: 182 MB held, not 315. teamText.test.ts
 - 2026-12-30 17:36 +05:30 · fe7b9791 · optimizers/kqm: a replay’s worker can be kept for the next one (`backgroundKqmReplay`’s `keepWorker`), as Team optimize’s can: the rotation window plays each draft with the builds of the result shown, to say what it deals.

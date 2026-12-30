@@ -353,3 +353,56 @@ describe('when a team’s result last changed', () => {
     expect(changedAt(new ArtCharDatabase(1, storage))).toBe(run().savedAt)
   })
 })
+
+describe('saved from a database that is not the newest one of its storage (a run’s)', () => {
+  const later = (): TeamOptSavedRun => ({ ...run(), savedAt: 2e12, seconds: 9 })
+  /** The one a run started with, and one opened since: by another tab, or by Drive sync */
+  function open() {
+    const storage = new SandboxStorage()
+    const results = () => new ArtCharDatabase(1, storage).teamOptResults
+    results().setRun('team_1', run())
+    return { older: results(), newer: results(), reload: results }
+  }
+
+  it('is added to what was saved since', () => {
+    const { older, newer, reload } = open()
+    newer.setRun('team_2', later())
+    newer.setCurrent('team_2', { total: 5, members: ['Mitya'] })
+    older.setRun('team_3', run())
+    older.setCurrent('team_3', { total: 6, members: ['Mitya'] })
+    const { runs, current } = reload().get()
+    expect(Object.keys(runs).sort()).toEqual(['team_1', 'team_2', 'team_3'])
+    expect(Object.keys(current ?? {}).sort()).toEqual(['team_2', 'team_3'])
+    expect(reload().getRun('team_2')).toEqual(later())
+  })
+
+  it('leaves a team’s later result as it is', () => {
+    const { older, newer, reload } = open()
+    newer.setRun('team_1', later())
+    older.setSensitivity('team_1', run().savedAt, 0, sensitivity)
+    older.setRun('team_2', run())
+    for (const results of [older, reload()]) {
+      expect(results.getRun('team_1')).toEqual(later())
+      expect(results.getRun('team_2')).toEqual(run())
+    }
+  })
+
+  it('takes the place of a team’s other result: it is the last', () => {
+    const { older, newer, reload } = open()
+    newer.setRun('team_1', later())
+    const before = runChangedAt(newer.get().runs['team_1'])
+    older.setRun('team_1', run())
+    expect(reload().getRun('team_1')).toEqual(run())
+    expect(runChangedAt(reload().get().runs['team_1'])).toBeGreaterThan(before)
+  })
+
+  it('brings none back that was discarded', () => {
+    const { older, newer, reload } = open()
+    newer.setRun('team_1', undefined)
+    expect(older.getRun('team_1')).toBeDefined()
+    older.setRun('team_1', undefined)
+    expect(older.getRun('team_1')).toBeUndefined()
+    older.setRun('team_2', run())
+    expect(Object.keys(reload().get().runs)).toEqual(['team_2'])
+  })
+})

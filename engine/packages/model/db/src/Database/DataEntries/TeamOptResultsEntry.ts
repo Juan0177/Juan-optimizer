@@ -254,8 +254,8 @@ export class TeamOptResultsEntry extends DataEntry<
         if (!this.writePacked(teamId, packed)) continue
       } else
         packed =
-          this.packedRuns.get(teamId) ??
-          this.database.storage.getString(runStorageKey(teamId))
+          this.database.storage.getString(runStorageKey(teamId)) ??
+          this.packedRuns.get(teamId)
       if (!packed) continue
       this.packedRuns.set(teamId, packed)
       const sensitivity = validSensitivities(saved['sensitivity'])
@@ -287,6 +287,14 @@ export class TeamOptResultsEntry extends DataEntry<
   }
   override deCache(cached: ITeamOptResultsEntry): ITeamOptResultsStored {
     return cached
+  }
+  /**
+   * The entry as the storage has it, which every change starts from: another tab, or Drive sync, can
+   * have saved results since this database was opened (a run keeps the one it started with)
+   */
+  private get saved(): ITeamOptResultsEntry {
+    const stored = this.validate(this.getStorage())
+    return stored ? this.toCache(stored) : this.get()
   }
   /** The entry and every saved result, written to the (new) storage */
   override saveStorage() {
@@ -350,7 +358,7 @@ export class TeamOptResultsEntry extends DataEntry<
     index: number,
     value: TeamOptSavedSensitivity
   ) {
-    const runs = this.get().runs
+    const { runs } = this.saved
     const run = runs[teamId]
     if (!run || run.savedAt !== savedAt) return
     this.writeIndex({
@@ -363,9 +371,9 @@ export class TeamOptResultsEntry extends DataEntry<
    * other teams' results make room (the oldest first), else this one is not saved.
    */
   setRun(teamId: string, run: TeamOptSavedRun | undefined) {
-    const runs = { ...this.get().runs }
+    const runs = { ...this.saved.runs }
     if (!run) {
-      if (!(teamId in runs)) return
+      if (!(teamId in runs) && !(teamId in this.get().runs)) return
       delete runs[teamId]
       this.dropRun(teamId)
       this.writeIndex(runs)
@@ -415,10 +423,12 @@ export class TeamOptResultsEntry extends DataEntry<
   }
   /** Saves (or with `undefined`, forgets) it; one that is the same writes nothing */
   setCurrent(teamId: string, summary: TeamCurrentDps | undefined) {
-    const saved = this.getCurrent(teamId)
-    if (JSON.stringify(saved) === JSON.stringify(summary)) return
-    const { [teamId]: _, ...others } = this.get().current ?? {}
-    this.write({ current: summary ? { ...others, [teamId]: summary } : others })
+    const known = this.getCurrent(teamId)
+    if (JSON.stringify(known) === JSON.stringify(summary)) return
+    this.write((saved) => {
+      const { [teamId]: _, ...others } = saved?.current ?? {}
+      return { current: summary ? { ...others, [teamId]: summary } : others }
+    })
   }
   /** Summaries worked out from results saved without one (by team and the result's time) */
   private declare derivedSummaries?: Map<string, TeamOptRunSummary | undefined>
@@ -444,7 +454,7 @@ export class TeamOptResultsEntry extends DataEntry<
   private writeIndex(runs: ITeamOptResultsEntry['runs']) {
     this.write({ runs })
   }
-  private write(value: Partial<ITeamOptResultsEntry>) {
+  private write(value: Parameters<this['set']>[0]) {
     try {
       this.set(value)
     } catch (e) {

@@ -227,8 +227,8 @@ export class TeamKqmResultsEntry extends DataEntry<
         if (!this.writePacked(teamId, packed)) continue
       } else
         packed =
-          this.packedRuns.get(teamId) ??
-          this.database.storage.getString(runStorageKey(teamId))
+          this.database.storage.getString(runStorageKey(teamId)) ??
+          this.packedRuns.get(teamId)
       if (!packed) continue
       this.packedRuns.set(teamId, packed)
       const sensitivity = validSensitivity(saved['sensitivity'])
@@ -254,6 +254,14 @@ export class TeamKqmResultsEntry extends DataEntry<
   }
   override deCache(cached: ITeamKqmResultsEntry): ITeamKqmResultsStored {
     return cached
+  }
+  /**
+   * The entry as the storage has it, which every change starts from: another tab, or Drive sync, can
+   * have saved runs since this database was opened (a run keeps the one it started with)
+   */
+  private get saved(): ITeamKqmResultsEntry {
+    const stored = this.validate(this.getStorage())
+    return stored ? this.toCache(stored) : this.get()
   }
   /** The entry and every kept run, written to the (new) storage */
   override saveStorage() {
@@ -290,9 +298,10 @@ export class TeamKqmResultsEntry extends DataEntry<
   }
   /** Saves (or with `undefined`, forgets) a team's last run in brief */
   setSummary(teamId: string, summary: TeamKqmRunSummary | undefined): void {
-    const summaries = { ...(this.get().summaries ?? {}) }
+    const summaries = { ...this.saved.summaries }
     if (summary) summaries[teamId] = summary
-    else if (teamId in summaries) delete summaries[teamId]
+    else if (teamId in summaries || this.getSummary(teamId))
+      delete summaries[teamId]
     else return
     try {
       this.set({ summaries })
@@ -346,9 +355,9 @@ export class TeamKqmResultsEntry extends DataEntry<
     teamId: string,
     run: { index: TeamKqmRunIndex; packed: string } | undefined
   ) {
-    const runs = { ...this.get().runs }
+    const runs = { ...this.saved.runs }
     if (!run) {
-      if (!(teamId in runs)) return
+      if (!(teamId in runs) && !(teamId in this.get().runs)) return
       delete runs[teamId]
       this.dropRun(teamId)
       this.writeIndex(runs)
@@ -383,7 +392,7 @@ export class TeamKqmResultsEntry extends DataEntry<
     savedAt: number,
     sensitivity: TeamOptSavedSensitivity
   ): void {
-    const runs = this.get().runs
+    const { runs } = this.saved
     const index = runs[teamId]
     if (!index || index.savedAt !== savedAt) return
     this.writeIndex({ ...runs, [teamId]: { ...index, sensitivity } })
