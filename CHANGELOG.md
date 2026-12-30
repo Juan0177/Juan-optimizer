@@ -4,6 +4,14 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.5.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.5.0) (2026-12-31)
+
+_Your AI agent can calculate with Stellar Optimizer._
+
+### New
+
+- **MCP.** Add Stellar Optimizer to ChatGPT, Claude or another AI agent, and ask it for a team's DPS, the best weapons and artifacts, or a better rotation. See MCP in the menu.
+
 ## [v2.4.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.4.2) (2026-12-31)
 
 ### Fixed

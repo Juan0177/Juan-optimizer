@@ -1,5 +1,15 @@
 [
   {
+    "version": "2.5.0",
+    "date": "2026-12-31",
+    "title": "Your AI agent can calculate with Stellar Optimizer.",
+    "new": [
+      "**MCP.** Add Stellar Optimizer to ChatGPT, Claude or another AI agent, and ask it for a team's DPS, the best weapons and artifacts, or a better rotation. See MCP in the menu."
+    ],
+    "improved": [],
+    "fixed": []
+  },
+  {
     "version": "2.4.2",
     "date": "2026-12-31",
     "fixed": [
