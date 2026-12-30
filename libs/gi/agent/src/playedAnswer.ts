@@ -49,7 +49,10 @@ function warningsOf(
 }
 
 /** A whole team played, as an answer: its numbers, what to know about them, a link to the team */
-export function playedAnswer(team: WholeTeam, { names, host }: AgentCall) {
+export function playedAnswer(
+  team: WholeTeam,
+  { names, host, agentName = 'an AI agent' }: AgentCall
+) {
   const { database, teamId } = scratchTeam(team, names)
   const played = playTeam({
     database,
@@ -65,7 +68,7 @@ export function playedAnswer(team: WholeTeam, { names, host }: AgentCall) {
     host.siteUrl,
     encodeTeamLink({
       ...teamJson(team, names),
-      source: { name: 'an AI agent' },
+      source: { name: agentName },
     })
   )
   return {

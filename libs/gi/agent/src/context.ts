@@ -25,4 +25,6 @@ export interface AgentCall {
   names: AgentNames
   report: (progress: AgentProgress) => void
   isCancelled: () => boolean
+  /** What the player knows the asking app by ("Claude Code"), where it is known */
+  agentName?: string
 }

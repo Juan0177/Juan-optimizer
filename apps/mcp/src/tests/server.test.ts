@@ -1,7 +1,9 @@
 import { AgentError, agentTools } from '@genshin-optimizer/gi/agent/catalog'
 import type { EnginePool } from '@genshin-optimizer/gi/agent/threads'
 import { Client, InMemoryTransport } from '@modelcontextprotocol/client'
+import type { McpServer, ServerContext } from '@modelcontextprotocol/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { agentNameOf } from '../agentName'
 import { createServer } from '../server'
 
 vi.stubGlobal('__VERSION__', '1.2.3')
@@ -25,10 +27,12 @@ const pool: EnginePool = {
 }
 
 const open: { close: () => Promise<void> }[] = []
-async function connected() {
+async function connected(
+  app: { name: string; title?: string } = { name: 'test' }
+) {
   const [near, far] = InMemoryTransport.createLinkedPair()
   const server = createServer(pool)
-  const client = new Client({ name: 'test', version: '1' })
+  const client = new Client({ version: '1', ...app })
   open.push(client, server)
   await Promise.all([server.connect(far), client.connect(near)])
   return client
@@ -109,5 +113,33 @@ describe('the MCP server', () => {
       { onprogress: (progress) => heard.push(progress) }
     )
     expect(heard).toEqual([{ progress: 0.5, total: 1, message: 'Half' }])
+  })
+
+  it.each([
+    [{ name: 'claude-code', title: 'Claude Code' }, 'Claude Code'],
+    [{ name: 'claude-ai' }, 'Claude'],
+    [{ name: 'Zed' }, 'Zed'],
+    [{ name: 'some-client' }, undefined],
+  ])('lets a team say which app it is from: %o', async (app, agentName) => {
+    const run = vi.spyOn(pool, 'run')
+    await simulate(await connected(app))
+    expect(run.mock.lastCall?.[2]).toMatchObject({ agentName })
+  })
+
+  it('knows the app too where each request names it', () => {
+    const server = { server: { getClientVersion: () => undefined } }
+    const context = {
+      mcpReq: {
+        envelope: {
+          'io.modelcontextprotocol/clientInfo': { name: 'codex-mcp-client' },
+        },
+      },
+    }
+    expect(
+      agentNameOf(
+        server as unknown as McpServer,
+        context as unknown as ServerContext
+      )
+    ).toBe('Codex')
   })
 })

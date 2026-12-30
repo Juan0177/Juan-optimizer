@@ -17,6 +17,7 @@ export const sharesWork = (name: string) => !!toolOf(name)?.sharesWork
 export interface EngineCall {
   name: string
   input: unknown
+  agentName?: string
   /** The player's data, where it is not what this thread has */
   playerData?: PlayerData
 }

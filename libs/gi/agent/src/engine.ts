@@ -31,11 +31,12 @@ export function createEngine(
 ) {
   const host: AgentHost = { ...options, database: databaseOf({}) }
   const agent = createAgent(host)
-  return async ({ name, input, playerData }: EngineCall) => {
+  return async ({ name, input, agentName, playerData }: EngineCall) => {
     if (playerData) host.database = databaseOf(playerData)
     try {
       const answer = await agent.call(name, input, {
         onProgress: progressReporter(reply),
+        agentName,
       })
       reply({
         type: 'answer',

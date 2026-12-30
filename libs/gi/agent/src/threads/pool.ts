@@ -33,6 +33,8 @@ export interface EnginePoolOptions {
 export interface EngineRunOptions {
   onProgress?: (progress: AgentProgress) => void
   signal?: AbortSignal
+  /** What the player knows the asking app by: the teams opened from it say so */
+  agentName?: string
 }
 
 export interface EnginePool {
@@ -212,7 +214,10 @@ export function createEnginePool({
 
   return {
     run(name, input, options = {}) {
-      const answer = changed.then(() => runOnThread({ name, input }, options))
+      const { agentName } = options
+      const answer = changed.then(() =>
+        runOnThread({ name, input, agentName }, options)
+      )
       if (changesData(name)) changed = answer.catch(() => {})
       return answer
     },

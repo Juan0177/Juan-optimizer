@@ -3,6 +3,7 @@
 //   nx build mcp && node apps/mcp/tools/smoke.mjs [command to start the server, default: the build]
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
+import { inflateRawSync } from 'node:zlib'
 import { Client } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 
@@ -11,19 +12,27 @@ const built = resolve(
   '../../../dist/apps/mcp/skills/stellar-optimizer/scripts/main.mjs'
 )
 const [command = process.execPath, ...args] = process.argv.slice(2)
-const transport = new StdioClientTransport({
-  command,
-  args: process.argv.length > 2 ? args : [built],
-  stderr: 'inherit',
-})
-const client = new Client({ name: 'smoke', version: '1' })
+async function connected(options) {
+  const client = new Client(
+    { name: 'smoke', title: 'Smoke Test', version: '1' },
+    options
+  )
+  await client.connect(
+    new StdioClientTransport({
+      command,
+      args: process.argv.length > 2 ? args : [built],
+      stderr: 'inherit',
+    })
+  )
+  return client
+}
 
 const since = performance.now()
 const done = (what) =>
   console.log(`${((performance.now() - since) / 1000).toFixed(1)} s  ${what}`)
 
-async function call(name, input) {
-  const { isError, content, structuredContent } = await client.callTool(
+async function call(name, input, by = client) {
+  const { isError, content, structuredContent } = await by.callTool(
     { name, arguments: input },
     { timeout: 120_000 }
   )
@@ -31,7 +40,7 @@ async function call(name, input) {
   return structuredContent
 }
 
-await client.connect(transport)
+const client = await connected()
 const { tools } = await client.listTools()
 assert.deepEqual(tools.map(({ name }) => name).sort(), [
   'find_teams',
@@ -74,10 +83,17 @@ const { dps: foundAgain } = await call('simulate_team', found.team)
 assert.equal(foundAgain, found.dps, 'the rotation found does what was said')
 done(`${found.rotationsTried} rotations tried, the best: ${found.dps} DPS`)
 
-const { link } = await call('open_team', {
-  team: national.name,
-  onlyLink: true,
-})
-assert.match(link, /^https:\/\/stellaroptimizer\.com\/#?\/?teams\/import/)
-await client.close()
+// (the protocol of 2025, then the one that newer apps ask for first)
+const newer = await connected({ versionNegotiation: { mode: 'auto' } })
+for (const by of [client, newer]) {
+  const { name: team } = await call('simulate_team', national.team, by)
+  const { link } = await call('open_team', { team, onlyLink: true }, by)
+  assert.match(link, /^https:\/\/stellaroptimizer\.com\/#?\/?teams\/import/)
+  const packed = link.slice(link.indexOf('data=z.') + 'data=z.'.length)
+  const { source } = JSON.parse(
+    inflateRawSync(Buffer.from(packed, 'base64url'))
+  )
+  assert.equal(source.name, 'Smoke Test', 'a team says which app it is from')
+  await by.close()
+}
 done('all is well')

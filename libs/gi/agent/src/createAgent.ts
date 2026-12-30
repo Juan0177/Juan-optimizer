@@ -38,6 +38,7 @@ const tools: { [Name in AgentToolName]: AgentTool<Name> } = {
 export interface AgentCallOptions {
   onProgress?: (progress: AgentProgress) => void
   isCancelled?: () => boolean
+  agentName?: string
 }
 
 export interface Agent {
@@ -59,7 +60,7 @@ export function createAgent(host: AgentHost): Agent {
   async function run<Name extends AgentToolName>(
     name: Name,
     input: unknown,
-    { onProgress, isCancelled = () => false }: AgentCallOptions
+    { onProgress, isCancelled = () => false, agentName }: AgentCallOptions
   ) {
     const read = agentTools[name].input.safeParse(input ?? {})
     if (!read.success)
@@ -72,6 +73,7 @@ export function createAgent(host: AgentHost): Agent {
       host,
       names: await names,
       isCancelled,
+      agentName,
       report: ({ progress, message }) => {
         furthest = Math.max(furthest, Math.min(1, progress))
         onProgress?.({ progress: furthest, message })

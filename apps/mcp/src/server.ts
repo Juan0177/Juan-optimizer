@@ -19,6 +19,7 @@ import type {
 } from '@modelcontextprotocol/server'
 import { McpServer } from '@modelcontextprotocol/server'
 import { z } from 'zod'
+import { agentNameOf } from './agentName'
 import { openInBrowser } from './browser'
 import { SITE_URL } from './site'
 
@@ -90,6 +91,7 @@ function register(
       try {
         const answer = await pool.run(name, given, {
           signal: context.mcpReq.signal,
+          agentName: agentNameOf(server, context),
           ...progressTo(context),
         })
         return shown(answer, teams)

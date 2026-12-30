@@ -1,4 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { decodeTeamLink } from '@genshin-optimizer/gi/team-link'
 import { describe, expect, it } from 'vitest'
 import type { AgentProgress, TeamInput } from '../catalog'
 import { loadNames } from '../names'
@@ -40,7 +41,7 @@ describe('an answer to four names', () => {
     const { data, link } = await agent.call(
       'simulate_team',
       { members: NATIONAL },
-      { onProgress: (step) => steps.push(step) }
+      { onProgress: (step) => steps.push(step), agentName: 'Claude Code' }
     )
     const { dps, members, team, assumptions, warnings } =
       data as unknown as Answer
@@ -64,6 +65,9 @@ describe('an answer to four names', () => {
       steps.map(({ progress }) => progress).sort((a, b) => a - b)
     )
     expect(link).toMatch(/^https:\/\/stellaroptimizer\.com\//)
+    expect(
+      decodeTeamLink(new URLSearchParams(link!.split('?')[1]).get('data')!)
+    ).toMatchObject({ source: { name: 'Claude Code' } })
 
     // sent back as it came, it is the same team; with one thing changed, only that differs
     expect((await simulate(team)).dps).toBe(dps)
