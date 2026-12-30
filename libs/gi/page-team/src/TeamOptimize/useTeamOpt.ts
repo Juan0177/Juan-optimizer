@@ -1,6 +1,8 @@
+import { filledWeaponTriggers } from '@genshin-optimizer/engine/energy'
 import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
 import type { RotationPace } from '@genshin-optimizer/engine/team'
 import { countedSwitches } from '@genshin-optimizer/engine/team'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type {
   ArtCharDatabase,
   Team,
@@ -142,6 +144,11 @@ export function setByHand(teamOpt: TeamOpt): TeamOpt {
           const set: Partial<TeamOptEnergyMember> = { ...member }
           for (const field of teamOptEnergyRotationFields)
             if (!member.edited?.includes(field)) delete set[field]
+          if (
+            member.weaponEnergyTriggers ===
+            filledWeaponTriggers(key as CharacterKey, member.weaponTriggers)
+          )
+            set.weaponEnergyTriggers = 0
           return [key, set as TeamOptEnergyMember]
         })
       ),

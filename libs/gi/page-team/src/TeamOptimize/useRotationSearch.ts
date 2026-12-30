@@ -77,6 +77,19 @@ import {
 } from './rotationStore'
 import type { RunFailure } from './runFailure'
 import { loggedFailure, whyOf } from './runFailure'
+import type { BUDGETS, LENGTHS, TeamChoices } from './searchChoices'
+import {
+  chooseForSearches,
+  keepAsOwn,
+  takenOver,
+  useSearchChoices,
+} from './searchChoices'
+import {
+  chosenIn,
+  isUsualFight,
+  setTeamFight,
+  withChoices,
+} from './teamChoices'
 import { yieldToPage } from './yieldToPage'
 
 /** What a search is for: a tab's team, its rotation if one is written, and its last run's builds */
@@ -111,12 +124,6 @@ export interface RotationSearchInput {
 /** Any rotation for the team, or only changes to the one written */
 export type SearchScope = 'any' | 'yours'
 
-/** How long a search may take (s), from when it has builds to play with */
-export const BUDGETS = [30, 120, 300, 900] as const
-
-/** How long a rotation of a search may be (s); 0: any length */
-export const LENGTHS = [20, LONGEST_ROTATION, 30, 0] as const
-
 /** A rotation of the list as the tab is to use it */
 export interface UsedRotation {
   rotation: FoundRotation
@@ -126,10 +133,8 @@ export interface UsedRotation {
   withBuilds: boolean
 }
 
-/** What the last search was set to: the next one starts from it */
+/** What the last search could change of a rotation written: the next one starts from it */
 let lastKinds: RotationEditKinds = allRotationEdits
-let lastBudget: (typeof BUDGETS)[number] = 120
-let lastLongest: (typeof LENGTHS)[number] = LONGEST_ROTATION
 
 /** A search, as its dialog shows it (kept in `useSearchMemory` when the dialog closes) */
 interface RememberedSearch {
@@ -243,16 +248,19 @@ export function useRotationSearch({
   // (its enemy and game mode are changed in the dialog too)
   useTeam(teamId)
   const team = tab === 'team'
+  const rid = team ? teamId : kqmRotationId(teamId)
+  const choices = useSearchChoices()
+  const { last } = choices
   const teamOpt = useMemo(
     () => searchSettings(tab, tabTeamOpt),
     [tab, tabTeamOpt]
   )
   const memory = useSearchMemory<RememberedSearch>(tab, teamId)
-  const [countsFirst = true, setCountsFirst] = useRemembered(
+  const [countsFirst = last.isCounted ?? true, setCountsFirst] = useRemembered(
     memory,
     'countsFirst'
   )
-  const stored = useRotationSettings(team ? teamId : kqmRotationId(teamId))
+  const stored = useRotationSettings(rid)
   const { opener, timing: tabTiming, frameData } = savedOverride ?? stored
   const hasOpener = !!opener.trim()
   /** The first rotation is counted: as the tab's own is, where it has one */
@@ -268,9 +276,32 @@ export function useRotationSearch({
     [opener, timing, frameData]
   )
   const zeroEnergy = tabStartsWithoutEnergy(database, teamId, !team, teamOpt)
+  /** The settings that are the team's, as it has them now… */
+  const calculator = (team ? teamOpt : teamOpt.kqm)?.energyCalculator
+  const has = useMemo(
+    () => chosenIn({ calculator, zeroEnergy, timing: tabTiming }),
+    [calculator, zeroEnergy, tabTiming]
+  )
+  /** …and the last search's where none were chosen for it: it takes them with its next search */
+  const taken = useMemo(
+    () => takenOver(choices, rid, has, isUsualFight(calculator)),
+    [choices, rid, has, calculator]
+  )
+  const shown = useMemo<TeamChoices>(() => ({ ...has, ...taken }), [has, taken])
+  const shownTiming = useMemo(
+    () => withChoices(tabTiming, taken, hasOpener && last.isCounted),
+    [tabTiming, taken, hasOpener, last.isCounted]
+  )
+  const shownCounted =
+    firstRotations(shownTiming) !== undefined &&
+    (hasOpener ? openerCounted(shownTiming) : countsFirst)
   const startOf = useMemo(
-    () => fightStart(timing, zeroEnergy),
-    [timing, zeroEnergy]
+    () =>
+      fightStart(
+        openerTiming(shownTiming, { text: opener, counted: shownCounted }),
+        !shown.isFull
+      ),
+    [shownTiming, opener, shownCounted, shown.isFull]
   )
 
   const [run, setRun] = useRemembered(memory, 'run')
@@ -282,8 +313,7 @@ export function useRotationSearch({
   const [searched, setSearched] = useRemembered(memory, 'searched')
   const [pickedMain, setMain] = useRemembered(memory, 'main')
   const [pickedScope, setScope] = useRemembered(memory, 'scope')
-  const [budget, setBudgetNow] = useState(lastBudget)
-  const [length, setLengthNow] = useState(lastLongest)
+  const { budget = 120, length = LONGEST_ROTATION } = last
   const [kinds, setKindsNow] = useState(lastKinds)
   /** The rotations just played, newest first, shown while it searches */
   const [recent, setRecent] = useState<TriedNow[]>([])
@@ -359,7 +389,24 @@ export function useRotationSearch({
     builds: base ? searchBuildsKey(base) : '',
   })
 
+  /** What the team takes over before its search can start */
+  const [waitsFor, setWaitsFor] = useState<TeamChoices>()
   const start = () => {
+    chooseForSearches({
+      ...shown,
+      length,
+      budget,
+      ...(shown.rotations && { isCounted: shownCounted }),
+    })
+    if (shown.rotations && !hasOpener) setCountsFirst(shownCounted)
+    keepAsOwn(rid, ['mode', 'isFull', 'rotations', 'skill'])
+    if (!Object.keys(taken).length) return startNow()
+    setTeamFight(database, teamId, tab, taken)
+    if (shownTiming !== tabTiming) onTiming(shownTiming)
+    setWaitsFor(shown)
+  }
+  const startNow = () => {
+    setWaitsFor(undefined)
     cancel()
     const token = { stopped: false, cancelled: false }
     memory.token = token
@@ -481,32 +528,58 @@ export function useRotationSearch({
     [isOther, searched, saved]
   )
 
-  const setBudget = useCallback((seconds: number) => {
-    lastBudget = seconds as (typeof BUDGETS)[number]
-    setBudgetNow(lastBudget)
-  }, [])
-  const setLength = useCallback((seconds: number) => {
-    lastLongest = seconds as (typeof LENGTHS)[number]
-    setLengthNow(lastLongest)
-  }, [])
+  const setBudget = useCallback(
+    (seconds: number) =>
+      chooseForSearches({ budget: seconds as (typeof BUDGETS)[number] }),
+    []
+  )
+  const setLength = useCallback(
+    (seconds: number) =>
+      chooseForSearches({ length: seconds as (typeof LENGTHS)[number] }),
+    []
+  )
   const setKinds = useCallback((next: RotationEditKinds) => {
     lastKinds = next
     setKindsNow(next)
   }, [])
-  const setCounted = (isCounted: boolean) =>
-    hasOpener
-      ? onTiming(withOpenerCounted(tabTiming, isCounted))
-      : setCountsFirst(isCounted)
+  const setCounted = (isCounted: boolean) => {
+    chooseForSearches({ isCounted })
+    if (hasOpener) onTiming(withOpenerCounted(shownTiming, isCounted))
+    else setCountsFirst(isCounted)
+  }
+  const setTiming = (next: RotationTimingSettings) => {
+    const { rotations, skill } = chosenIn({ timing: next, zeroEnergy })
+    if (rotations !== shown.rotations) {
+      chooseForSearches({ rotations })
+      keepAsOwn(rid, ['rotations'])
+    }
+    if (skill !== shown.skill) {
+      chooseForSearches({ skill })
+      keepAsOwn(rid, ['skill'])
+    }
+    onTiming(next)
+  }
   // (the settings column stays put while a search reports progress)
-  const latest = useRef({ start, onTiming, setCounted })
-  latest.current = { start, onTiming, setCounted }
+  const own = { start, startNow, setTiming, setCounted }
+  const latest = useRef(own)
+  latest.current = own
+  const isReady =
+    !!waitsFor &&
+    (Object.keys(has) as (keyof TeamChoices)[]).every(
+      (key) => has[key] === waitsFor[key]
+    )
+  useEffect(() => {
+    if (isReady) latest.current.startNow()
+  }, [isReady])
   return {
     settings: {
       main,
       scope,
       canKeep,
-      timing: tabTiming,
-      counted,
+      timing: shownTiming,
+      counted: shownCounted,
+      mode: shown.mode,
+      isFull: shown.isFull,
       budget,
       length,
       kinds,
@@ -515,7 +588,7 @@ export function useRotationSearch({
     setScope,
     /** Counts and plays rotations otherwise, in the tab too */
     setTiming: useCallback(
-      (next: RotationTimingSettings) => latest.current.onTiming(next),
+      (next: RotationTimingSettings) => latest.current.setTiming(next),
       []
     ),
     setCounted: useCallback(

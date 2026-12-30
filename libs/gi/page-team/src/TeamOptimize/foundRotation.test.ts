@@ -593,4 +593,34 @@ describe('the settings a tab’s builds are found with', () => {
     })
     expect(key()).not.toBe(now)
   })
+
+  it.each([
+    'kqm',
+    'team',
+  ] as const)('on %s are the same however often an Energy weapon triggers as played, unless that is set by hand', async (tab) => {
+    const own = await makeTab()
+    const { database, teamId } = own
+    const saved = savedOf(own, tab)
+    const key = (played: number, entered = played) => {
+      database.teams.set(teamId, (team) => {
+        const teamOpt = structuredClone(team.teamOpt!)
+        setGameMode(
+          teamOpt,
+          tab === 'kqm',
+          ['KamisatoAyaka', 'Shenhe'],
+          'stygian'
+        )
+        const { members } = (tab === 'kqm' ? teamOpt.kqm! : teamOpt)
+          .energyCalculator!
+        members.Shenhe!.weaponTriggers = { KitainCrossSpear: played }
+        members.Shenhe!.weaponEnergyTriggers = entered
+        team.teamOpt = teamOpt
+      })
+      return searchSettingsKey(database, teamId, tab, saved)
+    }
+    const now = key(2)
+    expect(key(1.5)).toBe(now)
+    expect(key(0)).toBe(now)
+    expect(key(2, 3)).not.toBe(now)
+  })
 })

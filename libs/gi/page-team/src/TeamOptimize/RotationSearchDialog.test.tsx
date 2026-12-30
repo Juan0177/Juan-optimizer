@@ -23,8 +23,6 @@ type Search = ReturnType<typeof useRotationSearch>
 
 const hook = vi.hoisted(() => ({ search: {} as unknown, tabRuns: false }))
 vi.mock('./useRotationSearch', () => ({
-  BUDGETS: [30, 120, 300, 900],
-  LENGTHS: [20, 25, 30, 0],
   useRotationSearch: () => hook.search,
 }))
 vi.mock('./useKqmRun', async (original) => ({
@@ -85,6 +83,8 @@ function open(
       main: 'Neuvillette',
       scope: 'any',
       canKeep: true,
+      mode: 'abyss',
+      isFull: true,
       timing: saved.timing,
       counted: false,
       budget: 120,
