@@ -3,6 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
+- 2026-12-30 14:38 +05:30 · pending · model/db: `kqmBoss` gives the boss a team’s KQM tab has of its own, and leaves settings that name none unread. The page asks every team for it as it opens, and what is read of a team stays in memory: with 150 teams 315 MB are held after opening, not 474. mainPhaseEnemies.test.ts (site)
 - 2026-12-30 14:01 +05:30 · 186792fd · energy: `filledWeaponTriggers` is exported: the page tells an Energy weapon’s count set by hand from one the rotation filled in by it. foundRotation.test.ts
 - 2026-12-30 13:48 +05:30 · e130c5e4 · model/db: an artifact whose slot changes leaves the saved builds and generated lists that have it in the slot it had: until the next load they counted two pieces in one slot. ArtifactDataManager.test.ts
 - 2026-12-30 13:27 +05:30 · cb94d7d1 · sim: Zibai gains the 35 Phase Shift Radiance of a Lunar-Crystallize reaction with Ascendant Gleam only (two Moonsign characters), as her tooltip and game file have it; as the team’s only one she had them too, and her Strides came twice as fast as in the game. geo.test.ts

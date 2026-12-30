@@ -67,6 +67,7 @@ import {
   markNextTeam,
   openedTeam,
   parsedJson,
+  settingsMayHave,
   splitTeamText,
   teamText,
 } from './teamText'
@@ -124,6 +125,16 @@ export class TeamDataManager extends DataManager<
     return loadoutData.flatMap((datum) =>
       datum ? [this.database.teamChars.get(datum.teamCharId)!.key] : []
     )
+  }
+  /**
+   * The boss a team's KQM tab has of its own. Settings that name none are not read for it: every
+   * team is asked as the app opens, and what is read of a team stays in memory
+   */
+  kqmBoss(teamId: string) {
+    const team = this.get(teamId)
+    if (!team || !settingsMayHave(team, '"enemyPreset":"')) return undefined
+    const enemy = team.teamOpt?.kqm?.enemy
+    return enemy?.enemyPreset ? enemy : undefined
   }
   /** "Team N": the first number from (team count + 1) that no team is named with yet */
   newName() {

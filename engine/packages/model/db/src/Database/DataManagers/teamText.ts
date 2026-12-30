@@ -130,6 +130,10 @@ export function openedTeam(
   return Object.freeze(team)
 }
 
+/** Whether a team's settings may have `text` in their JSON: settings not read yet stay so */
+export const settingsMayHave = (team: Team, text: string) =>
+  settingsTexts.get(team)?.includes(text) ?? !!team.teamOpt
+
 /** A team's text for the storage (`team`: as the storage keeps it, or as the app has it) */
 export function teamText(team: Team & { id?: string }): string {
   const fields: Record<string, unknown> = {}
