@@ -25,7 +25,7 @@ A library uses only libraries below it. Nothing imports a page (the app loads th
 | Folder | What |
 |---|---|
 | `apps/frontend` | The site: routes, header, footer, banners, error pages, the service worker, the tools it offers to AI agents in the browser (`agent`); its Vite plugins make the released build (no beta content), the SEO pages and the WebP images |
-| `apps/mcp` | The MCP server and command line AI agents run on the player's computer (`npx stellar-optimizer`): `libs/gi/agent`'s tools, each call on a thread of its own. `nx build mcp` makes the npm package (no beta content), `tools/smoke.mjs` tries it as an agent would |
+| `apps/mcp` | The MCP server and command line AI agents run on the player's computer (`npx stellar-optimizer`): `libs/gi/agent`'s tools, each call on a thread of its own. `nx build mcp` makes the npm package (no beta content), `tools/smoke.mjs` tries it as an agent would, and `.github/workflows/publish-agents.yml` puts each release on npm and in the MCP Registry once that is set up |
 
 ## Pages (`libs/gi/page-*`)
 

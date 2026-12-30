@@ -1,0 +1,87 @@
+name: Publish the package for AI agents
+
+# Every release goes to npm, then to the MCP Registry: AI agents install it from there.
+# Nothing happens until the repository variable PUBLISH_AGENTS is "true". Before that, once:
+#   1. By hand, as npm takes a package from a workflow only when it has it already:
+#      yarn nx run mcp:build && npm publish dist/apps/mcp
+#   2. On npmjs.com, in the package's settings: this repository and this file as its trusted
+#      publisher, "npm publish" allowed (unused for two days, it expires)
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency: publish-agents
+
+jobs:
+  build:
+    if: vars.PUBLISH_AGENTS == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: '.nvmrc'
+      - name: Yarn install
+        run: yarn install --immutable
+      - name: Build
+        run: yarn run nx run mcp:build
+        env:
+          NX_DAEMON: false
+      - name: Try it
+        run: node apps/mcp/tools/smoke.mjs "$(which node)" dist/apps/mcp/skills/stellar-optimizer/scripts/main.mjs
+      - name: Pack
+        run: |
+          mkdir package
+          npm pack ./dist/apps/mcp --pack-destination package
+          cp dist/apps/mcp/server.json package/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: package
+          if-no-files-found: error
+
+  # (apart from the build, whose dependencies are not to get the right to publish)
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.59
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+      - name: Publish on npm
+        run: npm publish ./*.tgz
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - name: Get the MCP Registry's publisher
+        run: |
+          archive=mcp-publisher_linux_amd64.tar.gz
+          repo=https://github.com/modelcontextprotocol/registry
+          for file in "$archive" "$archive.sigstore.json"; do
+            curl --fail --location --silent --show-error --remote-name "$repo/releases/download/$MCP_PUBLISHER_VERSION/$file"
+          done
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "$repo/.github/workflows/release.yml@refs/tags/$MCP_PUBLISHER_VERSION" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+      - name: Publish in the MCP Registry
+        run: |
+          ./mcp-publisher wait-for-npm --timeout=10m server.json
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish server.json
