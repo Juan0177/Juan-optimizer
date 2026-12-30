@@ -1,17 +1,18 @@
 import { syncEnergyCalculator } from '@genshin-optimizer/engine/energy'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type {
+  ArtCharDatabase,
   TeamEnemy,
   TeamOpt,
   TeamOptEnergyCalculator,
 } from '@genshin-optimizer/gi/db'
-import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
+import { defaultTeamOptKqm, initTeamOpt } from '@genshin-optimizer/gi/db'
 import type { TFunction } from 'i18next'
 
 export type GameMode = 'abyss' | 'stygian'
 
 /** The ER calculator's enemy particles in the Spiral Abyss (its default) */
-const ABYSS_PARTICLES = 9
+export const ABYSS_PARTICLES = 9
 
 /** The game mode a tab's ER calculator counts: a Stygian boss drops no Energy particles */
 export const calculatorGameMode = (
@@ -52,6 +53,23 @@ export function setGameMode(
       mode === 'stygian' ? 0 : current.enemyParticles || ABYSS_PARTICLES,
   }
 }
+
+/** `setGameMode` of a saved team */
+export const setTeamGameMode = (
+  database: ArtCharDatabase,
+  teamId: string,
+  kqm: boolean,
+  mode: GameMode
+) =>
+  database.teams.set(teamId, (saved) => {
+    const teamOpt = saved.teamOpt ?? initTeamOpt()
+    const keys = saved.loadoutData.flatMap((datum) => {
+      const key = datum && database.teamChars.get(datum.teamCharId)?.key
+      return key ? [key] : []
+    })
+    setGameMode(teamOpt, kqm, keys, mode)
+    saved.teamOpt = teamOpt
+  })
 
 /**
  * The enemy's starting Energy for the game mode: a Stygian fight starts empty (set here, the player

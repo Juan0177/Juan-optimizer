@@ -8,7 +8,7 @@
  *   weapon rankings and are indexed. The others are useful entry points into the app but too
  *   similar to each other to index (Google's doorway/scaled-content policies), so they are
  *   `noindex, follow` and left out of the sitemap until they get a computed build.
- * - `/optimizers/`, a hub linking all of them, and `/faq/`
+ * - `/optimizers/`, a hub linking all of them, `/faq/` and `/privacy/`
  * - `/fr/`, `/es/`…: the app's home page in other languages (hreflang-linked with `/`)
  * - `sitemap.xml` (indexed pages only), `robots.txt` and `llms.txt`
  * The sitemap's lastmod dates are set when publishing (tools/site/seo-publish.mjs), from what
@@ -37,6 +37,11 @@ type Options = {
    * is already in Italian, and it is served under /Juan-optimizer/, not from the root
    */
   languagePages?: boolean
+  /**
+   * juanlab: false for no `/privacy/` page and no Google Drive sync in the FAQ: Stellar's page tells of
+   * its Drive sync, its counting and its Feedback, which Juan-optimizer has not or has otherwise
+   */
+  privacyPage?: boolean
   /** characters not released yet (their pages say the kit follows beta data) */
   upcoming?: Set<string>
   /**
@@ -535,7 +540,7 @@ ${index ? '' : '<meta name="robots" content="noindex, follow" />\n'}<link rel="c
 ${body}
 </main>
 <footer>
-<p><a href="${up}optimizers/">All character optimizers</a> · <a href="${up}faq/">FAQ</a> · <a href="${up}">Open ${esc(opts.siteName)}</a></p>
+<p><a href="${up}optimizers/">All character optimizers</a> · <a href="${up}faq/">FAQ</a> · ${opts.privacyPage === false ? '' : `<a href="${up}privacy/">Privacy</a> · `}<a href="${up}">Open ${esc(opts.siteName)}</a></p>
 <p>${esc(opts.siteName)} is not affiliated with or endorsed by HoYoverse. Genshin Impact and its characters are trademarks of their owners.</p>
 </footer>
 ${opts.bodyEndHtml ?? ''}
@@ -958,8 +963,20 @@ function faqPage(opts: Options, all: Character[]) {
     },
     {
       q: 'Where is my data stored?',
-      a: `In your browser's storage on your own device. Your artifacts, weapons and characters are never uploaded, and you can export a backup file at any time. The site counts visits, and which pages and features are used, without cookies or an ID for you, and sends itself the errors it runs into. You can turn this off in Settings.`,
+      // juanlab: without the privacy page, the answer before Google Drive sync
+      a:
+        opts.privacyPage === false
+          ? `In your browser's storage on your own device. Your artifacts, weapons and characters are never uploaded, and you can export a backup file at any time. The site counts visits, and which pages and features are used, without cookies or an ID for you, and sends itself the errors it runs into. You can turn this off in Settings.`
+          : `In your browser's storage on your own device, and you can export a backup file at any time. Your artifacts, weapons and characters leave it only when you ask for that: with Google Drive sync, or with a message you send us. The site counts visits, and which pages and features are used, without cookies or an ID for you, and sends itself the errors it runs into. You can turn this off in Settings. More on the <a href="../privacy/">privacy page</a>.`,
     },
+    ...(opts.privacyPage === false
+      ? []
+      : [
+          {
+            q: 'Can I use it on more than one device?',
+            a: 'Yes. Connect Google Drive in Settings on each device, and your characters, gear, teams and rotations are the same on all of them. They are kept in your own Google Drive, in a hidden folder that only this site can open, together with earlier versions you can go back to. Without it, download the database on one device and upload the file on the other.',
+          },
+        ]),
     {
       q: 'How do I import my artifacts?',
       a: 'Scan your inventory with a scanner such as Inventory Kamera, Irminsul or AdeptiScanner, which save a GOOD file, then import that file in the app. You can also add artifacts from screenshots or by hand.',
@@ -1021,6 +1038,46 @@ ${qa.map(({ q, a }) => `<dt>${esc(q)}</dt>\n<dd>${a}</dd>`).join('\n')}
   })
 }
 
+/** What the site does with data: also what Google asks of a site that can be connected to an account */
+function privacyPage(opts: Options) {
+  const name = esc(opts.siteName)
+  const body = `<h1>Privacy</h1>
+<p class="lead">What you enter in ${name} stays in your browser. With Google Drive sync, a copy is in your own Google Drive as well.</p>
+<p class="note">Last changed on December 30, 2026</p>
+<h2>Your characters, gear and teams</h2>
+<p>They are kept in your browser's storage on your own device. There is no account, and nobody else can see them. You can download them as a file or delete them in Settings at any time.</p>
+<h2>Google Drive sync</h2>
+<p>It is off until you connect Google Drive in Settings.</p>
+<ul>
+<li><strong>What the site may do.</strong> It asks Google for one permission: to keep its own data in a hidden folder of your Google Drive. It can't see, change or delete any of your other files.</li>
+<li><strong>What it saves there.</strong> Your databases (characters, weapons, artifacts, builds, teams and rotations) with earlier versions of them, and which browser and system each one was saved with.</li>
+<li><strong>Your Google account.</strong> The site reads your e-mail address from Google Drive to show which account is connected, and keeps it on your device only.</li>
+<li><strong>Signing in.</strong> Google gives lasting access only through a server, so the sign-in passes through ours, at Cloudflare. It keeps nothing: the access goes back to your browser, encrypted so that only that browser can use it. Your data go straight from your browser to Google.</li>
+<li><strong>Ending it.</strong> <em>Disconnect</em> in Settings ends the sync on that device. <em>Delete the copy</em> removes all that the site has in your Google Drive. You can also remove the site from <a href="https://myaccount.google.com/connections">your Google account's connections</a>.</li>
+</ul>
+<p>What the site gets from Google is used for the sync only. It is not sold, used for ads, given to anyone or read by people. Its use follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+<h2>What the site counts</h2>
+<p>Which pages and features a visit uses, how long runs take, which site it came from, the browser, system, kind of device, language and country, and the errors the site runs into. There are no cookies and no ID for you, and your IP address is not kept. A visit's own record is deleted after 90 days; the totals of each day stay. Page views are also counted with Cloudflare Web Analytics, which uses no cookies either. You can turn all of it off in Settings.</p>
+<h2>Messages you send</h2>
+<p>The Feedback button sends what you write, your screenshots and, unless you untick it, a copy of your data with details of the page and your device, so that a problem can be found. Only the site's owner can read them. The copy of your data is deleted after 180 days.</p>
+<h2>Imports</h2>
+<p>Import from Enka.Network sends the UID you enter to <a href="https://enka.network/">Enka.Network</a>, and importing a shared simulation sends its link to the site it is from, through our server. Neither is logged.</p>
+<h2>Questions</h2>
+<p>Use the Feedback button in the app, or <a href="https://github.com/s-naveen/stellar-optimizer/issues">open an issue on GitHub</a>.</p>
+<a class="cta" href="../">Open ${name}</a>`
+  return page({
+    opts,
+    path: 'privacy/',
+    title: `Privacy | ${opts.siteName}`,
+    description: `What ${opts.siteName} does with your data: it stays in your browser and, with Google Drive sync, in your own Google Drive.`,
+    body,
+    breadcrumb: [
+      { name: opts.siteName, path: '' },
+      { name: 'Privacy', path: 'privacy/' },
+    ],
+  })
+}
+
 /** https://llmstxt.org: a short Markdown map of the site for AI tools */
 function llmsTxt(opts: Options, all: Character[]) {
   const computed = all.filter((c) => c.builds.length)
@@ -1053,7 +1110,7 @@ ${computed
 ## Site
 
 - [FAQ](${opts.siteUrl}faq/): what the optimizer does, data privacy, importing artifacts
-- [Character optimizers](${opts.siteUrl}optimizers/): links to every character
+${opts.privacyPage === false ? '' : `- [Privacy](${opts.siteUrl}privacy/): what is stored where, Google Drive sync, what the site counts\n`}- [Character optimizers](${opts.siteUrl}optimizers/): links to every character
 - [${opts.siteName}](${opts.siteUrl}): the optimizer app
 `
 }
@@ -1372,6 +1429,8 @@ export function seoPagesPlugin(opts: Options): Plugin {
         }
         emit('optimizers/index.html', hubPage(opts, chars))
         emit('faq/index.html', faqPage(opts, chars))
+        if (opts.privacyPage !== false)
+          emit('privacy/index.html', privacyPage(opts))
         emit('llms.txt', llmsTxt(opts, chars))
         emit('404.html', notFoundPage(opts))
         const home = bundle['index.html']
@@ -1393,6 +1452,7 @@ export function seoPagesPlugin(opts: Options): Plugin {
               ...landingsOf(opts).map((l) => `${l.lang}/`),
               'optimizers/',
               'faq/',
+              ...(opts.privacyPage === false ? [] : ['privacy/']),
               ...chars
                 .filter((c) => c.builds.length)
                 .map((c) => `${c.slug}-optimizer/`),

@@ -1,7 +1,8 @@
-import { rotationWords } from '@genshin-optimizer/engine/sim'
+import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { allTravelerKeys } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
-import { rotationVocabulary } from '../rotationEdits'
+import { rotationEdits, rotationVocabulary } from '../rotationEdits'
 import {
   burstsWhenReady,
   pressesApart,
@@ -305,5 +306,36 @@ describe('the Skills of a visit its member need not wait for', () => {
   it('count what it played earlier', () => {
     expect(ready('E N1')).toBe('E N1')
     expect(ready('E N1', ['E'])).toBe('N1')
+  })
+})
+
+describe('a support with a Charged Attack that spends what it stored', () => {
+  const played = (support: CharacterKey) => {
+    const steps = rotationWords(
+      `Sucrose E -> Odette E E -> ${support} E Q -> YumemizukiMizuki E W8 -> Sucrose`,
+      (['YumemizukiMizuki', support, 'Odette', 'Sucrose'] as const).map(
+        (characterKey) => ({ characterKey, name: characterKey })
+      )
+    )
+    const vocabulary = rotationVocabulary(steps)
+    return {
+      vocabulary,
+      edits: rotationEdits(steps, vocabulary).map(wordsRotationText),
+    }
+  }
+
+  it.each(allTravelerKeys)('%s may play it after a Normal Attack', (key) => {
+    const { vocabulary, edits } = played(key)
+    expect(vocabulary[key]).not.toContain('CA')
+    expect(vocabulary.Odette).not.toContain('N1 CA')
+    for (const visit of ['E N1 CA Q', 'E Q N1 CA'])
+      expect(edits).toContain(
+        `Sucrose E -> Odette E E -> ${key} ${visit} -> YumemizukiMizuki E W8 -> Sucrose`
+      )
+  })
+
+  it('Columbina may play hers at once, others none', () => {
+    expect(played('Columbina').vocabulary.Columbina).toContain('CA')
+    expect(played('Bennett').vocabulary.Bennett?.join(' ')).not.toContain('CA')
   })
 })

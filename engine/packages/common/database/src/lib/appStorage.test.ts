@@ -1,4 +1,11 @@
-import { announcingBackend, MOVED_KEY, openAppStorage } from './appStorage'
+import {
+  announcingBackend,
+  followRemoteSaves,
+  getAppStorage,
+  MOVED_KEY,
+  openAppStorage,
+  takeInEntries,
+} from './appStorage'
 import { DBCachedStorage, type KVBatch } from './DBCachedStorage'
 
 /** A tab's storage saving through `announcingBackend`: what it told the other tabs, and wrote */
@@ -139,6 +146,34 @@ describe('another tab’s save, held here', () => {
     storage.setString('team_5', '{"own":true}')
     storage.applyRemote({ clear: true, entries: [['team_9', '{"new":1}']] })
     expect(storage.keys.sort()).toEqual(['team_5', 'team_9'])
+  })
+})
+
+describe('entries taken in from elsewhere', () => {
+  it('are in the storage when the listeners hear of them, all at once', () => {
+    const storage = getAppStorage()
+    storage.setString('team_1', '{"a":1}')
+    storage.setString('team_2', '{"b":1}')
+    const heard: unknown[] = []
+    const stop = followRemoteSaves((batch, isOwn) =>
+      heard.push([
+        batch,
+        isOwn,
+        storage.getString('team_1'),
+        storage.getString('team_2'),
+      ])
+    )
+    const entries: KVBatch['entries'] = [
+      ['team_1', '{"a":2}'],
+      ['team_2', null],
+    ]
+    takeInEntries(entries)
+    stop()
+    takeInEntries([['team_1', null]])
+    expect(heard).toEqual([
+      [{ clear: false, entries }, true, '{"a":2}', undefined],
+    ])
+    expect(storage.getString('team_1')).toBeUndefined()
   })
 })
 

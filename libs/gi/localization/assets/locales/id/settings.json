@@ -27,6 +27,7 @@
   },
   "DatabaseCard": {
     "title": "Database",
+    "add": "Tambah database",
     "button": {
       "download": "Unduh",
       "copy": "Clipboard",
@@ -39,7 +40,8 @@
     "deleteAsk": {
       "action": "Hapus database",
       "detail": "Berisi {{characters}} karakter, {{artifacts}} artefak, {{weapons}} senjata, dan {{teams}} tim. Semuanya tidak bisa dikembalikan: unduh database dulu untuk menyimpan salinannya.",
-      "title": "Hapus {{name}}?"
+      "title": "Hapus {{name}}?",
+      "detailSynced": "Berisi {{characters}} karakter, {{artifacts}} artefak, {{weapons}} senjata, dan {{teams}} tim. Database ini dihapus di semua perangkat yang kamu sinkronkan dengan Google Drive, kecuali kamu memutuskan sambungan perangkat ini lebih dulu. Kamu bisa mengembalikannya selama 30 hari: Sinkronisasi Google Drive → Versi sebelumnya."
     },
     "edited": "Diedit {{when}}",
     "name": "Nama database",
@@ -132,5 +134,82 @@
   "usage": {
     "label": "Hitung kunjunganku",
     "detail": "Memberi tahu pengembang halaman dan fitur mana yang dipakai serta error yang terjadi, agar bisa diperbaiki. Tanpa cookie, tanpa ID untukmu, dan tanpa data apa pun milikmu atau yang kamu ketik."
+  },
+  "driveSync": {
+    "title": "Sinkronisasi Google Drive",
+    "signIn": "Masuk",
+    "news": {
+      "from": "Diperbarui dari perangkatmu yang lain ({{device}})",
+      "less": "Sebagian besar isi di sini sudah dihapus di sana.",
+      "replaced": "Sebagian diubah di kedua perangkat: perubahan yang lebih baru dipertahankan. Yang tadinya ada di perangkat ini tersimpan di Versi sebelumnya."
+    },
+    "versions": {
+      "title": "Versi sebelumnya",
+      "ask": {
+        "title": "Kembali ke versi ini?",
+        "detail": "Versi ini menggantikan yang kamu punya sekarang, di semua perangkatmu. Yang sekarang tetap ada di sini sebagai versi sebelumnya."
+      },
+      "restore": "Pulihkan",
+      "about": "Yang terbaru disimpan, ditambah satu untuk setiap hari selama dua minggu terakhir. Yang digantikan oleh versi lain disimpan selama 30 hari.",
+      "notLoaded": "Google Drive tidak merespons. Silakan coba lagi.",
+      "here": "perangkat ini",
+      "aside": "Disisihkan",
+      "current": "Saat ini"
+    },
+    "about": {
+      "what": "Karakter, perlengkapan, dan timmu sama di semua perangkatmu.",
+      "where": "Semuanya disimpan di Google Drive milikmu sendiri, di folder tersembunyi yang hanya bisa dibuka situs ini. Situs ini tidak bisa melihat file lainmu.",
+      "privacy": "Privasi"
+    },
+    "connecting": "Menghubungkan…",
+    "connect": "Hubungkan Google Drive",
+    "signInProblem": {
+      "denied": "Google Drive tidak terhubung.",
+      "scope": "Google Drive tidak terhubung: kotak yang mengizinkan situs ini menyimpan datanya di sana tidak dicentang di halaman Google.",
+      "expired": "Proses masuk terlalu lama. Silakan coba lagi.",
+      "offline": "Tidak ada koneksi. Silakan coba lagi.",
+      "failed": "Google Drive tidak bisa dihubungkan. Silakan coba lagi."
+    },
+    "deleteAsk": {
+      "title": "Hapus salinan di Google Drive?",
+      "detail": "Versi sebelumnya ikut terhapus, dan sinkronisasi berhenti di semua perangkatmu. Database di perangkat-perangkat itu tetap seperti semula.",
+      "action": "Hapus salinan"
+    },
+    "syncedAt": "Terakhir disinkronkan {{when}}",
+    "failed": "Tidak berhasil. Silakan coba lagi.",
+    "syncNow": "Sinkronkan sekarang",
+    "disconnect": "Putuskan",
+    "delete": "Hapus salinan",
+    "stays": "Hasil Optimasi tim dan KQM, filter, serta pengaturan lain tetap di masing-masing perangkat.",
+    "saveAgain": "Simpan lagi",
+    "reload": "Muat ulang",
+    "choose": "Pilih",
+    "question": {
+      "title": "Database mana yang ingin kamu simpan?",
+      "both": "Simpan keduanya",
+      "bothDetail": "Di sini dipakai yang dari Google Drive. Yang ada di perangkat ini pindah ke Database {{n}}, dan kamu bisa berganti di antara keduanya di pengaturan.",
+      "drive": "Pakai yang dari Google Drive",
+      "driveDetail": "Yang ada di perangkat ini tetap ada di Versi sebelumnya selama 30 hari.",
+      "device": "Pakai yang ada di perangkat ini",
+      "deviceDetail": "Ini menggantikan yang lain di semua perangkatmu. Yang digantikan tetap ada di Versi sebelumnya selama 30 hari.",
+      "here": "Di perangkat ini",
+      "there": "Di Google Drive",
+      "later": "Nanti",
+      "continue": "Lanjutkan"
+    },
+    "status": {
+      "ok": "Sudah terbaru",
+      "syncing": "Menyinkronkan…",
+      "waiting": "Perubahan dari perangkat lain masuk setelah tidak ada yang terbuka atau berjalan di sini",
+      "questions": "Perangkat ini dan Google Drive-mu punya database yang berbeda",
+      "offline": "Tidak ada koneksi: perubahanmu tersimpan di perangkat ini dan disinkronkan nanti",
+      "busy": "Google Drive tidak merespons: akan segera dicoba lagi",
+      "full": "Penyimpanan Google-mu penuh: kosongkan sebagian untuk melanjutkan",
+      "signin": "Sinkronisasi berhenti: Google memintamu masuk lagi",
+      "gone": "Salinan di Google Drive-mu sudah dihapus",
+      "newer": "Perangkat lain memakai versi situs ini yang lebih baru: muat ulang halaman untuk melanjutkan",
+      "other": "Terjadi masalah: akan segera dicoba lagi"
+    },
+    "counts": "{{characters}} karakter, {{artifacts}} artefak, {{weapons}} senjata, {{teams}} tim"
   }
 }

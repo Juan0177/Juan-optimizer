@@ -27,6 +27,7 @@
   },
   "DatabaseCard": {
     "title": "数据库",
+    "add": "添加数据库",
     "button": {
       "download": "下载",
       "copy": "剪贴板",
@@ -39,7 +40,8 @@
     "deleteAsk": {
       "action": "删除数据库",
       "detail": "其中有{{characters}}名角色、{{artifacts}}件圣遗物、{{weapons}}把武器和{{teams}}支队伍。删除后无法恢复：如需保留副本，请先下载数据库。",
-      "title": "删除{{name}}？"
+      "title": "删除{{name}}？",
+      "detailSynced": "其中有{{characters}}名角色、{{artifacts}}件圣遗物、{{weapons}}把武器和{{teams}}支队伍。它会从你用Google云端硬盘同步的所有设备上删除，除非先断开本设备的连接。30天内可以恢复：Google云端硬盘同步 → 早期版本。"
     },
     "edited": "编辑于{{when}}",
     "name": "数据库名称",
@@ -132,5 +134,82 @@
   "usage": {
     "label": "统计我的访问",
     "detail": "让开发者了解哪些页面和功能被使用，以及出现了哪些错误，以便修复。不使用Cookie，不记录你的身份标识，也不包含你的任何数据或输入的内容。"
+  },
+  "driveSync": {
+    "title": "Google云端硬盘同步",
+    "signIn": "登录",
+    "news": {
+      "from": "已从你的另一台设备（{{device}}）更新",
+      "less": "这里的大部分内容已在那台设备上删除。",
+      "replaced": "有些内容在两台设备上都改过：保留了较新的更改。本设备原有的内容在“早期版本”中。"
+    },
+    "versions": {
+      "title": "早期版本",
+      "ask": {
+        "title": "恢复到这个版本？",
+        "detail": "它会在所有设备上取代你现在的数据。现在的数据会作为早期版本保留在这里。"
+      },
+      "restore": "恢复",
+      "about": "保留最新的几个版本，以及最近两周每天一个。被其他版本取代的内容保留30天。",
+      "notLoaded": "Google云端硬盘没有响应，请重试。",
+      "here": "本设备",
+      "aside": "另存的版本",
+      "current": "当前"
+    },
+    "about": {
+      "what": "让你的角色、装备和队伍在所有设备上保持一致。",
+      "where": "数据保存在你自己的Google云端硬盘中一个隐藏的文件夹里，只有本站能打开。本站看不到你的其他文件。",
+      "privacy": "隐私"
+    },
+    "connecting": "正在连接…",
+    "connect": "连接Google云端硬盘",
+    "signInProblem": {
+      "denied": "未连接Google云端硬盘。",
+      "scope": "未连接Google云端硬盘：在Google的页面上，允许本站在那里保存数据的选项没有勾选。",
+      "expired": "登录用时过长，请重试。",
+      "offline": "没有网络连接，请重试。",
+      "failed": "无法连接Google云端硬盘，请重试。"
+    },
+    "deleteAsk": {
+      "title": "删除Google云端硬盘中的副本？",
+      "detail": "早期版本会一并删除，所有设备上的同步也会停止。各设备上的数据库保持不变。",
+      "action": "删除副本"
+    },
+    "syncedAt": "上次同步：{{when}}",
+    "failed": "操作未成功，请重试。",
+    "syncNow": "立即同步",
+    "disconnect": "断开连接",
+    "delete": "删除副本",
+    "stays": "全队优化和KQM的运行结果、筛选条件及其他设置保留在各自的设备上。",
+    "saveAgain": "重新保存",
+    "reload": "重新加载",
+    "choose": "选择",
+    "question": {
+      "title": "要保留哪个数据库？",
+      "both": "两个都保留",
+      "bothDetail": "此处使用Google云端硬盘中的数据库。本设备上的会移到数据库 {{n}}，你可以在设置中切换。",
+      "drive": "使用Google云端硬盘中的",
+      "driveDetail": "本设备上的会在“早期版本”中保留30天。",
+      "device": "使用本设备上的",
+      "deviceDetail": "它会在所有设备上取代另一个。被取代的会在“早期版本”中保留30天。",
+      "here": "本设备上",
+      "there": "Google云端硬盘中",
+      "later": "稍后",
+      "continue": "继续"
+    },
+    "status": {
+      "ok": "已是最新",
+      "syncing": "正在同步…",
+      "waiting": "等这里没有打开或运行中的内容时，再接收另一台设备的更改",
+      "questions": "本设备与你的Google云端硬盘中的数据库不同",
+      "offline": "没有网络连接：更改已保存在本设备上，稍后同步",
+      "busy": "Google云端硬盘没有响应：稍后会再试",
+      "full": "你的Google存储空间已满：请先腾出空间",
+      "signin": "同步已停止：Google要求你重新登录",
+      "gone": "你的Google云端硬盘中的副本已被删除",
+      "newer": "另一台设备使用的是本站的更新版本：请重新加载页面以继续",
+      "other": "出现问题：稍后会再试"
+    },
+    "counts": "{{characters}}名角色、{{artifacts}}件圣遗物、{{weapons}}把武器、{{teams}}支队伍"
   }
 }

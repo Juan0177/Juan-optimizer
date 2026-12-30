@@ -155,10 +155,6 @@ function Editor({
     undefined as undefined | Omit<Processed, 'artifact'>
   )
 
-  // an artifact of the inventory keeps its slot, and so does one made for a slot
-  const disableEditSlot =
-    !!fixedSlotKey || (!!artifactIdToEdit && artifactIdToEdit !== 'new')
-
   const uploadFiles = useCallback(
     (files?: FileList | null) => {
       if (!files?.length) return
@@ -187,6 +183,10 @@ function Editor({
       oldType: duplicated.length !== 0 ? 'duplicate' : 'upgrade',
     }
   }, [artifact, artifactIdToEdit, database, artValuesDirty])
+  const isEdit = oldType === 'edit'
+  // an artifact of the inventory keeps its slot, and so does one made for a slot
+  const keptSlotKey = isEdit ? old?.slotKey : fixedSlotKey
+  const disableEditSlot = !!keptSlotKey
 
   const { artifact: cArtifact, errors } = useMemo(() => {
     if (!artifact) return { artifact: undefined, errors: [] as ReactNode[] }
@@ -221,14 +221,10 @@ function Editor({
           newStat.rarities,
           Math.max(...newStat.rarities)
         ) as ArtifactRarity
-        // If we're updating an existing artifact, then slotKey should immediately be set to the artifact's slot.
-        // Otherwise, if slot selection is disabled but a key has been provided in fixedSlotKey, we assign that
-        // value (e.g. when creating a new artifact from the artifact swap UI). If neither, then we default to
+        // The slot it has, else the one it is for (e.g. a new artifact from the artifact swap UI), else
         // 'flower' for all sets and 'circlet' for Prayers Set (Which only have circlets).
         newValue.slotKey =
-          artifact?.slotKey ??
-          fixedSlotKey ??
-          getDefaultSlotKey(newValue.setKey)
+          artifact?.slotKey ?? keptSlotKey ?? getDefaultSlotKey(newValue.setKey)
       }
       // a new artifact starts fully levelled (+20 for 5★): that is what most entered artifacts are
       if (newValue.rarity)
@@ -254,7 +250,7 @@ function Editor({
       }
       artifactDispatch({ type: 'update', artifact: newValue })
     },
-    [artifact, artStat, artifactDispatch, fixedSlotKey]
+    [artifact, artStat, artifactDispatch, keptSlotKey]
   )
   const setSubstat = useCallback(
     (index: number, substat: ISubstat, isUnactivatedSubstat: boolean) => {
@@ -272,7 +268,7 @@ function Editor({
   const isValid = !errors.length
   const { rarity = 5, level = 0 } = artifact ?? {}
   // Same as above when assigning newValue.slotKey in update.
-  const slotKey = artifact?.slotKey ?? fixedSlotKey ?? 'flower'
+  const slotKey = artifact?.slotKey ?? keptSlotKey ?? 'flower'
   const { currentEfficiency = 0, maxEfficiency = 0 } = cArtifact
     ? getArtifactEfficiency(cArtifact, allSubstatFilter)
     : {}
@@ -283,7 +279,7 @@ function Editor({
   }, [queue, reset])
   const onClose = async () => {
     // (a new one that is not in the inventory yet)
-    const unsaved = oldType !== 'edit' && !!(queueTotal || artifact)
+    const unsaved = !isEdit && !!(queueTotal || artifact)
     if (
       unsaved &&
       !(await askConfirm({
@@ -391,7 +387,6 @@ function Editor({
     if (allowEmpty) reset()
     else close()
   }
-  const isEdit = oldType === 'edit'
   // (another artifact already in the inventory: the same one, or this one before its upgrade)
   const known = !isEdit && old
   const hasSubstat = artifact?.substats.some((s) => s.key)
@@ -508,6 +503,8 @@ function Editor({
                   size="small"
                   artSetKey={artifact?.setKey ?? ''}
                   setArtSetKey={updateSetKey}
+                  // (without a set the form is empty: one of the inventory would lose all it has)
+                  disableClearable={isEdit}
                   sx={{ flexGrow: 1 }}
                   getOptionDisabled={({ key }) => setACDisable(key)}
                 />

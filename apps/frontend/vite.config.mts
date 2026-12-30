@@ -464,6 +464,8 @@ export default defineConfig(({ command }) => ({
       siteUrl: SITE_URL,
       siteName: 'Juan-optimizer',
       languagePages: false,
+      // juanlab: niente pagina Privacy di Stellar (Google Drive spento, niente conteggi, Feedback come issue)
+      privacyPage: false,
       upcoming: new Set(beta.characters),
       // the released-only build: no beta characters' pages, no beta weapons or sets in rankings
       exclude: released

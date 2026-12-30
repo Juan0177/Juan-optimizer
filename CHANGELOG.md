@@ -4,6 +4,49 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.1.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.1.0) (2026-12-30)
+
+_Your databases on all your devices, kept the same through your own Google Drive._
+
+### New
+
+- **Google Drive sync.** Connect your Google Drive in Settings, and what you change on one device shows up on your others: characters, weapons, artifacts, teams and builds, in all your databases. Changes made on two devices at the same time are put together.
+- **Your choice, and a way back.** Where a device already has other data, you are asked which to keep, or keep both. What gives way stays in your Drive for 30 days, beside a version for each day of the last two weeks, and you can go back to any of them. The site only sees its own hidden folder there, none of your files.
+- **Up to ten databases.** Settings has room for ten instead of four.
+
+### Improved
+
+- **Settings.** The page answers faster with large databases.
+
+## [v2.0.40](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.40) (2026-12-30)
+
+### Improved
+
+- **Many teams.** With many teams saved, the app opens faster and takes less memory.
+
+## [v2.0.39](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.39) (2026-12-30)
+
+### Improved
+
+- **Search rotations.** Your settings are remembered: game mode, Energy at the start, rotations counted, player skill, longest rotation and time limit start at what you chose last, for every team and after a reload. A team where you chose something yourself keeps that.
+
+### Fixed
+
+- **Search rotations.** On the KQM tab, a finished search no longer says that the tab's settings changed when they did not.
+
+## [v2.0.38](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.38) (2026-12-30)
+
+### Fixed
+
+- **Artifact editor.** Giving an artifact another set keeps its slot, stats, lock and wearer.
+
+## [v2.0.36](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.36) (2026-12-30)
+
+### Fixed
+
+- **Rotation search.** It now also tries the special Charged Attacks of supports, such as the Traveler's, and lists the rotations that gain from them.
+- **Rotation search.** On a computer that runs out of memory, a search goes on with less at once instead of leaving out a rotation.
+
 ## [v2.0.35](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.35) (2026-12-30)
 
 ### Fixed

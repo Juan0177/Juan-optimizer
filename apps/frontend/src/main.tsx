@@ -1,6 +1,7 @@
 import { stopAppStorage } from '@genshin-optimizer/common/database'
 import { isOnlyAhead } from '@genshin-optimizer/common/react-util'
 import { isDev } from '@genshin-optimizer/common/util'
+import { readSignInAnswer } from '@genshin-optimizer/gi/drive-sync'
 import { askForLostTexts, i18n } from '@genshin-optimizer/gi/i18n'
 import { markDecorativeImages } from '@genshin-optimizer/gi/ui' // juanlab: WCAG, icone decorative
 import { reportProblem } from '@genshin-optimizer/gi/usage'
@@ -26,6 +27,8 @@ window.addEventListener('vite:preloadError', (event) => {
   event.preventDefault()
   window.location.reload()
 })
+// (before anything else reads the address: this part of it is nobody else's)
+readSignInAnswer()
 startCounting()
 
 // An iPhone zooms the page in on a field with text below 16px, unless the page names a largest zoom

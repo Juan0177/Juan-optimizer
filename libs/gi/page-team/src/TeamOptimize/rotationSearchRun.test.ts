@@ -1362,6 +1362,46 @@ describe('while builds are found', () => {
     expect(again.at).toBeLessThan(next.began)
   })
 
+  it.each([
+    ['once: they are found again with nothing beside them, as all after', 1],
+    ['again: that rotation is left out, and the search goes on', 2],
+  ])('the memory runs out %s', async (_, times) => {
+    const told = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const failure = new Error('out of memory')
+    let finds = 0
+    const builds = buildsOf(plain, {
+      find: (found) => {
+        finds++
+        if (finds > 1 && finds <= 1 + times) throw failure
+        return found
+      },
+    })
+    const { asked, log, outcome } = await search({
+      builds,
+      from: { text: written },
+    })
+    const [first, cramped, again, ...after] = asked
+    expect(after.length).toBeGreaterThan(1)
+    expect(again).toMatchObject({ text: cramped.text, from: cramped.from })
+    expect(asked.filter((a) => a.text === cramped.text)).toHaveLength(2)
+    expect(cramped.isAlone).toBe(false)
+    expect([again, ...after].every((a) => a.isAlone)).toBe(true)
+    expect(log.limits.filter((l) => l.threads !== undefined)).toEqual([
+      { threads: 2, letGo: undefined, at: first.began },
+      { threads: 2, letGo: undefined, at: cramped.began },
+      ...[again, ...after].map((a) => ({
+        threads: 0,
+        letGo: true,
+        at: a.began,
+      })),
+    ])
+    expect(log.limits.at(-1)?.threads).toBeUndefined()
+    expect(outcome.found.some((r) => r.text === cramped.text)).toBe(times === 1)
+    expect(told.mock.calls).toEqual(times === 1 ? [] : [[failure]])
+    expect(warned).toHaveBeenCalledOnce()
+  })
+
   it('one about as good as the best gets them where nothing leads, and makes way for one that does', async () => {
     const takes = 6_000
     const near = (leads: (asked: readonly Asked[]) => boolean) => {

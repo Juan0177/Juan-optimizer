@@ -34,10 +34,7 @@
     "category": "Kategorie",
     "size": "Belegter Platz",
     "activeGo": "Aktive Datenbank",
-    "goDb1": "Datenbank 1",
-    "goDb2": "Datenbank 2",
-    "goDb3": "Datenbank 3",
-    "goDb4": "Datenbank 4",
+    "goDb": "Datenbank {{n}}",
     "notSaved": "Änderungen noch nicht gespeichert: neuer Versuch läuft",
     "diskFull": "Auf deinem Gerät ist kein Speicherplatz mehr frei, daher werden Änderungen nicht gespeichert. Gib Platz frei, dann werden sie gespeichert.",
     "blocked": "Dieser Browser blockiert das Speichern von Daten für diese Seite: Beim Schließen geht alles verloren. Um es zu behalten, erlaube in den Browsereinstellungen Cookies für diese Seite."

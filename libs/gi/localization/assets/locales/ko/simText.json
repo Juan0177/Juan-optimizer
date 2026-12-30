@@ -433,7 +433,7 @@
   "Zibai C1: the first Stride of each mode gets +220%.": "자백 C1: 모드마다 첫 번째 백마 돌격이 +220%를 받습니다.",
   "Zibai: not enough Phase Shift Radiance for Stride ({{0}}/70)": "자백: 백마 돌격에 필요한 시간의 빛이 부족합니다({{0}}/70)",
   "Phase Shift Radiance": "시간의 빛",
-  "In Lunar Phase Shift: +5 every 0.5 s, +5 per Phase Shift Normal Attack hit (0.5 s apart at least) and +35 per Lunar-Crystallize reaction (4 s apart); C6 gains half as much again. Spirit Steed’s Stride spends 70 (C6: all of it), and C1 starts the mode at 100.": "세월의 틈새 상태에서 0.5초마다 +5, 세월의 틈새의 일반 공격 명중마다 +5(최소 0.5초 간격), 달 결정 반응마다 +35(4초 간격)를 얻으며, C6은 획득량이 50% 늘어납니다. 백마 돌격은 70을 소모하고(C6: 전부), C1은 100에서 모드를 시작합니다.",
+  "In Lunar Phase Shift: +5 every 0.5 s, +5 per Phase Shift Normal Attack hit (0.5 s apart at least) and, with Ascendant Gleam, +35 per Lunar-Crystallize reaction (4 s apart; each Stride resets that); C6 gains half as much again. Spirit Steed’s Stride spends 70 (C6: all of it), and C1 starts the mode at 100.": "세월의 틈새 상태에서 0.5초마다 +5, 세월의 틈새의 일반 공격 명중마다 +5(최소 0.5초 간격), 달빛 징조·보름이면 달 결정 반응마다 +35(4초 간격, 백마 돌격을 쓸 때마다 초기화)를 얻으며, C6은 획득량이 50% 늘어납니다. 백마 돌격은 70을 소모하고(C6: 전부), C1은 100에서 모드를 시작합니다.",
   "The mode her Skill starts: 15 s, longer by her own hitlag. Leaving the field ends it.": "스킬로 시작하는 모드입니다. 15초 지속되며 자신의 역경직만큼 길어집니다. 퇴장하면 끝납니다.",
   "{{0}}: {{1}} is pressed, not held: write \"E\" for it, not \"{{2}}\".": "{{0}}: {{1}}은(는) 홀드가 아니라 누르는 행동입니다. \"{{2}}\" 대신 \"E\"로 쓰세요.",
   "{{0}}: a Plunging Attack needs {{1}} right before it.": "{{0}}: 낙하 공격 바로 앞에 {{1}}이(가) 필요합니다.",

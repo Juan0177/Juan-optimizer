@@ -122,6 +122,7 @@ export {
   MAX_ENEMY_HP,
   MAX_NAME_LENGTH,
   maxBuildsToShowList,
+  migrate,
   newPandoStatFilterTag,
   onFieldByHand,
   packRefLists,

@@ -45,11 +45,10 @@ import { listedRotations, MOST_LISTED, yoursToBeat } from './rotationSearchView'
 import type { RunFailure } from './runFailure'
 import { loggedFailure } from './runFailure'
 import { listOf } from './SlotsUnfilled'
+import { BUDGETS, LENGTHS } from './searchChoices'
 import { hairline, insetSx, numSx, type } from './ui'
 import { useKqmRunning } from './useKqmRun'
 import {
-  BUDGETS,
-  LENGTHS,
   type RotationSearchInput,
   type UsedRotation,
   useRotationSearch,
@@ -211,6 +210,8 @@ function SearchDialog({
             names={names}
             main={settings.main}
             onMain={search.setMain}
+            mode={settings.mode}
+            isFull={settings.isFull}
             timing={settings.timing}
             onTiming={search.setTiming}
             counted={settings.counted}

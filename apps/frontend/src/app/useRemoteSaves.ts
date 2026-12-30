@@ -1,10 +1,16 @@
-import type { DBStorage, KVBatch } from '@genshin-optimizer/common/database'
+import type {
+  DBStorage,
+  DbSlot,
+  KVBatch,
+} from '@genshin-optimizer/common/database'
 import {
   followRemoteSaves,
   getAppStorage,
+  slotOfCopy,
 } from '@genshin-optimizer/common/database'
 import { openSavedSlot, withSlot } from '@genshin-optimizer/common/database-ui'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import { isSyncKey } from '@genshin-optimizer/gi/drive-sync'
 import { followAppBusy, isAppBusy } from '@genshin-optimizer/gi/ui'
 import { useEffect, useRef } from 'react'
 
@@ -23,24 +29,25 @@ const WRITES = new Set<PropertyKey>([
 ])
 
 /**
- * Another tab saved: this tab's databases are built again from its saves, held in the storage
- * already (`followRemoteSaves`), so its pages show them without a reload. Another database becoming
- * the active one, or a newer database version, reloads the page. Neither while a run goes on (it has
- * the database it started with): after it, once the tab is shown.
+ * Another tab saved, or the sync took in what another device did: this tab's databases are built
+ * again from the saves, held in the storage already (`followRemoteSaves`), so its pages show them
+ * without a reload. Another database becoming the active one, or a newer database version, reloads
+ * the page. Neither while a run goes on (it has the database it started with): after it, once the tab
+ * is shown.
  */
 export function useRemoteSaves(
-  dbIndex: 1 | 2 | 3 | 4,
+  dbIndex: DbSlot,
   databases: ArtCharDatabase[],
   setDatabases: (databases: ArtCharDatabase[]) => void
 ) {
   const latest = useRef(databases)
   latest.current = databases
   useEffect(() => {
-    const dirty = new Set<1 | 2 | 3 | 4>()
+    const dirty = new Set<DbSlot>()
     let timer: ReturnType<typeof setTimeout> | undefined
     let reload = false
     const rebuild = () => {
-      timer = undefined
+      clearTimeout(timer)
       if (isAppBusy() || document.visibilityState !== 'visible') return
       if (reload) {
         window.location.reload()
@@ -70,7 +77,7 @@ export function useRemoteSaves(
       clearTimeout(timer)
       timer = setTimeout(rebuild, SETTLE_MS)
     }
-    const retired = (storage: DBStorage, slot: 1 | 2 | 3 | 4): DBStorage =>
+    const retired = (storage: DBStorage, slot: DbSlot): DBStorage =>
       new Proxy(storage, {
         get(target, prop, receiver) {
           const value = Reflect.get(target, prop, receiver)
@@ -85,19 +92,23 @@ export function useRemoteSaves(
           }
         },
       })
-    const onSave = ({ clear, entries }: KVBatch) => {
+    // (`isOwn`: put in the storage by this tab, all at once. Nothing may change the older databases
+    // in between: they would save what they hold over it)
+    const onSave = ({ clear, entries }: KVBatch, isOwn: boolean) => {
+      const next = isOwn ? rebuild : schedule
       if (entries.some(([key]) => key === 'dbIndex' || key === 'db_ver')) {
         reload = true
-        schedule()
+        next()
         return
       }
       if (clear) dirty.add(dbIndex)
       for (const [key] of entries) {
-        const copy = /^extraDatabase_([1-4])$/.exec(key)
-        if (!copy) dirty.add(dbIndex)
-        else if (+copy[1] !== dbIndex) dirty.add(+copy[1] as 1 | 2 | 3 | 4)
+        if (isSyncKey(key)) continue
+        const other = slotOfCopy(key)
+        // (its own copy, from when it was last left: not what it holds now)
+        if (other !== dbIndex) dirty.add(other ?? dbIndex)
       }
-      schedule()
+      next()
     }
     const onShown = () => {
       if (document.visibilityState === 'visible') schedule()

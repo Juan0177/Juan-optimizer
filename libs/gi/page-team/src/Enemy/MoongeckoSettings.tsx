@@ -14,7 +14,7 @@ import type {
   Team,
   TeamFightSettings,
 } from '@genshin-optimizer/gi/db'
-import { initTeamOpt, innateAuraKeys } from '@genshin-optimizer/gi/db'
+import { innateAuraKeys } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
 import { giTokens } from '@genshin-optimizer/gi/theme'
@@ -25,6 +25,8 @@ import { useContext, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AURA_NAME } from '../TeamOptimize/auras'
 import { siteDecimal } from '../TeamOptimize/format'
+import { rotationIdOf } from '../TeamOptimize/rotationStore'
+import { keepAsOwn } from '../TeamOptimize/searchChoices'
 import {
   focusSx,
   numSx,
@@ -37,8 +39,8 @@ import { EnemyScopeContext, useSetEnemy } from './enemyScope'
 import {
   calculatorGameMode,
   type GameMode,
-  setGameMode,
   setGameModeEnergy,
+  setTeamGameMode,
 } from './gameMode'
 
 /** A ward kept past its 35 s, as set: the most it can be given */
@@ -462,12 +464,17 @@ export function InnateAuraSetting({
 export function GameModeSetting({
   teamId,
   team,
+  value,
+  onPicked,
   disabled,
   inline,
   stacked,
 }: {
   teamId: string
   team: Team
+  /** Shown in place of the team's own */
+  value?: GameMode
+  onPicked?: (mode: GameMode) => void
   disabled?: boolean
   inline?: boolean
   stacked?: boolean
@@ -475,24 +482,19 @@ export function GameModeSetting({
   const { t } = useTranslation('page_team')
   const scope = useContext(EnemyScopeContext)
   const database = useDatabase()
-  const stygian =
+  const mode =
+    value ??
     calculatorGameMode(
       scope === 'kqm'
         ? team.teamOpt?.kqm?.energyCalculator
         : team.teamOpt?.energyCalculator
-    ) === 'stygian'
+    )
   const setEnemy = useSetEnemy(teamId)
   const set = (value: GameMode) => {
-    database.teams.set(teamId, (saved) => {
-      const teamOpt = saved.teamOpt ?? initTeamOpt()
-      const keys = saved.loadoutData.flatMap((datum) => {
-        const key = datum && database.teamChars.get(datum.teamCharId)?.key
-        return key ? [key] : []
-      })
-      setGameMode(teamOpt, scope === 'kqm', keys, value)
-      saved.teamOpt = teamOpt
-    })
+    setTeamGameMode(database, teamId, scope === 'kqm', value)
     setEnemy((enemy) => setGameModeEnergy(enemy, value))
+    keepAsOwn(rotationIdOf(teamId, scope === 'kqm'), ['mode', 'isFull'])
+    onPicked?.(value)
   }
   return (
     <Row
@@ -503,7 +505,7 @@ export function GameModeSetting({
       <Segmented
         size="small"
         fullWidth={stacked}
-        value={stygian ? 'stygian' : 'abyss'}
+        value={mode}
         onChange={set}
         aria-label={t('enemy.gameMode', 'Game mode')}
         options={[
@@ -539,23 +541,32 @@ export function GameModeSetting({
 export function StartEnergySetting({
   teamId,
   team,
+  value,
+  onPicked,
   disabled,
   inline,
   stacked,
 }: {
   teamId: string
   team: Team
+  /** Whether it is full, shown in place of the team's own */
+  value?: boolean
+  onPicked?: (isFull: boolean) => void
   disabled?: boolean
   inline?: boolean
   stacked?: boolean
 }) {
   const { t } = useTranslation('page_team')
+  const scope = useContext(EnemyScopeContext)
   const setEnemy = useSetEnemy(teamId)
-  const full = !startsWithoutEnergy(team)
-  const set = (fullEnergy: boolean) =>
+  const full = value ?? !startsWithoutEnergy(team)
+  const set = (fullEnergy: boolean) => {
     setEnemy((team) => {
       team.fightSettings = { ...team.fightSettings, fullEnergy }
     })
+    keepAsOwn(rotationIdOf(teamId, scope === 'kqm'), ['isFull'])
+    onPicked?.(fullEnergy)
+  }
   return (
     <Row
       inline={inline}

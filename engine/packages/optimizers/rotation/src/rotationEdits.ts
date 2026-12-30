@@ -9,6 +9,7 @@ import {
   kitModels,
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { allTravelerKeys } from '@genshin-optimizer/gi/consts'
 import { getCharStat } from '@genshin-optimizer/gi/stats'
 import {
   attacksWaiting,
@@ -595,10 +596,11 @@ export function rotationEdits(
 }
 
 /**
- * Words kits play for their buff, particles or Nightsoul beyond their role's (game files and
- * kqmsim's rotations): Xilonen's N2 fills Nightsoul and triggers her Source Samples, Faruzan's
- * (before C6), Sara's (before C2) and Yelan's Charged Attacks, Childe's walk, Wanderer's optional
- * dash and Nilou's Sword Dance
+ * Words kits play for their buff, particles, Nightsoul or an attack of their own beyond their role's
+ * (game files and kqmsim's rotations): Xilonen's N2 fills Nightsoul and triggers her Source Samples,
+ * Faruzan's (before C6), Sara's (before C2) and Yelan's Charged Attacks, Childe's walk, Wanderer's
+ * optional dash, Nilou's Sword Dance, and the Charged Attacks that spend what a kit stored:
+ * Columbina's with Dew, every Traveler's once per 15 s
  */
 const KIT_WORDS: Partial<
   Record<CharacterKey, (constellation: number) => string[]>
@@ -610,6 +612,8 @@ const KIT_WORDS: Partial<
   Tartaglia: () => ['WK'],
   Wanderer: () => ['D?', 'CA'],
   Nilou: () => ['N3'],
+  Columbina: () => ['CA'],
+  ...Object.fromEntries(allTravelerKeys.map((key) => [key, () => ['N1 CA']])),
 }
 
 /** The plunges a melee member may add when the team has a plunger's buff (Xianyun's) */

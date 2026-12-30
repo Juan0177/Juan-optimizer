@@ -2,13 +2,21 @@
 import type { RotationTimingSettings } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { initTeamOpt } from '@genshin-optimizer/gi/db'
-import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
+import { DatabaseContext, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { act, renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { scopedEnemyTeam } from '../Enemy/enemyScope'
+import { setTeamGameMode } from '../Enemy/gameMode'
 import { forgetSearches, searchMemory } from './rotationSearchMemory'
 import type { RotationSearchRun } from './rotationSearchRun'
 import type { SearchView } from './rotationSearchView'
+import {
+  rotationIdOf,
+  saveRotationTiming,
+  useRotationSettings,
+} from './rotationStore'
+import { chooseForSearches, readChoicesAgain } from './searchChoices'
 import { replayTeam } from './tests/replayTeam'
 import { rememberSearch, useRotationSearch } from './useRotationSearch'
 
@@ -41,6 +49,8 @@ vi.mock('@genshin-optimizer/engine/optimizers/kqm', async (importOriginal) => ({
 afterEach(() => {
   runs.length = 0
   forgetSearches()
+  localStorage.clear()
+  readChoicesAgain()
 })
 
 const first6: RotationTimingSettings = { edits: {}, rotations: 6 }
@@ -144,6 +154,179 @@ describe('whether a search counts the first rotations it finds', () => {
     expect(search().stale).toBe('settings')
     count(true)
     expect(search().stale).toBeUndefined()
+  })
+})
+
+describe('what a search is set to, for a team nobody chose anything for', () => {
+  const text = 'Furina E Q -> Neuvillette Q E CA'
+  const last = {
+    mode: 'stygian',
+    isFull: false,
+    rotations: 4,
+    skill: 'casual',
+    isCounted: false,
+  } as const
+
+  /** The search of a saved team's tab, which follows what is saved */
+  function openSaved(
+    tab: 'team' | 'kqm' = 'team',
+    from?: ReturnType<typeof replayTeam>
+  ) {
+    const keys: CharacterKey[] = ['Furina', 'Neuvillette']
+    const { database, teamId } = from ?? replayTeam(keys, '')
+    const names = keys.map((characterKey) => ({
+      characterKey,
+      name: characterKey,
+    }))
+    const rid = rotationIdOf(teamId, tab === 'kqm')
+    const { result, unmount } = renderHook(
+      () => {
+        const teamOpt = useTeam(teamId)?.teamOpt ?? initTeamOpt()
+        const { timing } = useRotationSettings(rid)
+        const search = useRotationSearch({
+          tab,
+          teamId,
+          text,
+          names,
+          teamOpt,
+          onTiming: (next) => saveRotationTiming(database, rid, next),
+        })
+        return { search, timing }
+      },
+      {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <DatabaseContext.Provider value={{ database } as never}>
+            {children}
+          </DatabaseContext.Provider>
+        ),
+      }
+    )
+    return {
+      saved: { database, teamId },
+      unmount,
+      settings: () => result.current.search.settings,
+      set: (change: (search: typeof result.current.search) => void) =>
+        act(() => change(result.current.search)),
+      /** What the team has saved of them */
+      has: () => {
+        const team = database.teams.get(teamId)!
+        const { fightSettings, teamOpt } = scopedEnemyTeam(team, tab)
+        const host = tab === 'kqm' ? teamOpt?.kqm : teamOpt
+        return {
+          particles: host?.energyCalculator?.enemyParticles,
+          fullEnergy: fightSettings?.fullEnergy,
+          timing: result.current.timing,
+        }
+      },
+      start: async () => {
+        await act(async () => result.current.search.start())
+        return runs[runs.length - 1]!
+      },
+    }
+  }
+
+  it.each([
+    'team',
+    'kqm',
+  ] as const)('is what the last one was; its team takes it over with its search only (%s)', async (tab) => {
+    chooseForSearches({ ...last, budget: 900, length: 30 })
+    const { settings, has, start } = openSaved(tab)
+    expect(settings()).toMatchObject({
+      mode: 'stygian',
+      isFull: false,
+      timing: { rotations: 4, playerSkill: 'casual' },
+      counted: false,
+      budget: 900,
+      length: 30,
+    })
+    expect(has()).toEqual({
+      particles: undefined,
+      fullEnergy: undefined,
+      timing: { edits: {} },
+    })
+    const run = await start()
+    expect(runs).toHaveLength(1)
+    expect(run).toMatchObject({ seconds: 900, longest: 30 })
+    expect(run.start).toMatchObject({ zeroEnergy: true, counted: false })
+    expect(has()).toEqual({
+      particles: 0,
+      fullEnergy: false,
+      timing: { edits: {}, rotations: 4, playerSkill: 'casual' },
+    })
+  })
+
+  it('stays as it was searched with, whatever others are set to later', async () => {
+    const { settings, start, unmount, saved } = openSaved()
+    await start()
+    unmount()
+    chooseForSearches({ ...last, length: 20 })
+    expect(settings()).toMatchObject({ mode: 'abyss', isFull: true })
+    const again = openSaved('team', saved)
+    expect(again.settings()).toMatchObject({
+      mode: 'abyss',
+      isFull: true,
+      timing: { edits: {} },
+      length: 20,
+    })
+  })
+
+  it('is its own where the usual one was picked for it', () => {
+    chooseForSearches(last)
+    const { settings, set, saved, unmount } = openSaved()
+    set((search) => search.setTiming({ edits: {}, playerSkill: 'casual' }))
+    expect(settings().timing).toEqual({ edits: {}, playerSkill: 'casual' })
+    unmount()
+    chooseForSearches({ rotations: 6 })
+    expect(openSaved('team', saved).settings().timing.rotations).toBe(undefined)
+    // (and the next team's search starts from what was picked)
+    chooseForSearches({ rotations: 0 })
+    expect(openSaved().settings().timing).toEqual({
+      edits: {},
+      playerSkill: 'casual',
+    })
+  })
+
+  it('is remembered from a search, not only from what was picked', async () => {
+    const first = openSaved()
+    act(() =>
+      saveRotationTiming(first.saved.database, first.saved.teamId, {
+        edits: {},
+        rotations: 2,
+        playerSkill: 'normal',
+      })
+    )
+    await first.start()
+    expect(openSaved().settings().timing).toMatchObject({
+      rotations: 2,
+      playerSkill: 'normal',
+    })
+  })
+
+  it('leaves particles typed into the ER calculator alone', () => {
+    chooseForSearches({ mode: 'stygian' })
+    const { settings, saved } = openSaved()
+    act(() => {
+      setTeamGameMode(saved.database, saved.teamId, false, 'abyss')
+      saved.database.teams.set(saved.teamId, (team) => {
+        team.teamOpt!.energyCalculator!.enemyParticles = 14
+      })
+    })
+    expect(settings().mode).toBe('abyss')
+  })
+
+  it('counts a first rotation written apart as the last one did', async () => {
+    chooseForSearches({ rotations: 3, isCounted: true })
+    const { search, onTiming } = open({ edits: {} }, 'Furina E')
+    expect(search().settings).toMatchObject({
+      timing: { rotations: 3, countOpener: true },
+      counted: true,
+    })
+    await act(async () => search().start())
+    expect(onTiming).toHaveBeenCalledWith({
+      edits: {},
+      rotations: 3,
+      countOpener: true,
+    })
   })
 })
 

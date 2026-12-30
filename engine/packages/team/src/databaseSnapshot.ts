@@ -3,7 +3,7 @@ import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 /** A copy of the database for workers (`databaseSnapshot`) */
 export interface Snapshot {
   key: string
-  dbIndex: 1 | 2 | 3 | 4
+  dbIndex: ArtCharDatabase['dbIndex']
   entries: Record<string, string>
 }
 

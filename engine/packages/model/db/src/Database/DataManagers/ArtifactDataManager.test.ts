@@ -193,12 +193,31 @@ describe('ArtifactDataManager', () => {
         circlet: undefined,
       },
     })
+    const listId = database.generatedBuildList.new({
+      builds: [
+        { artifactIds: { ...database.builds.get(buildId)!.artifactIds } },
+      ],
+      buildDate: 0,
+    })
     const worn = () => database.chars.get('Amber')!.equippedArtifacts
+    const inBuilds = () =>
+      [
+        database.builds.get(buildId)!,
+        ...database.generatedBuildList.get(listId)!.builds,
+      ].map(({ artifactIds: { flower, plume } }) => ({ flower, plume }))
+    expect(inBuilds()).toEqual([
+      { flower, plume },
+      { flower, plume },
+    ])
 
     artifacts.set(plume, piece('flower', 'Amber'))
 
     expect(worn()).toMatchObject({ flower: plume, plume: '' })
     expect(artifacts.get(flower)!.location).toBe('')
+    expect(inBuilds()).toEqual([
+      { flower, plume: undefined },
+      { flower, plume: undefined },
+    ])
     const inBuild = database.teams.getLoadoutArtifacts({
       teamCharId: database.teamChars.new('Amber'),
       buildType: 'real',

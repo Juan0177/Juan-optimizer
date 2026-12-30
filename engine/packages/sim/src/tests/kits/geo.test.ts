@@ -575,6 +575,23 @@ describe('Zibai Kit', () => {
     })
   })
 
+  it('Lunar-Crystallize gives her Radiance only with Ascendant Gleam (tooltip), so without it a Stride waits', () => {
+    /** Between the Strides, by the third member, who never takes the field (s) */
+    const apart = (third: CharacterKey) => {
+      const strides = play('Yelan E Q -> Zibai E N4 E N4 E W1', [
+        'Zibai',
+        'Yelan',
+        third,
+      ])
+        .actions.filter((a) => a.characterKey === 'Zibai' && a.text === 'E')
+        .map((a) => a.start)
+      return (strides[2] - strides[1]) / 60
+    }
+    expect(apart('Linnea')).toBeCloseTo(2.9, 1)
+    // (10 a second, and 15 from N4's hits: 70)
+    expect(apart('Zhongli')).toBeGreaterThan(5)
+  })
+
   it("plays the mode's zero-damage hit, but makes no attack of it (a nameless 0 DMG row)", () => {
     const sim = play('Zibai E N4', ['Zibai'])
     expect(sim.hits.some((h) => h.path.join('.') === 'skill.castDmg')).toBe(

@@ -1,4 +1,4 @@
-import { SandboxStorage } from '@genshin-optimizer/common/database'
+import { type DbSlot, SandboxStorage } from '@genshin-optimizer/common/database'
 import type { PostedError, SteadyWorker } from '@genshin-optimizer/common/util'
 import {
   deviceMemoryGb,
@@ -59,7 +59,7 @@ export type KqmBuildCommand =
       type: 'data'
       /** Which copy of the database it is (`snapshot`) */
       key: string
-      dbIndex: 1 | 2 | 3 | 4
+      dbIndex: DbSlot
       entries: Record<string, string>
     }
   | {

@@ -15,12 +15,14 @@ import {
   range,
   shouldShowDevComponents,
 } from '@genshin-optimizer/common/util'
-import { addDevData } from '@genshin-optimizer/gi/db'
+import { type ArtCharDatabase, addDevData } from '@genshin-optimizer/gi/db'
 import { DatabaseContext, useTeamCounts } from '@genshin-optimizer/gi/db-ui'
 import { dateLocale } from '@genshin-optimizer/gi/i18n'
 import { FlowerIcon } from '@genshin-optimizer/gi/svgicons'
+import { giTokens } from '@genshin-optimizer/gi/theme'
 import { countUse } from '@genshin-optimizer/gi/usage'
 import { Delete, Download, ImportExport, Upload } from '@mui/icons-material'
+import AddIcon from '@mui/icons-material/Add'
 import CheckIcon from '@mui/icons-material/Check'
 import CheckroomIcon from '@mui/icons-material/Checkroom'
 import ContentPasteIcon from '@mui/icons-material/ContentPaste'
@@ -51,6 +53,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TeamIcon } from '../../consts'
+import { useBusySignal } from '../../hooks/useAppBusy'
 import { askConfirm } from '../Confirm'
 import { UploadCard } from './UploadCard'
 
@@ -61,14 +64,63 @@ const nextPaint = (): Promise<void> =>
     else setTimeout(resolve, 0)
   })
 
+/** So many databases have their card with nothing in them, too; the others once they are added */
+const ALWAYS_SHOWN = 4
+/** Nothing in it, and never named */
+const isUnused = ({
+  arts,
+  builds,
+  chars,
+  dbIndex,
+  dbMeta,
+  teamChars,
+  teams,
+  weapons,
+}: ArtCharDatabase) =>
+  [arts, builds, chars, teamChars, teams, weapons].every(
+    ({ keys }) => !keys.length
+  ) && dbMeta.get().name === `Database ${dbIndex}`
+
+/** Which databases are on the page. One that was stays until the page is left, also once emptied */
+function useShown() {
+  const { databases, database } = useContext(DatabaseContext)
+  const [shown, setShown] = useState<readonly number[]>([])
+  const all = range(0, databases.length - 1)
+  const missing = all.filter(
+    (i) =>
+      !shown.includes(i) &&
+      (i < ALWAYS_SHOWN || databases[i] === database || !isUnused(databases[i]))
+  )
+  const now = missing.length
+    ? [...shown, ...missing].sort((a, b) => a - b)
+    : shown
+  if (now !== shown) setShown(now)
+  const next = all.find((i) => !now.includes(i))
+  return {
+    shown: now,
+    most: all.length,
+    add:
+      next === undefined
+        ? undefined
+        : () => setShown([...now, next].sort((a, b) => a - b)),
+  }
+}
+
 /**
- * The four databases: which one is in use, and what each holds. `readOnly` shows the ones with
- * data, to download or copy only
+ * The databases: which one is in use, and what each holds. `readOnly` shows the ones with data, to
+ * download or copy only. `isSynced`: what is changed here changes on the player's other devices too
  */
-export function DatabaseCard({ readOnly = false }: { readOnly?: boolean }) {
+export function DatabaseCard({
+  readOnly = false,
+  isSynced = false,
+}: {
+  readOnly?: boolean
+  isSynced?: boolean
+}) {
   const { t } = useTranslation(['settings'])
   const titleId = useId()
   const [swappingIndex, setSwappingIndex] = useState<number | null>(null)
+  const { shown, most, add } = useShown()
   return (
     <CardThemed bgt="light" component="section" aria-labelledby={titleId}>
       <CardHeaderCustom
@@ -101,15 +153,45 @@ export function DatabaseCard({ readOnly = false }: { readOnly?: boolean }) {
           '& > :only-child': { gridColumn: '1 / -1' },
         }}
       >
-        {range(0, 3).map((i) => (
+        {shown.map((i) => (
           <DataCard
             key={i}
             index={i}
             readOnly={readOnly}
+            isSynced={isSynced}
             swappingIndex={swappingIndex}
             setSwappingIndex={setSwappingIndex}
           />
         ))}
+        {!readOnly && add && (
+          <Button
+            onClick={add}
+            startIcon={<AddIcon />}
+            sx={{
+              // (beside the last one, where there is a place)
+              gridColumn: { md: shown.length % 2 ? undefined : '1 / -1' },
+              minHeight: 56,
+              gap: 0.5,
+              border: `1px dashed ${giTokens.hairlineStrong}`,
+              color: 'text.secondary',
+              bgcolor: 'transparent',
+              boxShadow: 'none',
+              '&:hover': {
+                color: 'text.primary',
+                bgcolor: 'action.hover',
+                boxShadow: 'none',
+              },
+            }}
+          >
+            {t('DatabaseCard.add', 'Add a database')}
+            <Box
+              component="span"
+              sx={{ fontVariantNumeric: 'tabular-nums', opacity: 0.75 }}
+            >
+              {`(${shown.length}/${most})`}
+            </Box>
+          </Button>
+        )}
       </Box>
     </CardThemed>
   )
@@ -118,11 +200,13 @@ export function DatabaseCard({ readOnly = false }: { readOnly?: boolean }) {
 function DataCard({
   index,
   readOnly,
+  isSynced,
   swappingIndex,
   setSwappingIndex,
 }: {
   index: number
   readOnly: boolean
+  isSynced: boolean
   swappingIndex: number | null
   setSwappingIndex: (index: number | null) => void
 }) {
@@ -171,6 +255,7 @@ function DataCard({
   const isSwapping = swappingIndex !== null
   const isThisSwapping = swappingIndex === index
   const anyBusy = isSwapping || busyAction !== null
+  useBusySignal(busyAction !== null || isThisSwapping || uploadBusy)
   const latestRef = useRef({ database, mainDB })
   latestRef.current = { database, mainDB }
   const mountedRef = useRef(true)
@@ -188,7 +273,7 @@ function DataCard({
       const name = value.trim()
       if (!name) return setEmptied((n) => n + 1)
       if (name === database.dbMeta.get().name) return
-      database.dbMeta.set({ name })
+      database.dbMeta.set({ name, lastEdit: Date.now() })
       void database.toExtraLocalDBAsync().catch(failedToSave)
     },
     [database, failedToSave]
@@ -213,20 +298,29 @@ function DataCard({
 
   const onDelete = useCallback(async () => {
     if (anyBusy) return
+    const counts = {
+      characters: numChar.toLocaleString(),
+      artifacts: numArt.toLocaleString(),
+      weapons: numWeapon.toLocaleString(),
+      teams: numTeams.toLocaleString(),
+    }
     if (
       !(await askConfirm({
         title: t('DatabaseCard.deleteAsk.title', {
           defaultValue: 'Delete {{name}}?',
           name,
         }),
-        detail: t('DatabaseCard.deleteAsk.detail', {
-          defaultValue:
-            'It holds {{characters}} characters, {{artifacts}} artifacts, {{weapons}} weapons and {{teams}} teams. They cannot be brought back: download the database first to keep a copy.',
-          characters: numChar.toLocaleString(),
-          artifacts: numArt.toLocaleString(),
-          weapons: numWeapon.toLocaleString(),
-          teams: numTeams.toLocaleString(),
-        }),
+        detail: isSynced
+          ? t('DatabaseCard.deleteAsk.detailSynced', {
+              defaultValue:
+                'It holds {{characters}} characters, {{artifacts}} artifacts, {{weapons}} weapons and {{teams}} teams. It is deleted on all the devices you sync with Google Drive, unless you disconnect this one first. You can bring it back for 30 days: Google Drive sync → Earlier versions.',
+              ...counts,
+            })
+          : t('DatabaseCard.deleteAsk.detail', {
+              defaultValue:
+                'It holds {{characters}} characters, {{artifacts}} artifacts, {{weapons}} weapons and {{teams}} teams. They cannot be brought back: download the database first to keep a copy.',
+              ...counts,
+            }),
         action: t('DatabaseCard.deleteAsk.action', 'Delete database'),
         danger: true,
       }))
@@ -251,6 +345,7 @@ function DataCard({
     anyBusy,
     database,
     failedToSave,
+    isSynced,
     name,
     numArt,
     numChar,

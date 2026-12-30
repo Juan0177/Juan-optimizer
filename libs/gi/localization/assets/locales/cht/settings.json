@@ -27,6 +27,7 @@
   },
   "DatabaseCard": {
     "title": "資料庫",
+    "add": "新增資料庫",
     "button": {
       "download": "下載",
       "copy": "剪貼簿",
@@ -39,7 +40,8 @@
     "deleteAsk": {
       "action": "刪除資料庫",
       "detail": "其中包含 {{characters}} 位角色、{{artifacts}} 件聖遺物、{{weapons}} 把武器與 {{teams}} 支隊伍。刪除後無法復原：如需保留副本，請先下載資料庫。",
-      "title": "要刪除{{name}}嗎？"
+      "title": "要刪除{{name}}嗎？",
+      "detailSynced": "其中包含 {{characters}} 位角色、{{artifacts}} 件聖遺物、{{weapons}} 把武器與 {{teams}} 支隊伍。它會從你用 Google 雲端硬碟同步的所有裝置上刪除，除非先中斷這台裝置的連線。30 天內可以復原：Google 雲端硬碟同步 → 先前版本。"
     },
     "edited": "編輯於 {{when}}",
     "name": "資料庫名稱",
@@ -132,5 +134,82 @@
   "usage": {
     "label": "統計我的造訪",
     "detail": "讓開發者了解哪些頁面和功能被使用，以及出現了哪些錯誤，以便修復。不使用 Cookie，不記錄你的身分識別，也不包含你的任何資料或輸入的內容。"
+  },
+  "driveSync": {
+    "title": "Google 雲端硬碟同步",
+    "signIn": "登入",
+    "news": {
+      "from": "已從你的另一台裝置（{{device}}）更新",
+      "less": "這裡的大部分內容已在那台裝置上刪除。",
+      "replaced": "有些內容在兩台裝置上都改過：保留了較新的變更。這台裝置原有的內容在「先前版本」中。"
+    },
+    "versions": {
+      "title": "先前版本",
+      "ask": {
+        "title": "要還原到這個版本嗎？",
+        "detail": "它會在所有裝置上取代你現在的資料。現在的資料會作為先前版本保留在這裡。"
+      },
+      "restore": "還原",
+      "about": "保留最新的幾個版本，以及最近兩週每天一個。被其他版本取代的內容保留 30 天。",
+      "notLoaded": "Google 雲端硬碟沒有回應，請再試一次。",
+      "here": "這台裝置",
+      "aside": "另外保存",
+      "current": "目前"
+    },
+    "about": {
+      "what": "讓你的角色、裝備與隊伍在所有裝置上保持一致。",
+      "where": "資料儲存在你自己的 Google 雲端硬碟中一個隱藏的資料夾裡，只有本站能開啟。本站看不到你的其他檔案。",
+      "privacy": "隱私權"
+    },
+    "connecting": "正在連結…",
+    "connect": "連結 Google 雲端硬碟",
+    "signInProblem": {
+      "denied": "未連結 Google 雲端硬碟。",
+      "scope": "未連結 Google 雲端硬碟：在 Google 的頁面上，允許本站在那裡儲存資料的選項沒有勾選。",
+      "expired": "登入時間過長，請再試一次。",
+      "offline": "沒有網路連線，請再試一次。",
+      "failed": "無法連結 Google 雲端硬碟，請再試一次。"
+    },
+    "deleteAsk": {
+      "title": "要刪除 Google 雲端硬碟中的副本嗎？",
+      "detail": "先前版本會一併刪除，所有裝置上的同步也會停止。各裝置上的資料庫維持不變。",
+      "action": "刪除副本"
+    },
+    "syncedAt": "上次同步：{{when}}",
+    "failed": "操作未成功，請再試一次。",
+    "syncNow": "立即同步",
+    "disconnect": "中斷連結",
+    "delete": "刪除副本",
+    "stays": "隊伍最佳化與 KQM 的執行結果、篩選條件及其他設定保留在各自的裝置上。",
+    "saveAgain": "重新儲存",
+    "reload": "重新載入",
+    "choose": "選擇",
+    "question": {
+      "title": "要保留哪個資料庫？",
+      "both": "兩個都保留",
+      "bothDetail": "這裡會使用 Google 雲端硬碟中的資料庫。這台裝置上的會移到資料庫 {{n}}，你可以在設定中切換。",
+      "drive": "使用 Google 雲端硬碟中的",
+      "driveDetail": "這台裝置上的會在「先前版本」中保留 30 天。",
+      "device": "使用這台裝置上的",
+      "deviceDetail": "它會在所有裝置上取代另一個。被取代的會在「先前版本」中保留 30 天。",
+      "here": "在這台裝置上",
+      "there": "在 Google 雲端硬碟中",
+      "later": "稍後",
+      "continue": "繼續"
+    },
+    "status": {
+      "ok": "已是最新",
+      "syncing": "正在同步…",
+      "waiting": "等這裡沒有開啟或執行中的內容時，再接收另一台裝置的變更",
+      "questions": "這台裝置與你的 Google 雲端硬碟中的資料庫不同",
+      "offline": "沒有網路連線：變更已儲存在這台裝置上，稍後同步",
+      "busy": "Google 雲端硬碟沒有回應：稍後會再試",
+      "full": "你的 Google 儲存空間已滿：請先騰出空間",
+      "signin": "同步已停止：Google 要求你重新登入",
+      "gone": "你的 Google 雲端硬碟中的副本已被刪除",
+      "newer": "另一台裝置使用的是本站的較新版本：請重新載入頁面以繼續",
+      "other": "發生問題：稍後會再試"
+    },
+    "counts": "{{characters}} 位角色、{{artifacts}} 件聖遺物、{{weapons}} 把武器、{{teams}} 支隊伍"
   }
 }
