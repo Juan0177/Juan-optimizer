@@ -3,6 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
+- 2026-12-30 13:48 +05:30 · pending · model/db: an artifact whose slot changes leaves the saved builds and generated lists that have it in the slot it had: until the next load they counted two pieces in one slot. ArtifactDataManager.test.ts
 - 2026-12-30 13:27 +05:30 · cb94d7d1 · sim: Zibai gains the 35 Phase Shift Radiance of a Lunar-Crystallize reaction with Ascendant Gleam only (two Moonsign characters), as her tooltip and game file have it; as the team’s only one she had them too, and her Strides came twice as fast as in the game. geo.test.ts
 - 2026-12-30 09:00 +05:30 · 6494ff10 · optimizers/rotation: a supporting Traveler may play `N1 CA` and a supporting Columbina `CA` (`KIT_WORDS`): the Charged Attacks that spend what their kits stored were never tried, only their Skill and Burst
 - 2026-12-30 06:06 +05:30 · e5c5fa8e · optimizers/rotation: a setup may be a Skill and then the others’ turns (`setupsFor`), where neither gains anything without the other: a loop that starts with the main DPS’s attacks and has the Skill they need at that turn’s end was left without one. Six are played at every swap time, not three: those alike no longer hide a simpler one. What the loop ends with costs its player no less to learn for a Skill more before it. 460 loops: 18 get a better one (+1.5% to +12.7% over 90 s), none a worse one, as fast as before
