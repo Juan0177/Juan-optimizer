@@ -168,6 +168,7 @@ ${code(COMMANDS.join('\n'))}
 
 /** The built files, by name, and what the skill says of itself */
 export interface Downloads {
+  version: string
   description: string
   files: Record<string, Buffer>
 }
@@ -185,7 +186,11 @@ export function readDownloads(): Downloads | undefined {
   const [, description] =
     readFileSync(skill, 'utf8').match(/^description: (.*)$/m) ?? []
   if (!description) throw new Error('[seo-pages] SKILL.md has no description')
+  const { version } = JSON.parse(
+    readFileSync(join(dist, 'mcp/package.json'), 'utf8')
+  ) as { version: string }
   return {
+    version,
     description,
     files: Object.fromEntries(
       [SKILL_FILE, DESKTOP_FILE, FOR_SITES].map((file) => [
@@ -196,33 +201,69 @@ export function readDownloads(): Downloads | undefined {
   }
 }
 
+const json = (value: object) => `${JSON.stringify(value, null, 2)}\n`
+
+/** What registries of tools for agents read of a site (https://agenticresourcediscovery.org/spec) */
+const catalogOf = (opts: Options, { version, description }: Downloads) => ({
+  specVersion: '1.0',
+  host: {
+    displayName: opts.siteName,
+    documentationUrl: publicUrl(opts) + PAGE,
+  },
+  entries: [
+    {
+      identifier: `urn:air:${new URL(publicUrl(opts)).host}:skill/${NAME}`,
+      displayName: `${opts.siteName}: Genshin Impact DPS calculator`,
+      type: 'application/agent-skills+zip',
+      url: `${publicUrl(opts)}${SKILL_INDEX}/${SKILL_FILE}`,
+      version,
+      description,
+      capabilities: [
+        'simulate_team',
+        'rank_builds',
+        'find_teams',
+        'optimize_artifacts',
+        'get_game_data',
+      ],
+      representativeQueries: [
+        'How much DPS does the Raiden National team do in Genshin Impact?',
+        'What are the best weapon and artifacts for Hu Tao in Genshin Impact?',
+        'Which of these two Genshin Impact teams does more damage?',
+        'How much Energy Recharge does Xiangling need in my Genshin team?',
+        'Which of my Genshin artifacts should each character wear?',
+      ],
+    },
+  ],
+})
+
 /** The files on the public site, by path */
 export function downloadFiles(
   opts: Options,
-  { description, files }: Downloads
+  downloads: Downloads
 ): Record<string, string | Uint8Array> {
   if (!isPublic(opts)) return {}
+  const { description, files } = downloads
   const forSites = files[FOR_SITES]
   const digest = createHash('sha256').update(forSites).digest('hex')
+  const catalog = json(catalogOf(opts, downloads))
   return {
     [PAGE + SKILL_FILE]: files[SKILL_FILE],
     [PAGE + DESKTOP_FILE]: files[DESKTOP_FILE],
     [`${SKILL_INDEX}/${SKILL_FILE}`]: forSites,
-    [`${SKILL_INDEX}/index.json`]: `${JSON.stringify(
-      {
-        $schema: 'https://schemas.agentskills.io/discovery/0.2.0/schema.json',
-        skills: [
-          {
-            name: NAME,
-            type: 'archive',
-            description,
-            url: `/${SKILL_INDEX}/${SKILL_FILE}`,
-            digest: `sha256:${digest}`,
-          },
-        ],
-      },
-      null,
-      2
-    )}\n`,
+    [`${SKILL_INDEX}/index.json`]: json({
+      $schema: 'https://schemas.agentskills.io/discovery/0.2.0/schema.json',
+      skills: [
+        {
+          name: NAME,
+          type: 'archive',
+          description,
+          url: `/${SKILL_INDEX}/${SKILL_FILE}`,
+          digest: `sha256:${digest}`,
+        },
+      ],
+    }),
+    // (one document under both names: some readers look for only one of them)
+    '.well-known/ai-catalog.json': catalog,
+    '.well-known/ard.json': catalog,
   }
 }
