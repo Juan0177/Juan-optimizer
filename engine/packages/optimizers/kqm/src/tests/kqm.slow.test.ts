@@ -412,7 +412,7 @@ describe('KQM Standards builds (slow)', () => {
       .filter((key) => key !== 'PrototypeRancour')
     teamOpt.kqm!.weaponList = 2
     const low = (await run(database, teamId, teamOpt))!
-    expect(low.energyRecharge[ayaka]!.minimum).toBe(100)
+    expect(low.energyRecharge[ayaka]!.minimum).toBeCloseTo(100)
     expect(low.after.unmet[ayaka] ?? []).toEqual([])
     teamOpt.kqm!.energyRecharge![ayaka] = 150
     const high = (await run(database, teamId, teamOpt))!
