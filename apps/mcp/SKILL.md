@@ -1,0 +1,56 @@
+---
+name: stellar-optimizer
+description: Calculates Genshin Impact damage with the Stellar Optimizer engine instead of guessing. Use it whenever someone asks for a Genshin Impact team's DPS, compares characters, teams, weapons, artifact sets, main stats, constellations or rotations, asks how much Energy Recharge someone needs, wants builds from their own artifacts (GOOD file or UID), or asks what a talent, constellation, weapon or artifact set does.
+license: AGPL-3.0-or-later
+compatibility: Needs Node.js 18 or newer. Works without internet access; only reading a UID needs it.
+---
+
+# Stellar Optimizer
+
+Genshin Impact numbers from memory are usually wrong: kits, weapons and multipliers change with
+every version, and a team's DPS depends on its rotation, buffs and Energy. This skill has a
+simulator that plays the rotation hit by hit with the game's own data. Always run it for a number,
+and name what it assumed.
+
+If tools named `simulate_team`, `rank_builds` and so on are already available, use those: they are
+the same engine. Otherwise run the script beside this file:
+
+```sh
+node ${CLAUDE_SKILL_DIR}/scripts/main.mjs simulate_team '{"members": [{"character": "Raiden"}, {"character": "Xingqiu"}, {"character": "Bennett"}, {"character": "Xiangling"}]}'
+```
+
+`${CLAUDE_SKILL_DIR}` is this skill's folder. Where it is not filled in, use the folder's path. If the
+script is not there, `npx -y stellar-optimizer` in place of `node …/main.mjs` does the same.
+
+It prints the answer as text; `--json` prints all of it. A calculation takes about 10 to 40 seconds.
+Give it up to 5 minutes.
+
+## Which tool
+
+| They want | Tool |
+|---|---|
+| A team's DPS, or two teams, weapons or constellations compared | `simulate_team`, once per variant with one thing changed |
+| The best weapon, artifact set or main stats for someone | `rank_builds` with `"rankFor"` |
+| Teams or a rotation for a character | `find_teams` |
+| What a talent, constellation, weapon or set does | `get_game_data`; to find its name, `search_game_data` |
+| Builds from their own artifacts | `optimize_artifacts` with `--inventory <file or UID>` |
+| Their saved teams | `list_teams` with `--inventory <database file>` |
+| How to write a rotation, or what the numbers mean | `get_guide` |
+
+`node …/main.mjs help <tool>` prints a tool's input. Before writing a rotation yourself, run
+`get_guide '{"topic": "rotation", "characters": ["Raiden", "…"]}'`: it has the notation and what is
+special about each character.
+
+## Good answers
+
+- Only names are needed. Missing builds are filled in with KQM-standard ones and a missing rotation
+  with a known or generated one. Pass on what they did tell you: constellations, weapons, stats.
+- Say what was assumed, in a sentence: constellations, weapons, enemy, and where the rotation is from.
+- To compare, change one thing at a time and keep the rest of the returned `team` as it is. A
+  difference under about 2% is a tie.
+- A member whose Energy Recharge is below what the rotation needs would miss Bursts in the game. Say so.
+- Compare numbers from this tool with each other, not with those of other calculators or videos:
+  their rotations, enemies and builds differ.
+- With `--inventory`, ask for the file or UID. Do not look for one on their computer.
+- The answer's `link` opens the team in Stellar Optimizer (https://stellaroptimizer.com), where they
+  can go on by hand. Copy it exactly, as a link, when they want to see or keep the team.

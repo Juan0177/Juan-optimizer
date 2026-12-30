@@ -1,3 +1,4 @@
+import './node18'
 import { readFile, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { extname, resolve } from 'node:path'

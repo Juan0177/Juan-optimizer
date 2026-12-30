@@ -6,7 +6,10 @@ import { resolve } from 'node:path'
 import { Client } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 
-const built = resolve(import.meta.dirname, '../../../dist/apps/mcp/main.mjs')
+const built = resolve(
+  import.meta.dirname,
+  '../../../dist/apps/mcp/skills/stellar-optimizer/scripts/main.mjs'
+)
 const [command = process.execPath, ...args] = process.argv.slice(2)
 const transport = new StdioClientTransport({
   command,
@@ -30,7 +33,19 @@ async function call(name, input) {
 
 await client.connect(transport)
 const { tools } = await client.listTools()
-assert.equal(tools.length, 10)
+assert.deepEqual(tools.map(({ name }) => name).sort(), [
+  'find_teams',
+  'get_game_data',
+  'get_guide',
+  'list_inventory',
+  'list_teams',
+  'load_inventory',
+  'open_team',
+  'optimize_artifacts',
+  'rank_builds',
+  'search_game_data',
+  'simulate_team',
+])
 done(`${client.getServerVersion().version} answers, ${tools.length} tools`)
 
 const members = ['Raiden', 'Xingqiu', 'Bennett', 'Xiangling'].map(

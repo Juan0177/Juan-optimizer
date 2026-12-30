@@ -7,6 +7,7 @@ import {
   readBetaContent,
   releasedOnlyPlugin,
 } from '../frontend/vite-plugin-released.mts'
+import { SCRIPTS } from './manifests.mts'
 import { packagePlugin } from './vite-plugin-package.mts'
 
 const beta = readBetaContent(
@@ -38,14 +39,14 @@ export default defineConfig(() => ({
     ssr: true,
     outDir: '../../dist/apps/mcp',
     emptyOutDir: true,
-    target: 'node20',
+    target: 'node18',
     minify: true,
     license: { fileName: 'THIRD-PARTY-LICENSES.md' },
     rolldownOptions: {
       input: { main: 'src/main.ts', engine: 'src/engine.ts' },
       output: {
-        entryFileNames: '[name].mjs',
-        chunkFileNames: '[name]-[hash].mjs',
+        entryFileNames: `${SCRIPTS}/[name].mjs`,
+        chunkFileNames: `${SCRIPTS}/[name]-[hash].mjs`,
         banner: ({ name }: { name: string }) =>
           name === 'main' ? '#!/usr/bin/env node' : '',
       },

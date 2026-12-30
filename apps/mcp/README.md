@@ -13,7 +13,10 @@ Ask for things like:
 
 ## Install
 
-It needs [Node.js](https://nodejs.org) 20 or newer.
+**Claude Desktop**: download
+[stellar-optimizer.mcpb](https://stellaroptimizer.com/ai-agents/stellar-optimizer.mcpb) and open it.
+
+All others need [Node.js](https://nodejs.org) 18 or newer.
 
 **Claude Code**
 
@@ -21,13 +24,13 @@ It needs [Node.js](https://nodejs.org) 20 or newer.
 claude mcp add --scope user stellar-optimizer -- npx -y stellar-optimizer
 ```
 
-**Codex**
+**ChatGPT desktop app and Codex** (they share their settings)
 
 ```sh
 codex mcp add stellar-optimizer -- npx -y stellar-optimizer
 ```
 
-Codex stops a tool after 60 seconds. On a slow computer, give it longer in `~/.codex/config.toml`:
+They stop a tool after 60 seconds. On a slow computer, give it longer in `~/.codex/config.toml`:
 
 ```toml
 [mcp_servers.stellar-optimizer]
@@ -36,7 +39,7 @@ args = ["-y", "stellar-optimizer"]
 tool_timeout_sec = 300
 ```
 
-**Cursor, Claude Desktop, Windsurf, Gemini CLI and others**: add this to their MCP settings.
+**Cursor, Windsurf, Gemini CLI and others**: add this to their MCP settings.
 
 ```json
 {
@@ -64,6 +67,7 @@ code --add-mcp '{"name":"stellar-optimizer","command":"npx","args":["-y","stella
 | `find_teams` | Known teams and rotations for a character, with their sources |
 | `search_game_data`, `get_game_data` | Characters, talents, constellations, weapons and sets, with the exact numbers |
 | `load_inventory`, `list_inventory` | Your own characters and gear, from a UID or a GOOD file of a scanner |
+| `list_teams` | The teams you saved in Stellar Optimizer, from its database file |
 | `optimize_artifacts` | Who should wear which of your artifacts for the most team DPS |
 | `get_guide` | How to write a rotation, and what is assumed |
 | `open_team` | Opens a team in Stellar Optimizer in your browser |

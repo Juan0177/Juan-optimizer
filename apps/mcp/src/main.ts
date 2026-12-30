@@ -1,3 +1,4 @@
+import './node18'
 import { serveStdio } from '@modelcontextprotocol/server/stdio'
 import { helpText, runCommand } from './cli'
 import { packagedFile } from './packaged'
