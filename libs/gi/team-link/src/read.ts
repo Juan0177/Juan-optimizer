@@ -1,7 +1,6 @@
 import { objKeyMap } from '@genshin-optimizer/common/util'
 import type {
   ArtifactRarity,
-  ArtifactSlotKey,
   AscensionKey,
   CharacterKey,
   MainStatKey,
@@ -21,8 +20,12 @@ import {
   validateCharLevelAsc,
   validateWeaponLevelAsc,
 } from '@genshin-optimizer/gi/consts'
-import type { Team, TeamOpt } from '@genshin-optimizer/gi/db'
-import { defaultInitialWeaponKey, isInnateAura } from '@genshin-optimizer/gi/db'
+import type { DirectStatKey, Team, TeamOpt } from '@genshin-optimizer/gi/db'
+import {
+  defaultInitialWeaponKey,
+  directStatKeys,
+  isInnateAura,
+} from '@genshin-optimizer/gi/db'
 import { getCharWeaponType, getWeaponStat } from '@genshin-optimizer/gi/stats'
 import {
   isObject,
@@ -30,103 +33,13 @@ import {
   TEAM_LINK_LIMITS,
   TEAM_LINK_VERSION,
 } from './format'
-
-/**
- * Something wrong with a link or a team in it. An error keeps the team (or the whole link, without
- * `team`) from being imported; a warning says what was changed or left out.
- */
-export interface TeamLinkProblem {
-  level: 'error' | 'warning'
-  code:
-    | 'payload'
-    | 'format'
-    | 'version'
-    | 'teams'
-    | 'members'
-    | 'character'
-    | 'duplicate'
-    | 'weapon'
-    | 'weaponType'
-    | 'set'
-    | 'setCount'
-    | 'mainStat'
-    | 'stat'
-    | 'number'
-    | 'boolean'
-    | 'choice'
-    | 'element'
-    | 'text'
-    | 'url'
-    | 'unused'
-  /** Where, as a path into the JSON ("teams[0].members[1].weapon.key") */
-  at: string
-  /** The value at fault, or what was used instead */
-  value?: string
-  used?: string
-  /** Which team it is about (absent: the whole link) */
-  team?: number
-}
-
-export interface TeamLinkBuild {
-  weapon: {
-    key: WeaponKey
-    level: number
-    ascension: AscensionKey
-    refinement: RefinementKey
-  }
-  sets: Partial<Record<string, 1 | 2 | 4>>
-  mainStats: Record<'sands' | 'goblet' | 'circlet', MainStatKey>
-  substats: Record<SubstatKey, number>
-  pieces: Record<ArtifactSlotKey, { rarity: ArtifactRarity; level: number }>
-}
-export interface TeamLinkMember {
-  characterKey: CharacterKey
-  level: number
-  ascension: AscensionKey
-  constellation: number
-  talent: { auto: number; skill: number; burst: number }
-  /** Absent: the member plays with the player's own equipped weapon and artifacts */
-  build?: TeamLinkBuild
-  minEnergyRecharge?: number
-}
-export interface TeamLinkTeam {
-  name: string
-  description: string
-  url?: string
-  members: TeamLinkMember[]
-  rotation?: {
-    text: string
-    opener: string
-    pingMs?: number
-    swapFrames?: number
-    rotations?: number
-    countOpener?: boolean
-    playerSkill?: 'normal' | 'casual'
-  }
-  enemy?: Pick<
-    Team,
-    'enemyOverride' | 'enemyHp' | 'freezeImmune' | 'innateAura'
-  >
-  buffs?: NonNullable<TeamOpt['bonusStats']>
-  reference?: {
-    dps?: number
-    damage?: number
-    rotationSeconds?: number
-    note?: string
-  }
-}
-export interface TeamLink {
-  source?: { name?: string; url?: string }
-  /** The teams read, each with its problems; one with an error cannot be imported */
-  teams: {
-    team?: TeamLinkTeam
-    /** Its name, also when it cannot be imported */
-    name?: string
-    problems: TeamLinkProblem[]
-  }[]
-  /** Problems with the link as a whole (an error: nothing in it can be imported) */
-  problems: TeamLinkProblem[]
-}
+import type {
+  TeamLink,
+  TeamLinkBuild,
+  TeamLinkMember,
+  TeamLinkProblem,
+  TeamLinkTeam,
+} from './types'
 
 const BUFF_STATS: ReadonlySet<string> = new Set([
   ...allSubstatKeys,
@@ -317,6 +230,7 @@ function readTeam(raw: unknown, index: number): TeamLink['teams'][number] {
         'talents',
         'weapon',
         'artifacts',
+        'stats',
         'minEnergyRecharge',
         'extensions',
       ],
@@ -368,7 +282,7 @@ function readTeam(raw: unknown, index: number): TeamLink['teams'][number] {
         0,
         false
       )
-    if (m['weapon'] !== undefined || m['artifacts'] !== undefined) {
+    if (['weapon', 'artifacts', 'stats'].some((k) => m[k] !== undefined)) {
       const build = readBuild(characterKey, m, at, problem, num)
       if (!build) return
       member.build = build
@@ -401,6 +315,7 @@ function readTeam(raw: unknown, index: number): TeamLink['teams'][number] {
           'rotations',
           'countOpener',
           'playerSkill',
+          'energy',
         ],
         at,
         problems,
@@ -434,6 +349,19 @@ function readTeam(raw: unknown, index: number): TeamLink['teams'][number] {
           value: String(skill),
           used: 'pro',
         })
+      const energy = rotation['energy']
+      if (
+        energy !== undefined &&
+        energy !== 'automatic' &&
+        energy !== 'asWritten'
+      )
+        problem({
+          level: 'warning',
+          code: 'choice',
+          at: `${at}.energy`,
+          value: String(energy),
+          used: 'asWritten',
+        })
       team.rotation = {
         text: long(rotation['text'], 'text'),
         opener: long(rotation['opener'], 'opener'),
@@ -458,6 +386,7 @@ function readTeam(raw: unknown, index: number): TeamLink['teams'][number] {
         ...(skill === 'normal' || skill === 'casual'
           ? { playerSkill: skill }
           : {}),
+        ...(energy === 'automatic' ? { automaticEnergy: true } : {}),
       }
       if (!team.rotation.text) delete team.rotation
     }
@@ -750,11 +679,34 @@ function readBuild(
       ),
     }
   })
+  const stats: NonNullable<TeamLinkBuild['stats']> = {}
+  for (const [key, value] of Object.entries(
+    isObject(m['stats']) ? m['stats'] : {}
+  )) {
+    if (!(directStatKeys as readonly string[]).includes(key)) {
+      problem({
+        level: 'error',
+        code: 'stat',
+        at: `${at}.stats.${key}`,
+        value: key,
+      })
+      return undefined
+    }
+    stats[key as DirectStatKey] = num(
+      value,
+      `${at}.stats.${key}`,
+      0,
+      1_000_000,
+      0,
+      false
+    )
+  }
   return {
     weapon: { key: weaponKey!, level, ascension, refinement },
     sets,
     mainStats,
     substats,
     pieces: piecesOut,
+    ...(Object.keys(stats).length ? { stats } : {}),
   }
 }

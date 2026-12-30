@@ -1,3 +1,4 @@
+import { calibrateDirectStats } from '@genshin-optimizer/engine/team'
 import type { ArtifactSlotKey, MainStatKey } from '@genshin-optimizer/gi/consts'
 import type {
   ArtCharDatabase,
@@ -16,7 +17,7 @@ import type {
   TeamLinkBuild,
   TeamLinkMember,
   TeamLinkTeam,
-} from './read'
+} from './types'
 
 /** A member's build from a link as a theorycraft build (its name and description aside) */
 export function teamLinkBuildTc(
@@ -102,7 +103,17 @@ export function createTeamFromLink(
       srcTeamCharId: teamCharId,
       origin: 'import',
     } as BuildTc)
-    return buildTcId ? { ...loadout, buildType: 'tc', buildTcId } : loadout
+    if (!buildTcId) return loadout
+    if (member.build.stats) {
+      const buildTc = database.buildTcs.get(buildTcId)!
+      const directStats = calibrateDirectStats(
+        database,
+        buildTc,
+        member.build.stats
+      )
+      if (directStats) database.buildTcs.set(buildTcId, { directStats })
+    }
+    return { ...loadout, buildType: 'tc', buildTcId }
   })
   const keys = team.members.map((m) => m.characterKey)
   const talents = new Set(
@@ -118,6 +129,9 @@ export function createTeamFromLink(
   )
   const teamOpt: TeamOpt = {
     ...initTeamOpt(),
+    ...(team.rotation?.automaticEnergy
+      ? { energySource: 'calculator' as const }
+      : {}),
     ...(team.buffs ? { bonusStats: structuredClone(team.buffs) } : {}),
     kqm: {
       ...defaultTeamOptKqm,

@@ -46,6 +46,11 @@ export interface TeamLinkMemberJson {
       Record<ArtifactSlotKey, { rarity?: number; level?: number }>
     >
   }
+  /**
+   * Totals as the game's character screen shows them, instead of what `artifacts` gives (its sets
+   * still count): a stat left out is as the artifacts make it
+   */
+  stats?: Record<string, number>
   minEnergyRecharge?: number
   extensions?: Record<string, unknown>
 }
@@ -62,6 +67,11 @@ export interface TeamLinkTeamJson {
     rotations?: 'steady' | number
     countOpener?: boolean
     playerSkill?: 'pro' | 'normal' | 'casual'
+    /**
+     * How often each Burst is used: worked out from the Energy the rotation gives ('automatic', as
+     * for a team made here), or once wherever it is written (default)
+     */
+    energy?: 'automatic' | 'asWritten'
   }
   enemy?: {
     level?: number

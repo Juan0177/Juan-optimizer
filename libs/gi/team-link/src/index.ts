@@ -21,11 +21,11 @@ export {
   teamLinkUseImported,
   teamLinkUseOwnGear,
 } from './ownGear'
+export { readTeamLink } from './read'
 export type {
   TeamLink,
   TeamLinkBuild,
   TeamLinkMember,
   TeamLinkProblem,
   TeamLinkTeam,
-} from './read'
-export { readTeamLink } from './read'
+} from './types'

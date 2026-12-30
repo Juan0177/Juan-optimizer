@@ -259,6 +259,63 @@ describe('team links', () => {
     })
   })
 
+  it('takes the totals of the character screen instead of artifacts', () => {
+    const data = link()
+    data.teams[0].members[3].stats = {
+      atk: 1900,
+      critRate_: 71.5,
+      pyro_dmg_: 46.6,
+    }
+    const [{ team, problems }] = readTeamLink(data).teams
+    expect(problems.filter((p) => p.level === 'error')).toEqual([])
+    const { build } = team!.members[3]
+    expect(build!.stats).toEqual({
+      atk: 1900,
+      critRate_: 71.5,
+      pyro_dmg_: 46.6,
+    })
+
+    const database = new ArtCharDatabase(1, new SandboxStorage({}))
+    const teamId = createTeamFromLink(database, team!, { buildName: 'Link' })
+    const xiangling = teamOptMembers(database, teamId)[3]
+    expect(xiangling.isTc).toBe(true)
+    const { directStats } = database.buildTcs.get(
+      xiangling.loadoutDatum.buildTcId
+    )!
+    expect(directStats!.totals).toMatchObject({ atk: 1900, critRate_: 71.5 })
+
+    data.teams[0].members[3].stats = { luck: 7 }
+    const [unknown] = readTeamLink(data).teams
+    expect(unknown.team).toBeUndefined()
+    expect(unknown.problems).toContainEqual(
+      expect.objectContaining({ level: 'error', code: 'stat', value: 'luck' })
+    )
+  })
+
+  it('uses each Burst as often as it is written, or as the Energy allows where it says so', () => {
+    const sourceOf = (energy?: string) => {
+      const data = link()
+      data.teams[0].rotation!.energy = energy as 'automatic'
+      const [{ team, problems }] = readTeamLink(data).teams
+      const database = new ArtCharDatabase(1, new SandboxStorage({}))
+      const teamId = createTeamFromLink(database, team!, { buildName: 'Link' })
+      return {
+        source: database.teams.get(teamId)!.teamOpt!.energySource,
+        warned: problems.filter((p) => p.at.endsWith('.energy')),
+      }
+    }
+    expect(sourceOf('automatic')).toEqual({ source: 'calculator', warned: [] })
+    const asWritten = sourceOf('asWritten')
+    expect(asWritten.source).not.toBe('calculator')
+    expect(sourceOf()).toEqual(asWritten)
+    expect(sourceOf('sometimes')).toEqual({
+      source: asWritten.source,
+      warned: [
+        expect.objectContaining({ level: 'warning', used: 'asWritten' }),
+      ],
+    })
+  })
+
   it('reads the 7.3 sets by their official names as well as by the site’s own keys', () => {
     const setsOf = (sets: Record<string, number>) => {
       const data = link()
