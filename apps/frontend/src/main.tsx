@@ -70,18 +70,18 @@ const late = setTimeout(
   () => reportProblem('start', 'The data did not open in 30 seconds'),
   30_000
 )
-const failed = (error: unknown) => {
+const failed = (error: unknown, isWaiting = false) => {
   reportProblem('storage', error)
   console.error(error)
   if (mode !== 'main') return
   root.render(
     <React.StrictMode>
-      <StorageError error={error} />
+      <StorageError error={error} isWaiting={isWaiting} />
     </React.StrictMode>
   )
 }
 // (slow to open: the page says so, and the app still comes once they are open)
-openStorage(failed).then(
+openStorage((error) => failed(error, true)).then(
   () => {
     clearTimeout(late)
     if (mode !== 'main') return

@@ -16,6 +16,8 @@
   "storageError": {
     "title": "Verilerin açılamadı",
     "body": "Tarayıcının veritabanı açılmadı. Verilerin bu tarayıcıda kayıtlı kalır.",
+    "slowTitle": "Verilerinin açılması her zamankinden uzun sürüyor",
+    "slowBody": "Verilerin bu tarayıcıda kayıtlı. Açılır açılmaz site başlar.",
     "reload": "Yeniden yükle"
   },
   "otherVersion": "Orada sitenin başka bir sürümü çalışıyor, bu yüzden bu sekme kaydetmeyi bıraktı. Burada şimdiye kadar değiştirdiklerin kayıtlı: bu sekmede devam etmek için yenile."

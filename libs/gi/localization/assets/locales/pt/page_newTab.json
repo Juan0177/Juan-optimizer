@@ -16,6 +16,8 @@
   "storageError": {
     "title": "Não foi possível abrir seus dados",
     "body": "O banco de dados do navegador não abriu. Seus dados continuam salvos neste navegador.",
+    "slowTitle": "Abrir seus dados está demorando mais que o normal",
+    "slowBody": "Seus dados estão salvos neste navegador. O site inicia assim que eles abrirem.",
     "reload": "Recarregar"
   },
   "otherVersion": "Outra versão do site está aberta lá, então esta aba parou de salvar. O que você mudou aqui até agora está salvo: recarregue para continuar nesta aba."

@@ -16,6 +16,8 @@
   "storageError": {
     "title": "Your data could not be opened",
     "body": "The browser's database did not open. Your data stay saved in this browser.",
+    "slowTitle": "Opening your data takes longer than usual",
+    "slowBody": "Your data are saved in this browser. The site starts as soon as they open.",
     "reload": "Reload"
   }
 }
