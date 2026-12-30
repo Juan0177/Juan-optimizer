@@ -4,6 +4,20 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.1.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.1.0) (2026-12-30)
+
+_Your databases on all your devices, kept the same through your own Google Drive._
+
+### New
+
+- **Google Drive sync.** Connect your Google Drive in Settings, and what you change on one device shows up on your others: characters, weapons, artifacts, teams and builds, in all your databases. Changes made on two devices at the same time are put together.
+- **Your choice, and a way back.** Where a device already has other data, you are asked which to keep, or keep both. What gives way stays in your Drive for 30 days, beside a version for each day of the last two weeks, and you can go back to any of them. The site only sees its own hidden folder there, none of your files.
+- **Up to ten databases.** Settings has room for ten instead of four.
+
+### Improved
+
+- **Settings.** The page answers faster with large databases.
+
 ## [v2.0.40](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.40) (2026-12-30)
 
 ### Improved

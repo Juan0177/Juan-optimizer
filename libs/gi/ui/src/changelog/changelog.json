@@ -1,5 +1,18 @@
 [
   {
+    "version": "2.1.0",
+    "date": "2026-12-30",
+    "title": "Your databases on all your devices, kept the same through your own Google Drive.",
+    "new": [
+      "**Google Drive sync.** Connect your Google Drive in Settings, and what you change on one device shows up on your others: characters, weapons, artifacts, teams and builds, in all your databases. Changes made on two devices at the same time are put together.",
+      "**Your choice, and a way back.** Where a device already has other data, you are asked which to keep, or keep both. What gives way stays in your Drive for 30 days, beside a version for each day of the last two weeks, and you can go back to any of them. The site only sees its own hidden folder there, none of your files.",
+      "**Up to ten databases.** Settings has room for ten instead of four."
+    ],
+    "improved": [
+      "**Settings.** The page answers faster with large databases."
+    ]
+  },
+  {
     "version": "2.0.40",
     "date": "2026-12-30",
     "improved": [
