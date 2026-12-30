@@ -105,6 +105,14 @@ function FooterContent() {
               {t('characterOptimizers')}
             </Link>
             {' · '}
+            <Link href="teams/" color="inherit" underline="hover">
+              {t('teamDps')}
+            </Link>
+            {' · '}
+            <Link href="ai-agents/" color="inherit" underline="hover">
+              {t('aiAgents')}
+            </Link>
+            {' · '}
             <Link href="faq/" color="inherit" underline="hover">
               {t('faq')}
             </Link>
