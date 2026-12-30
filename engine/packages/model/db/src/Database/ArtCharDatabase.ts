@@ -1,5 +1,6 @@
-import type { DBStorage } from '@genshin-optimizer/common/database'
+import type { DBStorage, DbSlot } from '@genshin-optimizer/common/database'
 import {
+  copyKeyOf,
   Database,
   getAppStorage,
   SandboxStorage,
@@ -94,12 +95,12 @@ export class ArtCharDatabase extends Database {
   teamOptResults: TeamOptResultsEntry
   /** Each team's last KQM theorycrafting run, for the most recent teams (not exported) */
   teamKqmResults: TeamKqmResultsEntry
-  dbIndex: 1 | 2 | 3 | 4
+  dbIndex: DbSlot
   dbVer: number
   private suppressLastEdit = false
   private lastEditDirty = false
 
-  constructor(dbIndex: 1 | 2 | 3 | 4, storage: DBStorage) {
+  constructor(dbIndex: DbSlot, storage: DBStorage) {
     super(storage)
     migrate(storage)
     // Transfer non DataManager/DataEntry data from storage
@@ -639,7 +640,7 @@ export class ArtCharDatabase extends Database {
   }
   override toExtraLocalDB() {
     const appStorage = getAppStorage()
-    const key = `extraDatabase_${this.dbIndex}`
+    const key = copyKeyOf(this.dbIndex)
     nextExtraSaveToken(appStorage, key)
     const { entries, optionalEntries } = this.snapshotStorage()
     appStorage.setString(
@@ -649,7 +650,7 @@ export class ArtCharDatabase extends Database {
   }
   override async toExtraLocalDBAsync(): Promise<void> {
     const appStorage = getAppStorage()
-    const key = `extraDatabase_${this.dbIndex}`
+    const key = copyKeyOf(this.dbIndex)
     const token = nextExtraSaveToken(appStorage, key)
     const { entries, optionalEntries } = this.snapshotStorage()
     const snapshotObj = Object.fromEntries([...entries, ...optionalEntries])

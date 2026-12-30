@@ -4,7 +4,12 @@ import {
   type KVBatch,
 } from './DBCachedStorage'
 import { DBLocalStorage } from './DBLocalStorage'
-import type { DBStorage, StorageType } from './DBStorage'
+import {
+  copyKeyOf,
+  type DBStorage,
+  type DbSlot,
+  type StorageType,
+} from './DBStorage'
 import { SandboxStorage } from './SandboxStorage'
 import {
   JOURNAL_KEY,
@@ -301,15 +306,14 @@ export async function openAppStorage({
       share,
       stopped: () => storage.stopped,
       // (its data are saved already)
-      quiet: (key) => key === ownCopyKey(storage.getDBIndex()),
+      quiet: (key) => key === copyKeyOf(storage.getDBIndex()),
     }),
     storageType
   )
   if (channel)
     channel.onmessage = ({ data }: MessageEvent<unknown>) => {
       if (!isSaveMessage(data) || data.tab === tab || storage.stopped) return
-      if (storage.applyRemote(data.batch))
-        tellListeners(data.batch, false)
+      if (storage.applyRemote(data.batch)) tellListeners(data.batch, false)
     }
   appStorage = storage
   appKind = 'indexeddb'
@@ -538,9 +542,6 @@ async function readAll(db: IDBDatabase): Promise<[string, string][]> {
   return keys.map((key, i) => [String(key), String(values[i])])
 }
 
-/** The active database's own copy, from when it was last left: not read while it is active */
-const ownCopyKey = (dbIndex: string | number) => `extraDatabase_${dbIndex}`
-
 /**
  * Every entry read on its own, as one that can't be read (`cause`) fails them all. Throws when
  * there are such entries, unless the app can do without them.
@@ -571,7 +572,8 @@ async function readEach(
         })
     )
   )
-  const ownCopy = ownCopyKey(entries.get('dbIndex') ?? 1)
+  // (the active database's own copy, from when it was last left: not read while it is active)
+  const ownCopy = copyKeyOf(Number(entries.get('dbIndex') ?? 1) as DbSlot)
   const missing = unread.filter((key) => key !== ownCopy)
   if (!missing.length) return [...entries]
   const names = new Set(missing.map((key) => key.replace(/\d+$/, '#')).sort())
