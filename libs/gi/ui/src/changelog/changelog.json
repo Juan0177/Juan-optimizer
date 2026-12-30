@@ -1,5 +1,13 @@
 [
   {
+    "version": "2.0.34",
+    "date": "2026-12-30",
+    "fixed": [
+      "**Old tabs.** A tab your browser brings back after some days opens the site again instead of staying on the loading screen.",
+      "**Slow computers.** The site no longer says that your data could not be opened while it is still opening them."
+    ]
+  },
+  {
     "version": "2.0.33",
     "date": "2026-12-30",
     "fixed": [

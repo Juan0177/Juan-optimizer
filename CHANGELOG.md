@@ -4,6 +4,13 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.0.34](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.34) (2026-12-30)
+
+### Fixed
+
+- **Old tabs.** A tab your browser brings back after some days opens the site again instead of staying on the loading screen.
+- **Slow computers.** The site no longer says that your data could not be opened while it is still opening them.
+
 ## [v2.0.33](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.33) (2026-12-30)
 
 ### Fixed
