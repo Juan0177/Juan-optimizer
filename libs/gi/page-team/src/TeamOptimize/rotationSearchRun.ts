@@ -69,7 +69,13 @@ import {
   yoursToBeat,
 } from './rotationSearchView'
 import type { RunFailure } from './runFailure'
-import { loggedFailure, mainFailure, unknownFailure } from './runFailure'
+import {
+  loggedFailure,
+  mainFailure,
+  runFailureOf,
+  unknownFailure,
+  whyOf,
+} from './runFailure'
 
 /** First rotations tried until builds are found for one */
 const FIRST_TRIES = 3
@@ -116,6 +122,8 @@ const LUCKY = 0.02
 const IDLE_TIMES = 4
 const IDLE_MS = 1_500
 const IDLE_BEHIND = 0.1
+/** From where the memory runs out: the players end while builds are found */
+const NOTHING_BESIDE = { threads: 0, letGo: true }
 /** What builds came to beside what was expected: the last few tell what to expect next */
 const REMEMBERED = 3
 /** The search goes on with better builds once they are worth this much more… */
@@ -364,8 +372,10 @@ class RotationSearch {
   private deadline = Number.POSITIVE_INFINITY
   /** The longest a rotation may be (s) */
   private longest = Number.POSITIVE_INFINITY
+  private beside: RotationSearchRun['beside']
 
   constructor(private readonly args: RotationSearchRun) {
+    this.beside = args.beside
     const { names, main, written, only, fight, buildSeconds = 0 } = args
     this.wordsOf = perText((text) => rotationWords(text, names))
     this.loopOf = perText((text) => loopKey(this.wordsOf(text)))
@@ -603,13 +613,15 @@ class RotationSearch {
     failure?: RunFailure
   }> {
     if (late()) return {}
-    const { pool, beside, findBuilds } = this.args
+    const { pool, findBuilds } = this.args
+    const { beside } = this
     const isAlone = !from || beside.threads === 0
     const began = Date.now()
     let abort: (() => void) | undefined
     const timer = setInterval(() => late() && abort?.(), 100)
     pool.limit(beside.threads, beside.letGo)
     let found: Awaited<ReturnType<FindBuilds>>
+    let isCramped = false
     try {
       found = await findBuilds(rotation, {
         isCancelled: late,
@@ -622,13 +634,19 @@ class RotationSearch {
       })
     } catch (error) {
       if (late()) return {}
-      return { failure: loggedFailure(error) }
+      isCramped = !beside.letGo && whyOf(runFailureOf(error)) === 'memory'
+      if (!isCramped) return { failure: loggedFailure(error) }
+      console.warn('Builds are found with nothing beside them:', error)
     } finally {
       clearInterval(timer)
       pool.limit()
       if (from && isAlone)
         this.restUntil = Date.now() + (Date.now() - began) * REST
       if (way !== 'quick') this.builtAt = Date.now()
+    }
+    if (isCramped) {
+      this.beside = NOTHING_BESIDE
+      return this.build(rotation, late, from, way)
     }
     if (!found) return {}
     if ('next' in found) {
