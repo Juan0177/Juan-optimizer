@@ -219,7 +219,7 @@ function lastHours({ wanted, addsIn }, hours, readAt) {
   )
   const between = (from, to) => {
     const own = timed.filter(
-      ({ began, seen }) => (began ?? 0) < to && seen >= from
+      ({ began, seen }) => (began ?? since) < to && seen >= from
     )
     return { own, adds: own.flatMap(addsIn) }
   }

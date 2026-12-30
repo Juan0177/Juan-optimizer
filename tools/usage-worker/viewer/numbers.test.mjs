@@ -206,6 +206,9 @@ describe('the last hours', () => {
     expect(some.since).toBe(NOW - 95 * 60_000)
     expect(some.before).toBeUndefined()
     expect(some.days.filter((x) => x.isBefore)).toHaveLength(5)
+    expect(some.days.map((x) => x.visits)).toEqual([
+      0, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 0,
+    ])
     const last = await hoursOf(times, { hours: 0.5 })
     expect(last.since).toBeUndefined()
     expect(last.before).toMatchObject({ visits: 1 })
