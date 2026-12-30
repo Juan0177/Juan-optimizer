@@ -93,6 +93,7 @@ import { AttackEditor } from './AttackEditor'
 import { useAttackInfo, variantColor } from './AttackName'
 import type { TeamBuff } from './buffs'
 import { buffsForAttacker, useTeamBuffs } from './buffs'
+import { shownBurstEvery } from './burstSettings'
 import { DraftDps } from './DraftDps'
 import { changeBurstCadence, useDraftEnergy } from './draftEnergy'
 import { FrameDataPanel, type FrameTab } from './FrameDataPanel'
@@ -2143,7 +2144,15 @@ function WriterModal({
                               every={
                                 draftEnergy.energy === 'stale'
                                   ? undefined
-                                  : (burstEvery[k] ?? 1)
+                                  : shownBurstEvery(
+                                      result.rotation?.steps ?? [],
+                                      k,
+                                      burstEvery[k] ?? 1,
+                                      (
+                                        draftEnergy.energy?.calculator ??
+                                        draftEnergy.calculator
+                                      )?.members[k]?.burstEvery
+                                    )
                               }
                               onChange={
                                 member && draftEnergy.automatic
