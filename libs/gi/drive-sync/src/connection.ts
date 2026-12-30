@@ -4,7 +4,7 @@ import { accessToken, finishSignIn, goToGoogle } from './auth'
 import { forgetMark, thisDevice } from './device'
 import { deviceName } from './deviceName'
 import { type Account, Drive, DriveError } from './drive'
-import { alone, Driver } from './driver'
+import { alone, Driver, isOpen } from './driver'
 import { isFree, isRunElsewhere } from './inUse'
 import { isPossible } from './possible'
 import { getShown, show, showOff } from './shown'
@@ -84,12 +84,11 @@ async function signedIn(grant: string) {
 function run(account: Account): Driver {
   showOff({ account })
   let isAsked = false
-  const drive = new Drive(accessToken)
   const env: Env = {
     account: account.id,
     site: thisSite(currentRelease.version),
     deviceName: deviceName(navigator),
-    drive,
+    drive: new Drive(accessToken),
     device: thisDevice(() => isFree(isAsked), isRunElsewhere),
     notes: {
       get: (slot) => kept.get(notesKey(slot)),
@@ -97,6 +96,7 @@ function run(account: Account): Driver {
     },
     now: Date.now,
     recent: new Map(),
+    asked: new Map(),
   }
   const driver = new Driver({
     env,
@@ -105,7 +105,8 @@ function run(account: Account): Driver {
     },
     onSignedOut: () => void signedOut(),
   })
-  connection = { env, drive, driver }
+  // (another one for what the player looks at: what it lists, no round has seen yet)
+  connection = { env, drive: new Drive(accessToken), driver }
   driver.start()
   return driver
 }
@@ -165,8 +166,10 @@ export async function saveAgain() {
 
 export const syncNow = () => connected().driver.ask()
 
-export async function choose(slot: Slot, choice: Choice) {
-  await connected().driver.ask(new Map([[slot, choice]]))
+/** Whether all of it is done (if not: once a round gets through) */
+export async function choose(choices: ReadonlyMap<Slot, Choice>) {
+  const results = await connected().driver.ask(choices)
+  return [...choices.keys()].every((slot) => !isOpen(results?.get(slot)))
 }
 
 export interface EarlierVersion extends Version {

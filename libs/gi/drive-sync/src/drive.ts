@@ -62,6 +62,9 @@ const json = <T>(response: Response): Promise<T> => response.json()
 
 /** The app's own hidden folder in the player's Drive (nothing else in it can be seen from here) */
 export class Drive {
+  /** The files that `versions` found, and those saved from here since */
+  private known = new Set<string>()
+
   /** `token`: an access token; `isStale`: the last one was refused, a new one is needed */
   constructor(private token: (isStale?: boolean) => Promise<string>) {}
 
@@ -101,7 +104,28 @@ export class Drive {
   }
 
   async versions(): Promise<Version[]> {
-    return versionsIn(await this.files())
+    const files = await this.files()
+    this.known = new Set(files.map(({ id }) => id))
+    return versionsIn(files)
+  }
+  /**
+   * Whether something was saved there since the last `versions`, by another device or another tab: a
+   * small request, for every few seconds
+   */
+  async hasNews(): Promise<boolean> {
+    const query = new URLSearchParams({
+      spaces: 'appDataFolder',
+      // (no file is ever changed: the last ones saved)
+      orderBy: 'modifiedTime desc',
+      pageSize: '5',
+      fields: 'files(id)',
+    })
+    const { files = [] } = await this.ask(
+      `${API}/files?${query}`,
+      json<{ files?: Pick<DriveFile, 'id'>[] }>
+    )
+    const isEmptied = !files.length && this.known.size > 0
+    return isEmptied || files.some(({ id }) => !this.known.has(id))
   }
   private async files(): Promise<DriveFile[]> {
     const files: DriveFile[] = []
@@ -148,6 +172,7 @@ export class Drive {
       }
     )
     const saved = versionIn(file)
+    this.known.add(file.id)
     if (saved) return saved
     await this.delete(file.id).catch(() => undefined)
     throw new DriveError('other', 'Drive did not keep the whole file')

@@ -94,6 +94,66 @@ it('gives a large file more time', async () => {
   timeout.mockRestore()
 })
 
+describe('news', () => {
+  const lists = (...ids: string[]) =>
+    fetched.mockImplementation(async () =>
+      Response.json({
+        files: ids.map((id) => ({
+          id,
+          createdTime: '2026-12-30T08:00:00Z',
+          size: '1',
+        })),
+      })
+    )
+
+  it('are files that were not there at the last look at all of them', async () => {
+    lists('a', 'b')
+    await drive.versions()
+    expect(await drive.hasNews()).toBe(false)
+    const url = new URL(String(fetched.mock.lastCall![0]))
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      spaces: 'appDataFolder',
+      orderBy: 'modifiedTime desc',
+      pageSize: '5',
+      fields: 'files(id)',
+    })
+    lists('c', 'b')
+    expect(await drive.hasNews()).toBe(true)
+    expect(await drive.hasNews()).toBe(true)
+    await drive.versions()
+    expect(await drive.hasNews()).toBe(false)
+  })
+
+  it('are none that were saved from here', async () => {
+    lists('a')
+    await drive.versions()
+    fetched.mockImplementation(async (_, init) => {
+      const body = await (init!.body as Blob).text()
+      const { appProperties } = JSON.parse(
+        body.slice(body.indexOf('{'), body.lastIndexOf('}') + 1)
+      )
+      return Response.json({
+        id: 'own',
+        createdTime: '2026-12-30T08:00:00Z',
+        size: '50',
+        appProperties,
+      })
+    })
+    await drive.save(version, content)
+    lists('own', 'a')
+    expect(await drive.hasNews()).toBe(false)
+  })
+
+  it('are all of them gone, once', async () => {
+    lists('a')
+    await drive.versions()
+    lists()
+    expect(await drive.hasNews()).toBe(true)
+    await drive.versions()
+    expect(await drive.hasNews()).toBe(false)
+  })
+})
+
 describe('a file saved', () => {
   /** What Drive says it has: `size` bytes */
   const saves = (size: number) =>

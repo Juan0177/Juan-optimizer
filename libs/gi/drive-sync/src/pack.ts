@@ -1,4 +1,5 @@
-import type { Texts } from './entries'
+import type { Changes, Texts } from './entries'
+import { isSameText, unescaped } from './json'
 
 /*
  * A version's file in Drive: gzip of a text, one line per entry: its key, a tab, then `=` and its
@@ -24,7 +25,9 @@ export async function pack(texts: Texts): Promise<ArrayBuffer> {
   const writer = writable.getWriter()
   const encoder = new TextEncoder()
   let lines = ''
-  for (const [key, text] of texts) {
+  for (const [key, saved] of texts) {
+    // (the same database is the same file, whichever device it is from)
+    const text = unescaped(saved)
     lines += `${key}\t${text.includes('\n') ? `~${JSON.stringify(text)}` : `=${text}`}\n`
     if (lines.length < AT_ONCE) continue
     await writer.write(encoder.encode(lines))
@@ -83,7 +86,7 @@ export async function unpack(
     const line = decoder.decode(bytes.subarray(tab + 1, end))
     const text = line[0] === '~' ? JSON.parse(line.slice(1)) : line.slice(1)
     const same = known?.get(key)
-    texts.set(key, same === text ? same! : text)
+    texts.set(key, isSameText(same, text) ? same! : text)
     start = end + 1
     if (start - pausedAt < AT_ONCE) continue
     pausedAt = start
@@ -91,3 +94,39 @@ export async function unpack(
   }
   return texts
 }
+
+/**
+ * Up to how many characters a note has its entries as a list, the only form that the site read
+ * before 2.2.1. A browser takes 127 MB in one note, which has up to four such lists
+ */
+const LIST_AT_MOST = 10_000_000
+
+/** What one has otherwise than another, where it is much */
+export interface PackedChanges {
+  texts: ArrayBuffer
+  gone: readonly string[]
+}
+export async function packedChanges(
+  changes: Changes
+): Promise<PackedChanges | Changes> {
+  const size = changes.reduce((sum, [, text]) => sum + (text?.length ?? 0), 0)
+  if (size <= LIST_AT_MOST) return changes
+  const texts = new Map<string, string>()
+  const gone: string[] = []
+  for (const [key, text] of changes)
+    if (text === null) gone.push(key)
+    else texts.set(key, text)
+  return { texts: await pack(texts), gone }
+}
+export async function changesIn(
+  changes: PackedChanges | Changes,
+  known?: Texts
+): Promise<Changes> {
+  if (!('texts' in changes)) return changes
+  return [
+    ...(await unpack(changes.texts, known)),
+    ...changes.gone.map((key): Changes[number] => [key, null]),
+  ]
+}
+export const hasNone = (changes: PackedChanges | Changes) =>
+  !('texts' in changes) && !changes.length

@@ -7,6 +7,8 @@ import type { Slot } from './versions'
 
 const mocks = vi.hoisted(() => ({
   round: vi.fn(),
+  hasNews: vi.fn(),
+  isUsed: true,
   storage: undefined as DBCachedStorage | undefined,
 }))
 vi.mock('@genshin-optimizer/common/database', async (original) => ({
@@ -14,7 +16,10 @@ vi.mock('@genshin-optimizer/common/database', async (original) => ({
   getAppStorage: () => mocks.storage,
 }))
 vi.mock('./sync', () => ({ syncAll: mocks.round }))
-vi.mock('./inUse', () => ({ followInput: () => () => undefined }))
+vi.mock('./inUse', () => ({
+  followInput: () => () => undefined,
+  wasUsed: () => mocks.isUsed,
+}))
 
 const results = (result: SlotResult = 'same') =>
   new Map<Slot, SlotResult>([
@@ -34,12 +39,19 @@ const onAsked = vi.fn()
 
 /** What is in the database now, and what the last round left */
 let texts: Map<string, string>
-const change = (value: string) => {
-  texts = new Map([['team_1', value]])
-  mocks.storage!.setString('team_1', value)
+const change = (value: string, key = 'artifact_1') => {
+  texts = new Map([...texts, [key, value]])
+  mocks.storage!.setString(key, value)
 }
 const seconds = (n: number) => vi.advanceTimersByTimeAsync(n * 1000)
 const rounds = () => mocks.round.mock.calls.length
+const asks = () => mocks.hasNews.mock.calls.length
+/** Another device saves something: found when it is asked for next */
+const somethingComes = () => mocks.hasNews.mockResolvedValueOnce(true)
+const nextRound = async () => {
+  somethingComes()
+  await seconds(5)
+}
 
 beforeEach(async () => {
   vi.useFakeTimers()
@@ -63,6 +75,7 @@ beforeEach(async () => {
   const recent: Env['recent'] = new Map()
   const env = {
     recent,
+    drive: { hasNews: mocks.hasNews },
     device: {
       activeSlot: () => 1,
       read: (slot: Slot) => (slot === 1 ? { texts } : { texts, copy: '' }),
@@ -73,6 +86,8 @@ beforeEach(async () => {
     recent.set(1, { before: texts } as never)
     return results()
   })
+  mocks.hasNews.mockReset().mockResolvedValue(false)
+  mocks.isUsed = true
   onSignedOut.mockReset()
   onAsked.mockReset()
   showOff({ account: { id: 'a', email: 'a@example.com' } })
@@ -89,62 +104,165 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-it('looks each minute while the page is shown, and as it is shown again', async () => {
-  await seconds(59)
-  expect(rounds()).toBe(0)
-  await seconds(1)
-  expect(rounds()).toBe(1)
-  expect(getShown().syncedAt).toBe(Date.now())
+describe('while the page is shown', () => {
+  it('asks for news every few seconds, and has a round when there are some', async () => {
+    await seconds(60)
+    expect(asks()).toBe(12)
+    expect(rounds()).toBe(0)
+    somethingComes()
+    await seconds(4)
+    expect(rounds()).toBe(0)
+    await seconds(1)
+    expect(rounds()).toBe(1)
+    mocks.hasNews.mockClear()
+    await seconds(60)
+    expect(asks()).toBe(12)
+    expect(rounds()).toBe(1)
+  })
+
+  it('says how long all has been up to date, by the news it asked for too', async () => {
+    const { syncedAt } = getShown()
+    await seconds(59)
+    expect(getShown().syncedAt).toBe(syncedAt)
+    await seconds(1)
+    expect(getShown().syncedAt).toBe(Date.now())
+  })
+
+  it('has a round now and then without news', async () => {
+    await seconds(299)
+    expect(rounds()).toBe(0)
+    await seconds(1)
+    expect(rounds()).toBe(1)
+  })
+
+  it('has one each minute where Drive does not say whether there are any', async () => {
+    mocks.hasNews.mockRejectedValue(new DriveError('busy', ''))
+    await seconds(59)
+    expect(asks()).toBe(1)
+    expect(rounds()).toBe(0)
+    await seconds(1)
+    expect(rounds()).toBe(1)
+    expect(getShown().problem).toBeUndefined()
+    await seconds(60)
+    expect(rounds()).toBe(2)
+    expect(asks()).toBe(2)
+  })
+
+  it('asks less often where nobody uses it, until something comes in', async () => {
+    mocks.isUsed = false
+    await seconds(599)
+    mocks.hasNews.mockClear()
+    await seconds(120)
+    expect(asks()).toBeLessThanOrEqual(7)
+    somethingComes()
+    mocks.round.mockResolvedValueOnce(
+      results({ from: 'PC', isMuchGone: false, isReplaced: false })
+    )
+    await seconds(20)
+    mocks.hasNews.mockClear()
+    await seconds(60)
+    expect(asks()).toBeGreaterThanOrEqual(11)
+  })
+
+  it('takes no answer from before a round that went on meanwhile', async () => {
+    let answer: (hasNews: boolean) => void = () => undefined
+    mocks.hasNews.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answer = resolve
+        })
+    )
+    await seconds(5)
+    await driver.ask()
+    answer(true)
+    await seconds(4)
+    expect(rounds()).toBe(1)
+  })
+})
+
+it('asks nothing out of sight, and has a round as it is shown again', async () => {
   showPage('hidden')
   await seconds(600)
-  expect(rounds()).toBe(2)
+  expect(asks()).toBe(0)
+  expect(rounds()).toBe(1)
   showPage('visible')
   await seconds(0)
-  expect(rounds()).toBe(3)
+  expect(rounds()).toBe(2)
   // (just looked)
   showPage('hidden')
   showPage('visible')
-  await seconds(5)
-  expect(rounds()).toBe(3)
-})
-
-it('saves a change after a pause, and does not wait for one too long', async () => {
-  change('1')
   await seconds(4)
-  change('2')
-  await seconds(4)
-  expect(rounds()).toBe(0)
-  await seconds(1)
-  expect(rounds()).toBe(1)
-  for (let i = 0; i < 9; i++) {
-    change(`a${i}`)
-    await seconds(3)
-  }
-  expect(rounds()).toBe(1)
-  change('b')
-  await seconds(3)
   expect(rounds()).toBe(2)
-})
-
-it('saves a change at once when the page goes out of sight', async () => {
-  change('1')
   await seconds(1)
-  showPage('hidden')
-  await seconds(0)
-  expect(rounds()).toBe(1)
+  expect(asks()).toBe(1)
 })
 
-it('does nothing for a save that changed none of the data', async () => {
-  mocks.storage!.setString('teamOptRun_1', '{}')
-  await seconds(20)
-  expect(rounds()).toBe(0)
-  await seconds(40)
-  expect(rounds()).toBe(1)
+describe('a change', () => {
+  it('is saved after a pause, but does not wait for one too long', async () => {
+    change('1')
+    await seconds(2)
+    change('2')
+    await seconds(2)
+    expect(rounds()).toBe(0)
+    await seconds(1)
+    expect(rounds()).toBe(1)
+    for (let i = 0; i < 7; i++) {
+      change(`a${i}`)
+      await seconds(2)
+    }
+    expect(rounds()).toBe(1)
+    change('b')
+    await seconds(1)
+    expect(rounds()).toBe(2)
+  })
+
+  it('is none where only the pages of a team filled something in', async () => {
+    const team = { lastEdit: 1, rotationDocuments: { kqm: { Text: 'E' } } }
+    change(JSON.stringify(team), 'team_1')
+    await seconds(3)
+    expect(rounds()).toBe(1)
+    const played = { ...team, teamOpt: { attacks: {} } }
+    change(JSON.stringify(played), 'team_1')
+    await seconds(20)
+    expect(rounds()).toBe(1)
+    change(JSON.stringify({ ...played, lastEdit: 2 }), 'team_1')
+    await seconds(3)
+    expect(rounds()).toBe(2)
+  })
+
+  it('leaves a slow line some time for other things', async () => {
+    mocks.round.mockImplementationOnce(
+      () => new Promise((resolve) => setTimeout(resolve, 10_000, results()))
+    )
+    change('1')
+    await seconds(4)
+    change('2')
+    await seconds(9)
+    expect(rounds()).toBe(1)
+    await seconds(19)
+    expect(rounds()).toBe(1)
+    await seconds(1)
+    expect(rounds()).toBe(2)
+  })
+
+  it('is saved at once when the page goes out of sight', async () => {
+    change('1')
+    await seconds(1)
+    showPage('hidden')
+    await seconds(0)
+    expect(rounds()).toBe(1)
+  })
+
+  it('is none where a save changed none of the data', async () => {
+    mocks.storage!.setString('teamOptRun_1', '{}')
+    await seconds(60)
+    expect(rounds()).toBe(0)
+  })
 })
 
 it('leaves the round to another tab that has one', async () => {
   isOtherTabBusy = true
-  await seconds(60)
+  await nextRound()
   expect(rounds()).toBe(0)
   isOtherTabBusy = false
   await seconds(3)
@@ -153,17 +271,19 @@ it('leaves the round to another tab that has one', async () => {
 
 it('waits for a moment to take in what another device did, asking Drive nothing', async () => {
   mocks.round.mockResolvedValue(results('waiting'))
-  await seconds(60)
+  await nextRound()
   expect(rounds()).toBe(1)
   expect(getShown().isWaiting).toBe(true)
   isFree = false
+  mocks.hasNews.mockClear()
   await seconds(300)
   expect(rounds()).toBe(1)
+  expect(asks()).toBe(0)
   isFree = true
   mocks.round.mockResolvedValue(
     results({ from: 'PC', isMuchGone: true, isReplaced: false })
   )
-  await seconds(4)
+  await seconds(1)
   expect(rounds()).toBe(2)
   expect(getShown()).toMatchObject({
     isWaiting: false,
@@ -171,34 +291,54 @@ it('waits for a moment to take in what another device did, asking Drive nothing'
   })
 })
 
-it('tells of all that was taken in, whichever database it was in', async () => {
-  mocks.round.mockResolvedValue(
-    new Map<Slot, SlotResult>([
-      [1, { from: '', isMuchGone: false, isReplaced: false }],
-      [2, { from: 'PC', isMuchGone: false, isReplaced: false }],
-      [3, { from: 'Tablet', isMuchGone: false, isReplaced: true }],
-    ])
-  )
-  await seconds(60)
-  expect(getShown().news).toMatchObject({
-    from: 'PC',
-    isMuchGone: false,
-    isReplaced: true,
+describe('what was taken in', () => {
+  it('is told of, whichever database it was in', async () => {
+    mocks.round.mockResolvedValue(
+      new Map<Slot, SlotResult>([
+        [1, { from: '', isMuchGone: false, isReplaced: false }],
+        [2, { from: 'PC', isMuchGone: false, isReplaced: false }],
+        [3, { from: 'Tablet', isMuchGone: false, isReplaced: true }],
+      ])
+    )
+    await nextRound()
+    expect(getShown().news).toMatchObject({
+      from: 'PC',
+      isMuchGone: false,
+      isReplaced: true,
+    })
+    showOff()
+    mocks.round.mockResolvedValue(
+      results({ from: '', isMuchGone: false, isReplaced: false })
+    )
+    await nextRound()
+    expect(getShown().news).toBeUndefined()
   })
-  showOff()
-  mocks.round.mockResolvedValue(
-    results({ from: '', isMuchGone: false, isReplaced: false })
-  )
-  await seconds(60)
-  expect(getShown().news).toBeUndefined()
+
+  it('is told of once where one change comes after the other', async () => {
+    const from = (from: string, isReplaced = false) =>
+      mocks.round.mockResolvedValue(
+        results({ from, isMuchGone: false, isReplaced })
+      )
+    from('PC')
+    await nextRound()
+    const { news } = getShown()
+    for (let i = 0; i < 20; i++) await nextRound()
+    expect(getShown().news).toBe(news)
+    for (let i = 0; i < 4; i++) await nextRound()
+    expect(getShown().news).not.toBe(news)
+    from('PC', true)
+    await nextRound()
+    expect(getShown().news).toMatchObject({ isReplaced: true })
+    from('Tablet')
+    await nextRound()
+    expect(getShown().news).toMatchObject({ from: 'Tablet' })
+  })
 })
 
 it('says so when one database fails, and tries again after a while', async () => {
-  await seconds(60)
   const { syncedAt } = getShown()
-  mocks.round.mockClear()
   mocks.round.mockResolvedValue(results('failed'))
-  await seconds(60)
+  await nextRound()
   expect(getShown()).toMatchObject({ problem: 'other', syncedAt })
   await seconds(29)
   expect(rounds()).toBe(1)
@@ -210,7 +350,7 @@ it('says so when one database fails, and tries again after a while', async () =>
   await seconds(1)
   expect(rounds()).toBe(3)
   expect(getShown().problem).toBeUndefined()
-  await seconds(60)
+  await nextRound()
   expect(rounds()).toBe(4)
 })
 
@@ -224,27 +364,77 @@ it('ends in a tab where a newer version of the site took over', async () => {
   expect(rounds()).toBe(0)
 })
 
-it('asks a question once, not each minute', async () => {
+describe('what the player answered', () => {
   const question = { slot: 1 } as never
-  mocks.round.mockResolvedValue(results({ question }))
-  await seconds(60)
-  expect(getShown().questions).toEqual([question])
-  await seconds(300)
-  expect(rounds()).toBe(1)
-  mocks.round.mockResolvedValue(results())
-  const choices = new Map([[1, 'both']]) as never
-  await driver.ask(choices)
-  expect(mocks.round.mock.calls[1][1]).toBe(choices)
-  expect(getShown().questions).toEqual([])
-  expect(onAsked.mock.calls.slice(-2)).toEqual([[true], [false]])
-  await seconds(60)
-  expect(rounds()).toBe(3)
+  const answered = () =>
+    mocks.round.mock.calls.map(([, choices]) => Object.fromEntries(choices))
+  beforeEach(async () => {
+    mocks.round.mockResolvedValue(results({ question }))
+    await nextRound()
+    expect(getShown().questions).toEqual([question])
+    mocks.round.mockClear()
+  })
+
+  it('is asked once, while the other databases go on', async () => {
+    await seconds(60)
+    expect(asks()).toBeGreaterThan(10)
+    mocks.round.mockResolvedValue(results())
+    await driver.ask(new Map([[1, 'both']]))
+    expect(getShown().questions).toEqual([])
+    expect(onAsked.mock.calls.slice(-2)).toEqual([[true], [false]])
+    await nextRound()
+    expect(answered()).toEqual([{ 1: 'both' }, {}])
+  })
+
+  it('is done by a later round where this one can’t', async () => {
+    mocks.round.mockRejectedValueOnce(new DriveError('offline', ''))
+    expect(await driver.ask(new Map([[1, 'device']]))).toBeUndefined()
+    mocks.round.mockResolvedValueOnce(results('waiting'))
+    await seconds(30)
+    mocks.round.mockResolvedValue(results())
+    await seconds(1)
+    await nextRound()
+    expect(answered()).toEqual([
+      { 1: 'device' },
+      { 1: 'device' },
+      { 1: 'device' },
+      {},
+    ])
+  })
+
+  it('is not asked again where its database fails', async () => {
+    mocks.round.mockResolvedValue(results('failed'))
+    await driver.ask(new Map([[1, 'drive']]))
+    expect(getShown()).toMatchObject({ questions: [], problem: 'other' })
+    mocks.round.mockResolvedValue(results())
+    await seconds(30)
+    await nextRound()
+    expect(answered()).toEqual([{ 1: 'drive' }, { 1: 'drive' }, {}])
+  })
+
+  it('is for the next round where one is going on', async () => {
+    mocks.round.mockImplementationOnce(
+      () =>
+        new Promise((resolve) =>
+          setTimeout(resolve, 5000, results({ question }))
+        )
+    )
+    await nextRound()
+    const done = driver.ask(new Map([[1, 'drive']]))
+    mocks.round.mockResolvedValue(results())
+    await seconds(5)
+    await done
+    expect(answered()).toEqual([{}, { 1: 'drive' }])
+  })
 })
 
 it('tries again after a while when Drive has a problem, and at once when back online', async () => {
   mocks.round.mockRejectedValue(new DriveError('offline', ''))
-  await seconds(60)
+  await nextRound()
   expect(getShown().problem).toBe('offline')
+  // (nor does it look for news then, which would put that off)
+  showPage('hidden')
+  showPage('visible')
   await seconds(30)
   expect(rounds()).toBe(2)
   await seconds(59)
@@ -260,7 +450,7 @@ it('tries again after a while when Drive has a problem, and at once when back on
 
 it('says nothing of a file that was removed as it looked', async () => {
   mocks.round.mockRejectedValueOnce(new DriveError('missing', ''))
-  await seconds(60)
+  await nextRound()
   expect(getShown().problem).toBeUndefined()
   await seconds(3)
   expect(rounds()).toBe(2)
@@ -269,14 +459,16 @@ it('says nothing of a file that was removed as it looked', async () => {
 
 it('stops when the sign-in has ended', async () => {
   mocks.round.mockRejectedValue(new DriveError('signin', ''))
-  await seconds(60)
+  await nextRound()
   expect(onSignedOut).toHaveBeenCalledTimes(1)
   driver.stop()
+  mocks.hasNews.mockClear()
   change('1')
   showPage('hidden')
   showPage('visible')
   await seconds(600)
   expect(rounds()).toBe(1)
+  expect(asks()).toBe(0)
 })
 
 it('shows a round only when it takes a while', async () => {
@@ -287,7 +479,7 @@ it('shows a round only when it takes a while', async () => {
         done = resolve
       })
   )
-  await seconds(60)
+  await nextRound()
   expect(getShown().isSyncing).toBe(false)
   await seconds(1)
   expect(getShown().isSyncing).toBe(true)

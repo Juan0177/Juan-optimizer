@@ -80,6 +80,7 @@ it.each(
   )
   for (const device of devices)
     if (random() < 0.2) device.clockOffset = below(4 * DAY) - 2 * DAY
+  for (const device of devices) device.isNarrow = random() < 0.3
   const isClockRight = devices.every(({ clockOffset }) => !clockOffset)
   // (each of these in some of the runs)
   const [isLong, goesBack, goesOff, hasEmpty, isMixed] = Array.from(

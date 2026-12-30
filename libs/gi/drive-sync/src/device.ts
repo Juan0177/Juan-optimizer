@@ -29,6 +29,10 @@ export interface Held {
    */
   readonly copy?: string
 }
+export const isSameHeld = (a: Held, b: Held) =>
+  a.copy === undefined && b.copy === undefined
+    ? hasSameTexts(a.texts, b.texts)
+    : a.copy === b.copy
 
 /** The databases here */
 export interface Device {
@@ -126,12 +130,6 @@ export function thisDevice(
       },
     }
   }
-  const isAsHeld = (slot: Slot, held: Held) => {
-    const now = read(slot)
-    return held.copy === undefined && now.copy === undefined
-      ? hasSameTexts(now.texts, held.texts)
-      : now.copy === held.copy
-  }
   const marked = () => {
     const [mark, count = '0'] =
       getAppStorage().getString(MARK)?.split('.') ?? []
@@ -187,7 +185,11 @@ export function thisDevice(
               ],
             ]
       // (nothing may come between these two and the write)
-      if ((await isRunElsewhere()) || !isFree() || !isAsHeld(slot, held))
+      if (
+        (await isRunElsewhere()) ||
+        !isFree() ||
+        !isSameHeld(read(slot), held)
+      )
         return false
       takeInEntries([...changes, [takenKey(slot), id], signed()])
       await saved()

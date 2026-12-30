@@ -38,6 +38,13 @@ export function seedsOf(count: number): number[] {
   return Array.from({ length }, (_, i) => first + i)
 }
 
+/** A JSON text with one byte for each letter */
+export const escaped = (text: string) =>
+  text.replace(
+    /[\u0100-\uffff]/g,
+    (letter) => `\\u${letter.charCodeAt(0).toString(16).padStart(4, '0')}`
+  )
+
 /** The player's Drive, and a clock */
 export class FakeDrive {
   now = Date.parse('2026-12-30T08:00:00Z')
@@ -65,6 +72,7 @@ export class FakeDrive {
       throw new DriveError('offline', 'No connection')
   }
   readonly api: Env['drive'] = {
+    hasNews: async () => true,
     versions: async () => {
       await this.asked('versions')
       return versionsIn(
@@ -131,6 +139,7 @@ export class FakeDevice {
   private notes = new Map<Slot, SlotNotes>()
   private static using: FakeDevice[] = []
   private recent: Env['recent'] = new Map()
+  private asked: Env['asked'] = new Map()
   isFree = true
   /** Whether this tab has heard of all another one saved */
   isCurrent = true
@@ -140,6 +149,8 @@ export class FakeDevice {
   closesAfter = Number.POSITIVE_INFINITY
   private isClosed = false
   site = '2.1.0+beta'
+  /** Its storage has the letters of its teams escaped: half the memory */
+  isNarrow = false
   /** The entries that this version of the site does not know, and leaves out as it opens a database */
   unknown: RegExp | undefined
   account = 'account'
@@ -156,10 +167,13 @@ export class FakeDevice {
     this.open()
   }
   private keep() {
-    this.saved = Object.keys(localStorage).map((key) => [
-      key,
-      localStorage.getItem(key)!,
-    ])
+    this.saved = Object.keys(localStorage).map((key) => {
+      const text = localStorage.getItem(key)!
+      return [
+        key,
+        this.isNarrow && key.startsWith('team_') ? escaped(text) : text,
+      ]
+    })
   }
   open() {
     if (this.unknown)
@@ -229,6 +243,7 @@ export class FakeDevice {
       ),
       now: () => this.drive.now + this.clockOffset,
       recent: this.recent,
+      asked: this.asked,
     }
   }
   sync(choices?: Partial<Record<Slot, Choice>>) {
@@ -278,6 +293,7 @@ export class FakeDevice {
   /** A page opened anew: nothing of the last rounds is in memory */
   reload() {
     this.recent = new Map()
+    this.asked = new Map()
   }
   /** What a slot has here */
   entries(slot: Slot = 1) {

@@ -217,7 +217,7 @@ describe('the first round of a device that has data', () => {
         slot: 1,
         here: { name: 'Database 1', counts: { artifacts: 1 } },
         drive: { name: 'Main', device: 'Chrome on Windows' },
-        free: 2,
+        free: SLOTS.slice(1),
       },
     })
     expect(await dataOf(phone)).toEqual(data)
@@ -266,9 +266,70 @@ describe('the first round of a device that has data', () => {
     await pc.sync()
     const data = await dataOf(phone)
     const answer = (await phone.sync({ 1: 'both' })).get(1)
-    expect(answer).toHaveProperty('question')
-    expect(answer).not.toHaveProperty('question.free', expect.anything())
+    expect(answer).toHaveProperty('question.free', [])
     expect(await dataOf(phone)).toEqual(data)
+  })
+
+  it('takes the answers for all databases in one round, each to a slot of its own', async () => {
+    await fill(pc, [3, 4, 5])
+    await fill(phone, [3, 4, 5])
+    await pc.sync()
+    const [data, ofPc] = [new Map(), new Map()]
+    for (const slot of [1, 3, 4, 5] as const) {
+      data.set(slot, await dataOf(phone, slot))
+      ofPc.set(slot, await dataOf(pc, slot))
+    }
+    const asked = await phone.sync()
+    expect(
+      [...asked].filter(([, result]) => typeof result === 'object')
+    ).toEqual(
+      [1, 3, 4, 5].map((slot) => [
+        slot,
+        {
+          question: expect.objectContaining({
+            slot,
+            free: [2, 6, 7, 8, 9, 10],
+          }),
+        },
+      ])
+    )
+    await phone.sync({ 1: 'both', 3: 'drive', 4: 'both', 5: 'device' })
+    // (the first of them is in a slot before the others: saved in the same round too)
+    await pc.sync()
+    for (const device of [phone, pc]) {
+      expect(await dataOf(device, 1)).toEqual(ofPc.get(1))
+      expect(await dataOf(device, 2)).toEqual(data.get(1))
+      expect(await dataOf(device, 3)).toEqual(ofPc.get(3))
+      expect(await dataOf(device, 4)).toEqual(ofPc.get(4))
+      expect(await dataOf(device, 5)).toEqual(data.get(5))
+      expect(await dataOf(device, 6)).toEqual(data.get(4))
+    }
+    drive.requests = []
+    await settle(phone, pc)
+    expect(drive.requests).not.toContain('save')
+  })
+
+  it('reads nothing again for a question that is still the same', async () => {
+    const asked = (await phone.sync()).get(1)
+    drive.requests = []
+    expect((await phone.sync()).get(1)).toEqual(asked)
+    expect(drive.requests).toEqual(['versions'])
+    await addArtifact(phone)
+    expect((await phone.sync()).get(1)).toMatchObject({
+      question: { here: { counts: { artifacts: 2 } } },
+    })
+    await addArtifact(pc)
+    await pc.sync()
+    expect((await phone.sync()).get(1)).toMatchObject({
+      question: { drive: { counts: { artifacts: 2 } } },
+    })
+    await fill(phone, [2])
+    drive.requests = []
+    expect((await phone.sync()).get(1)).toHaveProperty(
+      'question.free',
+      SLOTS.slice(2)
+    )
+    expect(drive.requests).not.toContain('read')
   })
 
   it("takes Drive's, with the one here among the earlier versions", async () => {

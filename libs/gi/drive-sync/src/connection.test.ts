@@ -23,6 +23,7 @@ vi.mock('./inUse', () => ({
   followInput: () => () => {},
   isFree: () => true,
   isRunElsewhere: async () => false,
+  wasUsed: () => true,
 }))
 vi.mock('@genshin-optimizer/gi/ui', () => ({
   currentRelease: { version: '2.1.0' },
@@ -204,7 +205,8 @@ it('brings back what was deleted here while the sync was off', async () => {
   localStorage.removeItem('artifact_1')
   const { getShown, choose } = await signIn()
   // (nothing is known of the two databases: they are asked about, never made less by themselves)
-  if (getShown().questions.length) await choose(1, 'drive')
+  expect(getShown().questions).toHaveLength(1)
+  expect(await choose(new Map([[1, 'drive']]))).toBe(true)
   expect(artifacts()).toHaveLength(2)
 })
 
