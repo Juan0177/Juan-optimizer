@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.0.40",
+    "date": "2026-12-30",
+    "improved": [
+      "**Many teams.** With many teams saved, the app opens faster and takes less memory."
+    ]
+  },
+  {
     "version": "2.0.39",
     "date": "2026-12-30",
     "improved": [

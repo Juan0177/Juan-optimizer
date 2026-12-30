@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.0.40](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.40) (2026-12-30)
+
+### Improved
+
+- **Many teams.** With many teams saved, the app opens faster and takes less memory.
+
 ## [v2.0.39](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.39) (2026-12-30)
 
 ### Improved
