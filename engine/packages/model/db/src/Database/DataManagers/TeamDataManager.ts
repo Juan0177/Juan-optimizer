@@ -46,7 +46,7 @@ import {
 } from './TeamEquipmentUndo'
 import { migrateLegacyRotations } from './TeamRotationMigration'
 import { keepOnField, membersAttacksOnly } from './teamAttacks'
-import { packTeamAttacks } from './teamExportPack'
+import { packTeamAttacks, unpackTeamAttacks } from './teamExportPack'
 import {
   hasTeamContentChanged,
   validateBuffsByHand,
@@ -531,10 +531,9 @@ export class TeamDataManager extends DataManager<
   }
   import(data: unknown): string {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return ''
-    const { loadoutData, ...rest } = structuredClone(data) as Omit<
-      Partial<Team>,
-      'loadoutData'
-    > & {
+    const { loadoutData, ...rest } = structuredClone(
+      unpackTeamAttacks(data)
+    ) as Omit<Partial<Team>, 'loadoutData'> & {
       loadoutData?: unknown
       teamExportVersion?: number
     }

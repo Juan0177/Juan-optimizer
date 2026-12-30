@@ -1,6 +1,7 @@
 import { objMap, toDecimal } from '@genshin-optimizer/common/util'
 import type { MainStatKey, SubstatKey } from '@genshin-optimizer/gi/consts'
 import type { BuildTc, ICachedWeapon } from '@genshin-optimizer/gi/db'
+import { wornSlots } from '@genshin-optimizer/gi/db'
 import { getMainStatValue } from '@genshin-optimizer/gi/util'
 import type { Data } from './type'
 import { constant, percent } from './utils'
@@ -26,7 +27,7 @@ export function getBuildTcArtifactData(buildTc: BuildTc): Data {
     substats,
     (v, k) => toDecimal(v, k)
   )
-  Object.values(slots).forEach(
+  wornSlots(slots).forEach(
     ({ statKey, rarity, level }) =>
       (allStats[statKey] =
         (allStats[statKey] ?? 0) + getMainStatValue(statKey, rarity, level))

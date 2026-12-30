@@ -1,7 +1,8 @@
 import type { DataManagerCallback } from '@genshin-optimizer/common/database'
-import { deepClone, notEmpty } from '@genshin-optimizer/common/util'
+import { deepClone, notEmpty, objKeyMap } from '@genshin-optimizer/common/util'
 import type {
   ArtifactSetKey,
+  ArtifactSlotKey,
   HitModeKey,
   WeaponKey,
 } from '@genshin-optimizer/gi/consts'
@@ -10,6 +11,7 @@ import {
   type AmpReactionKey,
   allAdditiveReactions,
   allAmpReactionKeys,
+  allArtifactSlotKeys,
   allCharacterKeys,
   allHitModeKeys,
   allInfusionAuraElementKeys,
@@ -251,18 +253,25 @@ export class TeamCharacterDataManager extends DataManager<
         character: { level, ascension, constellation, talent: { ...talent } },
       }
     }
-    const equippedBuildToTCBuild = () => {
-      if (!char) return
-      const { equippedArtifacts, equippedWeapon } = char
-      const weapon = this.database.weapons.get(equippedWeapon)
-      const arts = Object.values(equippedArtifacts).map((id) =>
-        this.database.arts.get(id)
+    const asTcBuild = (
+      weaponId: string | undefined,
+      artifactIds: Partial<Record<ArtifactSlotKey, string>>
+    ) => {
+      const arts = objKeyMap(allArtifactSlotKeys, (slotKey) =>
+        this.database.arts.get(artifactIds[slotKey])
       )
       const buildTC = toBuildTc(
         initCharTC(teamChar.key, defaultInitialWeaponKey(weaponType)),
-        weapon,
-        arts
+        this.database.weapons.get(weaponId),
+        Object.values(arts)
       )
+      for (const slotKey of allArtifactSlotKeys)
+        if (!arts[slotKey]) buildTC.artifact.slots[slotKey].isEmpty = true
+      return buildTC
+    }
+    const equippedBuildToTCBuild = () => {
+      if (!char) return
+      const buildTC = asTcBuild(char.equippedWeapon, char.equippedArtifacts)
       buildTC.name = 'Equipped(Converted)'
       buildTC.description = 'Converted from Equipped'
       return buildTC
@@ -275,15 +284,7 @@ export class TeamCharacterDataManager extends DataManager<
         const build = this.database.builds.get(buildId)
         if (!build) return
         const { name, description, weaponId, artifactIds } = build
-        const weapon = this.database.weapons.get(weaponId)
-        const arts = Object.values(artifactIds).map((id) =>
-          this.database.arts.get(id)
-        )
-        const buildTC = toBuildTc(
-          initCharTC(teamChar.key, defaultInitialWeaponKey(weaponType)),
-          weapon,
-          arts
-        )
+        const buildTC = asTcBuild(weaponId, artifactIds)
         buildTC.name = name
         buildTC.description = description
         return {

@@ -38,7 +38,11 @@ import type {
   TeamOptAttack,
   TeamOptBuffState,
 } from '@genshin-optimizer/gi/db'
-import { initTeamOpt, teamRotationScope } from '@genshin-optimizer/gi/db'
+import {
+  initTeamOpt,
+  teamRotationScope,
+  wornSlots,
+} from '@genshin-optimizer/gi/db'
 import { getMainStatValue } from '@genshin-optimizer/gi/util'
 import type { Data, OptNode } from '@genshin-optimizer/gi/wr'
 import {
@@ -433,7 +437,7 @@ export const tcBareGear = ({
 }: BuildTc): BareGear => ({
   weapon: { id: '', location: '', lock: false, ...weapon },
   sets,
-  mains: Object.values(slots).map(({ statKey, rarity, level }) => ({
+  mains: wornSlots(slots).map(({ statKey, rarity, level }) => ({
     key: statKey,
     rarity,
     level,
