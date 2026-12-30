@@ -1,10 +1,11 @@
+import { lazyPart } from '@genshin-optimizer/common/react-util'
 import { BootstrapTooltip } from '@genshin-optimizer/common/ui'
 import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
 import type { TooltipProps } from '@mui/material'
 import { Skeleton } from '@mui/material'
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
 
-const SetToolTipTitle = lazy(() =>
+const SetToolTipTitle = lazyPart(() =>
   import('./ArtifactSetTooltipTitle.js').then((m) => ({
     default: m.SetToolTipTitle,
   }))

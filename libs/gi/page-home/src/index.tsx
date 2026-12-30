@@ -26,13 +26,9 @@ export function preloadRecentTeams() {
   ])
 }
 
-/**
- * What Home shows once there are data. A tab left open for long may get its first ones when the site
- * no longer has the scripts of its build.
- */
-export const homeParts = {
-  ahead: () => Promise.all([RecentTeams.ahead(), tileArtAhead()]),
-}
+/** Fetches what Home shows once there are data */
+export const homePartsAhead = () =>
+  Promise.all([RecentTeams.ahead(), tileArtAhead()])
 
 /** The latest team, then the ones before it */
 const SHOWN = 5

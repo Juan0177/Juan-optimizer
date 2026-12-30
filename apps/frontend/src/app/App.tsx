@@ -1,4 +1,4 @@
-import { lazyPart } from '@genshin-optimizer/common/react-util'
+import { fetchNextAhead, lazyPart } from '@genshin-optimizer/common/react-util'
 import {
   NavigationProgress,
   PageWidth,
@@ -12,7 +12,7 @@ import {
   teamPageNamespaces,
 } from '@genshin-optimizer/gi/i18n' // also initializes translations
 import PageHome, {
-  homeParts,
+  homePartsAhead,
   preloadRecentTeams,
 } from '@genshin-optimizer/gi/page-home'
 import { theme } from '@genshin-optimizer/gi/theme'
@@ -157,12 +157,12 @@ export function preloadInitialRoute() {
   } else if (path === '/' && hasStoredData()) preloadRecentTeams()
 }
 
-// Most visited first. Prefetched one at a time while the browser is idle (see usePrefetchPages).
+// Most visited first. Prefetched one at a time while the browser is idle, then what else the pages
+// may show (see usePrefetchPages).
 const prefetchOrder = [
   PageCharacters,
   PageTeams,
   PageTeam,
-  homeParts,
   PageArtifacts,
   PageWeapons,
   PageSettings,
@@ -209,14 +209,14 @@ const menuPages: readonly AheadPage[] = [
   { path: '/teams', load: PageTeams.ahead },
   { path: '/artifacts', load: PageArtifacts.ahead },
   { path: '/weapons', load: PageWeapons.ahead },
-  { path: '/', load: homeParts.ahead },
+  { path: '/', load: homePartsAhead },
 ]
 /** With little memory (GB), only the page on screen is kept */
 const LITTLE_MEMORY = 2
 
 /**
- * After the first page has loaded, fetch the other pages in the background so tab switches are
- * instant. Returns whether pages may be drawn ahead by now.
+ * After the first page has loaded, fetch the other pages and their dialogs in the background, so
+ * tab switches are instant. Returns whether pages may be drawn ahead by now.
  */
 function usePrefetchPages() {
   const [started, setStarted] = useState(false)
@@ -228,10 +228,9 @@ function usePrefetchPages() {
     const next = () => {
       // Offline: a failed import would trigger the reload-on-preload-error handler (main.tsx).
       if (cancelled || !navigator.onLine) return
-      const page = queue.shift()
-      if (!page) return
-      page
-        .ahead()
+      const load = queue.shift()?.ahead() ?? fetchNextAhead()
+      if (!load) return
+      load
         .catch(() => undefined)
         .finally(() => {
           cancelIdle = whenIdle(next)

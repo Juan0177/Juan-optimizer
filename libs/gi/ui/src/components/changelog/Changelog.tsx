@@ -1,9 +1,10 @@
+import { lazyPart } from '@genshin-optimizer/common/react-util'
 import { useCounted } from '@genshin-optimizer/gi/usage'
-import { lazy, Suspense, useState } from 'react'
+import { Suspense, useState } from 'react'
 
 export { ReleaseNote, ReleaseNotes, releaseDate } from './ReleaseNotes'
 
-const ChangelogDialogContent = lazy(() =>
+const ChangelogDialogContent = lazyPart(() =>
   import('./ChangelogDialogContent.js').then((m) => ({
     default: m.ChangelogDialogContent,
   }))

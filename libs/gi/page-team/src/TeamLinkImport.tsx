@@ -1,3 +1,4 @@
+import { onDemand } from '@genshin-optimizer/common/react-util'
 import { PageHeader } from '@genshin-optimizer/common/ui'
 import type {
   RotationMember,
@@ -67,6 +68,8 @@ import { memberNamesOf } from './TeamOptimize/memberNames'
 import { TcBuildGear } from './TeamOptimize/TcBuildGear'
 import { hairline, insetSx, numSx, tokens, type } from './TeamOptimize/ui'
 
+const loadApply = onDemand(() => import('./teamLinkApply.js'))
+
 /**
  * A team link opened (`#/teams/import?data=…`, from another site's button): each team as it will
  * be added, what is wrong with it, and Import. Nothing is saved until Import, and then only as new
@@ -116,7 +119,7 @@ export default function TeamLinkImportPage() {
     const completed = new Set(imported)
     try {
       await nextPaint()
-      const { importTeamFromLink } = await import('./teamLinkApply.js')
+      const { importTeamFromLink } = await loadApply()
       for (const [index, team] of teams.entries()) {
         if (abort.signal.aborted) return
         if (index) {

@@ -1,16 +1,17 @@
+import { lazyPart } from '@genshin-optimizer/common/react-util'
 import { aboveBottomBar } from '@genshin-optimizer/common/ui'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import { countUse } from '@genshin-optimizer/gi/usage'
 import FeedbackOutlinedIcon from '@mui/icons-material/FeedbackOutlined'
 import { alpha, Box, ButtonBase, Tooltip } from '@mui/material'
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { installFeedbackLog, pageView } from './feedbackLog'
 
 // (from the start: the details a message carries include the last errors and steps on the page)
 installFeedbackLog()
 
-const FeedbackPanel = lazy(() =>
+const FeedbackPanel = lazyPart(() =>
   import('./FeedbackPanel.js').then((m) => ({ default: m.FeedbackPanel }))
 )
 

@@ -82,6 +82,10 @@
               "@mui/material": {
                 "importNames": ["Collapse"],
                 "message": "Use Fold from '@genshin-optimizer/common/ui': its content may still be loading, which loops in a bare Collapse"
+              },
+              "react": {
+                "importNames": ["lazy"],
+                "message": "Use lazyPart from '@genshin-optimizer/common/react-util': its script is fetched ahead, so a tab left open still has it once the site does not"
               }
             },
             "patterns": [
