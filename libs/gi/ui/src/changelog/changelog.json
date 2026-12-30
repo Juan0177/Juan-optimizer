@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.5.1",
+    "date": "2026-12-31",
+    "fixed": [
+      "**Rotation search.** When your browser runs out of memory, a search goes on with less of it instead of stopping, and the next ones start that way."
+    ]
+  },
+  {
     "version": "2.5.0",
     "date": "2026-12-31",
     "title": "Your AI agent can calculate with Stellar Optimizer.",

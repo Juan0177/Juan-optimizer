@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.5.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.5.1) (2026-12-31)
+
+### Fixed
+
+- **Rotation search.** When your browser runs out of memory, a search goes on with less of it instead of stopping, and the next ones start that way.
+
 ## [v2.5.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.5.0) (2026-12-31)
 
 _Your AI agent can calculate with Stellar Optimizer._
