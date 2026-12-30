@@ -4,6 +4,20 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.3.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.3.0) (2026-12-30)
+
+### New
+
+- **Google Drive sync.** The last results of your teams' Team optimize and KQM runs are on all your devices too.
+
+### Improved
+
+- **Results.** Saved results take far less space and memory.
+
+### Fixed
+
+- **Results.** What a run finds is always kept, also where another tab or device saves something meanwhile.
+
 ## [v2.2.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.2.3) (2026-12-30)
 
 ### Improved

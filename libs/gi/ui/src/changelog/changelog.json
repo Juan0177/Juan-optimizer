@@ -1,5 +1,18 @@
 [
   {
+    "version": "2.3.0",
+    "date": "2026-12-30",
+    "new": [
+      "**Google Drive sync.** The last results of your teams' Team optimize and KQM runs are on all your devices too."
+    ],
+    "improved": [
+      "**Results.** Saved results take far less space and memory."
+    ],
+    "fixed": [
+      "**Results.** What a run finds is always kept, also where another tab or device saves something meanwhile."
+    ]
+  },
+  {
     "version": "2.2.4",
     "date": "2026-12-30"
   },
