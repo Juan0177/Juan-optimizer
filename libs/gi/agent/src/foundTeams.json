@@ -17,7 +17,7 @@
     "Mitya-Odette-YaeMiko-Valeriy": {"kind":"stellarConduct","members":["Mitya","Odette","YaeMiko","Valeriy"],"text":"Odette E E -> Yae Miko E E N1 E -> Mitya Q N2 E N2 J CA 2[CA E E!] N1 -> Valeriy E CA Q -> Odette","seconds":16.4}
   },
   "Alyosha": {
-    "Alyosha-TravelerCryo-Beidou-Diona": {"kind":"stellarConduct","members":["Alyosha","TravelerCryo","Beidou","Diona"],"text":"Traveler E N1 J -> Alyosha E N2 -> Traveler N2 CA Q -> Alyosha N1 Q N1 3[CA D N2] CA J -> Beidou hE[stacks=2] Q -> Diona N1 hE Q? -> Traveler","seconds":20}
+    "Alyosha-TravelerCryo-Beidou-Diona": {"kind":"stellarConduct","members":["Alyosha","TravelerCryo","Beidou","Diona"],"text":"Alyosha E Q -> Beidou E Q -> Diona E Q -> Traveler E Q 5[N3 CA] -> Alyosha","seconds":20.7}
   },
   "Varka": {
     "Varka-Durin-Nicole-Prune": {"kind":"hexerei","members":["Varka","Durin","Nicole","Prune"],"text":"Nicole Q? E -> Durin E Q E -> Prune Q E -> Varka E 2[N2 CA] N1 E N2 CA N2 E N1 -> Nicole","seconds":18.5}
@@ -63,7 +63,7 @@
   },
   "Neuvillette": {
     "Neuvillette-Furina-KaedeharaKazuha-Xilonen": {"kind":"hypercarry","members":["Neuvillette","Furina","KaedeharaKazuha","Xilonen"],"text":"Xilonen E Q E -> Kaedehara Kazuha E P -> Furina E N1 Q -> Kaedehara Kazuha Q -> Xilonen E N2 -> Neuvillette CA E CA D -> Kaedehara Kazuha E P -> Neuvillette N1 CA Q -> Xilonen","opener":"Neuvillette E","seconds":24.1},
-    "Neuvillette-Furina-Baizhu-KaedeharaKazuha": {"kind":"hypercarry","members":["Neuvillette","Furina","Baizhu","KaedeharaKazuha"],"text":"Kaedehara Kazuha hE P -> Furina E D N1 -> Baizhu N1 E -> Furina Q -> Neuvillette E -> Baizhu N1 E Q -> Kaedehara Kazuha N1 Q -> Neuvillette 2[CA] E CA Q -> Kaedehara Kazuha","seconds":24.7},
+    "Neuvillette-Furina-Baizhu-KaedeharaKazuha": {"kind":"hypercarry","members":["Neuvillette","Furina","Baizhu","KaedeharaKazuha"],"text":"Neuvillette E -> Furina N1 E D N1 -> Kaedehara Kazuha E P Q -> Baizhu E Q -> Furina Q -> Neuvillette CA E CA Q -> Kaedehara Kazuha E P -> Neuvillette CA CA -> Neuvillette","seconds":26.5},
     "Neuvillette-Furina-Sigewinne-Xilonen": {"kind":"hypercarry","members":["Neuvillette","Furina","Sigewinne","Xilonen"],"text":"Neuvillette E -> Furina E D Q -> Xilonen E N2 -> Sigewinne E Q -> Neuvillette CA E CA Q -> Xilonen E N2 -> Neuvillette 2[CA] -> Neuvillette","seconds":26.2},
     "Neuvillette-Furina-Lynette-Xilonen": {"kind":"hypercarry","members":["Neuvillette","Furina","Lynette","Xilonen"],"text":"Lynette N1 Q -> Furina E 2[D N1] -> Xilonen N1 E N2 -> Furina Q -> Lynette E E -> Neuvillette CA E 2[CA] Q CA E -> Lynette","opener":"Neuvillette E","seconds":24.9},
     "Neuvillette-YaeMiko-KaedeharaKazuha-Zhongli": {"kind":"electroCharged","members":["Neuvillette","YaeMiko","KaedeharaKazuha","Zhongli"],"text":"Kaedehara Kazuha E P -> Yae Miko E E E -> Zhongli hE D N1 D -> Neuvillette E CA D -> Kaedehara Kazuha Q? -> Neuvillette N1 CA D Q?/N1 -> Kaedehara Kazuha","seconds":14.9},

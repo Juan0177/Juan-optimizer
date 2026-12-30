@@ -7,12 +7,15 @@
  *
  * A new team is an entry without `text`. By themselves these are searched, half a minute each; with
  * characters, all of theirs again. `around` has whom to play around, where that is not (only) the
- * main DPS: each is tried, the best rotation stays. teams.mjs then computes the teams' pages.
+ * main DPS. Each is tried, and what the tools write by themselves for a new team: the best rotation
+ * stays. teams.mjs then computes the teams' pages.
  */
 import { writeFileSync } from 'node:fs'
-import { FOUND_TEAMS, readJson, startAgent } from './agent.mjs'
+import { FOUND_TEAMS, lackingEnergy, readJson, startAgent } from './agent.mjs'
 
 const SECONDS = 30
+/** What each percent of Energy Recharge a team lacks costs a rotation, a share of its DPS */
+const LACKING_COSTS = 0.002
 
 const mains = process.argv.slice(2)
 const known = readJson(FOUND_TEAMS)
@@ -35,28 +38,46 @@ const save = () =>
   )
 
 const { call, close } = await startAgent()
+/** The team on this rotation, or on the one the tools have for it, on builds of its own */
+const played = async (members, { rotation, opener } = {}) => {
+  const answer = await call('simulate_team', {
+    members,
+    ...(rotation && { rotation }),
+    ...(opener && { opener }),
+  })
+  const { dps, rotationSeconds, team } = answer
+  const { rotation: text } = team
+  console.log(`${dps} DPS  ${members.map((m) => m.character)}: ${text}`)
+  return {
+    worth: dps * (1 - LACKING_COSTS * lackingEnergy(answer)),
+    seconds: rotationSeconds,
+    text,
+    ...(team.opener && { opener: team.opener }),
+  }
+}
 for (const [main, teams] of Object.entries(known))
   for (const [id, team] of Object.entries(teams)) {
     if (mains.length ? !mains.includes(main) : team.text) continue
-    const { kind, members, around } = team
-    let best
+    const { kind, members: keys, around } = team
+    const members = keys.map((character) => ({ character }))
+    let best = await played(members)
     for (const mainDps of around ?? [main]) {
       const found = await call('search_rotations', {
-        members: members.map((character) => ({ character })),
+        members,
         mainDps,
         seconds: SECONDS,
       })
-      console.log(`${found.dps} DPS  ${id} (${mainDps}): ${found.rotation}`)
-      if (!best || found.dps > best.dps) best = found
+      const answer = await played(members, found)
+      if (answer.worth > best.worth) best = answer
     }
-    const { rotation, opener, rotationSeconds } = best
+    const { text, opener, seconds } = best
     teams[id] = {
       kind,
-      members,
+      members: keys,
       ...(around && { around }),
-      text: rotation,
+      text,
       ...(opener && { opener }),
-      seconds: rotationSeconds,
+      seconds,
     }
     save()
   }

@@ -39,6 +39,13 @@ export async function startAgent() {
   }
 }
 
+/** How much Energy Recharge (%) the members of a played team lack for its Bursts, all together */
+export const lackingEnergy = ({ members }) =>
+  members.reduce(
+    (sum, { energyRecharge: { has, needs } }) => sum + Math.max(0, needs - has),
+    0
+  )
+
 const SIDE_BY_SIDE = 4
 
 /** `run` for each of `items`, a few side by side, the results in the items' order */

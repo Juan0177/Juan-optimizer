@@ -70,11 +70,14 @@ export const knownTeams: readonly KnownTeam[] = [
   ...Object.entries(
     foundTeams as Record<string, Record<string, FoundTeam>>
   ).flatMap(([main, teams]) =>
-    Object.values(teams).map((team) => ({
-      ...team,
-      characterKey: main as CharacterKey,
-      source: { name: 'Stellar Optimizer search' },
-    }))
+    Object.values(teams)
+      // (one without is still to be searched)
+      .filter(({ text }) => text)
+      .map((team) => ({
+        ...team,
+        characterKey: main as CharacterKey,
+        source: { name: 'Stellar Optimizer search' },
+      }))
   ),
 ].map((team) => ({
   characterKey: team.characterKey,
