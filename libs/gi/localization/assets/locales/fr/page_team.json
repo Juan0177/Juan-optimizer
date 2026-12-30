@@ -3329,7 +3329,7 @@
       "burstAutoOption": "Auto · Suit la rotation",
       "burstAutoValue": "Auto · {{frequency}}",
       "burstFixedValue": "Fixe · {{frequency}}",
-      "burstManualEr": "Passez à la RE automatique pour régler la fréquence du déchaînement.",
+      "burstManualEr": "Passez à la RE automatique pour régler la fréquence du déchaînement, ou écrivez-la : Q[every=2].",
       "burstOf": "Déchaînement de {{name}}",
       "burstRule": "Auto prévoit en général Q à chaque rotation et Q? une rotation sur deux. Une fréquence fixe change quand essayer le déchaînement. Q attend toujours d’être prêt. Q? est sauté s’il ne l’est pas.",
       "burstScope": "Met à jour la rotation enregistrée et le brouillon",
@@ -3458,7 +3458,8 @@
         "walkTartaglia": "Tartaglia : après une marche, sa prochaine compétence est celle en marchant",
         "weakspotTeam": "{{names}} : tir visé à pleine charge touchant un point faible (déclenche Lune paisible (prototype))",
         "xiaoJump": "Xiao : écrivez le saut avant chaque attaque plongeante. Pendant Fléau du mal, J est son saut élevé ; HP en retombe avec une chute élevée, LP avec une chute basse. Avec l’aide adeptale de Xianyun, écrivez la même chose : son saut et sa chute assistés sont joués.",
-        "xiaoRotation": "Xiao : ses deux charges de compétence, puis Q, puis 12 sauts avec attaque plongeante : 12 tiennent dans les 15 s de Fléau du mal, 13 tout juste. [collision] ajoute le coup porté pendant la chute ([collision=0.5] : une fois sur deux)."
+        "xiaoRotation": "Xiao : ses deux charges de compétence, puis Q, puis 12 sauts avec attaque plongeante : 12 tiennent dans les 15 s de Fléau du mal, 13 tout juste. [collision] ajoute le coup porté pendant la chute ([collision=0.5] : une fois sur deux).",
+        "every": "Seulement 1 rotation sur 2 · sur 3, jusqu’à 1 sur 6. Marche pour toute action. Dans les autres, elle est sautée ou son repli est joué : Q[every=2]/N3"
       },
       "syntaxTitle": "Comment l’écrire",
       "firstLength": "la première {{seconds}} s",

@@ -614,5 +614,6 @@
   "{{0}}: {{1}}: gcsim spends all Gradient Beacons (a plain Charged Attack)": "{{0}}: {{1}}: gcsim gasta todas las balizas de gradiente (un Ataque Cargado normal)",
   "Mitya: \"{{0}}\" is a plain Charged Attack: only Gradient Detonation (Detection Core: Overload) spends Beacons.": "Mitya: “{{0}}” es un Ataque Cargado normal: solo la Implosión de gradiente (Núcleo de detección: sobrecalentado) gasta balizas.",
   "\"{{0}}\": only Mitya's Charged Attack spends Beacons (played as a plain Charged Attack)": "“{{0}}”: solo el Ataque Cargado de Mitya gasta balizas (se juega como un Ataque Cargado normal)",
-  "\"{{0}}\": 1 to {{1}} Beacons (played as a plain Charged Attack)": "“{{0}}”: de 1 a {{1}} balizas (se juega como un Ataque Cargado normal)"
+  "\"{{0}}\": 1 to {{1}} Beacons (played as a plain Charged Attack)": "“{{0}}”: de 1 a {{1}} balizas (se juega como un Ataque Cargado normal)",
+  "\"{{0}}\": every 2nd to {{1}}th rotation, as [every=2] (played in every rotation)": "“{{0}}”: de 1 de cada 2 a 1 de cada {{1}} rotaciones, como [every=2] (se juega en todas)"
 }

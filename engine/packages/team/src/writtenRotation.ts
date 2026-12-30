@@ -351,8 +351,7 @@ export function prepareWritten({
   // start: just those)
   const pace =
     first === undefined ? (steady ? STEADY_REPEATS : repeats) : undefined
-  const cycle =
-    burstEvery && pace !== undefined ? burstCycle(rotation, burstEvery) : 1
+  const cycle = pace !== undefined ? burstCycle(rotation, burstEvery ?? {}) : 1
   const countCopies = pace !== undefined && pace >= 2 && cycle >= 2
   /** The rotations the steady pace counts, the last of those played */
   const paceCounted = countCopies
@@ -364,14 +363,12 @@ export function prepareWritten({
       : countCopies
         ? Math.max(0, pace - STEADY_COUNTED) + paceCounted
         : undefined
-  const nth = burstEvery
-    ? everyNthBursts(
-        rotation,
-        burstEvery,
-        copies,
-        cadenceStart(rotation.opener, emptyStart)
-      )
-    : undefined
+  const nth = everyNthBursts(
+    rotation,
+    burstEvery ?? {},
+    copies,
+    cadenceStart(rotation.opener, emptyStart)
+  )
   const edits = frameOverrides(rotation, timing.edits)
   const loops = nth?.loops ?? 1
   /** The written rotations counted from the start */

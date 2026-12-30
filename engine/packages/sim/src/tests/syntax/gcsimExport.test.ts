@@ -34,6 +34,58 @@ const roundTrip = (
 
 /** A player request: the rotation written here, as gcsim's action lines */
 describe('rotation to gcsim', () => {
+  it('counts the rotations for an action of every Nth one', () => {
+    const team = names(['Xiangling', 'Bennett', 'Xingqiu'])
+    const { script, notes } = rotationToGcsim({
+      text: 'Bennett E -> Xiangling Q[every=2] N3 -> Xingqiu [Q?[every=3] E : N2] D[every=2]',
+      opener: '',
+      members: team,
+    })
+    expect(notes).toEqual([])
+    expect(script).toBe(
+      [
+        'active bennett;',
+        'let every_2 = 0;',
+        'let every_3 = 0;',
+        'while 1 {',
+        '  bennett skill;',
+        '  if every_2 == 0 {',
+        '    xiangling burst;',
+        '  }',
+        '  xiangling attack:3;',
+        '  if every_3 == 0 && .xingqiu.burst.ready {',
+        '    xingqiu burst, skill;',
+        '  } else {',
+        '    xingqiu attack:2;',
+        '  }',
+        '  if every_2 == 0 {',
+        '    xingqiu dash;',
+        '  }',
+        '  every_2 = every_2 + 1;',
+        '  if every_2 == 2 {',
+        '    every_2 = 0;',
+        '  }',
+        '  every_3 = every_3 + 1;',
+        '  if every_3 == 3 {',
+        '    every_3 = 0;',
+        '  }',
+        '}',
+      ].join('\n')
+    )
+    // (gcsim's own import reads it: the Burst in the first pass, not in the second)
+    const back = gcsimRotation(script, team)
+    expect(`${back.opener} ${back.rotation}`).toContain('Q')
+  })
+  it('starts counting after an opener that has the action', () => {
+    const team = names(['Xiangling', 'Bennett'])
+    const { script } = rotationToGcsim({
+      text: 'Bennett E -> Xiangling Q[every=2] N3',
+      opener: 'Bennett E -> Xiangling Q[every=2] N3',
+      members: team,
+    })
+    expect(script).toContain('let every_2_later = 1;')
+    expect(script.split('while 1')[0]).toContain('xiangling burst, attack:3;')
+  })
   it("writes each member's actions on a line, in a loop after who starts", () => {
     const team = names(['Xiangling', 'Bennett', 'Xingqiu'])
     const { script, notes } = roundTrip(

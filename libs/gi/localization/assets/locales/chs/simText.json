@@ -614,5 +614,6 @@
   "{{0}}: {{1}}: gcsim spends all Gradient Beacons (a plain Charged Attack)": "{{0}}：{{1}}：gcsim会消耗全部递变信标（按普通的重击执行）",
   "Mitya: \"{{0}}\" is a plain Charged Attack: only Gradient Detonation (Detection Core: Overload) spends Beacons.": "米提亚：“{{0}}”按普通的重击执行：只有递变聚爆（侦测炉心·过载）会消耗信标。",
   "\"{{0}}\": only Mitya's Charged Attack spends Beacons (played as a plain Charged Attack)": "“{{0}}”：只有米提亚的重击会消耗信标（按普通的重击执行）",
-  "\"{{0}}\": 1 to {{1}} Beacons (played as a plain Charged Attack)": "“{{0}}”：1至{{1}}枚信标（按普通的重击执行）"
+  "\"{{0}}\": 1 to {{1}} Beacons (played as a plain Charged Attack)": "“{{0}}”：1至{{1}}枚信标（按普通的重击执行）",
+  "\"{{0}}\": every 2nd to {{1}}th rotation, as [every=2] (played in every rotation)": "“{{0}}”：可写每2轮至每{{1}}轮，如[every=2]（每轮都执行）"
 }

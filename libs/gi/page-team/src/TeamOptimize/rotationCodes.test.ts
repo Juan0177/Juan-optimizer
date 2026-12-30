@@ -23,6 +23,16 @@ describe("the writer's codes (parser audit RP-62)", () => {
       expect(codes(`Bennett ${code}`)).toEqual([code])
     expect(codes('Bennett Q?90f E?1s')).toEqual(['Q?1.5', 'E?1'])
   })
+  it('writes how often an action is played, read back the same', () => {
+    for (const code of [
+      'Q[every=2]',
+      'Q[every=2]?/N2',
+      'E[every=3]',
+      'N3[every=2]',
+      'D[every=6]',
+    ])
+      expect(codes(`Bennett ${code}`)).toEqual([code])
+  })
   it('keeps Ganyu’s shot at the ground, read back the same', () => {
     const ganyu: RotationMember[] = [{ characterKey: 'Ganyu', name: 'Ganyu' }]
     const read = (text: string) =>

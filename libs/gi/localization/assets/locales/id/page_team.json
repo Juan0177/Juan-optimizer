@@ -3079,7 +3079,7 @@
       "burstAutoOption": "Otomatis · Ikuti rotasi",
       "burstAutoValue": "Otomatis · {{frequency}}",
       "burstFixedValue": "Tetap · {{frequency}}",
-      "burstManualEr": "Beralih ke ER Otomatis untuk mengatur frekuensi Burst.",
+      "burstManualEr": "Beralih ke ER Otomatis untuk mengatur frekuensi Burst, atau tuliskan: Q[every=2].",
       "burstOf": "Burst {{name}}",
       "burstRule": "Otomatis biasanya menjadwalkan Q setiap rotasi dan Q? setiap rotasi kedua. Frekuensi tetap mengubah kapan Burst dicoba. Q tetap menunggu sampai siap. Q? dilewati jika belum siap.",
       "burstScope": "Memperbarui rotasi tersimpan dan draf",
@@ -3206,7 +3206,8 @@
         "walkTartaglia": "Tartaglia: setelah berjalan, Skill berikutnya adalah versi berjalan",
         "weakspotTeam": "{{names}}: tembakan Membidik Penuh yang mengenai titik lemah (memicu Prototype Crescent)",
         "xiaoJump": "Xiao: tulis lompatan sebelum setiap plunge. Dalam Bane of All Evil, J adalah lompatan tingginya; HP dari sana menjadi plunge tinggi, LP plunge rendah. Dengan Adeptal Assistance Xianyun, tulis sama saja: lompatan dan plunge bantuannya yang dimainkan.",
-        "xiaoRotation": "Xiao: kedua charge Skill, lalu Q, lalu 12 jump-plunge: 12 muat dalam 15 s Bane of All Evil, 13 hanya nyaris. [collision] menambah hit saat turun ([collision=0.5]: pada separuhnya)."
+        "xiaoRotation": "Xiao: kedua charge Skill, lalu Q, lalu 12 jump-plunge: 12 muat dalam 15 s Bane of All Evil, 13 hanya nyaris. [collision] menambah hit saat turun ([collision=0.5]: pada separuhnya).",
+        "every": "Hanya di setiap rotasi ke-2 · ke-3, paling jarang ke-6. Berlaku untuk aksi apa pun. Di rotasi lain dilewati, atau penggantinya dimainkan: Q[every=2]/N3"
       },
       "syntaxTitle": "Cara menulisnya",
       "firstLength": "yang pertama {{seconds}} s",

@@ -3079,7 +3079,7 @@
       "burstAutoOption": "Tự động · Theo rotation",
       "burstAutoValue": "Tự động · {{frequency}}",
       "burstFixedValue": "Cố định · {{frequency}}",
-      "burstManualEr": "Chuyển HQ Nạp sang Tự động để đặt tần suất Nộ.",
+      "burstManualEr": "Chuyển HQ Nạp sang Tự động để đặt tần suất Nộ, hoặc viết ra: Q[every=2].",
       "burstOf": "Nộ của {{name}}",
       "burstRule": "Tự động thường xếp Q mỗi rotation và Q? mỗi 2 rotation. Tần suất cố định đổi lúc thử dùng Nộ. Q vẫn chờ đến khi sẵn sàng. Q? bỏ qua nếu không dùng được.",
       "burstScope": "Cập nhật rotation đã lưu và bản nháp",
@@ -3206,7 +3206,8 @@
         "walkTartaglia": "Tartaglia: sau khi đi bộ, Kỹ Năng tiếp theo là bản khi đi bộ",
         "weakspotTeam": "{{names}}: Trọng Kích ngắm bắn trúng điểm yếu (kích hoạt Mẫu Đạm Nguyệt)",
         "xiaoJump": "Xiao: viết cú nhảy trước mỗi lần đáp. Trong Vũ Điệu Trừ Yêu, J là cú nhảy cao; HP từ đó là đáp từ cao, LP là đáp từ thấp. Khi có Tiên Lực Trợ Giúp của Xianyun, viết như cũ: cú nhảy và đáp được cô ấy hỗ trợ sẽ được chơi.",
-        "xiaoRotation": "Xiao: cả hai lượt Kỹ Năng, rồi Q, rồi 12 lần nhảy và đáp: 12 lần vừa trong 15 s của Vũ Điệu Trừ Yêu, 13 lần thì rất sát. [collision] thêm đòn trên đường rơi ([collision=0.5]: ở một nửa số lần)."
+        "xiaoRotation": "Xiao: cả hai lượt Kỹ Năng, rồi Q, rồi 12 lần nhảy và đáp: 12 lần vừa trong 15 s của Vũ Điệu Trừ Yêu, 13 lần thì rất sát. [collision] thêm đòn trên đường rơi ([collision=0.5]: ở một nửa số lần).",
+        "every": "Chỉ dùng mỗi 2 · 3 rotation một lần, nhiều nhất là mỗi 6. Dùng được cho mọi hành động. Ở các rotation khác thì bỏ qua, hoặc chơi phần thay thế: Q[every=2]/N3"
       },
       "syntaxTitle": "Cách viết",
       "firstLength": "cái đầu {{seconds}} s",

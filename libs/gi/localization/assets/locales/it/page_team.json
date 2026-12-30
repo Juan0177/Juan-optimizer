@@ -3327,7 +3327,7 @@
       "burstAutoOption": "Auto · Segue la rotazione",
       "burstAutoValue": "Auto · {{frequency}}",
       "burstFixedValue": "Fissa · {{frequency}}",
-      "burstManualEr": "Passa alla RE automatica per impostare la frequenza del Tripudio.",
+      "burstManualEr": "Passa alla RE automatica per impostare la frequenza del Tripudio, o scrivila: Q[every=2].",
       "burstOf": "Tripudio di {{name}}",
       "burstRule": "Di solito Auto prevede Q a ogni rotazione e Q? una sì e una no. Una frequenza fissa cambia quando provare il Tripudio. Q aspetta comunque di essere pronto. Q? viene saltato se non è disponibile.",
       "burstScope": "Aggiorna la rotazione salvata e la bozza",
@@ -3456,7 +3456,8 @@
         "walkTartaglia": "Tartaglia: dopo una camminata la sua abilità successiva è quella camminando",
         "weakspotTeam": "{{names}}: tiro mirato caricato su un punto debole (attiva Prototipo di mezzaluna)",
         "xiaoJump": "Xiao: scrivi il salto prima di ogni picchiata. Durante Castigo di ogni male, J è il suo salto alto; HP da lì è una picchiata alta, LP una bassa. Con l'Assistenza adeptica di Xianyun, scrivi lo stesso: si giocano il salto e la picchiata assistiti.",
-        "xiaoRotation": "Xiao: entrambe le cariche dell'abilità, poi Q, poi 12 salti con picchiata: 12 entrano nei 15 s di Castigo di ogni male, 13 a malapena. [collision] aggiunge il colpo durante la caduta ([collision=0.5]: su metà)."
+        "xiaoRotation": "Xiao: entrambe le cariche dell'abilità, poi Q, poi 12 salti con picchiata: 12 entrano nei 15 s di Castigo di ogni male, 13 a malapena. [collision] aggiunge il colpo durante la caduta ([collision=0.5]: su metà).",
+        "every": "Solo ogni 2ª · 3ª rotazione, al massimo ogni 6ª. Vale per qualsiasi azione. Nelle altre viene saltata, o si gioca la sua alternativa: Q[every=2]/N3"
       },
       "syntaxTitle": "Come si scrive",
       "firstLength": "la prima {{seconds}} s",

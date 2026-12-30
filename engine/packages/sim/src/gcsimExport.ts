@@ -342,7 +342,7 @@ export function rotationToGcsim({
   const latest = new Map<CharacterKey, RotationAction>()
   /** An action played for certain (its "?" dropped inside its if), its Doom kept */
   const plain = (a: RotationAction): RotationAction => {
-    const copy = { ...a, optional: false }
+    const copy = { ...a, optional: false, every: undefined }
     if (shardAfter.has(a)) shardAfter.add(copy)
     if (surfs.has(a)) surfs.add(copy)
     if (stacked.has(a)) stacked.add(copy)
@@ -364,15 +364,41 @@ export function rotationToGcsim({
   const ready = (key: CharacterKey, a: RotationAction) =>
     `${abilityOf(key, a)}.ready`
 
+  /** The counters of the loop's "[every=2]" actions: 0 in the rotations those come round in */
+  const counters = new Map<string, { n: number; from: number }>()
+  let inLoop = true
+  /** Whether this action comes round in the rotation gcsim is in (undefined: in every one) */
+  const comesRound = (
+    key: CharacterKey,
+    { every: n, kind }: RotationAction
+  ) => {
+    if (!n || !inLoop) return undefined
+    const from = first?.steps.some(
+      (s) => s.characterKey === key && s.actions.some((a) => a.kind === kind)
+    )
+      ? 1
+      : 0
+    const name = `every_${n}${from ? '_later' : ''}`
+    counters.set(name, { n, from })
+    return `${name} == 0`
+  }
+  /** When an action is played: in its rotations, and if it is optional once ready */
+  const playedWhen = (key: CharacterKey, a: RotationAction) =>
+    [comesRound(key, a), a.optional && ready(key, a)]
+      .filter(Boolean)
+      .join(' && ')
+
   /** "Q?1": waits for it as long as it may, unless its cooldown is longer */
   const waitFor = (out: Stmt[], key: CharacterKey, a: RotationAction) => {
     const most = patienceFrames(a)
     if (!most) return
-    out.push({
+    const wait: Stmt = {
       kind: 'for',
       head: waitLoop(abilityOf(key, a), most),
       body: [{ kind: 'line', text: 'wait(1);' }],
-    })
+    }
+    const cond = comesRound(key, a)
+    out.push(cond ? { kind: 'if', cond, body: [wait], otherwise: [] } : wait)
   }
 
   /** Members of `CHARGE_AFTER_SKILL` after their Skill, with no attack since */
@@ -446,6 +472,13 @@ export function rotationToGcsim({
 
   /** Plain actions into `out`, one line per member while it stays on the field */
   const put = (out: Stmt[], key: CharacterKey, a: RotationAction) => {
+    const cond = comesRound(key, a)
+    if (cond) {
+      const body = branch(out)
+      put(body, key, plain(a))
+      out.push({ kind: 'if', cond, body, otherwise: [] })
+      return
+    }
     const got = actionOf(key, a)
     if (!got) return
     fetchShard(out, key)
@@ -519,7 +552,8 @@ export function rotationToGcsim({
         }
         const gate = ref.condText ? undefined : gateOf(ref.id)
         const cond =
-          ref.condText ?? (gate ? ready(gate.characterKey, gate.action) : '1')
+          ref.condText ??
+          (gate ? playedWhen(gate.characterKey, gate.action) : '1')
         const parent = d ? open[d - 1].into : root
         if (gate) waitFor(parent, gate.characterKey, gate.action)
         const stmt: Stmt = ref.loop
@@ -559,7 +593,7 @@ export function rotationToGcsim({
         else {
           const otherwise = branch(out)
           putAll(otherwise, key, a.otherwise ?? [])
-          out.push({ kind: 'if', cond: ready(key, a), body, otherwise })
+          out.push({ kind: 'if', cond: playedWhen(key, a), body, otherwise })
         }
         continue
       }
@@ -568,7 +602,7 @@ export function rotationToGcsim({
         put(body, key, plain(a))
         const otherwise = branch(out)
         putAll(otherwise, key, a.otherwise ?? [])
-        out.push({ kind: 'if', cond: ready(key, a), body, otherwise })
+        out.push({ kind: 'if', cond: playedWhen(key, a), body, otherwise })
         continue
       }
       put(out, key, a)
@@ -623,12 +657,24 @@ export function rotationToGcsim({
     fetchShard(loop, rotation.loopsTo)
     loop.push({ kind: 'act', who: rotation.loopsTo, parts: ['swap'] })
   } else if (starts) fetchShard(loop, starts)
+  for (const [name, { n }] of counters)
+    loop.push(
+      { kind: 'line', text: `${name} = ${name} + 1;` },
+      {
+        kind: 'if',
+        cond: `${name} == ${n}`,
+        body: [{ kind: 'line', text: `${name} = 0;` }],
+        otherwise: [],
+      }
+    )
+  inLoop = false
   const before = first ? build(flat(first.steps)) : []
   if (starts) fetchShard(before, starts)
   const active = first?.steps[0]?.characterKey ?? starts
   if (!active) return { script: '', notes }
   const lines = [
     `active ${nameOf(active)};`,
+    ...[...counters].map(([name, { from }]) => `let ${name} = ${from};`),
     ...write(before, 0),
     'while 1 {',
     ...write(loop, 1),

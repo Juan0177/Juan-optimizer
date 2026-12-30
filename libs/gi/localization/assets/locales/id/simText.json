@@ -614,5 +614,6 @@
   "{{0}}: {{1}}: gcsim spends all Gradient Beacons (a plain Charged Attack)": "{{0}}: {{1}}: gcsim memakai semua Gradient Beacon (Charged Attack biasa)",
   "Mitya: \"{{0}}\" is a plain Charged Attack: only Gradient Detonation (Detection Core: Overload) spends Beacons.": "Mitya: “{{0}}” adalah Charged Attack biasa: hanya Gradient Detonation (Detection Core: Overloaded) yang memakai Beacon.",
   "\"{{0}}\": only Mitya's Charged Attack spends Beacons (played as a plain Charged Attack)": "“{{0}}”: hanya Charged Attack Mitya yang memakai Beacon (dimainkan sebagai Charged Attack biasa)",
-  "\"{{0}}\": 1 to {{1}} Beacons (played as a plain Charged Attack)": "“{{0}}”: 1 sampai {{1}} Beacon (dimainkan sebagai Charged Attack biasa)"
+  "\"{{0}}\": 1 to {{1}} Beacons (played as a plain Charged Attack)": "“{{0}}”: 1 sampai {{1}} Beacon (dimainkan sebagai Charged Attack biasa)",
+  "\"{{0}}\": every 2nd to {{1}}th rotation, as [every=2] (played in every rotation)": "“{{0}}”: setiap rotasi ke-2 sampai ke-{{1}}, seperti [every=2] (dimainkan di setiap rotasi)"
 }

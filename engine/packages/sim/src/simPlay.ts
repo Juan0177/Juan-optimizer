@@ -262,6 +262,7 @@ export function createSimPlay(
           runUntil(live.now, true)
         }
     }
+    if (action.offTurn) return playOtherwise(action.otherwise ?? [])
     // A Burst every Nth rotation, not in this copy: only the member's short Burst plays (Varesa's
     // Volcano Kablam, Flins' Thunderous Symphony, which spend part of the Energy); the full one is
     // left out, before any swap to it
@@ -713,6 +714,7 @@ export function createSimPlay(
       ...(trace && { trace }),
       ...(variant && { variant }),
       ...(action.optional && { optional: true }),
+      ...(action.every && { every: action.every }),
       ...(action.patience && {
         patience: Math.max(0, deadline - waitStart - waited),
       }),

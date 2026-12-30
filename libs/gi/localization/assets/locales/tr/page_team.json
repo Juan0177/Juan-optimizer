@@ -3203,7 +3203,7 @@
       "burstAutoOption": "Oto · Rotasyonu izle",
       "burstAutoValue": "Oto · {{frequency}}",
       "burstFixedValue": "Sabit · {{frequency}}",
-      "burstManualEr": "Patlama sıklığını ayarlamak için Otomatik ER’e geç.",
+      "burstManualEr": "Patlama sıklığını ayarlamak için Otomatik ER’e geç ya da yaz: Q[every=2].",
       "burstOf": "{{name}} Patlaması",
       "burstRule": "Oto genelde Q’yu her rotasyona, Q?’yi iki rotasyonda bire koyar. Sabit sıklık, Patlamanın ne zaman deneneceğini değiştirir. Q yine hazır olana kadar bekler. Q? hazır değilse atlar.",
       "burstScope": "Kayıtlı rotasyonu ve taslağı günceller",
@@ -3331,7 +3331,8 @@
         "walkTartaglia": "Tartaglia: yürüyüşten sonra sonraki Becerisi yürüyüşlü olandır",
         "weakspotTeam": "{{names}}: zayıf noktaya isabet eden yüklü Hedefli Atış (Prototip: Hilal’i tetikler)",
         "xiaoJump": "Xiao: her havadan saldırıdan önce sıçramayı yaz. Tüm Şerlerin Laneti’nde J onun yüksek sıçramasıdır; HP oradan yüksekten, LP alçaktan havadan saldırır. Xianyun’un Adeptus Yardımı altında da aynısını yaz: destekli sıçraması ve havadan saldırısı oynanır.",
-        "xiaoRotation": "Xiao: iki Beceri hakkı, sonra Q, sonra 12 sıçrama ve havadan saldırı: Tüm Şerlerin Laneti’nin 15 sn’sine 12 tane sığar, 13 ucu ucuna. [collision] inerkenki vuruşu ekler ([collision=0.5]: yarısında)."
+        "xiaoRotation": "Xiao: iki Beceri hakkı, sonra Q, sonra 12 sıçrama ve havadan saldırı: Tüm Şerlerin Laneti’nin 15 sn’sine 12 tane sığar, 13 ucu ucuna. [collision] inerkenki vuruşu ekler ([collision=0.5]: yarısında).",
+        "every": "Yalnızca her 2. · 3. rotasyonda, en seyrek her 6. rotasyonda. Her eylemde kullanılabilir. Diğerlerinde atlanır ya da yedeği oynanır: Q[every=2]/N3"
       },
       "syntaxTitle": "Nasıl yazılır",
       "firstLength": "ilki {{seconds}} sn",

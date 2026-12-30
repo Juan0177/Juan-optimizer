@@ -614,5 +614,6 @@
   "{{0}}: {{1}}: gcsim spends all Gradient Beacons (a plain Charged Attack)": "{{0}}: {{1}}: gcsim dùng hết Tín Hiệu Biến Đổi (chơi như Trọng Kích thông thường)",
   "Mitya: \"{{0}}\" is a plain Charged Attack: only Gradient Detonation (Detection Core: Overload) spends Beacons.": "Mitya: \"{{0}}\" là Trọng Kích thông thường: chỉ Bùng Nổ Biến Đổi (Lõi Dò Tìm - Quá Tải) mới dùng Tín Hiệu.",
   "\"{{0}}\": only Mitya's Charged Attack spends Beacons (played as a plain Charged Attack)": "\"{{0}}\": chỉ Trọng Kích của Mitya mới dùng Tín Hiệu (chơi như Trọng Kích thông thường)",
-  "\"{{0}}\": 1 to {{1}} Beacons (played as a plain Charged Attack)": "\"{{0}}\": từ 1 đến {{1}} Tín Hiệu (chơi như Trọng Kích thông thường)"
+  "\"{{0}}\": 1 to {{1}} Beacons (played as a plain Charged Attack)": "\"{{0}}\": từ 1 đến {{1}} Tín Hiệu (chơi như Trọng Kích thông thường)",
+  "\"{{0}}\": every 2nd to {{1}}th rotation, as [every=2] (played in every rotation)": "\"{{0}}\": từ mỗi 2 đến mỗi {{1}} rotation, như [every=2] (chơi ở mọi rotation)"
 }

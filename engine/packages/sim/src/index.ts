@@ -22,7 +22,6 @@ export {
   burstCycle,
   cadenceStart,
   everyNthBursts,
-  MAX_LOOPS,
 } from './everyNth'
 export {
   actionFrameProfiles,
@@ -104,7 +103,7 @@ export type { RotationSpan } from './rotationSpans'
 export { rotationSpans } from './rotationSpans'
 export type { SyntaxNode } from './rotationSyntax'
 export { compactText, nodeWord, stepSyntax } from './rotationSyntax'
-export { patienceText, withoutMarks } from './rotationTokens'
+export { MAX_LOOPS, patienceText, withoutMarks } from './rotationTokens'
 export type { RotationWait } from './rotationWaits'
 export { rotationWaits } from './rotationWaits'
 export type { RotationWordStep } from './rotationWords'

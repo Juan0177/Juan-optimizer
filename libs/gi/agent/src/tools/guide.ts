@@ -36,6 +36,7 @@ Around actions:
   Q?       only when it is ready, never waited for (E?, Q?, D?)
   Q?1      waited for up to 1 s, else left out (E?30f: up to 30 frames)
   Q/N3     the Burst when it is ready, else N3
+  Q[every=2]  only in every 2nd loop (2 to 6; any action). Q[every=2]/N3: N3 in the others
   E!       a second Skill, when a Sacrificial weapon resets it
   3[N3C D] three times over. 3(N3C D) is the same
 

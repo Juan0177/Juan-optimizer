@@ -45,6 +45,13 @@ describe("rewriteBursts: a rotation with members' Bursts used as often as chosen
     ).toBe('Columbina E Q -> Zibai E N1 Q N4 E')
   })
 
+  it('takes how often a Burst was written for off it, and leaves an action’s', () => {
+    const text = 'Zibai E[every=3] N1 Q[every=2]/N4 [Q?[every=2] E : N2]'
+    expect(zibai(text, 1)).toBe('Zibai E[every=3] N1 Q Q E')
+    expect(zibai(text, 2)).toBe('Zibai E[every=3] N1 Q/N4 [Q? E : N2]')
+    expect(zibai(text, 0)).toBe('Zibai E[every=3] N1 N4 N2')
+  })
+
   it('keeps how long a Skill waits, and a Burst used in every rotation waits for nothing', () => {
     expect(zibai('Zibai E?1 Q?1 N4', 1)).toBe('Zibai E?1 Q N4')
     expect(zibai('Zibai [E Q N1]?1/[N4] N2', 2, 'N3')).toBe(

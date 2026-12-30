@@ -3327,7 +3327,7 @@
       "burstAutoOption": "Automático · Segue a rotação",
       "burstAutoValue": "Automático · {{frequency}}",
       "burstFixedValue": "Fixo · {{frequency}}",
-      "burstManualEr": "Mude para RE automática para definir a frequência do Supremo.",
+      "burstManualEr": "Mude para RE automática para definir a frequência do Supremo, ou escreva: Q[every=2].",
       "burstOf": "Supremo de {{name}}",
       "burstRule": "Automático costuma programar Q em toda rotação e Q? a cada duas rotações. Uma frequência fixa muda quando tentar o Supremo. Q ainda espera até estar pronto. Q? pula se não estiver disponível.",
       "burstScope": "Atualiza a rotação salva e o rascunho",
@@ -3456,7 +3456,8 @@
         "walkTartaglia": "Tartaglia: depois de andar, a próxima Habilidade dele é a de quem está andando",
         "weakspotTeam": "{{names}}: Disparo com Mira carregado em um ponto fraco (aciona o Protótipo da Luz Lunar Pálida)",
         "xiaoJump": "Xiao: escreva o pulo antes de cada imersivo. Na Dança Nuo da Conquista do Mal, J é o pulo alto dele; HP mergulha dele como imersivo alto, LP como baixo. Com a Ajuda Adepti da Xianyun, escreva igual: o pulo e o imersivo assistidos dela são jogados.",
-        "xiaoRotation": "Xiao: as duas cargas da Habilidade, depois Q, depois 12 pulos com imersivo: 12 cabem nos 15 s da Dança Nuo da Conquista do Mal, 13 só por pouco. [collision] adiciona o golpe da queda ([collision=0.5]: em metade deles)."
+        "xiaoRotation": "Xiao: as duas cargas da Habilidade, depois Q, depois 12 pulos com imersivo: 12 cabem nos 15 s da Dança Nuo da Conquista do Mal, 13 só por pouco. [collision] adiciona o golpe da queda ([collision=0.5]: em metade deles).",
+        "every": "Só em 1 a cada 2 · 3 rotações, até 1 a cada 6. Vale para qualquer ação. Nas outras é pulada, ou a alternativa dela é jogada: Q[every=2]/N3"
       },
       "syntaxTitle": "Como escrever",
       "firstLength": "a primeira {{seconds}} s",

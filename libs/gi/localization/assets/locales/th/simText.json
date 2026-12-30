@@ -614,5 +614,6 @@
   "{{0}}: {{1}}: gcsim spends all Gradient Beacons (a plain Charged Attack)": "{{0}}: {{1}}: gcsim ใช้ Gradient Beacon ทั้งหมด (เป็นชาร์จโจมตีธรรมดา)",
   "Mitya: \"{{0}}\" is a plain Charged Attack: only Gradient Detonation (Detection Core: Overload) spends Beacons.": "Mitya: “{{0}}” เป็นชาร์จโจมตีธรรมดา: มีเฉพาะ Gradient Detonation (แกนตรวจจับ: เกินพิกัด) ที่ใช้ Beacon",
   "\"{{0}}\": only Mitya's Charged Attack spends Beacons (played as a plain Charged Attack)": "“{{0}}”: มีเฉพาะชาร์จโจมตีของ Mitya ที่ใช้ Beacon (เล่นเป็นชาร์จโจมตีธรรมดา)",
-  "\"{{0}}\": 1 to {{1}} Beacons (played as a plain Charged Attack)": "“{{0}}”: Beacon 1 ถึง {{1}} อัน (เล่นเป็นชาร์จโจมตีธรรมดา)"
+  "\"{{0}}\": 1 to {{1}} Beacons (played as a plain Charged Attack)": "“{{0}}”: Beacon 1 ถึง {{1}} อัน (เล่นเป็นชาร์จโจมตีธรรมดา)",
+  "\"{{0}}\": every 2nd to {{1}}th rotation, as [every=2] (played in every rotation)": "“{{0}}”: ทุก 2 รอบถึงทุก {{1}} รอบ เช่น [every=2] (เล่นทุกรอบ)"
 }

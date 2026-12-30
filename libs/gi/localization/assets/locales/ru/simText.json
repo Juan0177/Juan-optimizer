@@ -614,5 +614,6 @@
   "{{0}}: {{1}}: gcsim spends all Gradient Beacons (a plain Charged Attack)": "{{0}}: {{1}}: gcsim расходует все Маячки превращения (сыграно как простая заряженная атака)",
   "Mitya: \"{{0}}\" is a plain Charged Attack: only Gradient Detonation (Detection Core: Overload) spends Beacons.": "Митя: «{{0}}» — простая заряженная атака: Маячки расходует только Имплозия превращения (Детекторное ядро: перегрузка).",
   "\"{{0}}\": only Mitya's Charged Attack spends Beacons (played as a plain Charged Attack)": "«{{0}}»: Маячки расходует только заряженная атака Мити (сыграно как простая заряженная атака)",
-  "\"{{0}}\": 1 to {{1}} Beacons (played as a plain Charged Attack)": "«{{0}}»: Маячков — от 1 до {{1}} (сыграно как простая заряженная атака)"
+  "\"{{0}}\": 1 to {{1}} Beacons (played as a plain Charged Attack)": "«{{0}}»: Маячков — от 1 до {{1}} (сыграно как простая заряженная атака)",
+  "\"{{0}}\": every 2nd to {{1}}th rotation, as [every=2] (played in every rotation)": "«{{0}}»: от каждой 2-й до каждой {{1}}-й ротации, например [every=2] (сыграно в каждой ротации)"
 }

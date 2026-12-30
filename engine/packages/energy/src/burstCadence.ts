@@ -4,6 +4,10 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 type Action = SimulationResult['actions'][number]
 type Skipped = NonNullable<SimulationResult['skippedOptionalBursts']>[number]
 
+/** A Burst used when ready ("Q?", "Q/N3") with no cadence of its own written ("Q?[every=2]") */
+export const isUnpacedBurst = (a: Action) =>
+  (a.optional || /\?$/.test(a.text)) && !a.every
+
 /** Whether `sim`'s kept span starts with a counted opener (its actions carry `openerIndex`). */
 export function hasCountedOpener(
   sim: Pick<SimulationResult, 'start' | 'frames' | 'actions' | 'waits'>
@@ -38,9 +42,7 @@ export function copyBurstCadence(
   const copyActions = fullBurstActions.filter(
     (a) => a.openerIndex === undefined
   )
-  const copyOptional = copyActions.filter(
-    (a) => a.optional || /\?$/.test(a.text)
-  ).length
+  const copyOptional = copyActions.filter(isUnpacedBurst).length
   const copyMandatory = copyActions.length - copyOptional
   const copySkipped = skipped.filter((s) => !s.opener)
   const copyCooldownSkipped = copySkipped.filter((s) => !s.cadence).length

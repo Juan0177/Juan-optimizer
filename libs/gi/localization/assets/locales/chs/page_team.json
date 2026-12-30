@@ -3079,7 +3079,7 @@
       "burstAutoOption": "自动 · 随循环",
       "burstAutoValue": "自动 · {{frequency}}",
       "burstFixedValue": "固定 · {{frequency}}",
-      "burstManualEr": "切换到“自动”充能即可设置爆发频率。",
+      "burstManualEr": "切换到“自动”充能即可设置爆发频率，也可以直接写：Q[every=2]。",
       "burstOf": "{{name}}的爆发",
       "burstRule": "自动模式通常将Q安排为每轮，Q?为每2轮。固定频率会更改尝试爆发的时机。Q仍会等待就绪，Q?不可用时则跳过。",
       "burstScope": "更新已保存的循环和草稿",
@@ -3206,7 +3206,8 @@
         "walkTartaglia": "达达利亚：走路后，下一次战技为走路形态",
         "weakspotTeam": "{{names}}：蓄力瞄准射击命中弱点（触发试作澹月）",
         "xiaoJump": "魈：每次下落攻击前都要写跳跃。在靖妖傩舞期间，J为高跳；HP表示从高空下落，LP表示低空下落。处于闲云的仙力助推下时写法相同：会按助推后的跳跃和下落执行。",
-        "xiaoRotation": "魈：先用两次战技，再Q，然后12次跳跃下落攻击：靖妖傩舞的15秒内可容纳12次，13次很勉强。[collision]加上下落途中的命中（[collision=0.5]：半数）。"
+        "xiaoRotation": "魈：先用两次战技，再Q，然后12次跳跃下落攻击：靖妖傩舞的15秒内可容纳12次，13次很勉强。[collision]加上下落途中的命中（[collision=0.5]：半数）。",
+        "every": "仅每2轮 · 每3轮施放一次，最多每6轮，任何动作都可以。其余轮次跳过，或执行替代动作：Q[every=2]/N3"
       },
       "syntaxTitle": "编写方法",
       "firstLength": "第一个{{seconds}}秒",

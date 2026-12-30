@@ -614,5 +614,6 @@
   "{{0}}: {{1}}: gcsim spends all Gradient Beacons (a plain Charged Attack)": "{{0}}: {{1}}: gcsim tüm Kademeli İşaretleri harcar (düz bir Yüklü Saldırı)",
   "Mitya: \"{{0}}\" is a plain Charged Attack: only Gradient Detonation (Detection Core: Overload) spends Beacons.": "Mitya: “{{0}}” düz bir Yüklü Saldırıdır: İşaretleri yalnızca Kademeli Patlama (Tespit Çekirdeği: Aşırı Yüklü) harcar.",
   "\"{{0}}\": only Mitya's Charged Attack spends Beacons (played as a plain Charged Attack)": "“{{0}}”: İşaretleri yalnızca Mitya’nın Yüklü Saldırısı harcar (düz bir Yüklü Saldırı olarak oynandı)",
-  "\"{{0}}\": 1 to {{1}} Beacons (played as a plain Charged Attack)": "“{{0}}”: 1 ile {{1}} arası İşaret (düz bir Yüklü Saldırı olarak oynandı)"
+  "\"{{0}}\": 1 to {{1}} Beacons (played as a plain Charged Attack)": "“{{0}}”: 1 ile {{1}} arası İşaret (düz bir Yüklü Saldırı olarak oynandı)",
+  "\"{{0}}\": every 2nd to {{1}}th rotation, as [every=2] (played in every rotation)": "“{{0}}”: her 2. ile her {{1}}. rotasyon arası, ör. [every=2] (her rotasyonda oynandı)"
 }

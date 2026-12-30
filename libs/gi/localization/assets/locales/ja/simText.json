@@ -614,5 +614,6 @@
   "{{0}}: {{1}}: gcsim spends all Gradient Beacons (a plain Charged Attack)": "{{0}}：{{1}}：gcsimでは変形ビーコンをすべて消費します（普通の重撃になります）",
   "Mitya: \"{{0}}\" is a plain Charged Attack: only Gradient Detonation (Detection Core: Overload) spends Beacons.": "ミティヤ：「{{0}}」は普通の重撃です。ビーコンを消費するのは段階的爆破（検知コア・オーバーロード）だけです。",
   "\"{{0}}\": only Mitya's Charged Attack spends Beacons (played as a plain Charged Attack)": "「{{0}}」：ビーコンを消費するのはミティヤの重撃だけです（普通の重撃として再生）",
-  "\"{{0}}\": 1 to {{1}} Beacons (played as a plain Charged Attack)": "「{{0}}」：ビーコンは1～{{1}}です（普通の重撃として再生）"
+  "\"{{0}}\": 1 to {{1}} Beacons (played as a plain Charged Attack)": "「{{0}}」：ビーコンは1～{{1}}です（普通の重撃として再生）",
+  "\"{{0}}\": every 2nd to {{1}}th rotation, as [every=2] (played in every rotation)": "「{{0}}」：2周毎から{{1}}周毎まで、[every=2]のように書いてください（毎周再生）"
 }
