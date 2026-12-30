@@ -145,7 +145,7 @@ const REST = 1.2
  */
 const TYPED_SHORT = 52
 /** After its time those listed get what is set up before them for so long (ms), or once stopped */
-const SET_UPS_MS = 6_000
+const SET_UPS_MS = 10_000
 const STOPPED_MS = 1_000
 /** What it is at is told at most this often (ms) */
 const SHOWN_MS = 100
@@ -1252,7 +1252,10 @@ class RotationSearch {
     return !this.keptOpener && isSetUpApart(this.args.start)
   }
 
-  /** Gives one listed what is best set up before it, with builds for that */
+  /**
+   * Gives one listed what is best set up before it, with builds for that: how long the last of
+   * those took (undefined: none were looked for)
+   */
   private async setUp(
     climb: Climb,
     own: Built,
@@ -1266,7 +1269,10 @@ class RotationSearch {
     this.check({ text, opener, step: 'first' })
     const now = { text, opener: opener ?? NO_OPENER }
     const played = await playedAtSwaps(player, now, this.objective)
-    if (!played) return this.check()
+    if (!played) {
+      this.check()
+      return undefined
+    }
     const setups = setupsFor({
       text,
       members,
@@ -1289,10 +1295,13 @@ class RotationSearch {
     })
     /** What builds came to, as a share of what was expected of them: the next ones' will too */
     let came: number | undefined
+    let took: number | undefined
     for await (const { isWorth, ...begins } of setups) {
       if (late()) break
       if (came && !isWorth(begins.pace * came)) continue
+      const began = Date.now()
       const next = await this.withBuilds({ text, ...begins }, own.source, late)
+      took = Date.now() - began
       if (!next) continue
       const pace = next.worth / own.worth
       came = pace / begins.pace
@@ -1302,6 +1311,7 @@ class RotationSearch {
     }
     if (!late()) this.setUps.add(text)
     this.check()
+    return took
   }
 
   /** …all of them once its time is up, the best first: most need none, and builds are quick then */
@@ -1325,13 +1335,15 @@ class RotationSearch {
       if (loops.has(loop)) this.built.delete(this.loopOf(text))
       loops.add(loop)
     }
+    let took: number | undefined
     for (const own of listed) {
       if (late()) return
       const { text } = own.row
-      if (!this.built.has(this.loopOf(text))) continue
-      const takes = this.isQuick(text) ? this.quickMs : this.checkMs
-      if (!this.setUps.has(text) && takes < left())
-        await this.setUp(climb, own, late, own === listed[0])
+      if (!this.built.has(this.loopOf(text)) || this.setUps.has(text)) continue
+      // (builds took longer while the search went on beside them)
+      const takes = took ?? (this.isQuick(text) ? this.quickMs : this.checkMs)
+      if (takes >= left()) continue
+      took = (await this.setUp(climb, own, late, own === listed[0])) ?? took
     }
   }
 

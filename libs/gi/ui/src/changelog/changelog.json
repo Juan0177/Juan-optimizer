@@ -1,5 +1,35 @@
 [
   {
+    "version": "2.0.35",
+    "date": "2026-12-30",
+    "fixed": [
+      "**Stats and damage.** A character's page no longer lists hits and healing of constellations and passives the character does not have, nor rows without a proper name.",
+      "**Tabs left open.** A tab that stayed open for long no longer loads anew by itself when you open something in it for the first time."
+    ]
+  },
+  {
+    "version": "2.0.34",
+    "date": "2026-12-30",
+    "fixed": [
+      "**Old tabs.** A tab your browser brings back after some days opens the site again instead of staying on the loading screen.",
+      "**Slow computers.** The site no longer says that your data could not be opened while it is still opening them."
+    ]
+  },
+  {
+    "version": "2.0.33",
+    "date": "2026-12-30",
+    "fixed": [
+      "**Search rotations.** All rotations listed get their setup where one helps, also when many of them need one. A search may take up to 4 seconds longer to finish for that; Stop still ends it at once."
+    ]
+  },
+  {
+    "version": "2.0.32",
+    "date": "2026-12-30",
+    "fixed": [
+      "**Search rotations.** More of the rotations found now get a setup for their first round, also where your main DPS needs their own Skill and then the supports’ turns before the first attacks. On slower devices, more of the rotations listed are looked at for one."
+    ]
+  },
+  {
     "version": "2.0.31",
     "date": "2026-12-30",
     "fixed": [

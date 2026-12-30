@@ -1,4 +1,4 @@
-import { useBoolState } from '@genshin-optimizer/common/react-util'
+import { lazyPart, useBoolState } from '@genshin-optimizer/common/react-util'
 import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
 import { allSubstatKeys } from '@genshin-optimizer/gi/consts'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
@@ -6,10 +6,10 @@ import { initialFilterOption } from '@genshin-optimizer/gi/schema'
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline'
 import { Box, Button, IconButton, Skeleton, Typography } from '@mui/material'
-import { lazy, Suspense, useId } from 'react'
+import { Suspense, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
-const ArtifactInfoDisplay = lazy(() =>
+const ArtifactInfoDisplay = lazyPart(() =>
   import('./InfoDisplay/index.js').then((m) => ({
     default: m.ArtifactInfoDisplay,
   }))

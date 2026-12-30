@@ -124,10 +124,12 @@ export function geo(
       dmg: dmgNode('atk', dm.burst.dmg, 'burst'),
     },
     passive2: {
-      dmg: customDmgNode(
-        prod(input.total.atk, dm.passive2.geoDmg),
-        'elemental',
-        { hit: { ele: constant('geo') } }
+      dmg: greaterEq(
+        input.asc,
+        4,
+        customDmgNode(prod(input.total.atk, dm.passive2.geoDmg), 'elemental', {
+          hit: { ele: constant('geo') },
+        })
       ),
     },
     lockedPassive: {

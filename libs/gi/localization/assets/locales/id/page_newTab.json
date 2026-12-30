@@ -16,6 +16,8 @@
   "storageError": {
     "title": "Datamu tidak bisa dibuka",
     "body": "Database browser tidak bisa dibuka. Datamu tetap tersimpan di browser ini.",
+    "slowTitle": "Membuka datamu lebih lama dari biasanya",
+    "slowBody": "Datamu tersimpan di browser ini. Situs akan dimulai begitu datamu terbuka.",
     "reload": "Muat ulang"
   },
   "otherVersion": "Di sana berjalan versi situs yang berbeda, jadi tab ini berhenti menyimpan. Yang sudah kamu ubah di sini tersimpan: muat ulang untuk melanjutkan di tab ini."

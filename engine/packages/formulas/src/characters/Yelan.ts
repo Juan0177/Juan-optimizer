@@ -250,10 +250,14 @@ export const dmgFormulas = {
     ),
   },
   lockedPassive: {
-    exquisiteBarb: customDmgNode(
-      prod(percent(dm.lockedPassive.exquisiteBarbHp), input.total.hp),
-      'burst',
-      barb
+    exquisiteBarb: equal(
+      en.accord,
+      1,
+      customDmgNode(
+        prod(percent(dm.lockedPassive.exquisiteBarbHp), input.total.hp),
+        'burst',
+        barb
+      )
     ),
   },
   constellation6: {

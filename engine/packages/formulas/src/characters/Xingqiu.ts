@@ -108,8 +108,10 @@ const nodeSkillDmgRed_ = equal(
   )
 )
 
-const nodeA1Heal = customHealNode(
-  greaterEq(input.asc, 1, prod(input.total.hp, percent(0.06)))
+const nodeA1Heal = greaterEq(
+  input.asc,
+  1,
+  customHealNode(prod(input.total.hp, percent(0.06)))
 )
 
 export const dmgFormulas = {

@@ -7,7 +7,7 @@ export default defineConfig(() => ({
     watch: false,
     globals: true,
     environment: 'node',
-    include: ['viewer/**/*.test.mjs'],
+    include: ['**/*.test.mjs'],
     reporters: ['default'],
   },
 }))

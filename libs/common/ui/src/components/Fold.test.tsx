@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import type { ComponentType } from 'react'
+// biome-ignore lint/style/noRestrictedImports: no script of the site
 import { lazy, Suspense, useState } from 'react'
 import { expect, it, vi } from 'vitest'
 import { Fold } from './Fold'

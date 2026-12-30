@@ -3,7 +3,7 @@
 // (WhatsNewCard) parlano delle sue versioni: al loro posto il changelog del fork (JuanlabChangelog).
 import { Box } from '@mui/material'
 import GettingStartedCard from './GettingStartedCard'
-import InventoryCard from './InventoryCard'
+import InventoryCard, { tileArtAhead } from './InventoryCard'
 import {
   CreditsCard,
   GcwebIncoming,
@@ -11,6 +11,10 @@ import {
   IntroCard,
 } from './JuanlabCards'
 import { ChangelogCard } from './JuanlabChangelog'
+
+// juanlab: senza i team recenti di Stellar, in anticipo si prendono solo le immagini dell'inventario
+/** Fetches what Home shows once there are data */
+export const homePartsAhead = () => tileArtAhead()
 
 export default function PageHome() {
   return (

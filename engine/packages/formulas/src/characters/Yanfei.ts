@@ -229,21 +229,25 @@ export const dmgFormulas = {
   },
   passive2: {
     dmg: a4_dmg,
-    probabilistic_dmg: prod(
-      lookup(
-        input.hit.hitMode,
-        {
-          hit: naught,
-          critHit: one,
-          // (the CRIT Rate of the Charged Attack that calls it)
-          avgHit: withData(input.total.cappedCritRate, {
-            hit: { move: constant('charged') },
-            ...a4Addl,
-          }),
-        },
-        naught
-      ),
-      a4_dmg
+    probabilistic_dmg: greaterEq(
+      input.asc,
+      4,
+      prod(
+        lookup(
+          input.hit.hitMode,
+          {
+            hit: naught,
+            critHit: one,
+            // (the CRIT Rate of the Charged Attack that calls it)
+            avgHit: withData(input.total.cappedCritRate, {
+              hit: { move: constant('charged') },
+              ...a4Addl,
+            }),
+          },
+          naught
+        ),
+        a4_dmg
+      )
     ),
   },
   constellation4: {

@@ -6,24 +6,42 @@ import { useTranslation } from 'react-i18next'
 import { NoticePage } from './NoticePage'
 
 /**
- * The browser's database (IndexedDB), which holds the data, would not open. Shown instead of the
- * app, which would otherwise start empty, as if the data were gone.
+ * The browser's database (IndexedDB), which holds the data, would not open, or not yet. Shown
+ * instead of the app, which would otherwise start empty, as if the data were gone.
  */
-export default function StorageError({ error }: { error: unknown }) {
+export default function StorageError({
+  error,
+  isWaiting = false,
+}: {
+  error: unknown
+  isWaiting?: boolean
+}) {
   const { t } = useTranslation('page_newTab')
   return (
     <NoticePage
-      title={t('storageError.title', 'Your data could not be opened')}
+      title={
+        isWaiting
+          ? t(
+              'storageError.slowTitle',
+              'Opening your data takes longer than usual'
+            )
+          : t('storageError.title', 'Your data could not be opened')
+      }
       body={
         <Tooltip
           title={error instanceof Error ? error.message : String(error)}
           placement="bottom-start"
         >
           <span>
-            {t(
-              'storageError.body',
-              "The browser's database did not open. Your data stay saved in this browser."
-            )}
+            {isWaiting
+              ? t(
+                  'storageError.slowBody',
+                  'Your data are saved in this browser. The site starts as soon as they open.'
+                )
+              : t(
+                  'storageError.body',
+                  "The browser's database did not open. Your data stay saved in this browser."
+                )}
           </span>
         </Tooltip>
       }

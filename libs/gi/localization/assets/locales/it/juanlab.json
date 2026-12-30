@@ -141,6 +141,34 @@
     "entries": [
       {
         "date": "2026-12-30",
+        "title": "Aggiornamento a Stellar Optimizer 2.0.35",
+        "summary": "Più rotazioni trovate ricevono una preparazione per il primo giro, una scheda rimasta aperta a lungo non si ricarica più da sola, il sito dice quando i dati sono solo lenti ad aprirsi, e la pagina del personaggio elenca solo i colpi e le cure che ha davvero.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**Ricerca della rotazione**: una preparazione può essere un'Abilità del DPS principale seguita dai turni dei supporti, così più rotazioni trovate ne ricevono una (in 460 rotazioni di prova 18 migliorano, da +1,5% a +12,7% su 90 s, nessuna peggiora); tutte le rotazioni elencate ricevono la loro, e la ricerca può metterci fino a 4 secondi in più (Ferma la chiude subito)."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Schede rimaste aperte**: una scheda aperta da tempo non si ricarica più da sola quando apri qualcosa per la prima volta: le parti che si aprono a richiesta (e quelle della home) si scaricano prima.",
+              "**Computer lenti**: mentre i dati si stanno ancora aprendo il sito lo dice, invece di dire che non si sono potuti aprire.",
+              "**Statistiche e danni**: la pagina del personaggio non elenca più colpi e cure di costellazioni e passive che il personaggio non ha (Ganyu, Hu Tao, Yanfei, Wriothesley, Yelan…), né righe senza un nome."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "La home resta la nostra (senza i team recenti di Stellar): in anticipo si scaricano solo le immagini dell'inventario; anche il pulsante delle migliori squadre si scarica in anticipo.",
+              "I nuovi testi in italiano (2) arrivano da Stellar."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-30",
         "title": "Aggiornamento a Stellar Optimizer 2.0.31",
         "summary": "Le armi da 3★ contano di norma in Ottimizza squadra, le ricerche della rotazione restano entro un giro (25 s di norma, si può cambiare), Ottimizza squadra è più veloce, i kit e i boss della beta 7.4 seguono i file del gioco, e molte correzioni (Xiao, Arlecchino, Shimenawa, Roccia arcaica in gcsim, dati salvati, connessioni lente).",
         "sections": [

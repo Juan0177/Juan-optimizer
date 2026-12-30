@@ -13,7 +13,9 @@ import {
   learningCost,
   missingSkills,
   SETUP_COST,
+  SETUP_WORD,
   withoutLoopBack,
+  wordsIn,
 } from './rotationFirst'
 import type { PlayedAtSwaps, RotationObjective } from './rotationPlayed'
 import { playedAtSwaps } from './rotationPlayed'
@@ -38,7 +40,7 @@ const GAINS = 0.002
 /** …the best few of them */
 const TOGETHER = 3
 /** The most promising ones are played at every swap time */
-const CHECKED = 3
+const CHECKED = 6
 /** One is worth it where it adds this much to a fight beyond what learning it costs */
 const WORTH_IT = 0.001
 
@@ -128,6 +130,8 @@ export async function* setupsFor({
   const textOf = (steps: readonly RotationWordStep[]) =>
     wordsRotationText(steps)
   const now = textOf(wordsOf(opener?.text ?? ''))
+  const missing = missingSkills(loop)
+  const tails = loopEnds(loop, main)
   const worth = rotationWorth(base.score, {
     prices,
     funded,
@@ -161,10 +165,21 @@ export async function* setupsFor({
       (play.estimate * value(score)) / (base.play.estimate * value(base.score))
     )
   }
+  /** What the loop ends with is known: what is played before that is to be learned on top of it */
+  const costOf = (own: string) => {
+    const steps = wordsOf(own)
+    const tail = tails.find(
+      (tail) => textOf(steps.slice(-tail.length)) === textOf(tail)
+    )
+    if (!tail) return learningCost(steps, loop)
+    const known = joined([...without(missing, tail), ...tail])
+    const more = wordsIn(steps) - wordsIn(known)
+    return learningCost(known, loop) + SETUP_WORD * Math.max(0, more)
+  }
   const worthOf = (own: string, short: number, pace = 1) =>
     (pace < 1 ? 1 - LOWERS * (1 - pace) : pace) *
     (1 - short) *
-    (1 - (own === now ? 0 : learningCost(wordsOf(own), loop)))
+    (1 - (own === now ? 0 : costOf(own)))
   const atBest = (pace: number) => Math.max(pace, Math.min(1, pace + MISJUDGED))
 
   const shortNow = await shortBy(now)
@@ -186,26 +201,28 @@ export async function* setupsFor({
       })
     )
   }
-  const missing = missingSkills(loop)
   const starts = firstRotationStarts(loop, start, members, like)
-  const ends = loopEnds(loop, main).map((end) =>
-    joined([...without(missing, end), ...end])
+  const skills = [
+    [],
+    ...starts,
+    // (what it always goes on from, last)
+    ...(missing.length
+      ? starts.map((own) => {
+          const others = without(own, missing)
+          return joined([...others, ...without(own, others)])
+        })
+      : []),
+  ].filter(isSkillSetup)
+  // (also after a Skill: where the main DPS's turn ends with the one it begins on, the others'
+  // turns gain nothing without that)
+  const ends = tails.flatMap((tail) =>
+    skills.map((own) => {
+      const first = [...without(own, tail), ...tail]
+      return joined([...without(missing, first), ...first])
+    })
   )
   const isEnd = new Set(ends.map(textOf))
-  await tryAll([
-    ...[
-      [],
-      ...starts,
-      // (what it always goes on from, last)
-      ...(missing.length
-        ? starts.map((own) => {
-            const others = without(own, missing)
-            return joined([...others, ...without(own, others)])
-          })
-        : []),
-    ].filter(isSkillSetup),
-    ...ends,
-  ])
+  await tryAll([...skills, ...ends])
   const good = [...tried]
     .filter(([own, { short }]) => own && shortNow - short > GAINS)
     .sort(([, a], [, b]) => a.short - b.short)
