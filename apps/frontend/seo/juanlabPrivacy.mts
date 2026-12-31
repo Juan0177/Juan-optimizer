@@ -32,7 +32,7 @@ const english = (name: string) => `<h1>Privacy</h1>
 <h2>Messages you send</h2>
 <p>A message sent with the Feedback button becomes a <strong>public</strong> <a href="${ISSUES}">issue on GitHub</a>, with the page it was sent from and the site's version. Your Discord name, your screenshots and, if you tick them, details of the page, its team and your device are not public: they go to the site's owner on Discord. A message is sent through our server, at Cloudflare.</p>
 <h2>Imports</h2>
-<p>Importing with a UID sends that UID, through our server, to <a href="https://enka.network/">Enka.Network</a> or <a href="https://akasha.cv/">Akasha</a>, whichever you choose. Importing a shared gcsim simulation sends its link to the site it is from: directly for KQM's database, else through the server of <a href="https://stellaroptimizer.com/">Stellar Optimizer</a>, which ${name} is made from.</p>
+<p>Importing with a UID sends that UID, through our server, to <a href="https://enka.network/">Enka.Network</a> or <a href="https://akasha.cv/">Akasha</a>, whichever you choose. Importing a shared gcsim simulation sends its link to the site it is from: directly for KQM's database, else through our server. Nothing is sent to Stellar Optimizer, which ${name} is made from.</p>
 <h2>Pictures</h2>
 <p>A picture of a build or a team is drawn in your browser. Its font is loaded from the public server jsDelivr.</p>
 <h2>Questions</h2>
@@ -59,7 +59,7 @@ const italian = (name: string) => `<section id="it" lang="it">
 <h2>Messaggi che invii</h2>
 <p>Un messaggio inviato con il pulsante Feedback diventa una <a href="${ISSUES}">segnalazione su GitHub</a> <strong>pubblica</strong>, con la pagina da cui è partito e la versione del sito. Il tuo nome Discord, le immagini e, se metti la spunta, i dettagli della pagina, del suo team e del dispositivo non sono pubblici: arrivano al proprietario del sito su Discord. Il messaggio passa dal nostro server, su Cloudflare.</p>
 <h2>Importazioni</h2>
-<p>Importare con un UID invia quell'UID, tramite il nostro server, a <a href="https://enka.network/">Enka.Network</a> o ad <a href="https://akasha.cv/">Akasha</a>, secondo la tua scelta. Importare una simulazione gcsim condivisa ne invia il link al sito da cui viene: direttamente per il database di KQM, altrimenti tramite il server di <a href="https://stellaroptimizer.com/">Stellar Optimizer</a>, da cui ${name} deriva.</p>
+<p>Importare con un UID invia quell'UID, tramite il nostro server, a <a href="https://enka.network/">Enka.Network</a> o ad <a href="https://akasha.cv/">Akasha</a>, secondo la tua scelta. Importare una simulazione gcsim condivisa ne invia il link al sito da cui viene: direttamente per il database di KQM, altrimenti tramite il nostro server. A Stellar Optimizer, da cui ${name} deriva, non viene inviato nulla.</p>
 <h2>Immagini</h2>
 <p>L'immagine di una build o di un team è disegnata nel tuo browser. Il suo carattere viene caricato dal server pubblico jsDelivr.</p>
 <h2>Domande</h2>

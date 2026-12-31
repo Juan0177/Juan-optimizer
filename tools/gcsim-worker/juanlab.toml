@@ -1,0 +1,22 @@
+# Juan-optimizer's own Import from gcsim links: Stellar's Worker (src/) set up for our site, on our
+# Cloudflare account. It has no secrets. In this folder:
+#   npx wrangler@4 login
+#   npx wrangler@4 deploy --config juanlab.toml
+# (without --config wrangler takes Stellar's wrangler.toml)
+name = "juanlab-gcsim"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+# Its address is `production` in libs/gi/page-team/src/TeamOptimize/gcsimLink.ts
+workers_dev = true
+preview_urls = false
+
+[vars]
+SITE = "https://juan0177.github.io/Juan-optimizer/"
+
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "2602"
+simple = { limit = 20, period = 60 }
+
+[observability]
+enabled = false

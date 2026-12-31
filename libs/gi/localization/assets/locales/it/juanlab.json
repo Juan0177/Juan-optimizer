@@ -141,6 +141,25 @@
     "entries": [
       {
         "date": "2026-12-31",
+        "title": "Importa da Enka e link gcsim",
+        "summary": "I pulsanti **Importa da Enka** passano dal nostro server.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "I pulsanti **Importa da Enka** di Home, Personaggi, Armi e Manufatti e quello delle statistiche dirette passano ora dal Worker di JuanLab, come l'importazione con UID in Impostazioni. Prima chiamavano il server di Stellar Optimizer, che risponde solo ai suoi siti."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Il sito non contatta più nessun server di Stellar Optimizer: anche i link condivisi di gcsim.app e sim.kqm.gg passano da un nostro Worker. Finché non è attivo, incolla la config al posto del link."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-31",
         "title": "Aggiornamento a Stellar Optimizer 2.7.2",
         "summary": "Nuove pagine del sito con il calcolatore del DPS di squadra, la classifica DPS, la Ricarica di energia, le armi e i set; in Ottimizza squadra i manufatti si possono contare come già potenziati; build KQM al livello 95 o 100; azioni scritte solo ogni N rotazioni; e correzioni all'Energia (Baizhu, Tripudi di riserva) e a diversi kit.",
         "sections": [

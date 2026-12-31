@@ -44,7 +44,9 @@ export function gcsimLinkOf(text: string): GcsimLink | undefined {
   return undefined
 }
 
-const production = 'https://stellaroptimizer.com/api/gcsim/'
+// juanlab: our own Worker (tools/gcsim-worker/juanlab.toml), never Stellar Optimizer's
+export const production =
+  'https://juanlab-gcsim.gianni-nacu-4055.workers.dev/gcsim/'
 const development = 'http://127.0.0.1:8789/gcsim/'
 const MAX_CONFIG = 200_000
 const FETCH_TIMEOUT_MS = 20_000
