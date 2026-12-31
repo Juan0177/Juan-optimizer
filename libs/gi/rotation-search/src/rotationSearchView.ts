@@ -85,8 +85,9 @@ export const yoursToBeat = (
   tweaks: boolean
 ) => ((yours?.short || yours?.isLong) && !tweaks ? undefined : yours)
 
-/** Rotations listed of a search at most */
+/** Rotations listed of a search at most, and of those below yours */
 export const MOST_LISTED = 25
+export const MOST_BELOW = 10
 
 /** Those a search lists: with one of yours to beat, only what beats it */
 export const listedRotations = (
@@ -95,3 +96,17 @@ export const listedRotations = (
   most: number
 ): FoundRotation[] =>
   found.filter((r) => !toBeat || gainOver(r, toBeat) > NO_GAIN).slice(0, most)
+
+/** The other rotations it found builds for: they don’t beat the one of yours to beat */
+export const belowYours = (
+  found: readonly FoundRotation[],
+  toBeat: FoundRotation | undefined,
+  most: number
+): FoundRotation[] =>
+  toBeat
+    ? found
+        .filter(
+          (r) => r.text !== toBeat.text && !(gainOver(r, toBeat) > NO_GAIN)
+        )
+        .slice(0, most)
+    : []

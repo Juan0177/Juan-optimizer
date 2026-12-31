@@ -227,8 +227,13 @@ export const CandidateRow = memo(function CandidateRow({
       ? against.clear - clear
       : undefined
   const isGain = gain >= 0
-  const gainText =
-    sooner !== undefined
+  const isTie =
+    sooner !== undefined ? Math.abs(sooner) < 0.05 : Math.abs(gain) < 5e-4
+  const gainText = isTie
+    ? sooner !== undefined
+      ? '0.0 s'
+      : '0.0%'
+    : sooner !== undefined
       ? `${isGain ? '−' : '+'}${Math.abs(sooner).toFixed(1)} s`
       : Number.isFinite(gain) && gain > -1
         ? `${isGain ? '+' : '−'}${Math.abs(gain * 100).toFixed(1)}%`
@@ -464,11 +469,12 @@ export const CandidateRow = memo(function CandidateRow({
               ...numSx,
               fontWeight: 650,
               fontSize: { xs: 12.5, sm: 13.5 },
-              color: yours
-                ? isGain
-                  ? 'success.main'
-                  : 'warning.main'
-                : 'text.secondary',
+              color:
+                !yours || isTie
+                  ? 'text.secondary'
+                  : isGain
+                    ? 'success.main'
+                    : 'warning.main',
               whiteSpace: 'nowrap',
             }}
           >
