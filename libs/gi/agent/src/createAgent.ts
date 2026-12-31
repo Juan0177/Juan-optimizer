@@ -6,6 +6,7 @@ import { AgentError } from './catalog/types'
 import type { AgentCall, AgentHost } from './context'
 import type { AgentNames } from './names'
 import { loadNames } from './names'
+import { compareBurstUse } from './tools/compareBursts'
 import { findTeams } from './tools/findTeams'
 import { getGameData, searchGameData } from './tools/gameData'
 import { getGuide } from './tools/guide'
@@ -26,6 +27,7 @@ const tools: { [Name in AgentToolName]: AgentTool<Name> } = {
   simulate_team: simulateTeam,
   rank_builds: rankBuilds,
   rank_upgrades: rankUpgrades,
+  compare_bursts: compareBurstUse,
   search_rotations: searchRotations,
   find_teams: findTeams,
   search_game_data: searchGameData,

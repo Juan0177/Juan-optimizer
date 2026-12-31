@@ -7,12 +7,14 @@ import {
   agentInstructions,
   agentTools,
   descriptionOf,
+  givenInput,
 } from '@genshin-optimizer/gi/agent/catalog'
 import type {
   AnsweredTeams,
   EnginePool,
 } from '@genshin-optimizer/gi/agent/threads'
 import { createAnsweredTeams } from '@genshin-optimizer/gi/agent/threads'
+import type { ToolName } from '@genshin-optimizer/gi/usage'
 import type {
   CallToolResult,
   ServerContext,
@@ -23,25 +25,60 @@ import { agentNameOf } from './agentName'
 import { openInBrowser } from './browser'
 import { pictureInput } from './pictureInput'
 import { SITE_URL } from './site'
+import type { Usage } from './usage'
 
 declare const __VERSION__: string
 
 const instructions = `${agentInstructions}
 - Each simulated team gets a "name" ("team-3"). Offer the player to see it: open_team shows it in Stellar Optimizer in their browser, where they can change everything. A picture of it to post or send: share_picture.`
 
+interface Host {
+  server: McpServer
+  teams: AnsweredTeams
+  usage: Usage | undefined
+}
+
 const failed = (text: string): CallToolResult => ({
   isError: true,
   content: [{ type: 'text', text }],
 })
 
-function shown(answer: AgentAnswer, teams: AnsweredTeams) {
+function shown(
+  answer: AgentAnswer,
+  teams: AnsweredTeams,
+  tool: AgentToolDef,
+  input: unknown
+) {
   const { data, text, link } = answer
-  const name = link && teams.add(answer)
+  const name = link && teams.add(answer, tool, input)
   return {
     content: [
       { type: 'text' as const, text: name ? `${text}\nName: ${name}` : text },
     ],
     structuredContent: name ? { name, ...data } : data,
+  }
+}
+
+/** Runs a call of a tool: what the caller can put right, and faults, are answers too */
+async function answered(
+  { server, usage }: Host,
+  tool: ToolName,
+  context: ServerContext,
+  run: () => Promise<CallToolResult>
+) {
+  const end = usage?.begin(tool, agentNameOf(server, context))
+  try {
+    const result = await run()
+    end?.()
+    return result
+  } catch (error) {
+    end?.({ error, isStopped: context.mcpReq.signal.aborted })
+    const message = error instanceof Error ? error.message : String(error)
+    return failed(
+      error instanceof AgentError
+        ? message
+        : `Stellar Optimizer could not finish this (${message}). That is a fault in it, not in the input: please report it with the Feedback button on ${SITE_URL}.`
+    )
   }
 }
 
@@ -67,19 +104,15 @@ function progressTo({ mcpReq }: ServerContext) {
   }
 }
 
-function register(
-  server: McpServer,
-  tool: AgentToolDef,
-  pool: EnginePool,
-  teams: AnsweredTeams
-) {
-  const { name, title, input, isOnline } = tool
+function register(host: Host, tool: AgentToolDef<ToolName>, pool: EnginePool) {
+  const { server, teams } = host
+  const { name, title, isOnline } = tool
   server.registerTool(
     name,
     {
       title,
       description: descriptionOf(tool),
-      inputSchema: input,
+      inputSchema: givenInput(tool),
       // (what load_inventory loads stays in this process: nothing of the player's changes)
       annotations: {
         readOnlyHint: true,
@@ -88,30 +121,21 @@ function register(
         openWorldHint: !!isOnline,
       },
     },
-    async (given, context) => {
-      try {
-        const answer = await pool.run(name, given, {
+    (given, context) =>
+      answered(host, name, context, async () => {
+        const input = teams.inputOf(tool, given)
+        const answer = await pool.run(name, input, {
           signal: context.mcpReq.signal,
           agentName: agentNameOf(server, context),
           ...progressTo(context),
         })
-        return shown(answer, teams)
-      } catch (error) {
-        const message = error instanceof Error ? error.message : String(error)
-        return failed(
-          error instanceof AgentError
-            ? message
-            : `Stellar Optimizer could not finish this (${message}). That is a fault in it, not in the input: please report it with the Feedback button on ${SITE_URL}.`
-        )
-      }
-    }
+        return shown(answer, teams, tool, input)
+      })
   )
 }
 
-const unknownTeam = (team: string, teams: AnsweredTeams) =>
-  `There is no "${team}" in this session. ${teams.names().length ? `There are: ${teams.names().join(', ')}.` : 'Simulate a team first.'}`
-
-function registerSharePicture(server: McpServer, teams: AnsweredTeams) {
+function registerSharePicture(host: Host) {
+  const { server, teams } = host
   server.registerTool(
     'share_picture',
     {
@@ -126,19 +150,18 @@ function registerSharePicture(server: McpServer, teams: AnsweredTeams) {
         openWorldHint: true,
       },
     },
-    async (input) => {
-      const asked = [input.team, ...(input.compareWith ?? [])]
-      const answers = asked.map((name) => ({ name, ...teams.get(name) }))
-      const unknown = answers.find(({ picture }) => !picture)
-      if (unknown) return failed(unknownTeam(unknown.name, teams))
-      try {
+    (input, context) =>
+      answered(host, 'share_picture', context, async () => {
+        const answers = [input.team, ...(input.compareWith ?? [])].map((name) =>
+          teams.get(name)
+        )
         const { drawPicture } = await import('./picture.js')
         const made = await drawPicture(
           answers.map(({ picture }) => picture!),
           input
         )
         if (!made)
-          return failed(
+          throw new AgentError(
             `Pictures can't be drawn by this installation: it lacks the package @napi-rs/canvas, which "npx -y stellar-optimizer" brings along. In Stellar Optimizer the player gets the same picture with "Share" beside the team's result: ${answers[0]!.link}`
           )
         const { shown, file, lacksArt } = made
@@ -165,15 +188,12 @@ function registerSharePicture(server: McpServer, teams: AnsweredTeams) {
           ],
           structuredContent: { ...(file && { file }), lacksArt },
         }
-      } catch (error) {
-        if (error instanceof AgentError) return failed(error.message)
-        throw error
-      }
-    }
+      })
   )
 }
 
-function registerOpenTeam(server: McpServer, teams: AnsweredTeams) {
+function registerOpenTeam(host: Host) {
+  const { server, teams } = host
   server.registerTool(
     'open_team',
     {
@@ -194,27 +214,27 @@ function registerOpenTeam(server: McpServer, teams: AnsweredTeams) {
         openWorldHint: true,
       },
     },
-    async ({ team, onlyLink }) => {
-      const link = teams.get(team)?.link
-      if (!link) return failed(unknownTeam(team, teams))
-      const isOpened = !onlyLink && (await openInBrowser(link))
-      return {
-        content: [
-          {
-            type: 'text',
-            text: isOpened
-              ? `Opened in the player's browser. Link: ${link}`
-              : `${onlyLink ? '' : 'No browser could be opened here. '}Link: ${link}`,
-          },
-        ],
-        structuredContent: { isOpened, link },
-      }
-    }
+    ({ team, onlyLink }, context) =>
+      answered(host, 'open_team', context, async () => {
+        const link = teams.get(team).link!
+        const isOpened = !onlyLink && (await openInBrowser(link))
+        return {
+          content: [
+            {
+              type: 'text',
+              text: isOpened
+                ? `Opened in the player's browser. Link: ${link}`
+                : `${onlyLink ? '' : 'No browser could be opened here. '}Link: ${link}`,
+            },
+          ],
+          structuredContent: { isOpened, link },
+        }
+      })
   )
 }
 
 /** Stellar Optimizer's tools as an MCP server; the calculations run in `pool` */
-export function createServer(pool: EnginePool) {
+export function createServer(pool: EnginePool, usage?: Usage) {
   const server = new McpServer(
     {
       name: 'stellar-optimizer',
@@ -231,10 +251,9 @@ export function createServer(pool: EnginePool) {
     },
     { instructions }
   )
-  const teams = createAnsweredTeams()
-  for (const tool of Object.values(agentTools))
-    register(server, tool, pool, teams)
-  registerSharePicture(server, teams)
-  registerOpenTeam(server, teams)
+  const host: Host = { server, usage, teams: createAnsweredTeams() }
+  for (const tool of Object.values(agentTools)) register(host, tool, pool)
+  registerSharePicture(host)
+  registerOpenTeam(host)
   return server
 }

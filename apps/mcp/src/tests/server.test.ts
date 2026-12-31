@@ -94,6 +94,28 @@ describe('the MCP server', () => {
     expect(textOf(unknown)).toContain('There are: team-1, team-2.')
   })
 
+  it('hands a tool that goes on from a team the team it names', async () => {
+    const run = vi.spyOn(pool, 'run')
+    const client = await connected()
+    run.mockResolvedValueOnce({
+      data: { team: { members, rotation: 'Raiden E' } },
+      text: '50,000 DPS',
+      link: LINK,
+    })
+    await simulate(client)
+    const compare = (team: string) =>
+      client.callTool({
+        name: 'compare_bursts',
+        arguments: { team, who: ['Raiden'] },
+      })
+    await compare('team-1')
+    expect(run.mock.lastCall?.slice(0, 2)).toEqual([
+      'compare_bursts',
+      { members, rotation: 'Raiden E', who: ['Raiden'] },
+    ])
+    expect(textOf(await compare('team-9'))).toContain('There are: team-1')
+  })
+
   it('answers a mistake with what to do about it', async () => {
     const client = await connected()
     const wrong = await simulate(client, { rotation: 'nonsense' })

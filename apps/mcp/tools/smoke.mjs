@@ -21,6 +21,7 @@ async function connected(options) {
     new StdioClientTransport({
       command,
       args: process.argv.length > 2 ? args : [built],
+      env: { ...process.env, STELLAR_OPTIMIZER_USAGE: 'off' },
       stderr: 'inherit',
     })
   )
@@ -43,6 +44,7 @@ async function call(name, input, by = client) {
 const client = await connected()
 const { tools } = await client.listTools()
 assert.deepEqual(tools.map(({ name }) => name).sort(), [
+  'compare_bursts',
   'find_teams',
   'get_game_data',
   'get_guide',

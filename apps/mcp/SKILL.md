@@ -32,6 +32,7 @@ rotation search about a minute, or longer where you give it more `"seconds"`. Gi
 | A team's DPS, or two teams, weapons or constellations compared | `simulate_team`, once per variant with one thing changed |
 | The best weapon, artifact set or main stats for someone | `rank_builds` with `"rankFor"` |
 | What to pull next: a constellation or a weapon | `rank_upgrades`, with the constellations and weapons they have |
+| Whether a Burst is worth its Energy Recharge, or how often to use it | `compare_bursts`; tell them it takes up to a minute |
 | A better rotation for a team | `search_rotations` |
 | A picture of a team to post | the tool that calculated it, with `--picture <folder>` |
 | Teams or a rotation for a character | `find_teams` |

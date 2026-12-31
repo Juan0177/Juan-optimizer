@@ -74,6 +74,65 @@ describe('what to pull next', () => {
   }, 60_000)
 })
 
+describe('how often to use Bursts', () => {
+  const STARVED = {
+    members: named('Hu Tao', 'Yelan', 'Xingqiu', 'Zhongli'),
+    rotation:
+      'Zhongli hE Q -> Xingqiu E Q N1 -> Yelan E Q N1 -> Hu Tao E 5[N2 CA D] Q',
+    fight: { mode: 'stygian' },
+  }
+
+  it('tells the ways apart, and its rotations do what it says', async () => {
+    const { data, text } = await agent.call('compare_bursts', {
+      ...STARVED,
+      who: ['Hu Tao'],
+      seconds: 60,
+    })
+    const { dps, team, ways } = data as unknown as {
+      dps: number
+      team: TeamInput
+      ways: {
+        changes: { character: string; burst: string }[]
+        dps: number
+        rotation: string
+        isAtLeast?: true
+      }[]
+    }
+    expect(ways.map(({ changes }) => changes[0]?.burst)).toContain(
+      'every 2nd rotation'
+    )
+    for (const { changes } of ways)
+      for (const { character } of changes) expect(character).toBe('Hu Tao')
+    expect(ways[0]!.dps).toBe(dps)
+    expect(dps).toBeGreaterThan(ways.find((w) => !w.changes.length)!.dps * 1.1)
+    expect(text).toContain('Best use of Bursts: Hu Tao')
+    expect((await simulate(team)).dps).toBe(dps)
+    const second = ways.find((w) => w.changes[0]?.burst.includes('2nd'))!
+    expect(second.rotation).toContain('Q[every=2]')
+    const { dps: own } = await simulate({
+      ...STARVED,
+      rotation: second.rotation,
+    })
+    expect(own).toBeGreaterThan(second.dps * (second.isAtLeast ? 0.995 : 0.999))
+  }, 110_000)
+
+  it('says when somebody asked for has none', async () => {
+    await expect(
+      agent.call('compare_bursts', {
+        ...STARVED,
+        rotation: 'Zhongli hE -> Xingqiu E Q N1 -> Yelan E Q -> Hu Tao E N2 CA',
+        who: ['Hu Tao'],
+      })
+    ).rejects.toThrow('Hu Tao uses no Burst')
+    await expect(
+      agent.call('compare_bursts', {
+        ...STARVED,
+        rotation: 'Zhongli hE -> Hu Tao E N2 CA',
+      })
+    ).rejects.toThrow('Nobody uses their Burst')
+  }, 60_000)
+})
+
 describe('an answer to four names', () => {
   it('is whole: builds, rotation, Energy, and what was assumed', async () => {
     const steps: AgentProgress[] = []

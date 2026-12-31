@@ -26,4 +26,10 @@ export interface EngineCall {
 export type EngineReply =
   | { type: 'progress'; progress: AgentProgress }
   | { type: 'answer'; answer: AgentAnswer; playerData?: PlayerData }
-  | { type: 'error'; message: string; isCallersFault: boolean }
+  | {
+      type: 'error'
+      message: string
+      isCallersFault: boolean
+      /** Of a fault of the engine: what an `Error` has, which a message does not keep */
+      fault?: { name: string; stack: string | undefined }
+    }

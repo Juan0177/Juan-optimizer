@@ -24,28 +24,13 @@ import { rotationText, thousands } from '../describe'
 import { tabRotation } from '../fight'
 import { equippedMember } from '../inventory'
 import { withRotation } from '../rotations'
-import { standardBuilds } from '../standardBuilds'
-import type { AskedTeam } from '../team'
+import { standardBuilds, withStandardSubstats } from '../standardBuilds'
 import { askedTeam, keysOf, rotationNames, teamInputOf } from '../team'
 import { assumptionsOf } from './simulateTeam'
 
 const PULLS = 2
 /** Ways listed for each number of pulls */
 const LISTED = 6
-
-/** (each way gets builds of its own: a player's own pieces have no part in them) */
-const withStandardSubstats = (team: AskedTeam): AskedTeam => ({
-  ...team,
-  members: team.members.map((member) => {
-    const {
-      substats: _,
-      pieces: _pieces,
-      stats: _stats,
-      ...build
-    } = member.build
-    return { ...member, build }
-  }),
-})
 
 export async function rankUpgrades(
   {

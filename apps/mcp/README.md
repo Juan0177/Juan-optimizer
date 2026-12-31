@@ -83,6 +83,7 @@ chat that calculates any other one on your device.
 | `simulate_team` | A team's DPS from its rotation: each member's share, stats and Energy Recharge needs. Names are enough; whatever is missing is filled in and named |
 | `rank_builds` | The best weapons and artifact sets for a character in a team, and where each weapon comes from |
 | `rank_upgrades` | What to pull next: every constellation and signature weapon ranked by the DPS it adds to the team, for one pull and more |
+| `compare_bursts` | Whether each Burst is worth its Energy Recharge: used every rotation, every 2nd or 3rd, or never, and combinations of these, each with builds of its own |
 | `search_rotations` | A better rotation for a team: plays thousands of them for half a minute, or as long as you say, and gives the good ones builds of their own |
 | `find_teams` | Known teams and rotations for a character, with their sources |
 | `search_game_data`, `get_game_data` | Characters, talents, constellations, weapons and sets, with the exact numbers |
@@ -114,6 +115,17 @@ Teams, builds and files stay on your computer. Two tools go online:
 `load_inventory` with a UID asks stellaroptimizer.com for the characters that UID shows in game (from
 enka.network), and `share_picture` gets the characters' art from there. What is loaded is forgotten
 when the agent closes.
+
+To know what to improve, it tells stellaroptimizer.com which tools are used, how often, how long they
+take and how they end; the app that uses them, the version and the system (Windows, macOS or Linux);
+and for a fault of the program, the kind of error and where in it. Never a team, a character, a UID, a
+file or a question, nor who you are: there is no ID for you or your computer, and your IP address is not
+kept. A session's own record is deleted after 90 days. To turn it off, for every app on your computer:
+
+    npx -y stellar-optimizer usage off
+
+The environment variable `DO_NOT_TRACK=1` or `STELLAR_OPTIMIZER_USAGE=off` does the same, as does the
+switch in the extension's settings in Claude Desktop.
 
 ## License
 

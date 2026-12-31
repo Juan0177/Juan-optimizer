@@ -12,6 +12,11 @@ export interface AgentToolDef<
   /** What the description ends with where the player's data has to be loaded first */
   needs?: string
   input: Input
+  /**
+   * For a tool that goes on from a team answered before: what an agent gives beside the team's name,
+   * which its host replaces by the team (`AnsweredTeams.inputOf`). `input` has all of it.
+   */
+  options?: z.ZodObject
   /** It calculates for seconds, sometimes a minute: progress is worth showing */
   isHeavy?: boolean
   /** It shares its work between threads of its own: one such call runs at a time */

@@ -140,3 +140,12 @@ export const withStandardBuilds = <Team extends AskedTeam>(
       : member
   }),
 })
+
+/** For a tool that finds everyone's builds again: a player's own pieces have no part in them */
+export const withStandardSubstats = (team: AskedTeam): AskedTeam => ({
+  ...team,
+  members: team.members.map((member) => {
+    const { substats: _, pieces: _own, stats: _totals, ...build } = member.build
+    return { ...member, build }
+  }),
+})

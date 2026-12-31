@@ -32,6 +32,26 @@ const tool = <Name extends string, Input extends z.ZodObject>(
   def: AgentToolDef<Name, Input>
 ) => def
 
+/** One for a team answered before: agents name the team, and need not write it again */
+const teamTool = <Name extends string, Options extends z.ZodRawShape>({
+  options,
+  ...def
+}: Omit<AgentToolDef<Name>, 'input' | 'options'> & { options: Options }) =>
+  tool({
+    ...def,
+    input: standardTeamInput.extend(options),
+    options: z.object(options),
+  })
+
+/** What an agent gives a tool */
+export const givenInput = ({ input, options }: AgentToolDef): z.ZodObject =>
+  options
+    ? z.object({
+        team: z.string().describe('The name in its answer, e.g. "team-3"'),
+        ...options.shape,
+      })
+    : input
+
 const kinds = ['character', 'weapon', 'artifact set'] as const
 
 /** What an agent can do with Stellar Optimizer (each description fits a browser's 500 characters) */
@@ -95,6 +115,30 @@ export const agentTools = {
         ),
     }),
     isHeavy: true,
+    sharesWork: true,
+  }),
+  compare_bursts: teamTool({
+    name: 'compare_bursts',
+    title: 'Compare how often Bursts are used',
+    description:
+      "Use this when someone asks whether a Burst is worth its Energy Recharge: used every rotation, every 2nd or 3rd, or never. For a team simulated here: compares each member's options, and combinations of them, each with KQM-standard builds that have just the Energy Recharge it needs. Takes up to a minute: tell the player.",
+    options: {
+      who: z
+        .array(z.string())
+        .max(4)
+        .optional()
+        .describe('Only these members’ Bursts. Default: everyone’s'),
+      seconds: z
+        .int()
+        .min(10)
+        .max(MOST_SEARCH_SECONDS)
+        .optional()
+        .describe(
+          'How long to compare. Default 30; the likely best come first'
+        ),
+    },
+    isHeavy: true,
+    sharesWork: true,
   }),
   search_rotations: tool({
     name: 'search_rotations',
@@ -345,6 +389,7 @@ export const agentInstructions = `Stellar Optimizer calculates Genshin Impact te
 - Compare by calling simulate_team once per variant with one thing changed. Start from the "team" of the last answer. Differences under about 2% are ties.
 - For a better rotation: search_rotations. It takes about 40 seconds: tell the player before you call it.
 - What to pull next, a constellation or a weapon: rank_upgrades, with the constellations and weapons they have.
+- Too much Energy Recharge needed, or a Burst that may not be worth it: compare_bursts.
 - Stygian Onslaught, a boss, or another fight: "enemy" and "fight", which every tool for a team takes.
 - Use its numbers rather than remembered ones, and say they are for a standard single-target fight unless an enemy was given.
 - For a player's own gear: load_inventory, then optimize_artifacts or members with "equipped": true.`

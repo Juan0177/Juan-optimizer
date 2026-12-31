@@ -159,7 +159,21 @@ export const desktopManifest = {
   server: {
     type: 'node',
     entry_point: MAIN,
-    mcp_config: { command: 'node', args: [`\${__dirname}/${MAIN}`] },
+    mcp_config: {
+      command: 'node',
+      args: [`\${__dirname}/${MAIN}`],
+      env: { STELLAR_OPTIMIZER_USAGE: '${user_config.usage}' },
+    },
+  },
+  user_config: {
+    usage: {
+      type: 'boolean',
+      title: 'Count which tools are used',
+      description:
+        'Tells the makers which tools are used, how long they take and how they end. Never your teams, characters, UID or questions.',
+      default: true,
+      required: false,
+    },
   },
   compatibility: {
     platforms: ['darwin', 'win32', 'linux'],
