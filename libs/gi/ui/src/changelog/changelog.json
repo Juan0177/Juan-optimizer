@@ -1,5 +1,23 @@
 [
   {
+    "version": "2.7.0",
+    "date": "2026-12-31",
+    "new": [
+      "**DPS calculator.** A page of its own gives any four characters' team DPS, builds and rotation: stellaroptimizer.com/genshin-dps-calculator.",
+      "**Energy Recharge calculator.** Pick a team and see how much everyone needs, beside the usual need of every character: stellaroptimizer.com/genshin-energy-recharge.",
+      "**Team DPS.** 192 teams compared, each with its rotation, builds and best weapons, in every language: stellaroptimizer.com/teams.",
+      "**MCP.** Add Stellar Optimizer to Claude on the web with one click, and to Gemini, Grok or Perplexity with an address. Known teams are played with the rotation that suits the main DPS's constellation and weapon."
+    ],
+    "improved": [
+      "**Team optimize.** \"Main stats at +20\" is now \"Count as leveled\". Its result shows which artifacts to level, the DPS once they are, and the DPS as they are now."
+    ],
+    "fixed": [
+      "**Energy Recharge.** A Skill used while another charge of it is left counts its particles for every character: some teams were told to have far too much.",
+      "**Rotation search.** Finds rotations for some teams for which it said that there are none.",
+      "**Team DPS.** A team's own DPS always counts its artifacts at the levels they have, also with \"Count as leveled\" on."
+    ]
+  },
+  {
     "version": "2.6.3",
     "date": "2026-12-31"
   },

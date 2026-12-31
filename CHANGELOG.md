@@ -4,6 +4,25 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.7.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.7.0) (2026-12-31)
+
+### New
+
+- **DPS calculator.** A page of its own gives any four characters' team DPS, builds and rotation: stellaroptimizer.com/genshin-dps-calculator.
+- **Energy Recharge calculator.** Pick a team and see how much everyone needs, beside the usual need of every character: stellaroptimizer.com/genshin-energy-recharge.
+- **Team DPS.** 192 teams compared, each with its rotation, builds and best weapons, in every language: stellaroptimizer.com/teams.
+- **MCP.** Add Stellar Optimizer to Claude on the web with one click, and to Gemini, Grok or Perplexity with an address. Known teams are played with the rotation that suits the main DPS's constellation and weapon.
+
+### Improved
+
+- **Team optimize.** "Main stats at +20" is now "Count as leveled". Its result shows which artifacts to level, the DPS once they are, and the DPS as they are now.
+
+### Fixed
+
+- **Energy Recharge.** A Skill used while another charge of it is left counts its particles for every character: some teams were told to have far too much.
+- **Rotation search.** Finds rotations for some teams for which it said that there are none.
+- **Team DPS.** A team's own DPS always counts its artifacts at the levels they have, also with "Count as leveled" on.
+
 ## [v2.6.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.6.2) (2026-12-31)
 
 ### Fixed
