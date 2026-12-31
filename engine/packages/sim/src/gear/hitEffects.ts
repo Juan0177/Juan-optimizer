@@ -400,23 +400,8 @@ export function markerEffects(g: GearState, ctx: SimContext, hit: SimHit) {
     g.opens(k, 'FragmentOfHarmonicWhimsy')
   )
     g.stack(k, ['FragmentOfHarmonicWhimsy', 'stacks'], t + 1, 360, 3)
-  if (
-    isHpChange(hit) &&
-    hit.onField === k &&
-    g.opens(k, 'MarechausseeHunter')
-  ) {
-    // Native MH refreshes the whole stack count, rather than expiring each gain separately.
-    const count = Math.min(
-      3,
-      (ctx.hasBuff(k, ['MarechausseeHunter', 'set4'])
-        ? (g.marechaussee.get(k) ?? 0)
-        : 0) + 1
-    )
-    g.marechaussee.set(k, count)
-    ctx.buff(k, ['MarechausseeHunter', 'set4'], String(count), 0, 300, {
-      hitlag: 'recipient',
-    })
-  }
+  if (isHpChange(hit) && hit.onField === k && g.opens(k, 'MarechausseeHunter'))
+    g.heldStack(ctx, k, ['MarechausseeHunter', 'set4'], 300, 3)
   // Silken Moon's Serenade: on the wearer's elemental attacks landing, zero-damage ones that
   // apply an element too (Nilou's Tranquility Aura, Xingqiu's Rain Sword orbitals)
   if (

@@ -168,7 +168,23 @@ export function gearState({
   const triedBubbles = new Map<CharacterKey, ClamBubble>()
   /** A Clam wearer's heals without a sheet node this frame: the heal markers still to count */
   const clamPending = new Map<CharacterKey, { t: number; left: number }>()
-  const marechaussee = new Map<CharacterKey, number>()
+  const held = new Map<string, number>()
+  /** `stack` on the owner's own clock, which hitlag holds (gcsim's NewBaseWithHitlag) */
+  const heldStack = (
+    ctx: SimContext,
+    owner: CharacterKey,
+    path: string[],
+    duration: number,
+    max: number
+  ) => {
+    const key = `${owner}.${path.join('.')}`
+    const count = Math.min(
+      max,
+      (ctx.hasBuff(owner, path) ? (held.get(key) ?? 0) : 0) + 1
+    )
+    held.set(key, count)
+    ctx.buff(owner, path, String(count), 0, duration, { hitlag: 'recipient' })
+  }
   const paleFlame = new Map<
     CharacterKey,
     { count: number; end: number; ready: number }
@@ -638,7 +654,7 @@ export function gearState({
     clamReady,
     triedBubbles,
     clamPending,
-    marechaussee,
+    heldStack,
     paleFlame,
     vermillion,
     hakushin,

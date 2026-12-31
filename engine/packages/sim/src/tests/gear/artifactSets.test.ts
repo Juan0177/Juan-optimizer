@@ -219,9 +219,10 @@ describe('Epochal Advent Starsparks', () => {
  * Shimenawa's Reminiscence 4pc (gcsim): its 10 s, and the cooldown of the same length, run on the
  * wearer's own clock, which hitlag holds.
  */
-describe("Shimenawa's Reminiscence", () => {
+const boostedBy =
+  (set: ArtifactSetKey, state: string) =>
   /** The frames of the hits with the bonus, of two Skills `gap` frames apart, held `pause` frames */
-  const boosted = (pause: number, gap: number, hits: number[]) => {
+  (pause: number, gap: number, hits: number[]) => {
     let casts = 0
     const kit: KitModel = {
       characterKey: 'HuTao',
@@ -248,16 +249,17 @@ describe("Shimenawa's Reminiscence", () => {
     }
     const sim = play('HuTao E E', ['HuTao'], {
       kits: { HuTao: kit },
-      gear: { HuTao: { sets: { ShimenawasReminiscence: 4 } } },
+      gear: { HuTao: { sets: { [set]: 4 } } },
     })
     return rotationAttacks(sim)
       .HuTao!.filter((a) => a.path[0] === 'normal')
-      .filter((a) =>
-        a.states?.some((x) => x.path.at(-1) === 'usedEnergy' && x.value)
-      )
+      .filter((a) => a.states?.some((x) => x.path.at(-1) === state && x.value))
       .map((a) => Number(a.description))
       .sort((a, b) => a - b)
   }
+
+describe("Shimenawa's Reminiscence", () => {
+  const boosted = boostedBy('ShimenawasReminiscence', 'usedEnergy')
 
   it('lasts 10 s, longer by the hitlag of the wearer', () => {
     expect(boosted(0, 1400, [590, 610, 630])).toEqual([590])
@@ -269,5 +271,35 @@ describe("Shimenawa's Reminiscence", () => {
     // (610 frames later, 590 of them on the wearer's clock)
     expect(boosted(20, 610, [605, 700])).toEqual([605])
     expect(boosted(20, 630, [605, 700])).toEqual([605, 700])
+  })
+})
+
+describe('effects after the wearer’s Skill, on the wearer’s own clock (gcsim)', () => {
+  it.each([
+    ['CrimsonWitchOfFlames', 'stack', 600],
+    ['MartialArtist', 'state', 480],
+  ] as const)('%s lasts longer by the hitlag of the wearer', (set, state, lasts) => {
+    const boosted = boostedBy(set, state)
+    const hits = [lasts - 10, lasts + 10, lasts + 30]
+    expect(boosted(0, 1400, hits)).toEqual(hits.slice(0, 1))
+    expect(boosted(20, 1400, hits)).toEqual(hits.slice(0, 2))
+  })
+
+  it('Crimson Witch: every Skill restarts the 10 s of its stacks, 3 at most', () => {
+    const sim = play('HuTao E W5 E W5 E W5 E W11 E W1', ['HuTao'], {
+      kits: {
+        HuTao: {
+          characterKey: 'HuTao',
+          element: 'pyro',
+          source: 'test',
+          act: ({}) => ({ frames: 10 }),
+        },
+      },
+      gear: { HuTao: { sets: { CrimsonWitchOfFlames: 4 } } },
+    })
+    const stacks = sim.buffWindows
+      .filter((w) => w.path.at(-1) === 'stack' && w.end > w.start)
+      .map((w) => w.value)
+    expect(stacks.slice(0, 5)).toEqual(['1', '2', '3', '3', '1'])
   })
 })
