@@ -51,7 +51,14 @@ const teamQuestion = z.object({
     .max(2000)
     .optional()
     .describe(
-      'Only one the player gave, e.g. "Furina E Q > Yelan E Q > Hu Tao E N2CJ x9"'
+      'The loop, only one the player gave, e.g. "Furina E Q > Yelan E Q > Hu Tao E N2CJ x9"'
+    ),
+  opener: z
+    .string()
+    .max(2000)
+    .optional()
+    .describe(
+      'What is played once, before the loop: the first rotation, where the player starts another way. e.g. "Furina E". Only with "rotation"'
     ),
 })
 const characterQuestion = z.object({
