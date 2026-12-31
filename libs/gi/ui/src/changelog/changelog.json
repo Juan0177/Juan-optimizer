@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.7.1",
+    "date": "2026-12-31",
+    "fixed": [
+      "**Phones and tablets.** When your device goes to sleep while the site or the Google Drive sync opens your data, it goes on as the device wakes instead of reporting a problem."
+    ]
+  },
+  {
     "version": "2.7.0",
     "date": "2026-12-31",
     "new": [

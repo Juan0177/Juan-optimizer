@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.7.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.7.1) (2026-12-31)
+
+### Fixed
+
+- **Phones and tablets.** When your device goes to sleep while the site or the Google Drive sync opens your data, it goes on as the device wakes instead of reporting a problem.
+
 ## [v2.7.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.7.0) (2026-12-31)
 
 ### New
