@@ -151,18 +151,21 @@ export function actionEffects(
     g.stack(actor, ['CrimsonWitchOfFlames', 'stack'], ctx.now, 600, 3)
   // Shimenawa's Reminiscence (kqmsim reminiscence.go): the wearer's Skill on the field (with 15
   // Energy to spend: assumed, as the sim keeps no Energy) gives Normal, Charged and Plunging DMG
-  // +50% for 10 s, not again while it lasts, and drains the 15 Energy 10 frames later: marked for
-  // the ER calculator, which takes it from a build wearing the 4 pieces (worn or a candidate alike,
-  // so a team's energy inputs don't move with its gear)
+  // +50% for 10 s of the wearer's own clock (hitlag extends it), not again while it lasts, and
+  // drains the 15 Energy 10 frames later: marked for the ER calculator, which takes it from a build
+  // wearing the 4 pieces (worn or a candidate alike, so a team's energy inputs don't move with its
+  // gear)
   if (
     action.kind === 'skill' &&
     g.opens(actor, 'ShimenawasReminiscence') &&
     ctx.onField === actor &&
     // (15 Energy to spend: none for a member whose Burst costs none, Skirk's, Mavuika's)
     energyCalcData[actor]?.burstCost !== 0 &&
-    g.ready(`shimenawa.${actor}`, ctx.now, 600)
+    g.ready(`shimenawa.${actor}`, ctx.characterFrame(actor), 600)
   ) {
-    ctx.buff(actor, ['ShimenawasReminiscence', 'usedEnergy'], 'used', 0, 600)
+    ctx.buff(actor, ['ShimenawasReminiscence', 'usedEnergy'], 'used', 0, 600, {
+      hitlag: 'recipient',
+    })
     ctx.hit(10, {
       characterKey: actor,
       path: ['_marker', 'setDrain', 'ShimenawasReminiscence'],
