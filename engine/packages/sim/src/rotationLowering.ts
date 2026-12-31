@@ -273,6 +273,7 @@ function same(a: RotationAction, b: RotationAction) {
     'movement',
     'walk',
     'outOfRange',
+    'every',
   ] as const
   return keys.every((k) => a[k] === b[k]) && !!a.hold === !!b.hold
 }

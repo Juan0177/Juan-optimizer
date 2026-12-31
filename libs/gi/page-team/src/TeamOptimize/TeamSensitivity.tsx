@@ -9,6 +9,8 @@ import type {
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import {
   backgroundSensitivity,
+  KQM_LEVEL,
+  kqmMemberLevel,
   sensitivityJobs,
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import type {
@@ -44,7 +46,6 @@ import { Trans, useTranslation } from 'react-i18next'
 import { whenIdle } from '../whenIdle'
 import { kqmStandardShort } from './KqmStandard'
 import { MemberAvatar } from './MemberAvatar'
-import { KQM_LEVEL } from './memberBadges'
 import { bloomInSx, finePointer } from './motion'
 import {
   focusSx,
@@ -78,13 +79,13 @@ interface Sensitivity {
 const cache = new WeakMap<object, { key: string; value: Sensitivity }>()
 
 /**
- * The levels offered: 90 while a member is below it (KQM's builds are at level 90: only the
- * levels above it)
+ * The levels offered: 90 while a member is below it (KQM's builds are at 90 or more: only the
+ * levels above the lowest one's)
  */
 export const levelsFor = (kqm: boolean, levels: readonly number[]) =>
   sensitivityLevels.filter((level) =>
     kqm
-      ? level > KQM_LEVEL
+      ? level > Math.max(KQM_LEVEL, Math.min(...levels))
       : level !== KQM_LEVEL || levels.some((l) => l < KQM_LEVEL)
   )
 
@@ -112,11 +113,15 @@ export function standardsFor(standards: readonly (KqmStandard | undefined)[]) {
   })
 }
 
-/** A member's level, as its build has it */
+/** A member's level, as its build has it (`kqm`: KQM's, the run's settings) */
 const levelOfMember = (
   database: ReturnType<typeof useDatabase>,
-  member: TeamOptMember
-) => memberCharacter(database, member)?.level ?? KQM_LEVEL
+  member: TeamOptMember,
+  kqm?: TeamOpt
+) =>
+  kqm
+    ? kqmMemberLevel(member.characterKey, kqm.kqm)
+    : (memberCharacter(database, member)?.level ?? KQM_LEVEL)
 
 /**
  * What each change to each member is worth to the team (see `teamSensitivity`, and
@@ -239,7 +244,9 @@ function useTeamSensitivity(
     }
     const teamMembers = teamOptMembers(database, teamId)
     const members = teamMembers.map((m) => m.characterKey)
-    const levels = teamMembers.map((m) => levelOfMember(database, m))
+    const levels = teamMembers.map((m) =>
+      levelOfMember(database, m, kqm ? teamOpt : undefined)
+    )
     // the cells still to compute: KQM's rolls one at a time (each evaluates the team's formula),
     // the inventory's together (one compiled problem for them)
     const jobs: SensitivityJob[] = [
@@ -383,7 +390,9 @@ export const TeamSensitivity = section(function TeamSensitivity({
   const { gender } = useDBMeta()
   const database = useDatabase()
   const kqm = 'kqm' in result
-  const levels = members.map((m) => levelOfMember(database, m))
+  const levels = members.map((m) =>
+    levelOfMember(database, m, kqm ? teamOpt : undefined)
+  )
   const { cells, done } = useTeamSensitivity(
     teamId,
     teamOpt,

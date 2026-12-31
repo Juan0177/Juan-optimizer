@@ -41,6 +41,14 @@ it('shows the duration used for DPS only while the played result is current', ()
 })
 
 describe("the KQM tab's own settings", () => {
+  it('never has Team optimize’s switch for main stats at +20', () => {
+    const teamOpt = { ...initTeamOpt(), assumeMaxMain: true }
+    expect(kqmRotationView(teamOpt).assumeMaxMain).toBe(false)
+    kqmRotationSetUp(teamOpt)
+    expect(kqmRotationView(teamOpt).assumeMaxMain).toBe(false)
+    expect(teamOpt.assumeMaxMain).toBe(true)
+  })
+
   it('keeps its own rotation length, extra buffs and on-field member apart from Team optimize', () => {
     const teamOpt = initTeamOpt()
     teamOpt.onField = 'Bennett'

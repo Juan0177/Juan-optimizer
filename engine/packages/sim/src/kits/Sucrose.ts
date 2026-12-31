@@ -68,7 +68,12 @@ export const kit = defineKit({
         ctx.reduceCooldown('skill', 210, 'Sucrose')
       }
     }
-    if (hit.path[0] !== '_reaction' || hit.characterKey !== 'Sucrose') return
+    if (
+      hit.path[0] !== '_reaction' ||
+      hit.characterKey !== 'Sucrose' ||
+      hit.onGadget
+    )
+      return
     const e =
       hit.path[1] === 'stellarSwirl'
         ? 'cryo'

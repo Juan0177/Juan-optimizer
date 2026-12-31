@@ -46,8 +46,10 @@ import { AnimatedNumber } from './motion'
 import {
   DialogHead,
   floatSx,
+  OptionTile,
   stackedBackdrop,
   TileLines,
+  TileNote,
   tileSx,
 } from './OptionTile'
 import { OtherCharsSettings } from './OtherCharsChooser'
@@ -69,6 +71,12 @@ const levelRanges = [
   { key: '16', low: 16, high: 20 },
   { key: '0', low: 0, high: 20 },
 ] as const
+
+/** The tiles in one row, or six in two (five: in equal columns the longest title would wrap) */
+const tileColumns = (tiles: number) =>
+  tiles === 5
+    ? 'repeat(5, auto)'
+    : `repeat(${tiles === 6 ? 3 : tiles}, minmax(0, 1fr))`
 
 /** Which artifacts the team may use */
 export function PoolSettings({
@@ -93,6 +101,8 @@ export function PoolSettings({
   const range = levelRanges.find(
     (r) => r.low === teamOpt.levelLow && r.high === teamOpt.levelHigh
   )
+  const hasLower = teamOpt.levelLow < 20 || teamOpt.assumeMaxMain
+  const tiles = 4 + (hasLower ? 1 : 0) + (teamOpt.optimizeWeapons ? 1 : 0)
   return (
     <Box component="section" sx={{ containerType: 'inline-size' }}>
       <PanelHeader
@@ -113,7 +123,7 @@ export function PoolSettings({
         }
         sx={{ mb: 1 }}
       />
-      {/* four tiles (five with the weapons on), each its title then its detail; an on/off tile
+      {/* four to six tiles, each its title then its detail; an on/off tile
           toggles as a whole */}
       <Box
         sx={{
@@ -124,10 +134,7 @@ export function PoolSettings({
             gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
           },
           '@container (min-width: 1000px)': {
-            gridTemplateColumns: teamOpt.optimizeWeapons
-              ? // (in equal ones the longest title would wrap)
-                'repeat(5, auto)'
-              : 'repeat(4, minmax(0, 1fr))',
+            gridTemplateColumns: tileColumns(tiles),
           },
         }}
       >
@@ -161,6 +168,43 @@ export function PoolSettings({
             />
           </TileLines>
         </Box>
+        {/* lower ones as they will be once leveled (nothing to choose while all are +20) */}
+        {hasLower && (
+          <OptionTile
+            label={t('teamOpt.pool.asLeveled', 'Count as leveled')}
+            checked={teamOpt.assumeMaxMain}
+            onChange={() =>
+              setTeamOpt((o) => {
+                o.assumeMaxMain = !o.assumeMaxMain
+              })
+            }
+            disabled={disabled}
+            action={
+              <TileNote>
+                {t(
+                  'teamOpt.pool.asLeveledOn',
+                  'Main stat at max, substats as now'
+                )}
+              </TileNote>
+            }
+            offNote={t('teamOpt.pool.asLeveledOff', 'each at its level now')}
+          />
+        )}
+        {hasLower && (
+          <Typography
+            sx={{
+              ...type.label,
+              gridColumn: '1 / -1',
+              mb: 0.5,
+              '@container (min-width: 1000px)': { order: 1, mb: 0 },
+            }}
+          >
+            {t(
+              'teamOpt.pool.asLeveledHint',
+              'Count as leveled finds the artifacts worth leveling: the DPS is what the team does once they are.'
+            )}
+          </Typography>
+        )}
         {/* other characters' artifacts: whether, and from whom */}
         <OtherCharsSettings
           members={members}

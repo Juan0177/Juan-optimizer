@@ -26,13 +26,14 @@ import { chooseForSearches, readChoicesAgain } from './searchChoices'
 import { replayTeam } from './tests/replayTeam'
 import { rememberSearch, useRotationSearch } from './useRotationSearch'
 
-/** What each search is started with: it ends at once, with nothing found */
+/** What each search is started with: it ends at once, with the rotations of `finds` */
 const runs = vi.hoisted((): RotationSearchStart[] => [])
+const finds = vi.hoisted((): string[] => [])
 vi.mock('@genshin-optimizer/gi/rotation-search', async (original) => ({
   ...(await original<object>()),
   startRotationSearch: async (search: RotationSearchStart) => {
     runs.push(search)
-    return { ended: 'time', found: [], played: 0 }
+    return { ended: 'time', found: finds.map((text) => ({ text })), played: 0 }
   },
 }))
 
@@ -51,6 +52,7 @@ const fightOf = ({
 
 afterEach(() => {
   runs.length = 0
+  finds.length = 0
   forgetSearches()
   localStorage.clear()
   readChoicesAgain()
@@ -71,8 +73,8 @@ function open(
     name: characterKey,
   }))
   const onTiming = vi.fn()
-  const { result } = renderHook(
-    () =>
+  const { result, rerender } = renderHook(
+    ({ text }) =>
       useRotationSearch({
         tab: 'kqm',
         teamId,
@@ -83,6 +85,7 @@ function open(
         onTiming,
       }),
     {
+      initialProps: { text },
       wrapper: ({ children }: { children: ReactNode }) => (
         <DatabaseContext.Provider value={{ database } as never}>
           {children}
@@ -93,6 +96,7 @@ function open(
   return {
     onTiming,
     search: () => result.current,
+    write: (text: string) => rerender({ text }),
     pick: (main: CharacterKey) => act(() => result.current.setMain(main)),
     count: (isCounted: boolean) =>
       act(() => result.current.setCounted(isCounted)),
@@ -166,6 +170,44 @@ describe('whether a search counts the first rotations it finds', () => {
     expect(search().stale).toBe('settings')
     count(true)
     expect(search().stale).toBeUndefined()
+  })
+})
+
+describe('the main DPS of what a search found', () => {
+  const keys: CharacterKey[] = ['Furina', 'Neuvillette']
+  /** Neuvillette's, though Furina attacks more often in it */
+  const his = 'Neuvillette E hCA -> Furina E N1 D N1 Q'
+
+  it('says whose they are once another one is picked', async () => {
+    finds.push(his)
+    const { search, pick, start } = open(first6)
+    pick('Furina')
+    expect(search().otherMain).toBeUndefined()
+    expect((await start()).main).toBe('Furina')
+    expect(search().otherMain).toBeUndefined()
+    pick('Neuvillette')
+    expect(search().otherMain).toEqual({ before: 'Furina', now: 'Neuvillette' })
+    await start()
+    expect(search().otherMain).toBeUndefined()
+  })
+
+  it('says nothing where it found nothing', async () => {
+    const { search, pick, start } = open(first6)
+    await start()
+    pick('Furina')
+    expect(search().otherMain).toBeUndefined()
+  })
+
+  it('stays the main DPS once one of them is used, until another is written', async () => {
+    finds.push(his)
+    const { search, write, start } = open(first6, '', keys, 'Neuvillette E hCA')
+    expect((await start()).main).toBe('Neuvillette')
+    write(his)
+    expect(search().settings.main).toBe('Neuvillette')
+    expect(search().otherMain).toBeUndefined()
+    write('Neuvillette E -> Furina E N1 D N1 Q')
+    expect(search().settings.main).toBe('Furina')
+    expect(search().otherMain).toEqual({ before: 'Neuvillette', now: 'Furina' })
   })
 })
 

@@ -2,13 +2,7 @@ import type { RotationWordStep } from '@genshin-optimizer/engine/sim'
 import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
 import type { RotationMove, RotationScore } from './rotationCandidate'
 import type { Line, Move, Node, PlayedRotation } from './rotationClimbNodes'
-import {
-  average,
-  gainOver,
-  LOST,
-  newLine,
-  worthOf,
-} from './rotationClimbNodes'
+import { average, gainOver, LOST, newLine, worthOf } from './rotationClimbNodes'
 import type { ClimbRules, ClimbStart } from './rotationClimbRules'
 import type { RankedLine } from './rotationClimbTurns'
 import { linesInTurn } from './rotationClimbTurns'

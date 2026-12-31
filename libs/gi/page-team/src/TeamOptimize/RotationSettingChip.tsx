@@ -277,7 +277,7 @@ export function BurstCadenceChip({
           !automatic
             ? t(
                 'teamOpt.writer.burstManualEr',
-                'Switch to Automatic ER to set the Burst frequency.'
+                'Switch to Automatic ER to set the Burst frequency, or write it: Q[every=2].'
               )
             : rule
         }

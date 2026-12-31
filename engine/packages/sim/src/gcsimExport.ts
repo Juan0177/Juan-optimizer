@@ -1,8 +1,9 @@
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
-import { getCharStat } from '@genshin-optimizer/gi/stats'
+import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 import { chargeFollows } from './chargedAttacks'
 import { waitLoop } from './gcsimPatience'
-import { shardDue, shardWaits } from './gcsimShards'
+import { playedForGcsim } from './gcsimPlay'
+import { shardDue } from './gcsimShards'
 import { kitModels } from './kits'
 import {
   parseRotation,
@@ -26,6 +27,9 @@ export function gcsimCharacterName(key: CharacterKey, gender: GenderKey = 'F') {
     ? `${gender === 'M' ? 'aether' : 'lumine'}${key.slice('Traveler'.length).toLowerCase()}`
     : key.toLowerCase()
 }
+
+/** Kirara's hold is her whole roll here; gcsim's `hold` is its length in frames */
+const KIRARA_ROLL = 600
 
 type Stmt =
   | { kind: 'act'; who: CharacterKey; parts: string[] }
@@ -97,11 +101,25 @@ export function rotationToGcsim({
     members.find((m) => m.characterKey === key)?.name ?? key
   const rotation = parseRotation(text, members)
   const first = opener.trim() ? parseRotation(opener, members) : undefined
-  const fetchers = [...(first?.steps ?? []), ...rotation.steps].some((s) =>
+  const picksByHand = [...(first?.steps ?? []), ...rotation.steps].some((s) =>
     s.actions.some(picksShard)
   )
-    ? []
-    : petra
+  const fetchers = picksByHand ? [] : petra
+  /** Any dash picks up a shard, whose shield starts the Geo resonance */
+  const geoTeam =
+    !picksByHand &&
+    members.length === 4 &&
+    members.filter((m) => getCharEle(m.characterKey) === 'geo').length >= 2
+
+  const { shardAfter, forms } = playedForGcsim(
+    { ...rotation, ...(first && { opener: first.steps }) },
+    members.map((m) => m.characterKey),
+    fetchers,
+    constellations
+  )
+  /** Mavuika's Skill on cooldown in her blessing: gcsim waits for the cooldown without `recast` */
+  const switches = (a: RotationAction) =>
+    forms.get(a) === 'recastBike' || forms.get(a) === 'recastRing'
 
   /** One action as gcsim's verb and settings ("attack:4", "skill[hold=1]"); wait: a line */
   const actionOf = (
@@ -134,11 +152,15 @@ export function rotationToGcsim({
           part: `skill${params([
             [
               'hold',
-              a.hold && a.stacks === undefined && !a.short ? 1 : undefined,
+              a.hold && a.stacks === undefined && !a.short
+                ? key === 'Kirara'
+                  ? KIRARA_ROLL
+                  : 1
+                : undefined,
             ],
             ['counter', a.counter ?? a.stacks],
             ['short_hold', a.short ? 1 : undefined],
-            ['recast', a.recast ? 1 : undefined],
+            ['recast', a.recast || switches(a) ? 1 : undefined],
             ...moved,
           ])}`,
         }
@@ -146,14 +168,22 @@ export function rotationToGcsim({
       case 'burst':
         if (a.onlyShort) note(`${who}: ${a.text}: played as a full Burst`)
         return {
-          part: `burst${params([['man_chai_delay', a.manChaiDelay], ...moved])}`,
+          part: `burst${params([
+            ['man_chai_delay', a.manChaiDelay],
+            ['prestack', stacked.has(a) ? 1 : undefined],
+            ...moved,
+          ])}`,
         }
       case 'charged': {
         if (a.ground)
           note(
             `${who}: ${a.text}: gcsim has no ground shot (a plain aimed shot)`
           )
-        if (getCharStat(key).weaponType === 'bow')
+        // (Tartaglia's melee stance: a real Charged Attack)
+        if (
+          getCharStat(key).weaponType === 'bow' &&
+          (key !== 'Tartaglia' || forms.get(a) !== 'melee')
+        )
           return {
             part: `aim${params([
               ['bullets', a.bullets],
@@ -214,7 +244,7 @@ export function rotationToGcsim({
             `${who}: ${a.text}: written as a walk (gcsim doesn't track her range)`
           )
         const f = frames(a.count ?? 0)
-        return a.walk || a.outOfRange
+        return a.walk || a.outOfRange || surfs.has(a)
           ? { part: `walk[f=${f}]` }
           : { line: `wait(${f});` }
       }
@@ -259,7 +289,8 @@ export function rotationToGcsim({
     let spins = 0
     let riding = false
     step.actions.forEach((a, i) => {
-      if (a.kind === 'skill') riding = !!a.hold
+      if (a.kind === 'skill')
+        riding = switches(a) ? forms.get(a) === 'recastBike' : !!a.hold
       if (a.kind === 'burst' || a.spins || a.final) riding = true
       if (a.kind === 'charged') {
         spinsBefore.set(a, spins)
@@ -288,30 +319,37 @@ export function rotationToGcsim({
       if (taps === 4 && step.actions[i + 1]?.kind !== 'skill') crushTap.add(a)
     })
   }
-  /** The actions after which the wearer on the field waits for a shard about to land */
-  const shardAfter = new Set<RotationAction>()
-  if (fetchers.length) {
-    const waits = shardWaits(
-      { ...rotation, ...(first && { opener: first.steps }) },
-      members.map((m) => m.characterKey),
-      fetchers,
-      constellations
-    )
-    const flatActions = (steps: readonly RotationStep[] = []) =>
-      steps.flatMap((s) => s.actions)
-    flatActions(rotation.steps).forEach(
-      (a, i) => waits.loop.has(i) && shardAfter.add(a)
-    )
-    flatActions(first?.steps).forEach(
-      (a, i) => waits.opener.has(i) && shardAfter.add(a)
-    )
+  /** Mualani's waits while she surfs, which gcsim has as a walk: Wave Momentum comes in no `wait` */
+  const surfs = new Set<RotationAction>()
+  for (const step of [...(first?.steps ?? []), ...rotation.steps]) {
+    if (step.characterKey !== 'Mualani') continue
+    let surfing = false
+    for (const a of step.actions) {
+      if (a.kind === 'skill') surfing = !surfing
+      if (a.kind === 'wait' && surfing && !a.shard) surfs.add(a)
+    }
+  }
+  /** Itto's Bursts out of an attack: the stack an N1 leaves him, which gcsim gives if asked only */
+  const stacked = new Set<RotationAction>()
+  for (const step of [...(first?.steps ?? []), ...rotation.steps]) {
+    if (step.characterKey !== 'AratakiItto') continue
+    step.actions.forEach((a, i) => {
+      if (a.kind === 'burst' && step.actions[i - 1]?.kind === 'normal')
+        stacked.add(a)
+    })
   }
   /** Each member's latest action written */
   const latest = new Map<CharacterKey, RotationAction>()
   /** An action played for certain (its "?" dropped inside its if), its Doom kept */
   const plain = (a: RotationAction): RotationAction => {
-    const copy = { ...a, optional: false }
+    const copy = { ...a, optional: false, every: undefined }
     if (shardAfter.has(a)) shardAfter.add(copy)
+    if (surfs.has(a)) surfs.add(copy)
+    if (stacked.has(a)) stacked.add(copy)
+    const form = forms.get(a)
+    // (asked whether her Skill is ready, gcsim means the one off cooldown, not the switch)
+    if (form !== undefined && !(a.optional && switches(a)))
+      forms.set(copy, form)
     const unseal = doomOf.get(a)
     if (unseal !== undefined) doomOf.set(copy, unseal)
     return copy
@@ -326,15 +364,41 @@ export function rotationToGcsim({
   const ready = (key: CharacterKey, a: RotationAction) =>
     `${abilityOf(key, a)}.ready`
 
+  /** The counters of the loop's "[every=2]" actions: 0 in the rotations those come round in */
+  const counters = new Map<string, { n: number; from: number }>()
+  let inLoop = true
+  /** Whether this action comes round in the rotation gcsim is in (undefined: in every one) */
+  const comesRound = (
+    key: CharacterKey,
+    { every: n, kind }: RotationAction
+  ) => {
+    if (!n || !inLoop) return undefined
+    const from = first?.steps.some(
+      (s) => s.characterKey === key && s.actions.some((a) => a.kind === kind)
+    )
+      ? 1
+      : 0
+    const name = `every_${n}${from ? '_later' : ''}`
+    counters.set(name, { n, from })
+    return `${name} == 0`
+  }
+  /** When an action is played: in its rotations, and if it is optional once ready */
+  const playedWhen = (key: CharacterKey, a: RotationAction) =>
+    [comesRound(key, a), a.optional && ready(key, a)]
+      .filter(Boolean)
+      .join(' && ')
+
   /** "Q?1": waits for it as long as it may, unless its cooldown is longer */
   const waitFor = (out: Stmt[], key: CharacterKey, a: RotationAction) => {
     const most = patienceFrames(a)
     if (!most) return
-    out.push({
+    const wait: Stmt = {
       kind: 'for',
       head: waitLoop(abilityOf(key, a), most),
       body: [{ kind: 'line', text: 'wait(1);' }],
-    })
+    }
+    const cond = comesRound(key, a)
+    out.push(cond ? { kind: 'if', cond, body: [wait], otherwise: [] } : wait)
   }
 
   /** Members of `CHARGE_AFTER_SKILL` after their Skill, with no attack since */
@@ -408,6 +472,13 @@ export function rotationToGcsim({
 
   /** Plain actions into `out`, one line per member while it stays on the field */
   const put = (out: Stmt[], key: CharacterKey, a: RotationAction) => {
+    const cond = comesRound(key, a)
+    if (cond) {
+      const body = branch(out)
+      put(body, key, plain(a))
+      out.push({ kind: 'if', cond, body, otherwise: [] })
+      return
+    }
     const got = actionOf(key, a)
     if (!got) return
     fetchShard(out, key)
@@ -437,8 +508,15 @@ export function rotationToGcsim({
     else if (a.kind === 'normal' || a.kind === 'charged') freed.delete(key)
     if (own) own.parts.push(...parts)
     else out.push({ kind: 'act', who: key, parts })
-    if (a.kind === 'dash' && fetchers.includes(key))
-      out.push({ kind: 'line', text: PICK_UP })
+    if (a.kind !== 'dash') return
+    if (fetchers.includes(key)) out.push({ kind: 'line', text: PICK_UP })
+    else if (geoTeam)
+      out.push({
+        kind: 'if',
+        cond: SHARD_THERE,
+        body: [{ kind: 'line', text: PICK_UP }],
+        otherwise: [],
+      })
   }
   const putAll = (out: Stmt[], key: CharacterKey, list: RotationAction[]) => {
     for (const a of list) put(out, key, a)
@@ -474,7 +552,8 @@ export function rotationToGcsim({
         }
         const gate = ref.condText ? undefined : gateOf(ref.id)
         const cond =
-          ref.condText ?? (gate ? ready(gate.characterKey, gate.action) : '1')
+          ref.condText ??
+          (gate ? playedWhen(gate.characterKey, gate.action) : '1')
         const parent = d ? open[d - 1].into : root
         if (gate) waitFor(parent, gate.characterKey, gate.action)
         const stmt: Stmt = ref.loop
@@ -514,7 +593,7 @@ export function rotationToGcsim({
         else {
           const otherwise = branch(out)
           putAll(otherwise, key, a.otherwise ?? [])
-          out.push({ kind: 'if', cond: ready(key, a), body, otherwise })
+          out.push({ kind: 'if', cond: playedWhen(key, a), body, otherwise })
         }
         continue
       }
@@ -523,7 +602,7 @@ export function rotationToGcsim({
         put(body, key, plain(a))
         const otherwise = branch(out)
         putAll(otherwise, key, a.otherwise ?? [])
-        out.push({ kind: 'if', cond: ready(key, a), body, otherwise })
+        out.push({ kind: 'if', cond: playedWhen(key, a), body, otherwise })
         continue
       }
       put(out, key, a)
@@ -578,12 +657,24 @@ export function rotationToGcsim({
     fetchShard(loop, rotation.loopsTo)
     loop.push({ kind: 'act', who: rotation.loopsTo, parts: ['swap'] })
   } else if (starts) fetchShard(loop, starts)
+  for (const [name, { n }] of counters)
+    loop.push(
+      { kind: 'line', text: `${name} = ${name} + 1;` },
+      {
+        kind: 'if',
+        cond: `${name} == ${n}`,
+        body: [{ kind: 'line', text: `${name} = 0;` }],
+        otherwise: [],
+      }
+    )
+  inLoop = false
   const before = first ? build(flat(first.steps)) : []
   if (starts) fetchShard(before, starts)
   const active = first?.steps[0]?.characterKey ?? starts
   if (!active) return { script: '', notes }
   const lines = [
     `active ${nameOf(active)};`,
+    ...[...counters].map(([name, { from }]) => `let ${name} = ${from};`),
     ...write(before, 0),
     'while 1 {',
     ...write(loop, 1),

@@ -1,5 +1,5 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
-import type { AmpReactionKey } from '@genshin-optimizer/gi/consts'
+import type { AmpReactionKey, CharacterKey } from '@genshin-optimizer/gi/consts'
 import {
   ArtCharDatabase,
   type LoadoutDatum,
@@ -9,10 +9,18 @@ import { describe, expect, it } from 'vitest'
 import { attackHitData } from '../../teamRotationHits'
 
 describe("an attack's reaction", () => {
-  /** Bennett and Diluc, Bennett's character page set to `reaction` */
-  const team = (reaction?: AmpReactionKey) => {
+  const weapons = {
+    Bennett: 'DullBlade',
+    Diluc: 'WasterGreatsword',
+    Sucrose: 'ApprenticesNotes',
+  } as const
+  /** `first` and Diluc, the first one's character page set to `reaction` */
+  const team = (
+    reaction?: AmpReactionKey,
+    first: 'Bennett' | 'Sucrose' = 'Bennett'
+  ) => {
     const database = new ArtCharDatabase(1, new SandboxStorage({}))
-    for (const key of ['Bennett', 'Diluc'] as const) {
+    for (const key of [first, 'Diluc'] as const) {
       database.chars.set(key, {
         key,
         level: 90,
@@ -21,7 +29,7 @@ describe("an attack's reaction", () => {
         constellation: 0,
       })
       database.weapons.new({
-        key: key === 'Bennett' ? 'DullBlade' : 'WasterGreatsword',
+        key: weapons[key],
         level: 90,
         ascension: 6,
         refinement: 1,
@@ -32,7 +40,7 @@ describe("an attack's reaction", () => {
     const teamId = database.teams.new({
       loadoutData: [
         {
-          teamCharId: database.teamChars.new('Bennett', {
+          teamCharId: database.teamChars.new(first, {
             ...(reaction && { reaction }),
           }),
         },
@@ -48,10 +56,11 @@ describe("an attack's reaction", () => {
   }
   const damage = (
     { database, teamId }: ReturnType<typeof team>,
-    attack: TeamOptAttack
+    attack: TeamOptAttack,
+    characterKey: CharacterKey = 'Bennett'
   ) =>
     attackHitData(database, teamId, 'F', {
-      characterKey: 'Bennett',
+      characterKey,
       attack,
     })!.hit!.value as number
 
@@ -70,5 +79,22 @@ describe("an attack's reaction", () => {
     expect(
       damage(team('melt'), { ...press, reaction: 'vaporize' })
     ).toBeCloseTo(plain * 1.5, 6)
+  })
+
+  it('also counts for the Pyro a Swirl spreads', () => {
+    const swirl: TeamOptAttack = {
+      path: ['reaction', 'pyroSwirl'],
+      hits: 1,
+      hitMode: 'avgHit',
+    }
+    const dmg = (reaction?: AmpReactionKey) =>
+      damage(
+        team(undefined, 'Sucrose'),
+        { ...swirl, ...(reaction && { reaction }) },
+        'Sucrose'
+      )
+    expect(dmg()).toBeGreaterThan(0)
+    expect(dmg('vaporize')).toBeCloseTo(dmg() * 1.5, 6)
+    expect(dmg('melt')).toBeCloseTo(dmg() * 2, 6)
   })
 })

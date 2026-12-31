@@ -13,6 +13,7 @@ import type {
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
+import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import type { RunEnemy, TeamData } from '@genshin-optimizer/gi/ui'
 import { Box } from '@mui/material'
 import { startTransition, useRef } from 'react'
@@ -23,6 +24,7 @@ import type { CocoonEvaluations } from './fightTeam'
 import { KqmResults } from './KqmMode'
 import { KqmTimeline } from './KqmTimeline'
 import { VersionsButton } from './KqmVersionList'
+import { isWornToLevel, useLeveling } from './leveling'
 import {
   PickedTeamResults,
   type TeamPicked,
@@ -152,6 +154,8 @@ export const TeamResult = section(function TeamResult({
   const { result } = found
   const hasPicks = !!comparison || Object.keys(picked.picks).length > 0
   const isRankingLeft = !isStale && !result.rankingsComplete
+  const database = useDatabase()
+  const leveling = useLeveling(teamId, shown, teamOpt, overrides)
   const inspector = (picking: TeamPicking) =>
     inspected &&
     !comparison && (
@@ -267,6 +271,8 @@ export const TeamResult = section(function TeamResult({
           bonusCount ? { count: bonusCount, onShow: onShowBonuses } : undefined
         }
         runTeamOpt={teamOpt}
+        leveling={leveling}
+        isCurrentLeveled={isWornToLevel(database, teamId, teamOpt)}
         rotationTime={rotationTime}
         buffs={buffs}
         onField={onField}

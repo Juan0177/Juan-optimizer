@@ -1,7 +1,7 @@
-import { rotationTemplates } from '@genshin-optimizer/engine/sim'
 import type { AgentInput } from '../catalog'
 import type { AgentAnswer } from '../catalog/types'
 import type { AgentCall } from '../context'
+import { knownTeams } from '../knownTeams'
 import { knownRotationSource } from '../rotations'
 
 /** The known teams a character plays in, its own as main DPS first */
@@ -11,19 +11,21 @@ export function findTeams(
 ): AgentAnswer {
   const key = names.character(character)
   const wanted = others.map(names.character)
-  const teams = rotationTemplates
+  const teams = knownTeams
     .filter(({ members }) => [key, ...wanted].every((k) => members.includes(k)))
     .sort(
       (a, b) => Number(b.characterKey === key) - Number(a.characterKey === key)
     )
-    .map((template) => {
-      const { name, url } = knownRotationSource(template)
+    .map((team) => {
+      const { name, url } = knownRotationSource(team)
       return {
-        mainDps: names.characterName(template.characterKey),
-        members: template.members.map(names.characterName),
-        rotation: template.text,
-        ...(template.opener && { opener: template.opener }),
-        rotationSeconds: template.seconds,
+        ...(team.name && { name: team.name }),
+        kind: team.kind,
+        mainDps: names.characterName(team.characterKey),
+        members: team.members.map(names.characterName),
+        rotation: team.text,
+        ...(team.opener && { opener: team.opener }),
+        rotationSeconds: team.seconds,
         source: { name, ...(url && { url }) },
       }
     })
@@ -34,8 +36,8 @@ export function findTeams(
       ? [
           `${teams.length} known team${teams.length > 1 ? 's' : ''} with ${who}:`,
           ...teams.map(
-            ({ mainDps, members, rotation, source }) =>
-              `- ${members.join(' / ')} (main DPS ${mainDps}): ${rotation} [${source.name}]`
+            ({ name, kind, mainDps, members, rotation, source }) =>
+              `- ${name ? `${name}: ` : ''}${members.join(' / ')} (${kind}, main DPS ${mainDps}): ${rotation} [${source.name}]`
           ),
           'Pass members and rotation to simulate_team for the DPS.',
         ].join('\n')

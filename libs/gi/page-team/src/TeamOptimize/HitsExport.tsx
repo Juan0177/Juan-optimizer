@@ -204,7 +204,7 @@ export function HitsExportButton({
   overrides,
   builds,
   onField: shownOnField,
-  mainStatAssumptionLevel,
+  mainStatAssumptionLevel = 0,
   rotation,
   note,
   measure,
@@ -267,7 +267,6 @@ export function HitsExportButton({
       (builds === 'kqm'
         ? (teamOpt.kqm?.onField ?? teamOpt.onField)
         : teamOpt.onField)
-    const level = mainStatAssumptionLevel ?? (teamOpt.assumeMaxMain ? 20 : 0)
     // (each attack's data once: hits of one attack share its buffs and stats)
     const data = new Map<TeamOptAttack, UIData | undefined>()
     const rolls = new Map<
@@ -283,7 +282,7 @@ export function HitsExportButton({
       const hitData = attackHitData(database, teamId, gender, {
         attack: found.attack,
         characterKey: found.characterKey,
-        mainStatAssumptionLevel: level,
+        mainStatAssumptionLevel,
         onField,
         ...extra,
         overrides,

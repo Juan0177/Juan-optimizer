@@ -10,11 +10,12 @@ import {
 } from '@genshin-optimizer/engine/energy'
 import {
   replayWithEnergy,
+  teamBurstEvery,
   teamOptMembers,
 } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
-import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { teamRotationEnergy } from './rotationReplay'
@@ -101,10 +102,13 @@ describe('a Lunar team’s optional Bursts in the energy timeline', () => {
       MEMBERS,
       replay.energy
     )
+    // (as the tab plays its saved calculator)
     const burstEvery = {
-      ...Object.fromEntries(
-        MEMBERS.map((m) => [m, settings.members[m]?.burstEvery ?? 1])
-      ),
+      ...teamBurstEvery({
+        ...initTeamOpt(),
+        energySource: 'calculator',
+        energyCalculator: settings,
+      }),
       ...cadence,
     }
     const played = (await replayWithEnergy(

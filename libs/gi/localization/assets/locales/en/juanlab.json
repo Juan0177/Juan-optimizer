@@ -141,6 +141,51 @@
     "entries": [
       {
         "date": "2026-12-31",
+        "title": "Update to Stellar Optimizer 2.7.2",
+        "summary": "New site pages with a team DPS calculator, a DPS ranking, Energy Recharge, weapons and sets; Team optimize can count artifacts as already leveled; KQM builds at level 95 or 100; actions written for every Nth rotation only; and fixes to Energy (Baizhu, fallback Bursts) and to several kits.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**DPS calculator**: a site page (/genshin-dps-calculator/) calculates any four-character team's DPS in the browser, with standard builds or chosen weapons and constellations, each member's share and the Energy Recharge they need.",
+              "**Site pages**: a DPS ranking of characters (at C0, C2 and C6), an Energy Recharge calculator, pages for weapons and artifact sets with the characters they are best for, and the teams' numbers as JSON and CSV files too.",
+              "**Team optimize**: \"Count as leveled\" counts artifacts below +20 with their main stat at max, and the result says how many artifacts to level for that DPS and what the team does as it is now.",
+              "**KQM**: each member can have a build at level 95 or 100 instead of 90.",
+              "**Share**: a picture of the builds the team has now, and one with every member's stats.",
+              "**Written rotations**: any action can be written for every 2nd to 6th rotation only, as `Q[every=2]`; in the others it is left out or its fallback plays (`Q[every=2]/N3`)."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Rotation search**: searches in several tabs of one browser share its memory instead of running out of it; once you pick another main DPS, the search says whose rotations it shows.",
+              "**Sucrose and Faruzan**: their Skill (and Faruzan's Pressurized Collapse) Swirls the Pyro on Guoba.",
+              "**Database**: opening your data is no longer given up on because the device slept meanwhile."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Baizhu**: his second Skill charge (C1) counts for the team's Energy, and Sacrificial Fragments gives it back: the Energy Recharge needed no longer comes out too high.",
+              "**Fallback Burst**: a Burst written as another action's fallback (`E?/Q`) counts as often as it plays, and its button shows it.",
+              "**Main DPS**: of members with as many field attacks, the main DPS is the one with the most hits.",
+              "**Rotation search**: a lap the search would not keep no longer makes every rotation too long (Xinyan with Chevreuse, for example).",
+              "**Kits**: fixed strings that outlast their stance, attack rows, timers and a Burst cooldown of eight characters; the gcsim export writes what five kits need.",
+              "**Team optimize**: a run plays the rotation with the sets of the builds it evaluates."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The new site pages are in English only, without versions in other languages (like the home page), and without Stellar's Privacy, Terms and MCP pages; teams open in Juan-optimizer.",
+              "Our KQM note on shared pictures (with the artifacts' rolls) stays, with the 95/100 levels beside it; the DPS calculator opens teams in Juan-optimizer.",
+              "The new Italian texts (20) come from Stellar."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-31",
         "title": "Update to Stellar Optimizer 2.5.2",
         "summary": "New pages with the DPS of known teams, a rotation search that goes on when the browser runs out of memory, Energy that counts the weapon of theorycraft builds, Mitya's Beacons with the game's timing, plus a few fixes (saving on Safari, exported teams, Teams page).",
         "sections": [

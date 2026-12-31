@@ -3,6 +3,7 @@ import { artifactAsset, imgAssets } from '@genshin-optimizer/gi/assets'
 import { type ArtifactSlotKey, artMaxLevel } from '@genshin-optimizer/gi/consts'
 import type { ICachedArtifact } from '@genshin-optimizer/gi/db'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
+import { giTokens } from '@genshin-optimizer/gi/theme'
 import { Box, Typography } from '@mui/material'
 import { ArtifactTooltip } from './ArtifactTooltip'
 import { useArtifactAlt } from './ArtifactTrans'
@@ -13,6 +14,7 @@ export function ArtifactCardPico({
   disableTooltip = false,
   hideMaxLevel = false,
   hideMainStat = false,
+  isCountedLeveled = false,
 }: {
   artifactObj: ICachedArtifact | undefined
   slotKey: ArtifactSlotKey
@@ -21,6 +23,8 @@ export function ArtifactCardPico({
   hideMaxLevel?: boolean
   /** No main stat icon (it is written under the piece instead) */
   hideMainStat?: boolean
+  /** What it counts for is what it does at its rarity's maximum: that level beside its own */
+  isCountedLeveled?: boolean
 }) {
   const alt = useArtifactAlt(art)
   // Blank artifact slot icon
@@ -51,6 +55,7 @@ export function ArtifactCardPico({
 
   // Actual artifact icon + info
   const { mainStatKey, rarity, level } = art
+  const isToLevel = isCountedLeveled && level < artMaxLevel[rarity]
 
   const card = (
     <CardThemed
@@ -71,22 +76,44 @@ export function ArtifactCardPico({
         maxHeight="100%"
         sx={art.setKey ? undefined : { p: '15%' }}
       />
-      {!(hideMaxLevel && level >= artMaxLevel[rarity]) && (
+      {isToLevel ? (
         <Typography
           sx={{
             position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: 0,
+            py: 0.375,
             fontSize: '0.6875rem',
+            fontWeight: 700,
             lineHeight: 1,
-            // readable on any icon
-            textShadow:
-              '0 0 3px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.8)',
-            opacity: 0.85,
+            textAlign: 'center',
+            whiteSpace: 'nowrap',
+            color: giTokens.gold,
+            bgcolor: 'rgba(12, 12, 14, 0.82)',
             pointerEvents: 'none',
-            p: 0.25,
           }}
         >
-          <strong>+{level}</strong>
+          +{level} → {artMaxLevel[rarity]}
         </Typography>
+      ) : (
+        !(hideMaxLevel && level >= artMaxLevel[rarity]) && (
+          <Typography
+            sx={{
+              position: 'absolute',
+              fontSize: '0.6875rem',
+              lineHeight: 1,
+              // readable on any icon
+              textShadow:
+                '0 0 3px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.8)',
+              opacity: 0.85,
+              pointerEvents: 'none',
+              p: 0.25,
+            }}
+          >
+            <strong>+{level}</strong>
+          </Typography>
+        )
       )}
       {!hideMainStat && (
         <Typography

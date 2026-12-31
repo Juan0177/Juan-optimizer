@@ -1,4 +1,7 @@
-/** How each AI app gets the npm package (apps/mcp): what this page and the static one tell to do */
+/**
+ * How each AI app gets the npm package (apps/mcp), or on the web the connector (tools/mcp-worker):
+ * what this page and the static one tell to do
+ */
 
 export const SITE = 'https://stellaroptimizer.com'
 export const PACKAGE = 'stellar-optimizer'
@@ -11,6 +14,10 @@ export const commands = {
   codex: `codex mcp add ${PACKAGE} -- ${RUN}`,
   skill: `npx skills add ${SITE}`,
 }
+
+export const CONNECTOR = `${SITE}/api/mcp`
+/** https://claude.com/docs/connectors/building/directory-vs-custom#share-an-install-link */
+export const claudeLink = `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=${encodeURIComponent('Stellar Optimizer')}&connectorUrl=${encodeURIComponent(CONNECTOR)}`
 
 /** What most apps take in their MCP settings */
 export const settingsJson = `{

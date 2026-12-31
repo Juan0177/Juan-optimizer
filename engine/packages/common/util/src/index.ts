@@ -55,6 +55,11 @@ export {
   verifyObjKeys,
 } from './lib/object'
 export { getRandomElementFromArray, getRandomIntInclusive } from './lib/random'
+export {
+  beginLargeRun,
+  followSharedMemory,
+  isMemoryShared,
+} from './lib/sharedMemory'
 export type { FilterConfigs, SortConfigs } from './lib/sortFilters'
 export { filterFunction, sortFunction } from './lib/sortFilters'
 export type { SteadyWorker } from './lib/steadyWorker'

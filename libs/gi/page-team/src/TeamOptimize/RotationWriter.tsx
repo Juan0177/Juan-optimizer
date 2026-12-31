@@ -94,6 +94,7 @@ import { AttackEditor } from './AttackEditor'
 import { HitLabel, useAttackInfo, variantColor } from './AttackName'
 import type { TeamBuff } from './buffs'
 import { buffsForAttacker, useTeamBuffs } from './buffs'
+import { shownBurstEvery } from './burstSettings'
 import { DraftDps } from './DraftDps'
 import { changeBurstCadence, useDraftEnergy } from './draftEnergy'
 import { FirstRotationsButton } from './FirstRotationsButton'
@@ -2168,7 +2169,15 @@ function WriterModal({
                               every={
                                 draftEnergy.energy === 'stale'
                                   ? undefined
-                                  : (burstEvery[k] ?? 1)
+                                  : shownBurstEvery(
+                                      result.rotation?.steps ?? [],
+                                      k,
+                                      burstEvery[k] ?? 1,
+                                      (
+                                        draftEnergy.energy?.calculator ??
+                                        draftEnergy.calculator
+                                      )?.members[k]?.burstEvery
+                                    )
                               }
                               onChange={
                                 member && draftEnergy.automatic
@@ -2365,7 +2374,7 @@ function WriterModal({
                         (figures ? teamBuffs : kqmBuffs) ?? [],
                         openedHit.characterKey
                       )}
-                      mainStatAssumptionLevel={teamOpt.assumeMaxMain ? 20 : 0}
+                      mainStatAssumptionLevel={0}
                       members={members}
                       onField={
                         (figures ? teamOpt.onField : teamOpt.kqm?.onField) ??

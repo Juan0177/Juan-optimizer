@@ -45,6 +45,8 @@ const illugaNormals: NormalHit[] = [
     frames: 80,
   },
 ]
+/** Each hit's node (the third string's two hits have one each) */
+const illugaNodes = [[0], [1], [2, 3], [4]]
 
 /** Hit tags that spend a Nightingale's Song (Geo, by the member on the field) */
 const songTags: HitTag[] = [
@@ -134,9 +136,9 @@ export const kit = defineKit({
         return normalString(
           illugaNormals,
           action.count ?? 1,
-          (i, d) =>
+          (i, d, j) =>
             ctx.hit(d, {
-              path: ['normal', `${i}`],
+              path: ['normal', `${illugaNodes[i][j]}`],
               tag: 'normal',
               element: 'physical',
               applies: true,

@@ -531,7 +531,11 @@ export const kit = defineKit({
       ctx.state('Varka', ['Varka', `c4Swirl${ele}`], '')
   },
   onHit(ctx, s: VarkaState, hit) {
-    if (hit.path[0] === '_reaction' && hit.path[1].endsWith('Swirl')) {
+    if (
+      hit.path[0] === '_reaction' &&
+      hit.path[1].endsWith('Swirl') &&
+      !hit.onGadget
+    ) {
       // C4: his own Swirl gives the party 20% Anemo DMG and the swirled element's DMG for 10 s
       // (gcsim counts Stellar Swirl as Cryo); each copy keeps its holder's hitlag clock
       if (hit.characterKey === 'Varka' && ctx.constellation('Varka') >= 4) {

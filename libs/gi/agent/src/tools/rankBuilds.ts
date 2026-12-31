@@ -1,8 +1,4 @@
-import type {
-  KqmOption,
-  KqmWeaponSource,
-} from '@genshin-optimizer/engine/optimizers/kqm'
-import { kqmWeaponSource } from '@genshin-optimizer/engine/optimizers/kqm'
+import type { KqmOption } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getWeaponStat } from '@genshin-optimizer/gi/stats'
 import type { AgentInput } from '../catalog'
@@ -11,6 +7,7 @@ import { AgentError } from '../catalog/types'
 import { STAGES } from '../completeTeam'
 import type { AgentCall } from '../context'
 import { mainStatName } from '../describe'
+import { weaponSource } from '../gameData'
 import { equippedMember } from '../inventory'
 import type { AgentNames } from '../names'
 import { rotationNote, withRotation } from '../rotations'
@@ -19,18 +16,6 @@ import type { AskedMember, AskedTeam } from '../team'
 import { askedTeam, keysOf, teamInputOf } from '../team'
 
 const TOP = 10
-
-const SOURCES: Record<KqmWeaponSource, string> = {
-  gacha: 'limited banner',
-  starglitter: 'Starglitter shop',
-  standard: 'standard wishes',
-  bp: 'Battle Pass',
-  craft: 'craftable',
-  event: 'past event',
-  fishing: 'fishing',
-  quest: 'quest',
-  console: 'console',
-}
 
 const mainNames = ({ mains }: KqmOption) =>
   [mains.sands, mains.goblet, mains.circlet].map(mainStatName).join(' / ')
@@ -119,7 +104,7 @@ export async function rankBuilds(
     weapon: names.weaponName(option.weapon.key),
     refinement: option.weapon.refinement,
     rarity: getWeaponStat(option.weapon.key).rarity,
-    from: SOURCES[kqmWeaponSource(option.weapon.key)],
+    from: weaponSource(option.weapon.key),
     sets: setNames(option, names),
   }))
   const artifactSets = ranked(ranking.sets, top, seconds, names, (option) => ({

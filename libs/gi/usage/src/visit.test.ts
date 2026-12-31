@@ -464,6 +464,32 @@ describe('an error', () => {
     ])
   })
 
+  it('is no death when the page asked for the reload, unless that was called off', async () => {
+    const navigation = new EventTarget()
+    vi.stubGlobal('navigation', navigation)
+    const navigate = (navigationType: string) =>
+      navigation.dispatchEvent(
+        Object.assign(new Event('navigate'), { navigationType })
+      )
+    load()
+    countPage('team-kqm')
+    await pass(7000)
+    navigate('reload')
+    // (a slow one: the page goes on until the new one is there)
+    await pass(12_000)
+    die()
+    load('reload')
+    await pass(7000)
+    expect(posts.some(({ problems }) => problems)).toBe(false)
+    navigate('reload')
+    await pass(40_000)
+    navigate('push')
+    die()
+    load('reload')
+    await pass(2000)
+    expect(last().problems).toMatchObject([{ kind: 'died' }])
+  })
+
   it('is no death when the computer was off for long', async () => {
     load()
     await pass(7000)

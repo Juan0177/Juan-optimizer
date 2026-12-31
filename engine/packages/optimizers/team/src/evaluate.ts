@@ -192,3 +192,25 @@ export function evaluateTeamNodes(
   }
   return result
 }
+
+/** An evaluation's damage times `scale` (its requirements as they are) */
+export function scaled(
+  evaluation: TeamOptEvaluation,
+  scale: number
+): TeamOptEvaluation {
+  const times = <K extends string>(byKey: Partial<Record<K, number>>) =>
+    Object.fromEntries(
+      Object.entries(byKey).map(([k, v]) => [k, (v as number) * scale])
+    ) as Partial<Record<K, number>>
+  return {
+    ...evaluation,
+    total: evaluation.total * scale,
+    members: times(evaluation.members),
+    attacks: Object.fromEntries(
+      Object.entries(evaluation.attacks).map(([k, list]) => [
+        k,
+        (list as number[] | undefined)?.map((v) => v * scale),
+      ])
+    ),
+  }
+}

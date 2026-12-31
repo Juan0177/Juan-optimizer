@@ -4,6 +4,7 @@ import { automaticEnergyCalculator } from '@genshin-optimizer/engine/energy'
 import {
   kqmBuildTc,
   kqmMemberConstellation,
+  kqmMemberLevel,
   kqmTalentLevel,
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import { withScenarioBurstEvery } from '@genshin-optimizer/engine/optimizers/rotation'
@@ -283,6 +284,7 @@ export async function saveRow(
       if (!build) throw new Error(`${k} has no build.`)
       const buildTcId = database.buildTcs.new({
         ...kqmBuildTc(k, build, {
+          level: kqmMemberLevel(k, saved),
           constellation,
           talent: kqmTalentLevel(saved),
           name: autoTcName(name, source.rolls),

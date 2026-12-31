@@ -15,6 +15,12 @@ describe('the levels What raises team damage offers', () => {
   it('offers KQM only the levels above its builds’ 90', () => {
     expect(levelsFor(true, [80, 80, 80, 80])).toEqual([95, 100])
   })
+
+  it('offers KQM the levels above its lowest member’s', () => {
+    expect(levelsFor(true, [90, 100, 100, 95])).toEqual([95, 100])
+    expect(levelsFor(true, [95, 100, 95, 95])).toEqual([100])
+    expect(levelsFor(true, [100, 100, 100, 100])).toEqual([])
+  })
 })
 
 describe('the artifact standards What raises team damage offers KQM', () => {

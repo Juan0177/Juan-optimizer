@@ -1,7 +1,10 @@
 import type { SteadyWorker } from '@genshin-optimizer/common/util'
 import {
+  beginLargeRun,
   deviceMemoryGb,
   errorFrom,
+  followSharedMemory,
+  isMemoryShared,
   isOutOfMemory,
   noteOutOfMemory,
   steadyWorker,
@@ -187,8 +190,8 @@ const tellPools = () => {
 
 /**
  * The workers that play a search's rotations (the database copied once), till `release` ends them.
- * Beside another search or a KQM run it has a third of them: Chrome gives the page and all its
- * workers 4 GB together, whatever the device has.
+ * Beside another search or a KQM run it has a third of them, also beside one in another tab of its
+ * process: Chrome gives the pages there and all their workers 4 GB together, whatever the device has.
  */
 export function rotationSearchPool(
   database: ArtCharDatabase,
@@ -404,7 +407,7 @@ export function rotationSearchPool(
     dispatch()
   }
   const adapt = () => {
-    const isShared = pools.size > 1 || isKqmRunning()
+    const isShared = pools.size > 1 || isKqmRunning() || isMemoryShared()
     most = isShared ? Math.min(limited, Math.ceil(threads / 3)) : limited
     lean = letsGo || isShared || threads < given
     if (lean) trim()
@@ -422,6 +425,8 @@ export function rotationSearchPool(
   }
   pools.add(adapt)
   const unfollow = followKqmRuns(adapt)
+  const unfollowTabs = followSharedMemory(adapt)
+  const end = beginLargeRun()
   tellPools()
   const playing = () => (broken ? 1 : Math.min(most, slots.length || threads))
 
@@ -476,6 +481,8 @@ export function rotationSearchPool(
     release: () => {
       released = true
       unfollow()
+      unfollowTabs()
+      end()
       if (pools.delete(adapt)) tellPools()
       clearTimeout(again)
       asked?.terminate()

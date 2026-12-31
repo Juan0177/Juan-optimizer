@@ -7,6 +7,8 @@ import './testKit'
  */
 
 const kept = vi.hoisted(() => new Map<string, unknown>())
+/** So many more readings of it fail */
+const failures = vi.hoisted(() => ({ left: 0 }))
 /** What the pages counted (`gi/usage`), without the sync being on */
 const counted = vi.hoisted((): string[] => [])
 vi.mock('@genshin-optimizer/gi/usage', () => ({
@@ -14,7 +16,11 @@ vi.mock('@genshin-optimizer/gi/usage', () => ({
 }))
 vi.mock('./store', () => ({
   kept: {
-    get: async (key: string) => structuredClone(kept.get(key)),
+    get: async (key: string) => {
+      if (failures.left && failures.left--)
+        throw new Error('The sync data would not open')
+      return structuredClone(kept.get(key))
+    },
     set: async (key: string, value: unknown) =>
       void kept.set(key, structuredClone(value)),
     remove: async (...keys: string[]) => {
@@ -43,6 +49,24 @@ class Channel {
   postMessage() {
     for (const other of Channel.open) if (other !== this) other.onmessage?.()
   }
+}
+
+/** The round that goes on, or the last of those waiting for it: one at a time, in all pages */
+let held: Promise<unknown> | undefined
+function lock<T>(
+  _: string,
+  { ifAvailable }: LockOptions,
+  act: (lock: object | null) => Promise<T>
+): Promise<T> {
+  if (ifAvailable && held) return act(null)
+  const result = Promise.resolve(held).then(() => act({}))
+  const ended = result
+    .catch(() => undefined)
+    .then(() => {
+      if (held === ended) held = undefined
+    })
+  held = ended
+  return result
 }
 
 /** Each account's files; a grant or token is the account's name */
@@ -139,18 +163,22 @@ beforeEach(() => {
   vi.stubGlobal('navigator', {
     userAgent: 'Chrome/143.0 Windows',
     maxTouchPoints: 0,
-    locks: {
-      request: async (
-        _: string,
-        __: LockOptions,
-        act: (lock: unknown) => unknown
-      ) => act({}),
-    },
+    locks: { request: lock },
   })
   localStorage.setItem('artifact_1', artifact(4))
   localStorage.setItem('artifact_2', artifact(20))
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(async () => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+  // (a page still connected would go on in the next test)
+  failures.left = 0
+  kept.clear()
+  for (const { onmessage } of Channel.open) onmessage?.()
+  await new Promise((done) => setTimeout(done))
+  await held
+  vi.unstubAllGlobals()
+})
 
 it('signs in, whichever part of the page starts the sync first', async () => {
   kept.set('pending', { key: 'key', at: Date.now() })
@@ -171,6 +199,25 @@ it('goes on with the connection there is on a page opened later', async () => {
   const { begin, getShown } = await page()
   await begin()
   expect(getShown().account?.id).toBe('ayaka')
+})
+
+it('goes on by itself once what it keeps opens, where it did not at first', async () => {
+  await signIn()
+  const { begin, getShown } = await page()
+  const logged = vi.spyOn(console, 'error').mockReturnValue()
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  // (it reads two things: they fail at the start, and once more)
+  failures.left = 4
+  await begin()
+  for (const [wait, account] of [
+    [2000, undefined],
+    [3900, undefined],
+    [100, 'ayaka'],
+  ] as const) {
+    await vi.advanceTimersByTimeAsync(wait)
+    expect(getShown().account?.id).toBe(account)
+  }
+  expect(logged).toHaveBeenCalledTimes(1)
 })
 
 it('takes no sign-in that was not asked for here', async () => {
@@ -233,7 +280,8 @@ it('asks for the sign-in once it no longer holds, and goes on after it', async (
   kept.set('auth', { ...auth, until: 0 })
   const { begin, getShown, syncNow } = await page()
   await begin()
-  await syncNow()
+  // (its own first round may have found out already)
+  if (!getShown().problem) await syncNow()
   await vi.waitFor(() => expect(getShown().problem).toBe('signin'))
   expect(getShown().account?.id).toBe('ayaka')
   localStorage.setItem('artifact_3', artifact(8))

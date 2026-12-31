@@ -8,6 +8,7 @@
   "say": "{{npm}} npm paketini kur ve onunla {{team}} takımının DPS’ini hesapla.",
   "terminal": "Bunu bir terminalde çalıştır:",
   "settings": "Bunu uygulamanın MCP ayarlarına ekle:",
+  "connector": "Bu adresi bağlayıcı olarak ekle, örneğin Gemini, Grok veya Perplexity’de:",
   "addTo": "{{app}} uygulamasına ekle",
   "node": "<node>Node.js</node> 18 veya daha yenisi gerekir.",
   "claude": {

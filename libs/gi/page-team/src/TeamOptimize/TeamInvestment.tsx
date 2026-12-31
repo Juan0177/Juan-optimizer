@@ -6,7 +6,6 @@ import {
   ModalWrapper,
 } from '@genshin-optimizer/common/ui'
 import type { KqmResult } from '@genshin-optimizer/engine/optimizers/kqm'
-import { kqmTalentLevel } from '@genshin-optimizer/engine/optimizers/kqm'
 import type {
   ConsRotationHint,
   ConsRotationSuggestion,
@@ -137,7 +136,7 @@ import { useFailureText } from './failureText'
 import { formatGain, formatRateFull } from './format'
 import { InvestmentLimitCells, limitColumns } from './InvestmentMemberLimits'
 import { InvestmentPicture } from './KqmShareMenu'
-import { kqmStandardText } from './KqmStandard'
+import { kqmStandardLine } from './kqmLevelsText'
 import { betaOf, shareStamp } from './kqmTeamCard' // juanlab: our stamp (Juan-optimizer, the site's date)
 import { MemberAvatar } from './MemberAvatar'
 import { DialogHead, floatSx, OptionTile, TileNote } from './OptionTile'
@@ -1414,12 +1413,7 @@ export const TeamInvestment = section(function TeamInvestment({
   const shareChartData = useMemo((): InvestmentChartData | undefined => {
     if (!share?.plan || !kqmResult) return undefined
     const baseCost = keys.reduce((n, k, i) => n + copiesOf(k, baseCons[i]), 0)
-    const talents = kqmTalentLevel(setup.kqm)
-    const standard = t('page_team:teamOpt.kqm.share.standardTalents', {
-      defaultValue: '{{standard}} · Talents {{talents}}',
-      standard: kqmStandardText(t as never, setup.kqm, keys),
-      talents: `${talents}/${talents}/${talents}`,
-    })
+    const standard = kqmStandardLine(t as never, setup.kqm, keys, charName)
     const beta = betaOf(
       keys.flatMap((k) => {
         const b = kqmResult.builds[k]

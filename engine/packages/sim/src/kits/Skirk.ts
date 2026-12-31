@@ -263,17 +263,21 @@ const liveSever = (c: SimContext, s: SkirkState) => {
 function skirkString(
   ctx: SimContext,
   s: SkirkState,
-  flash: boolean,
   count: number,
   previous: RotationAction | undefined
 ): ActionResult {
-  const table = flash ? skirkSkillNormals : skirkNormals
+  let flash = inFlash(s, ctx.now)
+  let table = flash ? skirkSkillNormals : skirkNormals
   const n = Math.max(1, count)
   const first = ctx.normalSequence(table.length, n)
   const normalStarts: NormalStateStart[] = []
   let start = 0
   let last: ActionResult = { frames: 0 }
   for (let step = 0; step < n; step++) {
+    if (flash && !inFlash(s, ctx.now + start)) {
+      flash = false
+      table = skirkNormals
+    }
     const i = (first + step) % table.length
     const remove =
       i === 0 &&
@@ -443,7 +447,7 @@ export const kit = defineKit({
     const c = ctx.constellation('Skirk')
     switch (action.kind) {
       case 'normal':
-        return skirkString(ctx, s, inFlash(s, now), action.count ?? 1, previous)
+        return skirkString(ctx, s, action.count ?? 1, previous)
       case 'charged': {
         // in the flash, or right after a flash N1-N4 (gcsim: still in the normal attack state)
         const flashCA =

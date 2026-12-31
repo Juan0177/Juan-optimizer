@@ -49,7 +49,12 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { kqmEnemyTeam } from '../Enemy/enemyScope'
-import { familyTiming, keptTeammates, kqmSharedKey } from './kqmVersions'
+import {
+  familyTiming,
+  keptTeammates,
+  kqmSharedKey,
+  ownLevels,
+} from './kqmVersions'
 import type { RotationTimingSettings } from './RotationTiming'
 import { shownField } from './rotationLength'
 import { kqmRotationReplay, kqmRotationReplayOptions } from './rotationReplay'
@@ -932,7 +937,11 @@ export function kqmSetupKey(
             teamOptMembers(database, teamId).map((m) => m.characterKey)
           ),
         }),
-        kqm: teamOpt.kqm && { ...teamOpt.kqm, ...once },
+        kqm: teamOpt.kqm && {
+          ...teamOpt.kqm,
+          levels: ownLevels(database, teamId, teamOpt.kqm),
+          ...once,
+        },
       }),
       attacksPrint(teamOpt.attacks),
       kqmSharedKey(database, teamId, once, timing),

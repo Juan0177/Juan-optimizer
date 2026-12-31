@@ -16,6 +16,7 @@ const values = (data: { art?: Record<string, Node> }) =>
 
 function expectSameArtifacts(build: KqmBuild) {
   const tc = kqmBuildTc('RaidenShogun', build, {
+    level: 90,
     constellation: 2,
     talent: 10,
     name: 'KQM',
@@ -83,7 +84,7 @@ describe('a KQM build as a TC build', () => {
         mains: { sands: 'eleMas', goblet: 'eleMas', circlet: 'eleMas', off },
         rolls: { eleMas: 6 },
       },
-      { constellation: 6, talent: 9, name: 'KQM' }
+      { level: 90, constellation: 6, talent: 9, name: 'KQM' }
     ).artifact
     for (const [slotKey, { rarity, level }] of Object.entries(slots))
       expect([slotKey, rarity, level]).toEqual(
@@ -91,7 +92,7 @@ describe('a KQM build as a TC build', () => {
       )
   })
 
-  it('plays at level 90 with the result’s constellation and KQM’s talents, marked as KQM’s', () => {
+  it('plays at the run’s level with the result’s constellation and KQM’s talents, marked as KQM’s', () => {
     const tc = kqmBuildTc(
       'RaidenShogun',
       {
@@ -100,13 +101,13 @@ describe('a KQM build as a TC build', () => {
         mains: { sands: 'enerRech_', goblet: 'atk_', circlet: 'critRate_' },
         rolls: { critDMG_: 12 },
       },
-      { constellation: 3, talent: 9, name: 'KQM · Team' }
+      { level: 95, constellation: 3, talent: 9, name: 'KQM · Team' }
     )
     expect(tc).toMatchObject({
       name: 'KQM · Team',
       origin: 'kqm',
       character: {
-        level: 90,
+        level: 95,
         ascension: 6,
         constellation: 3,
         talent: { auto: 9, skill: 9, burst: 9 },
@@ -125,6 +126,7 @@ describe('a KQM build as a TC build', () => {
       rolls: { critRate_: 7.5, critDMG_: 9.25, enerRech_: 3 },
     }
     const made = kqmBuildTc('RaidenShogun', build, {
+      level: 90,
       constellation: 2,
       talent: 10,
       name: 'KQM',
@@ -134,8 +136,16 @@ describe('a KQM build as a TC build', () => {
     const other = kqmBuildTc(
       'RaidenShogun',
       { ...build, rolls: { ...build.rolls, critDMG_: 10 } },
-      { constellation: 2, talent: 10, name: 'KQM' }
+      { level: 90, constellation: 2, talent: 10, name: 'KQM' }
     )
     expect(sameTcGear(saved, other)).toBe(false)
+    // (the same gear at another level is another build)
+    const raised = kqmBuildTc('RaidenShogun', build, {
+      level: 95,
+      constellation: 2,
+      talent: 10,
+      name: 'KQM',
+    })
+    expect(sameTcGear(saved, raised)).toBe(false)
   })
 })

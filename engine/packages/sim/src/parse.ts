@@ -54,6 +54,8 @@ import type { TokenProblem } from './rotationTokens'
  *   PU / PU[pyro]  pick up a Crystallize shard now (gcsim's pick_up_crystallize): with one in the
  *                rotation, shards are picked up only where it says (else by a dash, and Archaic
  *                Petra's wearer dashes to one before it leaves the field)
+ *   Q[every=2]  only in every 2nd rotation (2 to 6), any action; in the others it is left out, or its
+ *                fallback plays ("Q[every=2]/N3"); "?" as well: then only when ready too
  *   E? / Q?  only when ready (left out, not waited for, when it is not: "Sucrose N1 E? D")
  *   [Q EEE]?/[N3 N3 N3]  a group played only when its first Skill or Burst is ready, the
  *                alternative instead of all of it ("[Q EEE]?" alone: left out)
@@ -123,6 +125,10 @@ export interface RotationAction {
    * at once when its cooldown is longer
    */
   patience?: number
+  /** Only in every Nth rotation ("Q[every=2]") */
+  every?: number
+  /** Left out in this copy of the rotation, its `every` not come round (`everyNthBursts`) */
+  offTurn?: true
   /** "E!": an optional Skill that a Sacrificial weapon's reset is assumed to make ready */
   assumeReset?: true
   /** An optional action's alternative ("Q?/N3", "E?/N2 CA"): played instead when it is not ready */

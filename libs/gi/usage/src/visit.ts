@@ -48,6 +48,8 @@ const WORTH_TELLING = 20
 const PROBLEM_DELAY = 1.5 * SECOND
 /** A tab found dead later than this was closed with the computer, not crashed */
 const DIED_WITHIN = 10 * MINUTE
+/** A page that asked for a reload is gone by then, or stays: the reload was called off */
+const RELOADS_WITHIN = 30 * SECOND
 /** Errors in one post: a request from a page that is going may hold 64 KB */
 const MAX_TOLD = 5
 const MAX_POSTS = 500
@@ -99,6 +101,8 @@ const untold = new Set<string>()
 
 let openedAt = 0
 let isShown = false
+/** When the page asked for a reload */
+let reloadAt = 0
 let isChanged = false
 let lastInput = 0
 let lastSpent = 0
@@ -136,6 +140,7 @@ export function stopVisits() {
   options = hasData = open = page = beat = unlisten = undefined
   running = []
   isShown = false
+  reloadAt = 0
   clear()
 }
 
@@ -455,7 +460,7 @@ function keep() {
   store('sessionStorage', VISIT_KEY, {
     ...open,
     at: Date.now(),
-    isShown,
+    isShown: isShown && Date.now() - reloadAt > RELOADS_WITHIN,
     age: Date.now() - openedAt,
     page,
     running,
@@ -500,8 +505,16 @@ function touch() {
   lastInput = Date.now()
 }
 
+/** A reload the page asks for is no death: some browsers open the new page before this one leaves */
+function reloads({ navigationType }: Event & { navigationType?: string }) {
+  if (navigationType !== 'reload') return
+  reloadAt = Date.now()
+  keep()
+}
+
 function listen() {
   unlisten?.()
+  const { navigation } = window as { navigation?: EventTarget }
   const seen = () => {
     if (document.visibilityState === 'hidden') return leave()
     touch()
@@ -512,11 +525,13 @@ function listen() {
   document.addEventListener('visibilitychange', seen)
   window.addEventListener('pageshow', seen)
   window.addEventListener('pagehide', leave)
+  navigation?.addEventListener('navigate', reloads)
   for (const input of inputs) window.addEventListener(input, touch, passive)
   unlisten = () => {
     document.removeEventListener('visibilitychange', seen)
     window.removeEventListener('pageshow', seen)
     window.removeEventListener('pagehide', leave)
+    navigation?.removeEventListener('navigate', reloads)
     for (const input of inputs)
       window.removeEventListener(input, touch, passive)
   }

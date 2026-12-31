@@ -2,8 +2,8 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { decodeTeamLink } from '@genshin-optimizer/gi/team-link'
 import { describe, expect, it } from 'vitest'
 import type { AgentProgress, TeamInput } from '../catalog'
+import { knownRotation } from '../knownTeams'
 import { loadNames } from '../names'
-import { curatedRotation } from '../rotations'
 import { standardBuilds } from '../standardBuilds'
 import { askedTeam } from '../team'
 import { englishText } from './englishText'
@@ -105,15 +105,11 @@ describe('the DPS of an answer', () => {
     ['Freminet', 'Furina', 'Shenhe', 'Escoffier'],
   ])('is what %s, %s, %s and %s did as their builds were found', async (...keys) => {
     const names = await loadNames(englishText)
-    const { text: rotation, opener } = curatedRotation(keys)!
-    const asked = askedTeam(
-      { members: named(...keys), rotation, opener },
-      names,
-      () => {
-        throw new Error('nobody is equipped here')
-      }
-    )
-    const run = await standardBuilds({ ...asked, rotation }, names, {
+    const asked = askedTeam({ members: named(...keys) }, names, () => {
+      throw new Error('nobody is equipped here')
+    })
+    const { text: rotation, opener } = knownRotation(asked.members)!
+    const run = await standardBuilds({ ...asked, rotation, opener }, names, {
       gender: 'F',
     })
     const { after, played } = run!.result
@@ -189,7 +185,7 @@ describe('a rotation search', () => {
     const known = await simulate({ members: NATIONAL })
     expect(startedFrom).toMatchObject({
       dps: known.dps,
-      source: { name: expect.stringContaining('KQM') },
+      source: { name: expect.stringMatching(/KQM|Stellar Optimizer/) },
     })
     expect(dps).toBeGreaterThanOrEqual(known.dps)
     expect(gainPercent).toBeCloseTo((dps / known.dps - 1) * 100, 1)

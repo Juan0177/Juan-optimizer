@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { kqmParallelism, prepareKqmWorkers, releaseKqmWorkers } from './pool'
+import { kqmParallelism, prepareKqmWorkers, releaseKqmWorkers } from './pool.js'
 
 class FakeWorker {
   static live: FakeWorker[] = []

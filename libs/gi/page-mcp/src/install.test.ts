@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import {
   chatGptForm,
   claudeFile,
+  claudeLink,
   commands,
   cursorLink,
   DOWNLOADS,
@@ -41,6 +42,16 @@ describe('what each app is told to run', () => {
     expect(JSON.parse(decodeURIComponent(query))).toEqual({
       name: 'stellar-optimizer',
       ...server,
+    })
+  })
+
+  it('is the address of the connector in the link that adds it to Claude', () => {
+    const { origin, pathname, searchParams } = new URL(claudeLink)
+    expect(origin + pathname).toBe('https://claude.ai/customize/connectors')
+    expect(Object.fromEntries(searchParams)).toEqual({
+      modal: 'add-custom-connector',
+      connectorName: 'Stellar Optimizer',
+      connectorUrl: 'https://stellaroptimizer.com/api/mcp',
     })
   })
 

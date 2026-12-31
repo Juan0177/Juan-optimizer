@@ -257,6 +257,14 @@ describe('what a search keeps to', () => {
   it('the main DPS is the member with the most field attacks', () => {
     expect(mainMember(seed)).toBe('Neuvillette')
   })
+  it('of members with as many attacks, the one with the most hits', () => {
+    const team = names(['Bennett', 'Xiangling', 'RaidenShogun'])
+    expect(
+      mainMember(
+        rotationWords('Bennett N2 E N1 -> Xiangling E -> Raiden Q N4 N4', team)
+      )
+    ).toBe('RaidenShogun')
+  })
   describe('one that attacks by itself while it waits in its Skill', () => {
     const team = names(['YumemizukiMizuki', 'Odette', 'Anastasya', 'Faruzan'])
     const own = (text: string) => rotationWords(text, team)

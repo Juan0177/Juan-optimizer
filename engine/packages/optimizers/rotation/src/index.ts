@@ -75,6 +75,7 @@ export type { PlayedAtSwaps, RotationObjective } from './rotationPlayed'
 export { fromItsSetup, playedAtSwaps, playedInTime } from './rotationPlayed'
 export type { RotationProfile } from './rotationProfile'
 export type { RotationSearchJob, WrittenRotation } from './rotationRules'
+export { keepRule } from './rotationRules'
 export type {
   RotationSearchProgress,
   RotationSearchResult,

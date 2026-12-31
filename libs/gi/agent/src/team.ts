@@ -1,5 +1,6 @@
 import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
 import {
+  KQM_LEVEL,
   kqmBuildTc,
   kqmConstellation,
 } from '@genshin-optimizer/engine/optimizers/kqm'
@@ -282,6 +283,7 @@ export function filledBuild(
   found: KqmBuild
 ): AskedBuild {
   const tc = kqmBuildTc(characterKey, found, {
+    level: KQM_LEVEL,
     constellation: 0,
     talent: talentDefault,
     name: '',

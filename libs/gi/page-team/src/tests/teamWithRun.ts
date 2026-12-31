@@ -10,7 +10,11 @@ import {
 import { testTeam } from './testTeam'
 
 /** A team doing 100K, with a saved result of 120K found with another weapon and flower */
-export function teamWithRun(settings: Partial<TeamOpt> = {}) {
+export function teamWithRun(
+  settings: Partial<TeamOpt> = {},
+  /** The found flower's (absent: as the worn one) */
+  flowerLevel?: number
+) {
   const { database, teamId } = testTeam(
     [
       { key: 'HuTao', weapon: 'DragonsBane', set: 'CrimsonWitchOfFlames' },
@@ -20,7 +24,11 @@ export function teamWithRun(settings: Partial<TeamOpt> = {}) {
   )
   const [huTao, bennett] = teamOptMembers(database, teamId)
   const worn = database.arts.get(huTao.artifactIds.flower)!
-  const flower = database.arts.new({ ...worn, location: '' })
+  const flower = database.arts.new({
+    ...worn,
+    level: flowerLevel ?? worn.level,
+    location: '',
+  })
   const weapon = database.weapons.new({
     ...database.weapons.get(huTao.weaponId)!,
     key: 'StaffOfHoma',

@@ -40,7 +40,6 @@ export function useDraftDps({
   const teamOpt = useTeam(play.teamId)?.teamOpt
   // (not for every other setting it keeps, the ER calculator's among them)
   const settings = JSON.stringify([
-    teamOpt?.assumeMaxMain,
     teamOpt?.onField,
     teamOpt?.bonusStats,
     teamOpt?.extraBuffsOff,

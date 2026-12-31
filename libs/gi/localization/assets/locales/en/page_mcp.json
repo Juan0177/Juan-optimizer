@@ -8,6 +8,7 @@
   "say": "Install the npm package {{npm}} and calculate the team DPS of {{team}} with it.",
   "terminal": "Run this in a terminal:",
   "settings": "Add this to your app's MCP settings:",
+  "connector": "Add this address as a connector, for example in Gemini, Grok or Perplexity:",
   "addTo": "Add to {{app}}",
   "node": "Needs <node>Node.js</node> 18 or newer.",
   "claude": {

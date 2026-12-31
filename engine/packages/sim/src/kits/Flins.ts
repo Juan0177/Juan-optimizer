@@ -1,10 +1,13 @@
+import type { SimContext } from '../types'
 import { defineKit } from '../types'
 
 import {
   GCSIM,
+  joined,
   type NormalHit,
   normalString,
   particleMarker,
+  pressesWithin,
   rotationBuffsOf,
   templateJump,
 } from './common'
@@ -108,13 +111,14 @@ export const kit = defineKit({
   act(ctx, s: FlinsState, action, previous) {
     const c = ctx.constellation('Flins')
     switch (action.kind) {
-      case 'normal':
-        if (!s.flame)
-          return normalString(
+      case 'normal': {
+        const count = action.count ?? 1
+        const plain = (cx: SimContext, n: number) =>
+          normalString(
             flinsNormals,
-            action.count ?? 1,
+            n,
             (i, d) =>
-              ctx.hit(d, {
+              cx.hit(d, {
                 path: ['normal', `${i}`],
                 tag: 'normal',
                 element: 'physical',
@@ -122,12 +126,19 @@ export const kit = defineKit({
                 icd: 'normal',
                 label: `N${i + 1}`,
               }),
-            ctx
+            cx
           )
+        if (!s.flame) return plain(ctx, count)
         // Manifest Flame: the normal attacks are Electro, with their own damage table
-        return normalString(
+        const flames = pressesWithin(
+          ctx,
           flinsNormals,
-          action.count ?? 1,
+          count,
+          s.flameEnd - 1 - ctx.now
+        )
+        const string = normalString(
+          flinsNormals,
+          flames,
           (i, d) => {
             ctx.hit(d, {
               path: ['skill', `na${i + 1}`],
@@ -161,6 +172,8 @@ export const kit = defineKit({
           },
           ctx
         )
+        return joined(ctx, string, count - flames, plain)
+      }
       case 'charged':
         if (s.flame)
           ctx.hit(28, {
@@ -290,7 +303,8 @@ export const kit = defineKit({
           label: 'Cometh the Night (final, Lunar-Charged)',
         })
         return {
-          cooldown: { key: 'burst', frames: 900 },
+          // (20 s in the game's files; gcsim has 15 s)
+          cooldown: { key: 'burst', frames: 1200 },
           frames: 130,
           framesInto: {
             normal: 102,

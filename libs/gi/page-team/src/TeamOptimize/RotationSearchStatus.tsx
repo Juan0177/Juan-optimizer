@@ -88,12 +88,20 @@ export const searchBuildsKey = (base: RotationSearchBase) =>
 /** Why the search shown is from before: what changed in the tab since (`settings`: any of them) */
 export type StaleReason = 'used' | 'rotation' | 'builds' | 'settings'
 
+/** The main DPS a search had, where another one is picked now (their names) */
+export interface OtherMain {
+  before: string
+  now: string
+}
+
 /** A search kept from before the tab changed: what changed, and that searching again refreshes it */
 export function StaleNote({
   reason,
+  otherMain,
   searchedFrom,
 }: {
-  reason: StaleReason
+  reason?: StaleReason
+  otherMain?: OtherMain
   /** The rotation it searched from, when yours changed */
   searchedFrom?: readonly RotationWordStep[]
 }) {
@@ -115,27 +123,33 @@ export function StaleNote({
         sx={{ fontSize: 18, color: 'text.secondary', mt: 0.125 }}
       />
       <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>
-        {reason === 'used'
-          ? t(
-              'teamOpt.search.staleUsed',
-              'From your last search: you’ve since used one of its rotations. Search again to search from it.'
-            )
-          : reason === 'rotation'
+        {otherMain
+          ? t('teamOpt.search.staleMain', {
+              defaultValue:
+                'From your last search, with {{before}} as the main DPS. Search again for rotations with {{now}} on the field.',
+              ...otherMain,
+            })
+          : reason === 'used'
             ? t(
-                'teamOpt.search.staleRotation',
-                'From your last search, before your rotation changed. Search again to search from the one you have now.'
+                'teamOpt.search.staleUsed',
+                'From your last search: you’ve since used one of its rotations. Search again to search from it.'
               )
-            : reason === 'builds'
+            : reason === 'rotation'
               ? t(
-                  'teamOpt.search.staleBuilds',
-                  'From your last search, before the builds changed: its gains are against the earlier builds. Search again to refresh it.'
+                  'teamOpt.search.staleRotation',
+                  'From your last search, before your rotation changed. Search again to search from the one you have now.'
                 )
-              : t(
-                  'teamOpt.search.staleTab',
-                  'From your last search, before this tab’s settings changed: its builds and DPS are for the earlier ones. Search again to refresh it.'
-                )}
+              : reason === 'builds'
+                ? t(
+                    'teamOpt.search.staleBuilds',
+                    'From your last search, before the builds changed: its gains are against the earlier builds. Search again to refresh it.'
+                  )
+                : t(
+                    'teamOpt.search.staleTab',
+                    'From your last search, before this tab’s settings changed: its builds and DPS are for the earlier ones. Search again to refresh it.'
+                  )}
       </Typography>
-      {searchedFrom && (
+      {searchedFrom && !otherMain && (
         <Box sx={{ gridColumn: 2, display: 'grid', gap: 0.5, minWidth: 0 }}>
           <Typography sx={type.label}>
             {t('teamOpt.search.searchedFrom', 'It searched from')}

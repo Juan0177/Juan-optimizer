@@ -55,6 +55,12 @@ describe('burstMembers: who uses their Burst, and how often', () => {
       burstMembers(rotation(text, { every })).map((m) => m.now)
     // (not played yet: a Burst used only when ready is every 2nd rotation)
     expect(now()).toEqual([2, 1, 2])
+    // (or as often as it is written)
+    expect(
+      burstMembers(
+        rotation('Columbina E Q[every=3] -> Illuga E Q -> Zibai E Q?[every=2]')
+      ).map((m) => m.now)
+    ).toEqual([3, 1, 2])
     expect(now({})).toEqual([1, 1, 1])
     expect(now({ Columbina: 1, Illuga: 3, Zibai: 2 })).toEqual([1, 3, 2])
     // (0 on the calculator is a Burst that needs no Energy, not one that is never used)

@@ -18,6 +18,10 @@ const manChaiCode = (a: RotationAction): string =>
 const movementCode = (a: RotationAction): string =>
   a.movement !== undefined ? `[movement=${a.movement}]` : ''
 
+/** How often it is played ("[every=2]") */
+const everyCode = (a: RotationAction): string =>
+  a.every ? `[every=${a.every}]` : ''
+
 /** "?", with how long it is waited for ("?1", "?20f") */
 const optionalCode = ({ optional, patience }: RotationAction): string =>
   optional ? `?${patience ? patienceText(patience) : ''}` : ''
@@ -26,13 +30,13 @@ const optionalCode = ({ optional, patience }: RotationAction): string =>
 export const actionCode = (a: RotationAction): string => {
   switch (a.kind) {
     case 'skill':
-      return `${a.hold ? 'hE' : 'E'}${a.stacks ? `[stacks=${a.stacks}]` : ''}${a.recast ? '[recast]' : ''}${a.foresight ? `[foresight=${a.foresight}]` : ''}${movementCode(a)}${a.assumeReset ? '!' : optionalCode(a)}${otherwiseCode(a)}`
+      return `${a.hold ? 'hE' : 'E'}${a.stacks ? `[stacks=${a.stacks}]` : ''}${a.recast ? '[recast]' : ''}${a.foresight ? `[foresight=${a.foresight}]` : ''}${movementCode(a)}${everyCode(a)}${a.assumeReset ? '!' : optionalCode(a)}${otherwiseCode(a)}`
     case 'burst':
-      return `Q${manChaiCode(a)}${movementCode(a)}${optionalCode(a)}${otherwiseCode(a)}`
+      return `Q${manChaiCode(a)}${movementCode(a)}${everyCode(a)}${optionalCode(a)}${otherwiseCode(a)}`
     case 'dash':
-      return `D${movementCode(a)}${optionalCode(a)}${otherwiseCode(a)}`
+      return `D${movementCode(a)}${everyCode(a)}${optionalCode(a)}${otherwiseCode(a)}`
     default:
-      return `${baseCode(a)}${movementCode(a)}`
+      return `${baseCode(a)}${movementCode(a)}${everyCode(a)}`
   }
 }
 

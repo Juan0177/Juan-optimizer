@@ -3,7 +3,7 @@
  * states and constellations, each checked against its source (game files, gcsim or kqmsim).
  */
 
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { describe, expect, it } from 'vitest'
 import { parseRotation } from '../../parse'
@@ -107,6 +107,27 @@ describe('Alhaitham Projection', () => {
   })
 })
 
+describe('Baizhu C1', () => {
+  const casts = (cons: number, weapon?: WeaponKey) =>
+    play('Baizhu E E E', ['Baizhu'], {
+      cons,
+      ...(weapon && { gear: { Baizhu: { weapon, refinement: 5 } } }),
+    }).actions.map((a) => a.start)
+
+  it('has two charges, which come back one after the other, 10 s each', () => {
+    const [first, second] = casts(0)
+    expect(second - first).toBe(23 + 600)
+    const [a, b, c] = casts(1)
+    expect(b - a).toBe(40)
+    expect(c - a).toBe(23 + 600)
+  })
+
+  it('gets one back from Sacrificial Fragments', () => {
+    const [a, , c] = casts(1, 'SacrificialFragments')
+    expect(c - a).toBeLessThan(120)
+  })
+})
+
 describe('Collei Cons', () => {
   const run = (text: string, members: CharacterKey[], cons: Cons = {}) =>
     play(text, members, { cons })
@@ -135,6 +156,27 @@ describe('Collei Cons', () => {
     )
     expect(extended).toBeGreaterThan(12)
     expect(extended).toBeLessThanOrEqual(18)
+  })
+})
+
+describe("Emilie's case", () => {
+  /** The case's level at each of its hits, and when */
+  const cases = (text: string) =>
+    play(text, ['Emilie'], { cons: 6 }).hits.flatMap(({ t, label }) => {
+      const level = label.match(/^Lumidouce Case \(Level (\d)\)/)?.[1]
+      return level ? [{ t, level }] : []
+    })
+
+  it('comes back from her Burst at the level it had, with 8 s for the next Scent', () => {
+    const hits = cases('Emilie E N3 W1 Q W14')
+    const levels = hits.map((h) => h.level).join('')
+    expect(levels).toMatch(/^2+3+2+$/)
+  })
+
+  it('keeps Level 2 for 8 s from the last Scent her attacks give (C6)', () => {
+    const last = cases('Emilie E N3 W11').findLast((h) => h.level === '2')!
+    // (N3's Scent comes at 1.9 s; the Skill's own 8 s end at 8.3 s)
+    expect(last.t / 60).toBeGreaterThan(9)
   })
 })
 

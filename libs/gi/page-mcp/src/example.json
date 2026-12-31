@@ -1,22 +1,22 @@
 {
-  "dps": 75379,
+  "dps": 77098,
   "rotationSeconds": 21.2,
   "members": [
     {
       "character": "RaidenShogun",
-      "sharePercent": 21
+      "sharePercent": 20.6
     },
     {
       "character": "Bennett",
-      "sharePercent": 11.5
+      "sharePercent": 12.3
     },
     {
       "character": "Xingqiu",
-      "sharePercent": 23
+      "sharePercent": 22.3
     },
     {
       "character": "Xiangling",
-      "sharePercent": 44.5
+      "sharePercent": 44.8
     }
   ]
 }

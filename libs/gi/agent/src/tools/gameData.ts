@@ -130,7 +130,7 @@ async function characterAnswer(
   return {
     data,
     text: [
-      `${data.name}: ${data.rarity}★ ${data.element} ${data.weaponType}. Level 90: ${statLine(data.statsAtLevel90)}.`,
+      `${data.name}: ${data.rarity}★ ${data.element} ${data.weaponType}.${data.signatureWeapon ? ` Signature weapon: ${data.signatureWeapon}.` : ''} Level 90: ${statLine(data.statsAtLevel90)}.`,
       ...data.talents.map(
         (talent) =>
           `## ${talent.name} (${talent.talent}, level ${talentLevel})\n${talent.description}\n${lines(talent.numbers)}`
@@ -159,7 +159,7 @@ async function weaponAnswer(
   )
   return {
     data,
-    text: `${data.name}: ${data.rarity}★ ${data.weaponType}. Level 90: ${statLine(data.statsAtLevel90)}.${data.passive ? `\n${data.passive.name} (R${refinement}): ${data.passive.effect}` : ''}`,
+    text: `${data.name}: ${data.rarity}★ ${data.weaponType}, ${data.from}. Level 90: ${statLine(data.statsAtLevel90)}.${data.passive ? `\n${data.passive.name} (R${refinement}): ${data.passive.effect}` : ''}`,
   }
 }
 

@@ -324,7 +324,9 @@ export function useRotationSearch({
   const main =
     pickedMain && names.some((n) => n.characterKey === pickedMain)
       ? pickedMain
-      : likelyMain(text, names)
+      : searched && view?.found.some((r) => r.text === text)
+        ? searched.main
+        : likelyMain(text, names)
   // (another main DPS's rotation is another rotation)
   const canKeep = !!ownMain && ownMain === main
   const scope: SearchScope = canKeep ? (pickedScope ?? 'any') : 'any'
@@ -519,6 +521,12 @@ export function useRotationSearch({
         : undefined,
     [stale, from, names]
   )
+  const nameOf = (key: CharacterKey) =>
+    names.find((n) => n.characterKey === key)?.name ?? key
+  const otherMain =
+    !running && view?.found.length && searched && searched.main !== main
+      ? { before: nameOf(searched.main), now: nameOf(main) }
+      : undefined
   const isOther = stale === 'settings'
   const usedOf = useCallback(
     (rotation: FoundRotation): UsedRotation => ({
@@ -625,6 +633,8 @@ export function useRotationSearch({
     searched,
     stale,
     staleFrom,
+    /** It had another main DPS than the one picked now */
+    otherMain,
     /** Whether the tab has a rotation now, its first rotation too */
     inUse,
     usedOf,

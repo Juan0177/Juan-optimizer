@@ -70,18 +70,22 @@ function burstsOf(text: string, names: readonly RotationMember[]) {
 
 /**
  * The cadence a rotation's play most likely measures, undefined where it has no Burst used only
- * when ready to measure one of: a member's only Burst, never skipped, counts every 2nd rotation
- * (`copyBurstCadence`); with others beside it, every one
+ * when ready, or every Nth rotation, to measure one of: a member's only Burst comes as often as it
+ * is written ("Q[every=3]"), or never skipped counts every 2nd rotation (`copyBurstCadence`); with
+ * others beside it, every one
  */
 export function likelyCadence(
   text: string,
   names: readonly RotationMember[]
 ): BurstEvery | undefined {
   const bursts = [...burstsOf(text, names)]
-  if (!bursts.some(([, own]) => own.some((b) => b.optional))) return undefined
+  if (!bursts.some(([, own]) => own.some((b) => b.optional || b.every)))
+    return undefined
   return Object.fromEntries(
     bursts.flatMap(([k, own]) =>
-      own.length === 1 && own[0].optional ? [[k, 2]] : []
+      own.length === 1 && (own[0].every || own[0].optional)
+        ? [[k, own[0].every ?? 2]]
+        : []
     )
   )
 }

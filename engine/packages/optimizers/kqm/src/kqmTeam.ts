@@ -33,7 +33,11 @@ import type { KqmStandard } from '@genshin-optimizer/gi/solver'
 import type { Data } from '@genshin-optimizer/gi/wr'
 import { kqmArtData, kqmSetsId } from './kqmArtifacts'
 import { kqmOwnOverrides, withKqmOwn } from './kqmOwnMembers'
-import { kqmMemberConstellation, kqmTalentLevel } from './kqmSettings'
+import {
+  kqmMemberConstellation,
+  kqmMemberLevel,
+  kqmTalentLevel,
+} from './kqmSettings'
 import type { MemberSpace } from './kqmSpace'
 import type { KqmBuild, KqmResult, KqmTeamOption } from './kqmTypes'
 import { KQM_ONE_COPY } from './kqmWeaponSources'
@@ -110,7 +114,7 @@ export function kqmRuleConditionals(
 
 /**
  * The calculation overrides of a KQM result's builds, as its run counts them: their weapons and
- * artifacts, level 90 at the result's constellations and the KQM talents, the gear effects on by
+ * artifacts, the KQM levels and talents at the result's constellations, the gear effects on by
  * rule for the rotation it played, KQM mode's own passive switches and the extra buffs. What a
  * page reads one of its builds' attacks or stats with (never the members' own builds; juanlab: but
  * those of `result.own`, left to their loadout).
@@ -136,7 +140,7 @@ export function kqmTeamOverrides(
     arts[ck] = kqmArtData(build)
     weapons[ck] = kqmWeaponData(build.weapon, ck)
     characters[ck] = {
-      level: 90,
+      level: kqmMemberLevel(ck, kqm),
       ascension: 6,
       constellation:
         result.constellations[ck] ?? kqmMemberConstellation(ck, kqm),

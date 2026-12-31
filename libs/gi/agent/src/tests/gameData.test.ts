@@ -37,8 +37,14 @@ describe('game data', () => {
     })
     expect(homa.text).toContain('atk 608, critDMG_ 66.2')
     expect(homa.text).toContain('HP increased by 40%')
+    expect(homa.text).toContain('5★ polearm, limited banner')
+    const steel = await agent.call('get_game_data', { name: 'Cool Steel' })
+    expect(steel.text).toContain('3★ sword, common')
     const furina = await agent.call('get_game_data', { name: 'Furina' })
     expect(furina.text).toContain('hp 15307')
+    expect(furina.text).toContain(
+      'Signature weapon: Splendor of Tranquil Waters'
+    )
     expect(furina.text).toContain('Gentilhomme Usher DMG: 10.73% Max HP')
     const lower = await agent.call('get_game_data', {
       name: 'Furina',

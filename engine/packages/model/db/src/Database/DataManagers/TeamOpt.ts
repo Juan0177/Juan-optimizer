@@ -351,6 +351,8 @@ export interface TeamOptKqm {
   energyRecharge?: Partial<Record<CharacterKey, number>>
   /** A constellation per member over the KQM standard (4★ C6, 5★ C0) */
   constellations?: Partial<Record<CharacterKey, number>>
+  /** The members built above level 90 (KQM's), each at its own level */
+  levels?: Partial<Record<CharacterKey, 95 | 100>>
   /** The members' talent levels (all three; absent: 9, as KQM's guides) */
   talents?: 9 | 10
   /**

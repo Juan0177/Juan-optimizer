@@ -62,13 +62,17 @@ export {
   runTeamKqm,
 } from './kqmRunClient'
 export { kqmTeamSensitivity } from './kqmSensitivity'
+export type { KqmLevel } from './kqmSettings'
 export {
   KQM_ER_DEFAULT,
+  KQM_LEVEL,
   KQM_TALENT_DEFAULT,
   kqmConstellation,
   kqmEnergyRequirement,
   kqmHasEnergyRequirement,
+  kqmLevels,
   kqmMemberConstellation,
+  kqmMemberLevel,
   kqmMemberStandard,
   kqmResultStandardChanged,
   kqmTalentLevel,

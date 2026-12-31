@@ -141,6 +141,51 @@
     "entries": [
       {
         "date": "2026-12-31",
+        "title": "Aggiornamento a Stellar Optimizer 2.7.2",
+        "summary": "Nuove pagine del sito con il calcolatore del DPS di squadra, la classifica DPS, la Ricarica di energia, le armi e i set; in Ottimizza squadra i manufatti si possono contare come già potenziati; build KQM al livello 95 o 100; azioni scritte solo ogni N rotazioni; e correzioni all'Energia (Baizhu, Tripudi di riserva) e a diversi kit.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Calcolatore DPS**: una pagina del sito (/genshin-dps-calculator/) calcola nel browser il DPS di qualsiasi squadra di quattro personaggi, con build standard o con armi e costellazioni scelte, la quota di ogni membro e la Ricarica di energia che serve.",
+              "**Pagine del sito**: classifica DPS dei personaggi (a C0, C2 e C6), calcolatore della Ricarica di energia, pagine delle armi e dei set di manufatti con i personaggi per cui sono migliori, e i numeri delle squadre anche come file JSON e CSV.",
+              "**Ottimizza squadra**: \"Conta come potenziati\" calcola i manufatti non ancora a +20 con la statistica principale al massimo, e il risultato dice quanti manufatti potenziare per quel DPS e quanto fa la squadra così com'è ora.",
+              "**KQM**: ogni membro può avere una build al livello 95 o 100 invece di 90.",
+              "**Condividi**: un'immagine delle build che la squadra ha ora, e una con le statistiche di ogni membro.",
+              "**Rotazioni scritte**: qualsiasi azione si può scrivere solo ogni 2ª–6ª rotazione, come `Q[every=2]`; nelle altre viene saltata o si gioca la sua alternativa (`Q[every=2]/N3`)."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Ricerca di rotazioni**: le ricerche in più schede dello stesso browser si dividono la memoria invece di esaurirla; se scegli un altro DPS principale, la ricerca dice di chi sono le rotazioni che mostra.",
+              "**Saccarosio e Faruzan**: la loro abilità (e il Collasso pressurizzato di Faruzan) fa Turbine con il Pyro di Guoba.",
+              "**Database**: l'apertura dei dati non viene più data per fallita perché il dispositivo è andato in sospensione nel frattempo."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Baizhu**: la seconda carica dell'abilità (C1) conta per l'Energia della squadra, e Frammenti sacrificali la restituisce: la Ricarica di energia richiesta non risulta più troppo alta.",
+              "**Tripudio di riserva**: un Tripudio scritto come alternativa di un'altra azione (`E?/Q`) conta tante volte quante viene giocato, e il suo pulsante lo mostra.",
+              "**DPS principale**: tra membri con lo stesso numero di attacchi in campo, il DPS principale è quello con più colpi.",
+              "**Ricerca di rotazioni**: un giro che la ricerca non terrebbe non rende più troppo lunghe tutte le rotazioni (per esempio Xinyan con Chevreuse).",
+              "**Kit**: corretti attacchi che durano oltre la loro postura, righe di attacco, timer e la ricarica di un Tripudio di otto personaggi; l'export per gcsim scrive ciò che serve per cinque kit.",
+              "**Ottimizza squadra**: una ricerca gioca la rotazione con i set delle build che valuta."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Le nuove pagine del sito sono solo in inglese, senza le versioni nelle altre lingue (come la home), e senza le pagine Privacy, Termini e MCP di Stellar; le squadre si aprono su Juan-optimizer.",
+              "La nota KQM delle immagini condivise (con i roll dei manufatti) resta la nostra, con i livelli 95/100 accanto; il calcolatore DPS apre le squadre su Juan-optimizer.",
+              "I nuovi testi in italiano (20) arrivano da Stellar."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-31",
         "title": "Aggiornamento a Stellar Optimizer 2.5.2",
         "summary": "Nuove pagine con il DPS di squadre note, una ricerca di rotazioni che non si ferma quando il browser resta senza memoria, l'Energia che conta l'arma delle build teoriche, i Fari di Mitya con i tempi del gioco, e alcune correzioni (salvataggio su Safari, squadre esportate, pagina Squadre).",
         "sections": [

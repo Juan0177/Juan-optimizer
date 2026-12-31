@@ -8,6 +8,7 @@
   "say": "Cài gói npm {{npm}} rồi dùng nó tính DPS của đội {{team}}.",
   "terminal": "Chạy lệnh này trong terminal:",
   "settings": "Thêm đoạn này vào cài đặt MCP của ứng dụng:",
+  "connector": "Thêm địa chỉ này làm trình kết nối, ví dụ trong Gemini, Grok hoặc Perplexity:",
   "addTo": "Thêm vào {{app}}",
   "node": "Cần <node>Node.js</node> 18 trở lên.",
   "claude": {

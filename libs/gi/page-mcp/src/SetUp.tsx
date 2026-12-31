@@ -23,7 +23,9 @@ import { ChatGptForm } from './ChatGptForm'
 import { CopyText } from './CopyText'
 import { exampleTeam } from './example'
 import {
+  CONNECTOR,
   claudeFile,
+  claudeLink,
   commands,
   cursorLink,
   DOWNLOADS,
@@ -55,11 +57,21 @@ const apps = {
   },
   cursor: {
     name: 'Cursor',
-    Steps: () => <AddTo app="Cursor" link={cursorLink} />,
+    Steps: () => (
+      <>
+        <AddTo app="Cursor" link={cursorLink} />
+        <NeedsNode />
+      </>
+    ),
   },
   vscode: {
     name: 'VS Code',
-    Steps: () => <AddTo app="VS Code" link={vsCodeLink} />,
+    Steps: () => (
+      <>
+        <AddTo app="VS Code" link={vsCodeLink} />
+        <NeedsNode />
+      </>
+    ),
   },
   other: { name: undefined, Steps: InSettings },
 }
@@ -134,34 +146,25 @@ const ctaSx = [giCtaSx, { minHeight: 44, px: 2.5, fontSize: 15 }]
 
 function Claude() {
   const { t } = useTranslation('page_mcp')
-  const isPhone = useMediaQuery((theme: Theme) => theme.breakpoints.down('sm'))
-  const inApp = (
-    <>
-      <Button
-        href={files + claudeFile}
-        download
-        onClick={setUpDone}
-        variant="contained"
-        startIcon={<DownloadRoundedIcon />}
-        sx={ctaSx}
-      >
-        {t('claude.download')}
-      </Button>
-      <Text>{t('claude.open')}</Text>
-    </>
-  )
-  return isPhone ? (
-    <>
-      <InChat />
-      <OtherWay title={t('desktop')}>{inApp}</OtherWay>
-    </>
-  ) : (
-    <>
-      {inApp}
-      <OtherWay title={t('web')}>
-        <InChat />
-      </OtherWay>
-    </>
+  return (
+    <BothWays
+      inApp={
+        <>
+          <Button
+            href={files + claudeFile}
+            download
+            onClick={setUpDone}
+            variant="contained"
+            startIcon={<DownloadRoundedIcon />}
+            sx={ctaSx}
+          >
+            {t('claude.download')}
+          </Button>
+          <Text>{t('claude.open')}</Text>
+        </>
+      }
+      onWeb={<AddTo app="Claude" link={claudeLink} />}
+    />
   )
 }
 
@@ -210,29 +213,40 @@ function InTerminal({ text }: { text: string }) {
 function AddTo({ app, link }: { app: string; link: string }) {
   const { t } = useTranslation('page_mcp')
   return (
-    <>
-      <Button
-        href={link}
-        onClick={setUpDone}
-        variant="contained"
-        startIcon={<AddRoundedIcon />}
-        sx={ctaSx}
-      >
-        {t('addTo', { app })}
-      </Button>
-      <NeedsNode />
-    </>
+    <Button
+      href={link}
+      {...(link.startsWith('https:') && {
+        target: '_blank',
+        rel: 'noopener noreferrer',
+      })}
+      onClick={setUpDone}
+      variant="contained"
+      startIcon={<AddRoundedIcon />}
+      sx={ctaSx}
+    >
+      {t('addTo', { app })}
+    </Button>
   )
 }
 
 function InSettings() {
   const { t } = useTranslation('page_mcp')
   return (
-    <>
-      <Text>{t('settings')}</Text>
-      <Command text={settingsJson} />
-      <NeedsNode />
-    </>
+    <BothWays
+      inApp={
+        <>
+          <Text>{t('settings')}</Text>
+          <Command text={settingsJson} />
+          <NeedsNode />
+        </>
+      }
+      onWeb={
+        <>
+          <Text>{t('connector')}</Text>
+          <CopyText text={CONNECTOR} onCopy={setUpDone} />
+        </>
+      }
+    />
   )
 }
 
@@ -250,6 +264,23 @@ function Way({ children, ...props }: { children: ReactNode } & BoxProps) {
     >
       {children}
     </Box>
+  )
+}
+
+/** The way for the device this is read on, the other one folded */
+function BothWays({ inApp, onWeb }: { inApp: ReactNode; onWeb: ReactNode }) {
+  const { t } = useTranslation('page_mcp')
+  const isPhone = useMediaQuery((theme: Theme) => theme.breakpoints.down('sm'))
+  return isPhone ? (
+    <>
+      {onWeb}
+      <OtherWay title={t('desktop')}>{inApp}</OtherWay>
+    </>
+  ) : (
+    <>
+      {inApp}
+      <OtherWay title={t('web')}>{onWeb}</OtherWay>
+    </>
   )
 }
 

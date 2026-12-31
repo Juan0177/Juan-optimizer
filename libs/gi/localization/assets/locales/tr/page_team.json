@@ -616,13 +616,20 @@
       "useFound_one": "Bunları yeniden kullan ({{count}})",
       "useFound_other": "Bunları yeniden kullan ({{count}})",
       "usedAgain_one": "{{count}} yadigar yeniden kullanılıyor",
-      "usedAgain_other": "{{count}} yadigar yeniden kullanılıyor"
+      "usedAgain_other": "{{count}} yadigar yeniden kullanılıyor",
+      "asLeveled": "Yükseltilmiş say",
+      "asLeveledOff": "her biri şimdiki seviyesinde",
+      "asLeveledOn": "Ana özellik en yüksekte, alt özellikler şimdiki gibi",
+      "asLeveledHint": "“Yükseltilmiş say” yükseltmeye değer yadigarları bulur: DPS, onlar yükseltildikten sonra takımın verdiğidir."
     },
     "requirements": {
       "mainStats": "Ana özellikler",
       "title": "Gereksinimler"
     },
     "result": {
+      "onceLeveled": "yükseltince {{value}}",
+      "toLevel": "Bu DPS için yükseltilecek yadigarlar: {{count}}",
+      "untilLeveled": "Şimdiki halleriyle: {{dps}} DPS",
       "buildName": "{{team}} (takımca optimize)",
       "saveAsHint": "Değişen her üye için “{{name}}” olarak kaydet. Karakterler arasında hiçbir şey taşınmaz.",
       "customizeSaveName": "Dizilim adını veya varsayılan biçimi özelleştir",
@@ -1132,6 +1139,7 @@
       "critDMG_": "KH"
     },
     "header": {
+      "leveledDps": "Yükseltince DPS",
       "total": "Rotasyon Hasarı",
       "dps": "DPS",
       "dmgShort": "Hasar",
@@ -1150,7 +1158,9 @@
       "firstRotation": "İlk rotasyon",
       "seconds": "{{value}} sn",
       "rotationDamage": "Rotasyon başına hasar",
-      "menuHint": "Bu sonucun resmi"
+      "menuHint": "Bu sonucun resmi",
+      "current": "Takımın şu anki dizilimlerinin resmi",
+      "statsHint": "Her üyenin özellikleriyle bir resim"
     },
     "kqm": {
       "progress": {
@@ -1708,7 +1718,6 @@
       "matchBest": "1. ile eşitlenmek için:",
       "memberArtifacts": "{{character}} yadigarları",
       "memberNoWeapon": "dizilim oluşturmadan önce en az bir silah seç.",
-      "membersAllHelpStandard": "Her üye, gösterilen takımyıldızda bir KQM dizilimi alır: 90. seviye, burada ayarlanan yetenek seviyeleri, burada ayarlanan standartta beş +20 yadigar ({{standard}}).",
       "minEr": "Min. ER",
       "outOfReachTip": "Her alt özelliğin alabileceği en çok roll ile bile 1. sıraya yetişmiyor.",
       "ownDetail": "{{rolls}}: {{total}} / {{max}} roll",
@@ -1745,7 +1754,6 @@
       "rotationPlayedValue": "Bu dizilimler için oynandı",
       "ruleArtifactsStandard": "+20 yadigarlar: {{standard}}",
       "ruleConsDefaults": "4★ C6 · 5★ C0–C2",
-      "ruleLevel": "Sv. 90",
       "ruleTalentsLevel": "Yetenekler {{level}}/{{level}}/{{level}}",
       "runWith": "Çalıştırma ayarı",
       "runWithTip": "Bu dizilimlerin yapıldığı kurulum. → işaretinden sonraki değer şu ankidir: kullanmak için yeniden çalıştır.",
@@ -1774,7 +1782,6 @@
       "standardAllTipCustomFull": "Her üyenin yadigarlarını ayarlar; her biri kendi satırında değiştirilebilir. KQM Standard, KQM’in kendisininkidir: hasar için yerleştirilen 20 roll ve her alt özellikten 2, özellik başına parça başına en fazla 2. Sıradan, İyi, Çok iyi, Üstün ve Kusursuz bu siteye aittir: her parça oyunun yaptığı gibi kurulur (asla ana özelliği olmayan 4 farklı satır ve 4 veya 5 yükseltme); yararlı roll’leri dizilimin istediği özelliklere, kalanı kullanmadıklarına gider. Bu kadar istenen satırı alamayan bir parçada (ana özelliği onlardan biridir) daha çok rastgele satır olur. Kusursuz, oyunun yapabileceği en iyi beş yadigardır. Özel: üye başına, her alt özelliğin senin ayarladığın roll’leri (son çalıştırmanın dizilimlerinden başlar), ortalama veya en yüksek değerlerde; KQM setleri, ana özellikleri ve silahları bunların etrafında seçer. 4★ parçanın 2 roll’ü eksiktir ve her biri 5★ roll’ün 0.8’idir. Her roll KQM’in ortalama roll değeridir (Kritik Oranı %3.31, Kritik Hasar %6.62); yalnızca Kusursuz’unki en yüksektir. CV: beş yadigarın ulaşabileceği en yüksek kritik değeri, kritik tacın 62.2’si dahil. Kritik taç yoksa yalnızca alt özelliklerdir: İyi 172, Çok iyi 205, Üstün 232.",
       "standardMixed": "Karışık",
       "stillImproving": "hâlâ gelişiyor",
-      "subtitleConsTraveler": "Bu rotasyon için standart KQM dizilimleri: 90. seviye; 4★ ve Gezgin C6, standart 5★ C2, ücretsiz takımyıldız etkinliğindeki 5★ C1, diğer 5★ C0 (her biri aşağıda değiştirilebilir); aşağıda ayarlanan yetenek seviyeleri; aşağıda ayarlanan standartta beş +20 yadigar ({{standard}}).",
       "tabBeta": "KQM Theorycraft (beta)",
       "takenFrom": "Alındığı yer",
       "talentsTipStandard": "Her üyenin yetenek seviyeleri (normal saldırı, beceri, patlama; takımyıldızlar kendininkini üzerine ekler). KQM Standards 10/10/10 kullanır. Son seçimin yeni takımlar için kullanılır.",
@@ -1948,7 +1955,11 @@
         "valueTip": "Ortalama: KQM’in ortalama roll’ü (Kritik Oranı %3.31, Kritik Hasar %6.62). Maks: her roll en yüksek değerinde (%3.89, %7.77)."
       },
       "customTier": "Özel",
-      "damageShare": "Hasar payı"
+      "damageShare": "Hasar payı",
+      "membersAllHelpLevels": "Her üye, gösterilen seviyede ve takımyıldızda bir KQM dizilimi alır: burada ayarlanan yetenek seviyeleri, burada ayarlanan standartta beş +20 yadigar ({{standard}}).",
+      "subtitleLevels": "Bu rotasyon için standart KQM dizilimleri: 90. seviye (aşağıda ayarlandıysa 95 veya 100); 4★ ve Gezgin C6, standart 5★ C2, ücretsiz takımyıldız etkinliğindeki 5★ C1, diğer 5★ C0 (her biri aşağıda değiştirilebilir); aşağıda ayarlanan yetenek seviyeleri; aşağıda ayarlanan standartta beş +20 yadigar ({{standard}}).",
+      "levelLabel": "{{character}} seviyesi",
+      "levelNames": "{{level}}: {{names}}"
     },
     "inspect": {
       "byPieces": "Parçalar",
@@ -2959,6 +2970,7 @@
       "settings": "Ayarlar",
       "shorter": "{{seconds}} sn daha kısa",
       "staleBuilds": "Son aramandan, dizilimler değişmeden önce: kazançları önceki dizilimlere göredir. Yenilemek için yeniden ara.",
+      "staleMain": "Son aramandan, ana DPS {{before}} iken. {{now}} alandayken oynanan rotasyonlar için yeniden ara.",
       "staleRotation": "Son aramandan, rotasyonun değişmeden önce. Şimdikinden aramak için yeniden ara.",
       "staleTab": "Son aramandan, bu sekmenin ayarları değişmeden önce: dizilimleri ve DPS’i öncekiler içindir. Yenilemek için yeniden ara.",
       "staleUsed": "Son aramandan: o zamandan beri rotasyonlarından birini kullandın. Ondan aramak için yeniden ara.",
@@ -3203,7 +3215,7 @@
       "burstAutoOption": "Oto · Rotasyonu izle",
       "burstAutoValue": "Oto · {{frequency}}",
       "burstFixedValue": "Sabit · {{frequency}}",
-      "burstManualEr": "Patlama sıklığını ayarlamak için Otomatik ER’e geç.",
+      "burstManualEr": "Patlama sıklığını ayarlamak için Otomatik ER’e geç ya da yaz: Q[every=2].",
       "burstOf": "{{name}} Patlaması",
       "burstRule": "Oto genelde Q’yu her rotasyona, Q?’yi iki rotasyonda bire koyar. Sabit sıklık, Patlamanın ne zaman deneneceğini değiştirir. Q yine hazır olana kadar bekler. Q? hazır değilse atlar.",
       "burstScope": "Kayıtlı rotasyonu ve taslağı günceller",
@@ -3331,7 +3343,8 @@
         "walkTartaglia": "Tartaglia: yürüyüşten sonra sonraki Becerisi yürüyüşlü olandır",
         "weakspotTeam": "{{names}}: zayıf noktaya isabet eden yüklü Hedefli Atış (Prototip: Hilal’i tetikler)",
         "xiaoJump": "Xiao: her havadan saldırıdan önce sıçramayı yaz. Tüm Şerlerin Laneti’nde J onun yüksek sıçramasıdır; HP oradan yüksekten, LP alçaktan havadan saldırır. Xianyun’un Adeptus Yardımı altında da aynısını yaz: destekli sıçraması ve havadan saldırısı oynanır.",
-        "xiaoRotation": "Xiao: iki Beceri hakkı, sonra Q, sonra 12 sıçrama ve havadan saldırı: Tüm Şerlerin Laneti’nin 15 sn’sine 12 tane sığar, 13 ucu ucuna. [collision] inerkenki vuruşu ekler ([collision=0.5]: yarısında)."
+        "xiaoRotation": "Xiao: iki Beceri hakkı, sonra Q, sonra 12 sıçrama ve havadan saldırı: Tüm Şerlerin Laneti’nin 15 sn’sine 12 tane sığar, 13 ucu ucuna. [collision] inerkenki vuruşu ekler ([collision=0.5]: yarısında).",
+        "every": "Yalnızca her 2. · 3. rotasyonda, en seyrek her 6. rotasyonda. Her eylemde kullanılabilir. Diğerlerinde atlanır ya da yedeği oynanır: Q[every=2]/N3"
       },
       "syntaxTitle": "Nasıl yazılır",
       "firstLength": "ilki {{seconds}} sn",
@@ -3732,7 +3745,7 @@
     "done": "“{{name}}” olarak kaydedildi",
     "doneDetail": "Kayıtlı dizilimler altında bul: onunla karşılaştır veya Theorycraft sekmesinde roll’lerini değiştir",
     "name": "KQM · {{team}}",
-    "tip": "Bu KQM dizilimini (90. seviye, takımyıldızı ve KQM yetenekleri) karakterin kayıtlı dizilimlerinde saklar: kendi dizilimini onunla karşılaştır veya Theorycraft sekmesinde roll’lerini değiştir."
+    "tipLevels": "Bu KQM dizilimini (seviyesi, takımyıldızı ve KQM yetenekleri) karakterin kayıtlı dizilimlerinde saklar: kendi dizilimini onunla karşılaştır veya Theorycraft sekmesinde roll’lerini değiştir."
   },
   "gear": {
     "edit": "Düzenle",

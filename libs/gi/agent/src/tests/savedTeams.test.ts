@@ -49,7 +49,7 @@ beforeAll(async () => {
 /** A player's database with their gear, and what to save teams in it with */
 function player() {
   const database = new ArtCharDatabase(1, new SandboxStorage())
-  database.importGOOD(madeUpGood() as never, false, false)
+  database.importGOOD(madeUpGood() as never, false, false, false)
   const { agent } = testAgent({ database })
   const save = (
     name: string,

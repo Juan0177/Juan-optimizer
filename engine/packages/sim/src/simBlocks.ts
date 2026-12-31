@@ -195,6 +195,7 @@ export function blockGate(deps: {
     const cur = deps.current?.()
     const extra = cur?.characterKey === ck && cur.kind === 'burst' ? 1 : 0
     const ready =
+      !lead.offTurn &&
       !(
         lead.kind === 'burst' &&
         (deps.skipOptionalBursts(opener) ||

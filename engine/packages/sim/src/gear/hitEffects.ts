@@ -219,6 +219,31 @@ function clamHealed(g: GearState, hit: SimHit) {
     addClamHealing(bubble, ['_amount'], Math.round(fullHeal(change)))
 }
 
+/**
+ * Viridescent Venerer: the swirled element's RES -40% for 10 s, from the Swirl of the enemy's aura
+ * or from after the DMG that one on a gadget spreads to it
+ */
+export function shredSwirled(
+  g: GearState,
+  ctx: SimContext,
+  hit: SimHit,
+  delay: number
+) {
+  const k = hit.characterKey
+  if (!g.opens(k, 'ViridescentVenerer') || hit.onField !== k) return
+  const reaction = hit.path[1]
+  const e =
+    reaction === 'stellarSwirl'
+      ? 'cryo'
+      : reaction.endsWith('Swirl')
+        ? reaction.slice(0, -5)
+        : ''
+  if (SWIRLED.includes(e))
+    ctx.buff(k, ['ViridescentVenerer', `swirl${e}`], e, delay, 600, {
+      hitlag: 'enemy',
+    })
+}
+
 /** A reaction mark (`_reaction`) */
 export function reactionEffects(g: GearState, ctx: SimContext, hit: SimHit) {
   const k = hit.characterKey
@@ -257,19 +282,7 @@ export function reactionEffects(g: GearState, ctx: SimContext, hit: SimHit) {
       hitlag: 'recipient',
     })
   if (reaction === 'moondrift' || reaction === 'moondriftHarmony') return
-  // Viridescent Venerer: the swirled element's RES -40% for 10 s
-  if (g.opens(k, 'ViridescentVenerer') && hit.onField === k) {
-    const e =
-      reaction === 'stellarSwirl'
-        ? 'cryo'
-        : reaction.endsWith('Swirl')
-          ? reaction.slice(0, -5)
-          : ''
-    if (SWIRLED.includes(e))
-      ctx.buff(k, ['ViridescentVenerer', `swirl${e}`], e, 0, 600, {
-        hitlag: 'enemy',
-      })
-  }
+  if (!hit.onGadget) shredSwirled(g, ctx, hit, 0)
   // Heart of the Furnace: also when the wearer triggers a Stellar-Conduct or Stellar Swirl
   if (
     (reaction === 'stellarConduct' || reaction === 'stellarSwirl') &&
@@ -290,7 +303,7 @@ export function reactionEffects(g: GearState, ctx: SimContext, hit: SimHit) {
     ctx.buff(k, ['GildedDreams', 'passive'], 'on', 0, 480)
   // Scroll of the Hero of Cinder City: the elements of the reaction (gcsim: Spread is
   // Dendro's only; Crystallize the Geo and the crystallized element)
-  if (g.opens(k, 'ScrollOfTheHeroOfCinderCity'))
+  if (g.opens(k, 'ScrollOfTheHeroOfCinderCity') && !hit.onGadget)
     g.cinderCity(
       ctx,
       k,

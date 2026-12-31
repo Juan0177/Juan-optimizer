@@ -972,6 +972,32 @@ describe('the other builds in the sets a member has', () => {
   })
 })
 
+it('names its DPS as the one after leveling while it takes that, whoever picked its gear', () => {
+  const card = (leveling?: { count: number; total?: number }) => (
+    <ThemeProvider theme={theme}>
+      <TeamOptResults
+        buffs={[]}
+        teamId="team_1"
+        members={baseMembers}
+        result={makeResult()}
+        seconds={15}
+        runTeamOpt={initTeamOpt()}
+        leveling={leveling}
+        picked
+        rotationTime={20}
+        teamData={undefined}
+        onDiscard={vi.fn()}
+      />
+    </ThemeProvider>
+  )
+  const { rerender } = render(card({ count: 3, total: 1_000_000 }))
+  expect(screen.getByText('DPS once leveled')).toBeTruthy()
+  expect(screen.getByText('As they are now: 50,000 DPS')).toBeTruthy()
+  rerender(card())
+  expect(screen.queryByText('DPS once leveled')).toBeNull()
+  expect(screen.queryByText(/Artifacts to level/)).toBeNull()
+})
+
 // (player idea: a picture of the result shows who is not at level 90)
 it('shows each member’s level beside its constellation, one below 90 marked', () => {
   charLevels = { Sandrone: 80, Furina: 90 }

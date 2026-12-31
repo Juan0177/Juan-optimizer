@@ -167,6 +167,7 @@ function useSheet(rows: readonly VersionRow[], rootId: string) {
               team: root,
               timing: savedTimingOf(database, kqmRotationId(rootId)),
               charName,
+              keys: [...new Set(best.flatMap((row) => row.members))],
             })
           : []
       ),

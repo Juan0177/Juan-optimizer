@@ -126,6 +126,8 @@ export function actionWords(
       break
     }
     case 'burst':
+      // (the stack of an N1 before it: Itto has it here by himself)
+      if (key === 'AratakiItto' && has('prestack')) take('prestack')
       tokens = Array(count).fill(`Q${manChaiDelay()}`)
       break
     case 'charge': {

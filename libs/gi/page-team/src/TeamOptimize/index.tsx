@@ -104,6 +104,7 @@ import {
   useTeamOptBuffs,
   useTeamOptResultBuffs,
 } from './buffs'
+import { CurrentPictures } from './CurrentPictures'
 import { useCalculateOnOpen } from './calculateOnOpen'
 import { DirectStatsButton } from './DirectStatsButton'
 import { ExtraBuffs } from './ExtraBuffs'
@@ -124,6 +125,7 @@ import { VersionsButton, VersionsDrawer } from './KqmVersionList'
 import { kqmOwnSetUp } from './kqmOwn'
 import { showKqmBuilds } from './kqmShownBuilds'
 import { followVersionSettings, syncVersion, versionRoot } from './kqmVersions'
+import { artifactsToLevel } from './leveling'
 import { MemberAvatar } from './MemberAvatar'
 import { MemberRotation } from './MemberRotation'
 import { MembersPanel } from './MembersPanel'
@@ -267,7 +269,7 @@ export default memo(function TeamBuildWorkspace({
   // results: not known, not flagged)
   const enemyChanged = (enemy?: RunEnemy) =>
     !!enemy && !!enemyTeam && !sameRunEnemy(enemy, enemyTeam)
-  const [storedTeamOpt, setStoredTeamOpt] = useTeamOpt(teamId)
+  const [ownTeamOpt, setStoredTeamOpt, storedTeamOpt] = useTeamOpt(teamId)
   // A version (KQM): its shared settings are its original's when it is shown, and changed here
   // they are the original's too (so its whole family's)
   const { i18n: namesI18n } = useTranslation('charNames_gen')
@@ -283,8 +285,8 @@ export default memo(function TeamBuildWorkspace({
   // Each tab has its own rotation: on the KQM tab the page reads and changes KQM's (its attacks
   // and rotation time), at its constellations; the rest of the settings are shared
   const teamOpt = useMemo(
-    () => (mode === 'kqm' ? kqmRotationView(storedTeamOpt) : storedTeamOpt),
-    [mode, storedTeamOpt]
+    () => (mode === 'kqm' ? kqmRotationView(storedTeamOpt) : ownTeamOpt),
+    [mode, storedTeamOpt, ownTeamOpt]
   )
   const setTeamOpt = useCallback<SetTeamOpt>(
     (update, byItself) =>
@@ -733,7 +735,9 @@ export default memo(function TeamBuildWorkspace({
     [shownBase, refreshed]
   )
   const savedSettings = result?.teamOpt
-  const resultSettings = refreshed ? teamOpt : (savedSettings ?? teamOpt)
+  const resultSettings = refreshed
+    ? storedTeamOpt
+    : (savedSettings ?? storedTeamOpt)
   const replayedEnergyCalculator = refreshed
     ? refreshed.refreshedEnergyCalculator
     : !gearComparison && !pickView
@@ -752,9 +756,10 @@ export default memo(function TeamBuildWorkspace({
     pickView?.rotationTime ??
     baseResultTime
   const resultSettingsChanged = useMemo(
-    () => !!result && runSettingsChanged(database, teamId, result, teamOpt),
+    () =>
+      !!result && runSettingsChanged(database, teamId, result, storedTeamOpt),
     // (`team`: the written rotation is saved on it)
-    [result, teamOpt, database, teamId, team]
+    [result, storedTeamOpt, database, teamId, team]
   )
   const shownTeamOpt = useMemo(
     () => ({
@@ -1145,7 +1150,7 @@ export default memo(function TeamBuildWorkspace({
     void refresh.run({
       teamId,
       gender,
-      teamOpt: { ...teamOpt, rotationTime },
+      teamOpt: { ...storedTeamOpt, rotationTime },
       rotation: teamRunRotationForRun(database, gender, namesI18n, teamId),
       attackStates: attackStatesNow.current,
       maxWorkers: 1,
@@ -1570,6 +1575,10 @@ export default memo(function TeamBuildWorkspace({
                 }
                 notWorn={notWorn}
                 wornDps={wornDps}
+                isLeveled={
+                  !!teamShown &&
+                  !!artifactsToLevel(database, teamShown, shownTeamOpt).length
+                }
               />
             ) : (
               kqmShown && (
@@ -1580,6 +1589,16 @@ export default memo(function TeamBuildWorkspace({
                 />
               )
             ))}
+          {mode === 'inventory' && !!attackCount && (
+            <CurrentPictures
+              teamId={teamId}
+              members={members}
+              teamOpt={teamOpt}
+              rotationTime={rotationTime}
+              attackStates={wolfStates}
+              disabled={running}
+            />
+          )}
           {/* (moving the rotation in and out: at the right end, apart from writing it) */}
           {!showStart && (
             <RotationTransfer
@@ -1809,7 +1828,9 @@ export default memo(function TeamBuildWorkspace({
                           : undefined
                     }
                     buffs={buffsOf.get(member.characterKey) ?? rotationBuffs}
-                    mainStatAssumptionLevel={teamOpt.assumeMaxMain ? 20 : 0}
+                    mainStatAssumptionLevel={
+                      teamShown && shownTeamOpt.assumeMaxMain ? 20 : 0
+                    }
                     members={members}
                     onField={onField ?? member.characterKey}
                     rotationTime={
@@ -1994,7 +2015,7 @@ export default memo(function TeamBuildWorkspace({
           <TeamEnergySync
             teamId={teamId}
             members={members}
-            teamOpt={teamOpt}
+            teamOpt={storedTeamOpt}
             setTeamOpt={setTeamOpt}
           />
         )}
@@ -2009,7 +2030,7 @@ export default memo(function TeamBuildWorkspace({
           teamId={teamId}
           members={members}
           teamData={teamData}
-          teamOpt={teamOpt}
+          teamOpt={storedTeamOpt}
           setTeamOpt={setTeamOpt}
           poolSize={poolSize}
           // (an imported team: its builds can be run as they are)
@@ -2082,7 +2103,7 @@ export default memo(function TeamBuildWorkspace({
         <RunProblem
           failure={state.failure}
           teamData={teamData}
-          teamOpt={teamOpt}
+          teamOpt={storedTeamOpt}
           setTeamOpt={setTeamOpt}
           automaticEr={teamEnergyAuto(teamOpt)}
           allowedSets={allowedSets}
@@ -2534,6 +2555,7 @@ function HeaderStats({
   source = 'current',
   notWorn,
   wornDps,
+  isLeveled,
 }: {
   total: number | undefined
   rotationTime: number
@@ -2542,6 +2564,8 @@ function HeaderStats({
   /** Those are not the team's own yet: they say so, with the DPS of its own (`wornDps`) beside */
   notWorn?: boolean
   wornDps?: string
+  /** They count some artifacts as leveled that are not yet */
+  isLeveled?: boolean
 }) {
   const { t } = useTranslation('page_team')
   // (the same builds' damage changing: other builds shown is not a change)
@@ -2614,11 +2638,13 @@ function HeaderStats({
               }),
             }}
           >
-            {!notWorn
-              ? t('teamOpt.header.teamDps', 'Team DPS')
-              : source === 'picked'
-                ? t('teamOpt.header.pickedDps', 'DPS with your picks')
-                : t('teamOpt.header.foundDps', 'DPS found')}
+            {isLeveled
+              ? t('teamOpt.header.leveledDps', 'DPS once leveled')
+              : !notWorn
+                ? t('teamOpt.header.teamDps', 'Team DPS')
+                : source === 'picked'
+                  ? t('teamOpt.header.pickedDps', 'DPS with your picks')
+                  : t('teamOpt.header.foundDps', 'DPS found')}
           </Box>
           {delta && (
             <DeltaFlash key={`flash-${delta.id}`} delta={delta.value} />

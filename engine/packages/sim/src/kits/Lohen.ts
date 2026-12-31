@@ -4,10 +4,12 @@ import type { DamageOutcome, SimContext, SimHit } from '../types'
 import { defineKit } from '../types'
 import {
   hitParticles,
+  joined,
   KQMSIM,
   type NormalHit,
   normalString,
   pausedBy,
+  pressesWithin,
   templateJump,
 } from './common'
 
@@ -342,21 +344,30 @@ export const kit = defineKit({
           cooldown: { key: 'skill', delay: 19, frames: 1080 },
         }
       case 'normal': {
-        const masterstroke = active(c, s)
-        return normalString(
-          normals,
-          action.count ?? 1,
-          (i, delay, j) =>
-            c.hit(delay, {
-              path: [masterstroke ? 'skill' : 'normal', nodes[i][j]],
-              tag: 'normal',
-              element: masterstroke ? 'cryo' : 'physical',
-              applies: true,
-              icd: 'normal',
-              icdGroup: 'LohenElementalArt',
-              label: `Normal ${i + 1}${masterstroke ? ' (Masterstroke)' : ''}`,
-            }),
-          c
+        const count = action.count ?? 1
+        const string = (masterstroke: boolean) => (sc: SimContext, n: number) =>
+          normalString(
+            normals,
+            n,
+            (i, delay, j) =>
+              sc.hit(delay, {
+                path: [masterstroke ? 'skill' : 'normal', nodes[i][j]],
+                tag: 'normal',
+                element: masterstroke ? 'cryo' : 'physical',
+                applies: true,
+                icd: 'normal',
+                icdGroup: 'LohenElementalArt',
+                label: `Normal ${i + 1}${masterstroke ? ' (Masterstroke)' : ''}`,
+              }),
+            sc
+          )
+        if (!active(c, s)) return string(false)(c, count)
+        const presses = pressesWithin(c, normals, count, s.end - 1 - c.now)
+        return joined(
+          c,
+          string(true)(c, presses),
+          count - presses,
+          string(false)
         )
       }
       case 'charged': {

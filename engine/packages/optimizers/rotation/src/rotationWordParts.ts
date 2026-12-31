@@ -194,12 +194,13 @@ export const anyBurst = (actions: readonly RotationAction[]): boolean =>
 export const burstUses = (
   actions: readonly RotationAction[],
   fallback = false
-): { optional: boolean; alt?: string }[] =>
+): { optional: boolean; every?: number; alt?: string }[] =>
   actions.flatMap((a) => [
     ...(a.kind === 'burst'
       ? [
           {
             optional: fallback || !!a.optional,
+            every: a.every,
             alt: a.otherwise?.map((x) => x.text).join(' ') || undefined,
           },
         ]

@@ -6,8 +6,9 @@ import {
 } from '@genshin-optimizer/gi/ui'
 import GitHubIcon from '@mui/icons-material/GitHub'
 import { AppBar, Box, Link, Skeleton, Typography } from '@mui/material'
-import { Suspense, useState } from 'react'
+import { Fragment, Suspense, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
+import { BUILDS_PATH, CALCULATOR_PATH, TEAMS_PATH } from '../../seo/paths'
 import { openFeedback } from './Feedback'
 
 // juanlab: il sorgente del fork (AGPL: deve essere raggiungibile dal sito) e il progetto su cui si basa
@@ -15,6 +16,17 @@ const GITHUB_URL = 'https://github.com/Juan0177/Juan-optimizer'
 const STELLAR_URL = 'https://github.com/s-naveen/stellar-optimizer'
 const GCSIM_URL = 'https://github.com/genshinsim/gcsim'
 const KQMSIM_URL = 'https://github.com/KQM-git/kqmsim'
+/**
+ * The static pages, made for search engines: plain addresses, no routes of the app's.
+ * juanlab: niente /mcp/ (agentsPage: false) né Privacy di Stellar (privacyPage: false), e niente
+ * cartelle per lingua (languagePages: false)
+ */
+const PAGES = [
+  [BUILDS_PATH, 'characterOptimizers'],
+  [TEAMS_PATH, 'teamDps'],
+  [CALCULATOR_PATH, 'dpsCalculator'],
+  ['faq/', 'faq'],
+] as const
 
 export default function Footer() {
   return (
@@ -102,20 +114,14 @@ function FooterContent() {
           }}
         >
           <Typography variant="caption" sx={{ color: 'neutral400.main' }}>
-            {/* plain links (not hash routes) to the static pages made for search engines */}
-            <Link href="optimizers/" color="inherit" underline="hover">
-              {t('characterOptimizers')}
-            </Link>
-            {' · '}
-            <Link href="teams/" color="inherit" underline="hover">
-              {t('teamDps')}
-            </Link>
-            {' · '}
-            {/* juanlab: niente pagina /mcp/ (agentsPage: false in vite.config.mts) */}
-            <Link href="faq/" color="inherit" underline="hover">
-              {t('faq')}
-            </Link>
-            {/* juanlab: niente pagina Privacy di Stellar (Google Drive, conteggi e Feedback lì sono diversi) */}
+            {PAGES.map(([address, name], i) => (
+              <Fragment key={address}>
+                {i > 0 && ' · '}
+                <Link href={address} color="inherit" underline="hover">
+                  {t(name)}
+                </Link>
+              </Fragment>
+            ))}
           </Typography>
           {/* (phones have no floating Feedback button: it is here) */}
           <Link

@@ -573,13 +573,20 @@
       "othersCount": "{{allowed}}/{{total}}名角色",
       "slot": "部位",
       "useFound_other": "恢复使用这{{count}}件",
-      "usedAgain_other": "已恢复使用{{count}}件圣遗物"
+      "usedAgain_other": "已恢复使用{{count}}件圣遗物",
+      "asLeveled": "按满级计算",
+      "asLeveledOff": "按当前等级计算",
+      "asLeveledOn": "主词条按满级，副词条不变",
+      "asLeveledHint": "“按满级计算”会找出值得强化的圣遗物：显示的DPS是强化到满级后的队伍DPS。"
     },
     "requirements": {
       "mainStats": "主词条",
       "title": "要求"
     },
     "result": {
+      "onceLeveled": "强化后{{value}}",
+      "toLevel": "达到此DPS需强化的圣遗物：{{count}}",
+      "untilLeveled": "按当前等级：{{dps}} DPS",
       "buildName": "{{team}}（全队优化）",
       "saveAsHint": "为每位有变化的成员保存为“{{name}}”。不会在角色之间移动装备。",
       "customizeSaveName": "自定义配装名称或默认格式",
@@ -1065,6 +1072,7 @@
       "critDMG_": "爆伤"
     },
     "header": {
+      "leveledDps": "强化后的DPS",
       "total": "循环伤害",
       "dps": "DPS",
       "dmgShort": "伤害",
@@ -1083,7 +1091,9 @@
       "firstRotation": "首个循环",
       "seconds": "{{value}}秒",
       "rotationDamage": "每循环伤害",
-      "menuHint": "此结果的图片"
+      "menuHint": "此结果的图片",
+      "current": "当前配装的图片",
+      "statsHint": "包含每名成员属性的图片"
     },
     "kqm": {
       "progress": {
@@ -1635,7 +1645,6 @@
       "matchBest": "追平第1名需要",
       "memberArtifacts": "{{character}}的圣遗物",
       "memberNoWeapon": "生成配装前，请至少为其选择一把武器。",
-      "membersAllHelpStandard": "每位成员使用所示命之座的KQM配装：90级，天赋等级按此处设置，五件+20圣遗物按此处所设标准（{{standard}}）。",
       "minEr": "充能下限",
       "outOfReachTip": "即使每种副词条都达到最大条数，也无法追平第1名。",
       "ownDetail": "{{rolls}}：{{total}}/{{max}}条",
@@ -1670,7 +1679,6 @@
       "rotationPlayedValue": "按这些配装执行",
       "ruleArtifactsStandard": "+20圣遗物：{{standard}}",
       "ruleConsDefaults": "4★ 6命 · 5★ 0–2命",
-      "ruleLevel": "Lv. 90",
       "ruleTalentsLevel": "天赋{{level}}/{{level}}/{{level}}",
       "runWith": "计算条件",
       "runWithTip": "生成这些配装时的设置。→ 后为当前值：重新计算即可使用。",
@@ -1697,7 +1705,6 @@
       "standardAllTipCustomFull": "设置所有成员的圣遗物；也可在各行单独更改。KQM标准为KQM的规则：20条按伤害分配，另有每种副词条2条，每件每种属性最多2条。休闲、良好、优秀、顶级和完美为本站自定：每件圣遗物都按游戏规则生成（4种不同词条，不与主词条重复，4或5次强化）；有效词条落在配装所需的属性上，其余落在用不到的属性上。若某件无法容纳这么多有效词条（其主词条已占用其中之一），则随机词条更多。完美是游戏中可能出现的最佳五件圣遗物。自定义：按成员设置每种副词条的条数（以上次计算的配装为起点），取平均值或最大值；KQM会据此选择套装、主词条和武器。4★圣遗物少2条，每条为5★的0.8倍。每条均按KQM的词条平均值计算（暴击率3.31%，暴击伤害6.62%），完美则取最高值。双暴分：五件圣遗物可达到的最高双暴数值，含暴击头的62.2。没有暴击头时仅计副词条：良好172，优秀205，顶级232。",
       "standardMixed": "混合",
       "stillImproving": "仍在改进",
-      "subtitleConsTraveler": "此循环的标准KQM配装：90级；4★和旅行者6命，常驻5★为2命，可通过活动免费获得命之座的5★为1命，其他5★为0命（均可在下方更改）；天赋等级按下方设置；五件+20圣遗物按下方所设标准（{{standard}}）。",
       "tabBeta": "KQM理论分析（测试版）",
       "takenFrom": "取自",
       "talentsTipStandard": "所有成员的天赋等级（普通攻击、战技、爆发；命之座加成另计）。KQM标准为10/10/10。新队伍会沿用你上次的选择。",
@@ -1864,7 +1871,11 @@
         "valueTip": "平均：KQM的词条平均值（暴击率3.31%，暴击伤害6.62%）。最大：每条均为最高值（3.89%、7.77%）。"
       },
       "customTier": "自定义",
-      "damageShare": "伤害占比"
+      "damageShare": "伤害占比",
+      "membersAllHelpLevels": "每位成员使用所示等级和命之座的KQM配装：天赋等级按此处设置，五件+20圣遗物按此处所设标准（{{standard}}）。",
+      "subtitleLevels": "此循环的标准KQM配装：90级（可在下方设为95或100级）；4★和旅行者6命，常驻5★为2命，可通过活动免费获得命之座的5★为1命，其他5★为0命（均可在下方更改）；天赋等级按下方设置；五件+20圣遗物按下方所设标准（{{standard}}）。",
+      "levelLabel": "{{character}}的等级",
+      "levelNames": "{{level}}：{{names}}"
     },
     "inspect": {
       "byPieces": "圣遗物",
@@ -2841,6 +2852,7 @@
       "settings": "设置",
       "shorter": "短{{seconds}}秒",
       "staleBuilds": "来自上次搜索，之后配装已变化：其提升以之前的配装为准。重新搜索即可更新。",
+      "staleMain": "来自上次搜索，当时的主C是{{before}}。重新搜索即可找到由{{now}}站场的循环。",
       "staleRotation": "来自上次搜索，之后你的循环已变化。重新搜索即可从当前循环开始。",
       "staleTab": "来自上次搜索，之后本页设置已变化：其配装和DPS基于之前的设置。重新搜索即可更新。",
       "staleUsed": "来自上次搜索：你之后已使用其中一个循环。重新搜索即可以它为起点。",
@@ -3079,7 +3091,7 @@
       "burstAutoOption": "自动 · 随循环",
       "burstAutoValue": "自动 · {{frequency}}",
       "burstFixedValue": "固定 · {{frequency}}",
-      "burstManualEr": "切换到“自动”充能即可设置爆发频率。",
+      "burstManualEr": "切换到“自动”充能即可设置爆发频率，也可以直接写：Q[every=2]。",
       "burstOf": "{{name}}的爆发",
       "burstRule": "自动模式通常将Q安排为每轮，Q?为每2轮。固定频率会更改尝试爆发的时机。Q仍会等待就绪，Q?不可用时则跳过。",
       "burstScope": "更新已保存的循环和草稿",
@@ -3206,7 +3218,8 @@
         "walkTartaglia": "达达利亚：走路后，下一次战技为走路形态",
         "weakspotTeam": "{{names}}：蓄力瞄准射击命中弱点（触发试作澹月）",
         "xiaoJump": "魈：每次下落攻击前都要写跳跃。在靖妖傩舞期间，J为高跳；HP表示从高空下落，LP表示低空下落。处于闲云的仙力助推下时写法相同：会按助推后的跳跃和下落执行。",
-        "xiaoRotation": "魈：先用两次战技，再Q，然后12次跳跃下落攻击：靖妖傩舞的15秒内可容纳12次，13次很勉强。[collision]加上下落途中的命中（[collision=0.5]：半数）。"
+        "xiaoRotation": "魈：先用两次战技，再Q，然后12次跳跃下落攻击：靖妖傩舞的15秒内可容纳12次，13次很勉强。[collision]加上下落途中的命中（[collision=0.5]：半数）。",
+        "every": "仅每2轮 · 每3轮施放一次，最多每6轮，任何动作都可以。其余轮次跳过，或执行替代动作：Q[every=2]/N3"
       },
       "syntaxTitle": "编写方法",
       "firstLength": "第一个{{seconds}}秒",
@@ -3589,7 +3602,7 @@
     "done": "已保存为“{{name}}”",
     "doneDetail": "可在“已保存的配装”中找到：与它比较，或在“理论分析”页调整词条",
     "name": "KQM · {{team}}",
-    "tip": "将此KQM配装（90级、其命之座与KQM天赋）存入角色的已保存配装：可与自己的配装比较，或在“理论分析”页调整词条。"
+    "tipLevels": "将此KQM配装（其等级、命之座与KQM天赋）存入角色的已保存配装：可与自己的配装比较，或在“理论分析”页调整词条。"
   },
   "gear": {
     "edit": "编辑",

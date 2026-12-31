@@ -24,9 +24,10 @@ import { AgentError } from '../catalog/types'
 import type { AgentCall } from '../context'
 import { percentGain, thousands } from '../describe'
 import { equippedMember } from '../inventory'
+import { knownRotation } from '../knownTeams'
 import type { AgentNames } from '../names'
 import { playedAnswer } from '../playedAnswer'
-import { curatedRotation, knownRotationSource } from '../rotations'
+import { knownRotationSource } from '../rotations'
 import { standardTeam, withStandardBuilds } from '../standardBuilds'
 import type { AskedTeam, RotationSource, WholeTeam } from '../team'
 import { askedTeam, isWhole, keysOf, rotationNames } from '../team'
@@ -51,12 +52,12 @@ function startOf(asked: AskedTeam): {
   team: AskedTeam
   source?: RotationSource
 } {
-  const curated = asked.rotation ? undefined : curatedRotation(keysOf(asked))
-  if (!curated) return { team: asked }
-  const { text: rotation, opener } = curated
+  const known = asked.rotation ? undefined : knownRotation(asked.members)
+  if (!known) return { team: asked }
+  const { text: rotation, opener } = known
   return {
     team: { ...asked, rotation, ...(opener && { opener }) },
-    source: knownRotationSource(curated),
+    source: knownRotationSource(known),
   }
 }
 
@@ -219,7 +220,7 @@ export async function searchRotations(
       ? explained(error.failure, team, names)
       : error
   }
-  const { found, yours, played } = outcome
+  const { found, yours, played, ended } = outcome
   const toBeat = yoursToBeat(yours, false)
   const listed = listedRotations(
     found.filter(({ run }) => run),
@@ -231,7 +232,9 @@ export async function searchRotations(
   const top = isBetter ? listed[0] : (yours ?? listed[0])
   if (!top)
     throw new AgentError(
-      `Nothing was found in ${seconds} s: this computer needs longer. Try "seconds": ${longer(seconds)}.`
+      ended === 'converged'
+        ? `None of the ${thousands(played)} rotations tried can be used: each is too long, or has moves that are not calculated yet. Give a "rotation" to start from.`
+        : `Nothing was found in ${seconds} s: this computer needs longer. Try "seconds": ${longer(seconds)}.`
     )
   report({ progress: 0.95, message: 'Playing the best one' })
   const shown = playedAnswer(teamOf(top, team), call)

@@ -34,6 +34,58 @@ const roundTrip = (
 
 /** A player request: the rotation written here, as gcsim's action lines */
 describe('rotation to gcsim', () => {
+  it('counts the rotations for an action of every Nth one', () => {
+    const team = names(['Xiangling', 'Bennett', 'Xingqiu'])
+    const { script, notes } = rotationToGcsim({
+      text: 'Bennett E -> Xiangling Q[every=2] N3 -> Xingqiu [Q?[every=3] E : N2] D[every=2]',
+      opener: '',
+      members: team,
+    })
+    expect(notes).toEqual([])
+    expect(script).toBe(
+      [
+        'active bennett;',
+        'let every_2 = 0;',
+        'let every_3 = 0;',
+        'while 1 {',
+        '  bennett skill;',
+        '  if every_2 == 0 {',
+        '    xiangling burst;',
+        '  }',
+        '  xiangling attack:3;',
+        '  if every_3 == 0 && .xingqiu.burst.ready {',
+        '    xingqiu burst, skill;',
+        '  } else {',
+        '    xingqiu attack:2;',
+        '  }',
+        '  if every_2 == 0 {',
+        '    xingqiu dash;',
+        '  }',
+        '  every_2 = every_2 + 1;',
+        '  if every_2 == 2 {',
+        '    every_2 = 0;',
+        '  }',
+        '  every_3 = every_3 + 1;',
+        '  if every_3 == 3 {',
+        '    every_3 = 0;',
+        '  }',
+        '}',
+      ].join('\n')
+    )
+    // (gcsim's own import reads it: the Burst in the first pass, not in the second)
+    const back = gcsimRotation(script, team)
+    expect(`${back.opener} ${back.rotation}`).toContain('Q')
+  })
+  it('starts counting after an opener that has the action', () => {
+    const team = names(['Xiangling', 'Bennett'])
+    const { script } = rotationToGcsim({
+      text: 'Bennett E -> Xiangling Q[every=2] N3',
+      opener: 'Bennett E -> Xiangling Q[every=2] N3',
+      members: team,
+    })
+    expect(script).toContain('let every_2_later = 1;')
+    expect(script.split('while 1')[0]).toContain('xiangling burst, attack:3;')
+  })
   it("writes each member's actions on a line, in a loop after who starts", () => {
     const team = names(['Xiangling', 'Bennett', 'Xingqiu'])
     const { script, notes } = roundTrip(
@@ -304,6 +356,94 @@ describe('rotation to gcsim', () => {
     expect(
       line(rotationToGcsim({ text: 'Mavuika E CA D CA', members: team }).script)
     ).toBe('mavuika skill, charge, dash, charge;')
+  })
+
+  it("Mavuika's Skill on cooldown in her blessing switches her form: `recast`", () => {
+    const team = names(['Mavuika', 'Bennett', 'Citlali'])
+    const lines = (text: string, opener?: string) =>
+      rotationToGcsim({ text, opener, members: team })
+        .script.split('\n')
+        .map((l) => l.trim())
+    expect(
+      roundTrip(
+        'Mavuika E -> Bennett E Q W2 -> Citlali E Q N3 W3 -> Mavuika E CA D CA D CA D CA D CA N3',
+        team
+      ).script
+    ).toContain(
+      'mavuika skill[recast=1], charge, dash[charge_cancel=1], charge'
+    )
+    // (a third one is back to the ring, on foot; a held one after the cooldown is a new Skill)
+    expect(
+      lines('Mavuika E N1 E N3 E N1 -> Bennett E Q W5 -> Citlali E Q W7')
+    ).toContain(
+      'mavuika skill, attack, skill[recast=1], attack:3, skill[recast=1], attack;'
+    )
+    expect(lines('Mavuika hE N3 -> Bennett E Q')).toContain(
+      'mavuika skill[hold=1], attack:3;'
+    )
+    // (asked for when ready, gcsim's "ready" is the Skill off cooldown)
+    expect(
+      lines('Mavuika E -> Bennett E Q W5 -> Mavuika E? N1 W9')
+    ).not.toContain('mavuika skill[recast=1];')
+    // (a loop so short that the same press is a new Skill in one and a switch in the next)
+    expect(lines('Mavuika E -> Bennett E Q -> Mavuika E N1')).toContain(
+      'mavuika skill, attack;'
+    )
+  })
+
+  it("Mualani's waits while she surfs are a walk, Tartaglia's melee Charged Attack a charge", () => {
+    const surf = rotationToGcsim({
+      text: 'Mualani E W1 N1 W42f N1 E W0.5 N1 -> Bennett E -> Mualani W0.2 Q',
+      members: names(['Mualani', 'Bennett']),
+    }).script
+    expect(surf).toContain(
+      '  mualani skill, walk[f=60], attack, walk[f=42], attack, skill;\n  wait(30);'
+    )
+    expect(surf).toContain('  wait(12);\n  mualani burst;')
+    const stance = roundTrip(
+      'Tartaglia CA E N2 CA N1 CA E CA -> Bennett E',
+      names(['Tartaglia', 'Bennett'])
+    ).script
+    expect(stance).toContain(
+      'tartaglia aim, skill, attack:2, charge, attack, charge, skill, aim;'
+    )
+  })
+
+  it("Kirara's hold is her whole roll, which gcsim takes in frames", () => {
+    const { script } = roundTrip(
+      'Kirara hE -> Yaoyao hE -> Kirara hE[short]',
+      names(['Kirara', 'Yaoyao'])
+    )
+    expect(script).toContain('  kirara skill[hold=600];')
+    expect(script).toContain('  yaoyao skill[hold=1];')
+    expect(script).toContain('  kirara skill[short_hold=1];')
+  })
+
+  it("Itto's Burst out of an attack asks for the stack an N1 leaves him", () => {
+    const team = names(['AratakiItto', 'Gorou'])
+    const { script } = roundTrip('Itto N1 Q N2 CA -> Gorou E -> Itto Q?', team)
+    expect(script).toContain('attack, burst[prestack=1], attack:2, charge;')
+    expect(script.match(/prestack/g)).toHaveLength(1)
+    expect(script).toContain('gorou skill;')
+  })
+
+  it("a dash picks up a shard for the Geo resonance's shield, as it does here", () => {
+    const text = 'Zhongli E D -> Neuvillette E D -> Bennett E -> Navia E D N1'
+    const team = names(['Zhongli', 'Neuvillette', 'Bennett', 'Navia'])
+    const { script } = roundTrip(text, team)
+    const pickup =
+      /dash;\n {2}if \.gadgets\.crystallizeshard\.all \{\n {4}pick_up_crystallize\("any"\);\n {2}\}/g
+    expect(script.match(pickup)).toHaveLength(3)
+    // (without the resonance no shield counts, and a "PU" decides alone)
+    expect(
+      roundTrip(
+        text.replace('Navia', 'Furina'),
+        names(['Zhongli', 'Neuvillette', 'Bennett', 'Furina'])
+      ).script
+    ).not.toContain('crystallize')
+    expect(roundTrip(text.replace('N1', 'PU N1'), team).script).not.toContain(
+      'gadgets'
+    )
   })
 
   it("Linnea's Million Ton Crush: four Es get the fifth press gcsim waits for", () => {

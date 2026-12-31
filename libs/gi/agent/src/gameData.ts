@@ -1,4 +1,8 @@
-import { KQM_NOT_IN_GAME } from '@genshin-optimizer/engine/optimizers/kqm'
+import type { KqmWeaponSource } from '@genshin-optimizer/engine/optimizers/kqm'
+import {
+  KQM_NOT_IN_GAME,
+  kqmWeaponSource,
+} from '@genshin-optimizer/engine/optimizers/kqm'
 import type {
   ArtifactSetKey,
   CharacterKey,
@@ -11,6 +15,7 @@ import {
   allArtifactSetKeys,
   allTravelerKeys,
   allWeaponKeys,
+  signatureWeapons,
 } from '@genshin-optimizer/gi/consts'
 import {
   allStats,
@@ -37,6 +42,25 @@ const shown = (key: string, value: number) =>
 
 const MAX_LEVEL = 90
 const MAX_ASCENSION = 6
+
+const SOURCES: Record<KqmWeaponSource, string> = {
+  gacha: 'limited banner',
+  starglitter: 'Starglitter shop',
+  standard: 'standard wishes',
+  bp: 'Battle Pass',
+  craft: 'craftable',
+  event: 'past event',
+  fishing: 'fishing',
+  quest: 'quest',
+  console: 'console',
+}
+export function weaponSource(key: WeaponKey) {
+  const source = kqmWeaponSource(key)
+  // (KQM's list, where a banner's are those it does not name, leaves out most below 4★)
+  return source === 'gacha' && getWeaponStat(key).rarity < 4
+    ? 'common'
+    : SOURCES[source]
+}
 
 /** A weapon's stats at level 90 */
 export function weaponStats(key: WeaponKey) {
@@ -201,6 +225,7 @@ export async function characterDetails(
     sheet as keyof typeof allStats.char.skillParam
   ] as unknown as Record<string, number[][]>
   const { rarity, region, weaponType } = getCharStat(key)
+  const signature = signatureWeapons[key]
   return {
     kind: 'character' as const,
     name: names.characterName(key),
@@ -208,6 +233,7 @@ export async function characterDetails(
     element: getCharEle(key),
     weaponType,
     ...(region && { region }),
+    ...(signature && { signatureWeapon: names.weaponName(signature) }),
     statsAtLevel90: characterStats(key),
     talentLevel,
     talents: TALENTS.flatMap((slot) => {
@@ -257,6 +283,7 @@ export async function weaponDetails(
     name: names.weaponName(key),
     rarity,
     weaponType,
+    from: weaponSource(key),
     statsAtLevel90: weaponStats(key),
     ...(passive && { refinement, passive }),
   }

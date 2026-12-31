@@ -203,6 +203,14 @@ describe('memberRotationTarget', () => {
     )
   })
 
+  it('counts the artifacts at their own levels, whatever a run counts them at', () => {
+    const { database, teamId } = team({})
+    const settings = (assumeMaxMain: boolean) =>
+      teamOptCurrentSettings(database, teamId, { ...rotation(), assumeMaxMain })
+    expect(settings(true)).toEqual(settings(false))
+    expect(settings(true).mainStatAssumptionLevel ?? 0).toBe(0)
+  })
+
   it("follows Team optimize's switch for the members' own bonus stats", () => {
     const { database, teamId } = team({})
     expect(

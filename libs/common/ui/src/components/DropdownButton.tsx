@@ -70,6 +70,7 @@ export function DropdownButton({
       >
         {title}
       </Button>
+      {/* biome-ignore lint/a11y/useValidAriaRole: not the Popper's own "tooltip" */}
       <Popper
         role={undefined}
         anchorEl={anchorEl}

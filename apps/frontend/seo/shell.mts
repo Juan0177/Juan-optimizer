@@ -1,6 +1,19 @@
 /** What every static page is made of (vite-plugin-seo-pages.mts): its frame, texts and numbers */
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import {
+  alternates,
+  ENGLISH,
+  isInEveryLanguage,
+  LANGUAGES,
+  type Language,
+  numberLinks,
+} from './language.mts'
+import { folderOf } from './paths'
+import { esc, pct } from './words'
+
+export * from './paths'
+export { esc, fmtInt, list, pct, stat } from './words'
 
 export type Options = {
   /** This build's absolute site URL with a trailing slash, e.g. `https://example.github.io/` */
@@ -12,11 +25,14 @@ export type Options = {
    */
   publicSiteUrl?: string
   siteName: string
+  /** Where a namespace of the game's English texts is, from the site's root (see workerStart.ts) */
+  englishTexts: string
   /** HTML injected at the end of every page's <body> (e.g. the analytics snippet) */
   bodyEndHtml?: string
   /**
-   * juanlab: false for no home pages in other languages (/fr/, /it/…): Juan-optimizer's home page
-   * is already in Italian, and it is served under /Juan-optimizer/, not from the root
+   * juanlab: false for no pages in other languages (/fr/, /it/…, and the pages of numbers in them):
+   * Juan-optimizer's home page is already in Italian, and it is served under /Juan-optimizer/, not
+   * from the root
    */
   languagePages?: boolean
   /**
@@ -25,8 +41,13 @@ export type Options = {
    */
   privacyPage?: boolean
   /**
-   * juanlab: false for no `/mcp/` page and no links to it: Stellar's program for AI agents (npm
-   * `stellar-optimizer`) opens its teams in Stellar Optimizer, not in this site
+   * juanlab: false for no `/terms/` page: Stellar's terms are for its own site, its connector and
+   * its program for AI agents
+   */
+  termsPage?: boolean
+  /**
+   * juanlab: false for no `/mcp/` page and no links to it: Stellar's program and connector for AI
+   * agents open their teams in Stellar Optimizer, not in this site
    */
   agentsPage?: boolean
   /** characters not released yet (their pages say the kit follows beta data) */
@@ -59,31 +80,6 @@ export const ELEMENT_LABEL: Record<Element, string> = {
   cryo: 'Cryo',
   geo: 'Geo',
 }
-const STAT_LABEL: Record<string, string> = {
-  hp: 'HP',
-  hp_: 'HP%',
-  atk: 'ATK',
-  atk_: 'ATK%',
-  def: 'DEF',
-  def_: 'DEF%',
-  eleMas: 'Elemental Mastery',
-  enerRech_: 'Energy Recharge',
-  critRate_: 'CRIT Rate',
-  critDMG_: 'CRIT DMG',
-  heal_: 'Healing Bonus',
-  physical_dmg_: 'Physical DMG Bonus',
-  ...Object.fromEntries(
-    ELEMENTS.map((e) => [`${e}_dmg_`, `${ELEMENT_LABEL[e]} DMG Bonus`])
-  ),
-}
-export const stat = (k: string) => STAT_LABEL[k] ?? k
-export const fmtInt = (n: number) => n.toLocaleString('en-US')
-export const esc = (s: string) =>
-  s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
 export const slugify = (s: string) =>
   s
     .toLowerCase()
@@ -95,12 +91,6 @@ export const readJson = (p: string) =>
   JSON.parse(readFileSync(resolve(ROOT, p), 'utf8'))
 export const readLoc = (file: string) =>
   existsSync(resolve(ROOT, LOC + file)) ? readJson(LOC + file) : {}
-/** "A, B and C" */
-export const list = (items: string[]) =>
-  items.length < 2
-    ? (items[0] ?? '')
-    : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`
-export const pct = (n: number) => `${n.toFixed(1).replace(/\.0$/, '')}%`
 /** Something to copy: a command, settings, a rotation */
 export const code = (text: string) => `<pre><code>${esc(text)}</code></pre>`
 
@@ -126,7 +116,7 @@ ul{padding-left:20px}
 .chips a{display:inline-block;padding:4px 12px;border:1px solid #2c2c36;border-radius:999px;text-decoration:none;color:#ece5d8}
 .summary{margin:20px 0 4px;padding:6px 20px 10px;border:1px solid #2c2c36;border-radius:12px;background:#101014}
 .summary h2{margin:12px 0 4px}
-.summary dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:10px 0}
+.summary dl{display:grid;grid-template-columns:fit-content(45%) 1fr;gap:6px 18px;margin:10px 0}
 .summary dt{color:#8f8a80}
 .summary dd{margin:0}
 table{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:.95rem}
@@ -134,13 +124,26 @@ th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #1d1d24;vertical-
 th{color:#8f8a80;font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
 th.n,td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 td.r{width:2.2em;color:#8f8a80}
-td small{display:block;color:#8f8a80}
-.bar{display:inline-block;height:6px;margin-right:8px;border-radius:3px;background:#ece5d8;vertical-align:middle;opacity:.6}
+td small{display:block;margin-top:4px;color:#8f8a80}
+th[scope=row]{color:inherit;font-size:inherit;text-transform:none;letter-spacing:0}
+.bar{display:inline-block;height:6px;border-radius:3px;background:#ece5d8;vertical-align:middle;opacity:.6}
+.of{display:inline-block;min-width:3.9em}
+.gear td:first-child{width:32%}
+.gear td:nth-child(2):not(:last-child){width:27%}
 dl.faq dt{margin-top:22px;font-weight:700}
 dl.faq dd{margin:6px 0 0;color:#cfc8bb}
 footer{margin-top:48px;padding:24px 20px 40px;border-top:1px solid #22222a;color:#8f8a80;font-size:.85rem}
-@media(max-width:600px){table{font-size:.9rem}th,td{padding:7px 5px}th{letter-spacing:0}.bar{display:none}}
+@media(max-width:600px){main{padding:0 16px}table{font-size:.88rem}table:has(th:nth-child(4)){font-size:clamp(.76rem,3.4vw,.88rem)}table:has(th:nth-child(5)){font-size:clamp(.74rem,3.25vw,.88rem)}th,td{padding:7px 3px}th{font-size:.72rem;letter-spacing:0}th.n,td.n{white-space:normal}td.r{width:1.4em}.bar{display:none}.of{min-width:0}html:not([lang=en]) :is(th,td){-webkit-hyphens:auto;hyphens:auto}}
+@media(max-width:380px){th{font-size:.68rem}th,td{padding:7px 2px}}
+@media(max-width:340px){th,td{-webkit-hyphens:auto;hyphens:auto}td{overflow-wrap:anywhere}}
 `
+
+/**
+ * The site's address has no www. A browser keeps data by address: who has some with www stays there,
+ * and who has none, as search engines, goes on to the other.
+ */
+export const LEAVE_WWW =
+  "<script>try{if(location.hostname.startsWith('www.')&&!localStorage.length){stop();location.replace(location.href.replace('//www.','//'))}}catch{}</script>"
 
 /** Search engines show (and Bing checks) up to 160 characters of a meta description */
 const MAX_DESCRIPTION = 160
@@ -155,9 +158,13 @@ export function fitDescription(text: string, path: string) {
   return fitted
 }
 
+/** With a space before small print, which has a line of its own here: many readers drop the tags */
+const spaced = (body: string) => body.replace(/(\S)<small>/g, '$1 <small>')
+
 export function page({
   opts,
-  path,
+  path: name,
+  language = ENGLISH,
   title,
   description: fullDescription,
   body,
@@ -165,9 +172,12 @@ export function page({
   index = true,
   dateModified,
   extraLd = [],
+  head = '',
 }: {
   opts: Options
+  /** Of the page in English */
   path: string
+  language?: Language
   title: string
   description: string
   body: string
@@ -176,12 +186,30 @@ export function page({
   index?: boolean
   dateModified?: string
   extraLd?: object[]
+  /** At the end of its <head> */
+  head?: string
 }) {
+  const { lang, folder, texts, html } = language
+  const { shell } = texts
+  const path = folder + name
   const url = opts.siteUrl + path
   if (!isPublic(opts)) index = false
   const description = fitDescription(fullDescription, path)
   const depth = path.split('/').filter(Boolean).length
   const up = '../'.repeat(depth)
+  const home = up + folder
+  // juanlab: without pages in other languages, no links to them
+  const isTranslated = opts.languagePages !== false && isInEveryLanguage(name)
+  const links = [
+    ...numberLinks(texts),
+    ...(opts.agentsPage === false ? [] : [['mcp/', 'MCP']]),
+    ['faq/', shell.faq],
+    ...(opts.privacyPage === false ? [] : [['privacy/', shell.privacy]]),
+    ...(opts.termsPage === false ? [] : [['terms/', shell.terms]]),
+  ].map(
+    ([to, words]) =>
+      `<a href="${isInEveryLanguage(to) ? home : up}${to}">${esc(words)}</a>`
+  )
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -192,6 +220,7 @@ export function page({
         name: title,
         description,
         ...(dateModified ? { dateModified } : {}),
+        ...(folder && { inLanguage: lang }),
         isPartOf: { '@id': `${opts.siteUrl}#website` },
         breadcrumb: { '@id': `${url}#breadcrumb` },
       },
@@ -202,7 +231,7 @@ export function page({
           '@type': 'ListItem',
           position: i + 1,
           name: b.name,
-          item: opts.siteUrl + b.path,
+          item: opts.siteUrl + folder + b.path,
         })),
       },
       {
@@ -215,14 +244,14 @@ export function page({
     ],
   }
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}" />
 ${index ? '' : '<meta name="robots" content="noindex, follow" />\n'}<link rel="canonical" href="${url}" />
-<meta name="theme-color" content="#08080a" />
+${isTranslated && index ? `${alternates(opts.siteUrl, name).join('\n')}\n` : ''}<meta name="theme-color" content="#08080a" />
 <link rel="icon" type="image/svg+xml" href="${up}favicon.svg" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="${esc(opts.siteName)}" />
@@ -236,15 +265,15 @@ ${index ? '' : '<meta name="robots" content="noindex, follow" />\n'}<link rel="c
 <meta name="twitter:image" content="${opts.siteUrl}og-image.png?v=2" />
 <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 <style>${CSS.trim()}</style>
-</head>
+${isPublic(opts) ? `${LEAVE_WWW}\n` : ''}${head}</head>
 <body>
-<header><a href="${up}"><img src="${up}favicon.svg" alt="Logo" />${esc(opts.siteName)}</a></header>
+<header><a href="${home}"><img src="${up}favicon.svg" alt="Logo" />${esc(opts.siteName)}</a></header>
 <main>
-${body}
+${spaced(body)}
 </main>
 <footer>
-<p><a href="${up}optimizers/">All character optimizers</a> · <a href="${up}teams/">Team DPS</a> · ${opts.agentsPage === false ? '' : `<a href="${up}mcp/">MCP</a> · `}<a href="${up}faq/">FAQ</a> · ${opts.privacyPage === false ? '' : `<a href="${up}privacy/">Privacy</a> · `}<a href="${up}">Open ${esc(opts.siteName)}</a></p>
-<p>${esc(opts.siteName)} is not affiliated with or endorsed by HoYoverse. Genshin Impact and its characters are trademarks of their owners.</p>
+<p>${links.join(' · ')} · <a href="${home}">${html(shell.open, { site: opts.siteName })}</a></p>
+${isTranslated ? `<p>${LANGUAGES.map((known) => (known.lang === lang ? known.name : `<a href="${up}${folderOf(known.lang)}${name}" lang="${known.lang}" hreflang="${known.lang}">${known.name}</a>`)).join(' · ')}</p>\n` : ''}<p>${html(shell.notAffiliated, { site: opts.siteName })}</p>
 </footer>
 ${opts.bodyEndHtml ?? ''}
 </body>
@@ -252,12 +281,13 @@ ${opts.bodyEndHtml ?? ''}
 `
 }
 
-export const bar = (rel: number) =>
-  `<span class="bar" style="width:${Math.max(4, Math.round((rel - 60) * 1.6))}px"></span>`
+/** A share of the best (%), with its bar */
+export const share = (rel: number) =>
+  `<span class="bar" style="width:${Math.max(4, Math.round((rel - 60) * 1.6))}px"></span><span class="of">${pct(rel)}</span>`
 export const relCell = (rel: number | undefined) =>
   rel === undefined
     ? '<td class="n">–</td>'
-    : `<td class="n">${bar(rel)}${pct(rel)}</td>`
+    : `<td class="n">${share(rel)}</td>`
 export const isPublic = (opts: Options) =>
   !opts.publicSiteUrl || opts.publicSiteUrl === opts.siteUrl
 export const publicUrl = (opts: Options) => opts.publicSiteUrl ?? opts.siteUrl
