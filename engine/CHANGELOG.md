@@ -3,6 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
+- 2027-01-01 01:34 +05:30 · pending · sim: Qingping’s Burst hits at 74 frames and takes 76 (24 and 46 to a swap before), its White Stones start 18 frames in, and N2C takes 143 frames (121 before): measured from hit logs of beta runs; the rest stays Yanfei’s. qingping.test.ts
 - 2027-01-01 01:05 +05:30 · 5c622ff0 · fight: the Primo Geovishap’s fight goes twice through its scales’ Geovishap and its Primordial Shower, 26 s apart and 50 s from one round to the next (one Geovishap and Showers 9 and 29 s into it before: a cooldown misread in the game files). `FightPart`’s `summon` is all it summons: `count` and `defeatedAt`. primoGeovishap.test.ts
 - 2027-01-01 00:24 +05:30 · b7521e5c · optimizers/rotation: a search may be told how often members use their Bursts (`RotationSearchJob.bursts`, `keepsPaces`): every rotation (“Q”) or every other one (“Q?”). All it starts from is rewritten so (`withPaces`; a member without a Burst gets one at the end of its last visit), and no change to another pace is tried. `likelyRotations` takes it too. Without it nothing changes.
 - 2027-01-01 00:17 +05:30 · fb04204f · model/db: a team’s export can take its versions along (`export(teamId, settings, versions)`), and `import` adds them linked to it, on its loadouts where they hold the same (each build once). A file from before, or read by a site from before, is the team alone. TeamDataManager.test.ts
