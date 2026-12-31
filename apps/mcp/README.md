@@ -69,6 +69,12 @@ tool_timeout_sec = 300
 code --add-mcp '{"name":"stellar-optimizer","command":"npx","args":["-y","stellar-optimizer"]}'
 ```
 
+**On the web or on your phone**: ChatGPT, Claude, Gemini, Grok, Perplexity and Le Chat there can't start
+a program on your computer. Add the connector `https://stellaroptimizer.com/api/mcp` instead (no
+sign-in). It has the numbers of [many teams](https://stellaroptimizer.com/teams/), and a card in the
+chat that calculates any other one on your device.
+[How to add it](https://stellaroptimizer.com/mcp/).
+
 ## Tools
 
 | Tool | What it does |

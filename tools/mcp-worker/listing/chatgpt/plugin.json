@@ -1,0 +1,100 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "stellar-optimizer",
+  "version": "1.0.0",
+  "description": "Genshin Impact team DPS, best weapons and artifacts, Energy Recharge needs and DPS rankings.",
+  "author": {
+    "name": "Stellar Optimizer",
+    "url": "https://stellaroptimizer.com"
+  },
+  "homepage": "https://stellaroptimizer.com/mcp/",
+  "repository": "https://github.com/s-naveen/stellar-optimizer",
+  "license": "AGPL-3.0-or-later",
+  "keywords": [
+    "genshin-impact",
+    "genshin",
+    "dps",
+    "damage-calculator",
+    "theorycrafting",
+    "team-builder",
+    "artifacts",
+    "energy-recharge"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Stellar Optimizer",
+        "shortDescription": "Genshin Impact team DPS",
+        "longDescription": "See how much damage a Genshin Impact team does, before you build it. Ask for a team by its name or its characters and get its damage per second, each character's share of it, the Energy Recharge they need, their weapons and artifacts, and the rotation behind the number. Ask for a character to compare their weapons, artifact sets and constellations, for a weapon or artifact set to see whom it is best for, or for a ranking of teams and characters.\n\nThe numbers come from a simulation that plays each team hit by hit, with standard artifacts against one enemy. A team without a number is calculated on your device, by a card in the chat, with the constellations and weapons you name.\n\nFor Genshin Impact players and theorycrafters. It does not know the characters and artifacts on your account: Stellar Optimizer in your browser can import these. Not affiliated with HoYoverse.",
+        "developerName": "Stellar Optimizer",
+        "category": "Entertainment",
+        "capabilities": ["Team DPS", "Character builds", "DPS rankings"],
+        "websiteURL": "https://stellaroptimizer.com/mcp/",
+        "supportURL": "https://github.com/s-naveen/stellar-optimizer/issues",
+        "privacyPolicyURL": "https://stellaroptimizer.com/privacy/",
+        "termsOfServiceURL": "https://stellaroptimizer.com/terms/",
+        "defaultPrompt": [
+          "How much DPS does Raiden National do?",
+          "What is the best weapon for Hu Tao without Staff of Homa?",
+          "How much Energy Recharge does Xiangling need?"
+        ],
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "A well-known team by its name",
+              "prompt": "How much DPS does Raiden National do in Genshin Impact?",
+              "tools_triggered": "get_team_dps",
+              "expected_behavior": "Tells the team's DPS with each character's share of it, for the constellations and weapons it names, and shows a card with the same numbers, the builds and the rotation."
+            },
+            {
+              "description": "A team by its characters",
+              "prompt": "My Genshin team is Hu Tao, Xingqiu, Yelan and Zhongli. How much damage does it do per second?",
+              "tools_triggered": "get_team_dps",
+              "expected_behavior": "Tells the team's DPS for the usual constellations and weapons, says that these were assumed, and shows the card."
+            },
+            {
+              "description": "A team with the player's own constellation and weapon, calculated on the device",
+              "prompt": "How much DPS does my Genshin team do: Hu Tao C1 with Staff of Homa, Xingqiu, Yelan and Bennett?",
+              "tools_triggered": "get_team_dps",
+              "expected_behavior": "Says that this team has no ready-made number. The card calculates it on the device, which takes 10 to 30 seconds, and then shows the DPS, the builds and the rotation. Asked \"So how much is it?\" afterwards, ChatGPT tells the card's number."
+            },
+            {
+              "description": "A character's weapons compared",
+              "prompt": "What is the best weapon for Hu Tao if I don't have Staff of Homa?",
+              "tools_triggered": "get_character_build",
+              "expected_behavior": "Names the next best weapons, with the share of the best one's team DPS each keeps and where it is from."
+            },
+            {
+              "description": "A ranking",
+              "prompt": "Which Genshin Impact characters do the most damage at C0?",
+              "tools_triggered": "get_dps_ranking",
+              "expected_behavior": "Lists main DPS characters in the order of their best team's DPS, with the numbers."
+            }
+          ],
+          "negative": [
+            {
+              "description": "The game, but no calculation",
+              "prompt": "Write a short story about Hu Tao and Zhongli."
+            },
+            {
+              "description": "Another game",
+              "prompt": "How much damage does an Acheron team do in Honkai: Star Rail?"
+            },
+            {
+              "description": "Something done in the player's account",
+              "prompt": "Log in to my Genshin Impact account and wish on the current banner."
+            }
+          ]
+        },
+        "commerce": false
+      },
+      "publication": {
+        "release_notes": "First version: team DPS, character builds and DPS rankings, with a card that calculates any other team on the player's device."
+      }
+    }
+  }
+}

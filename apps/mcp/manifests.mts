@@ -12,6 +12,7 @@ const SITE = 'https://stellaroptimizer.com'
 const REPOSITORY = 'https://github.com/s-naveen/stellar-optimizer'
 const ISSUES = `${REPOSITORY}/issues`
 const PRIVACY = `${SITE}/privacy/`
+const TERMS = `${SITE}/terms/`
 const IN_REGISTRY = `io.github.s-naveen/${NAME}`
 const AGENT_PLUGINS = 'https://agent-plugins.org/schemas/1.0.0'
 /** (the MCP Registry takes 100 characters) */
@@ -75,6 +76,7 @@ const forOpenAi = {
         websiteURL: SITE,
         supportURL: ISSUES,
         privacyPolicyURL: PRIVACY,
+        termsOfServiceURL: TERMS,
         defaultPrompt: [
           'How much DPS does Raiden, Xingqiu, Bennett, Xiangling do?',
           'Which weapon is best for Hu Tao with Xingqiu, Yelan and Zhongli?',
@@ -104,6 +106,8 @@ const forRegistry = {
       transport: { type: 'stdio' },
     },
   ],
+  // (for apps that can't run it: tools/mcp-worker, with ready numbers)
+  remotes: [{ type: 'streamable-http', url: `${SITE}/api/mcp` }],
 }
 
 /** One folder is the npm package and the plugin for Claude, Codex and the ChatGPT app */

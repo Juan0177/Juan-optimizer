@@ -1,0 +1,24 @@
+# Stellar Optimizer for ChatGPT, Claude and other chats on the web: a Cloudflare Worker that is an MCP
+# server at `stellaroptimizer.com/api/mcp`. It calculates nothing: it answers from the numbers the site
+# is built with (apps/frontend/seo/facts.ts), and its card in the chat (apps/frontend/src/chat)
+# calculates any other team on the player's own device. New numbers need no deploy of this.
+# Local: `npx wrangler@4 dev --port 8796 --var SITE:http://127.0.0.1:4770` (a build of the site there).
+# Deploy: `npx wrangler@4 deploy`, once the site has the files it reads.
+name = "stellar-mcp"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+# (the site's own files, as anyone gets them)
+compatibility_flags = ["global_fetch_strictly_public"]
+# (served on the site's own domain; no workers.dev address)
+workers_dev = false
+# (no limit by address: everyone who uses it in ChatGPT or Claude comes from the few they have)
+routes = [
+  { pattern = "stellaroptimizer.com/api/mcp*", zone_name = "stellaroptimizer.com" },
+]
+
+[vars]
+SITE = "https://stellaroptimizer.com"
+
+# (off, though new Workers have them: the logs would keep the visitors' addresses for days)
+[observability]
+enabled = false

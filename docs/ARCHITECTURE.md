@@ -24,7 +24,7 @@ A library uses only libraries below it. Nothing imports a page (the app loads th
 
 | Folder | What |
 |---|---|
-| `apps/frontend` | The site: routes, header, footer, banners, error pages, the service worker, the tools it offers to AI agents in the browser (`agent`); its Vite plugins make the released build (no beta content), the SEO pages and the WebP images |
+| `apps/frontend` | The site: routes, header, footer, banners, error pages, the service worker, the tools it offers to AI agents in the browser (`agent`); its Vite plugins make the released build (no beta content), the SEO pages (`seo`) with the team DPS calculator on one of them (`src/calculator`), the card ChatGPT and Claude show for a team (`src/chat`, see `tools/mcp-worker`) and the WebP images |
 | `apps/mcp` | The MCP server and command line AI agents run on the player's computer (`npx stellar-optimizer`): `libs/gi/agent`'s tools, each call on a thread of its own; a rotation search starts more, as in a browser (`src/workers.ts`, `vite-plugin-workers.mts`). `nx build mcp` makes the npm package (no beta content), `tools/smoke.mjs` tries it as an agent would, and `.github/workflows/publish-agents.yml` puts each release on npm and in the MCP Registry once that is set up |
 
 ## Pages (`libs/gi/page-*`)
@@ -100,6 +100,7 @@ A library uses only libraries below it. Nothing imports a page (the app loads th
 | `tools/enka-worker` | Cloudflare worker: the Enka.Network import proxy |
 | `tools/feedback-worker` | Cloudflare worker: the feedback button's store |
 | `tools/gcsim-worker` | Cloudflare worker: the Import from gcsim share-link proxy |
+| `tools/mcp-worker` | Cloudflare worker: the connector for ChatGPT, Claude and other chats on the web (`/api/mcp`). It calculates nothing: it answers from the files the SEO pages are made with (`apps/frontend/seo/facts.ts`), and its card (`apps/frontend/src/chat`) calculates any other team on the player's device |
 | `tools/share-worker` | Cloudflare worker: short links to teams (`/t/<id>`): it keeps a team link’s data. The site’s half is `libs/gi/ui/src/util/teamShare.ts` and `libs/gi/page-team/src/share`, where a link opens the team’s pages on a database of its own (`guest.ts`) |
 | `tools/usage-worker` | Cloudflare worker: the usage counts' and errors' store, and what reads it for the viewer and the terminal (`viewer/`) |
 | `tools/enka` | Generates the Enka id tables |
