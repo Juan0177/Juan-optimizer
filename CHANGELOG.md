@@ -4,6 +4,19 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.9.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.9.0) (2026-12-31)
+
+### New
+
+- **AI agents: compare teammates.** Ask who fits best in your team, or how it does with other constellations or signature weapons. Each team gets builds of its own.
+- **AI agents: what to raise next.** How much one more substat roll, talent level or character level of each member adds to your team's DPS.
+- **AI agents: every attack.** What each attack hits for, every hit in order, and the DPS with some of them changed.
+- **AI agents: gcsim.** Get a team as a gcsim config, or have a config or a link to a sim played here.
+
+### Improved
+
+- **AI agents: fights and gear.** Answers say how long an enemy with HP lasts, builds can be found for levels 95 and 100, and artifacts you name are left out.
+
 ## [v2.8.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.8.0) (2026-12-31)
 
 ### New
