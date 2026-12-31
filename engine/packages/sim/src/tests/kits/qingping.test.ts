@@ -97,6 +97,9 @@ describe('Qingping', () => {
   it('her Burst drops its White Stones from its start, one every 0.1 s, while a board stands', () => {
     const sim = run('Qingping E Q', ['Qingping'])
     const start = sim.actions.find((a) => a.text === 'Q')!.start
+    // (the Skill's hit, and the board with it, comes before the Burst it is cancelled into)
+    expect(start).toBe(29)
+    expect(hitsOf(sim, 'Qingping', 'skill.dmg')[0].t).toBe(20)
     // (the 5th is the Burst's own hit, on the active cooldown)
     expect(stones(sim)).toEqual([0, 6, 12, 18, 24].map((d) => start + d))
     expect(captures(sim)[0].t).toBe(start + 18 + 12)
@@ -108,7 +111,7 @@ describe('Qingping', () => {
 
   it('Wake-Up Call goes to the Capture that lands, one completed just before the Burst too; its C2 stack to the next ones', () => {
     // (C1's stones every 3 s complete a Capture 12 s into the board, 5 frames before the Burst)
-    const sim = run('Qingping E W12.13 Q', ['Qingping'], 2)
+    const sim = run('Qingping E W11.93 Q', ['Qingping'], 2)
     const board = hitsOf(sim, 'Qingping', 'skill.dmg')[0].t
     const start = sim.actions.find((a) => a.text === 'Q')!.start
     expect(start).toBe(board + 725)

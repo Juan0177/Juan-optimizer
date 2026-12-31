@@ -11,7 +11,8 @@ import { GCSIM, type NormalHit, normalString, templateJump } from './common'
  * files, element applications from the game's attack data (Normal Attacks 1U on standard ICD; her
  * Charged Attack, plunges, Skill, Capture and Burst 1U with no ICD); no reference sim has her yet.
  * Frames are Yanfei's (gcsim, AGPLv3, internal/characters/yanfei), the nearest 4★ Liyue catalyst:
- * her real animations are unknown.
+ * her real animations are unknown, but for the Skill's hit and its cancel into the Burst, measured
+ * from hit logs of beta runs.
  */
 
 const params = allStats.char.skillParam.Qingping
@@ -35,8 +36,8 @@ const C2_MAX = 3
 const CAPTURE_DELAY = 12
 /** Game files: the Burst drops its first White Stone as it starts, then one every 0.1 s */
 const BURST_STONE_INTERVAL = 6
-/** The Skill's hit: the Game Board appears with it (Yanfei's Signed Edict frames) */
-const SKILL_HIT = 32
+/** The Skill's hit: the Game Board appears with it, before the Burst it is cancelled into */
+const SKILL_HIT = 20
 const BURST_HIT = 24
 
 const normals: NormalHit[] = [
@@ -249,7 +250,7 @@ function act(
       return {
         cooldown: { key: 'skill', frames: SKILL_CD, delay: 28 },
         frames: 46,
-        framesInto: { charged: 35, burst: 43, dash: 29, jump: 34, swap: 44 },
+        framesInto: { charged: 35, burst: 29, dash: 29, jump: 34, swap: 44 },
       }
     case 'burst':
       s.wakeUp = true
