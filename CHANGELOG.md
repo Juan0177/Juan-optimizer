@@ -4,6 +4,13 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.6.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.6.1) (2026-12-31)
+
+### Fixed
+
+- **Google Drive sync.** The sync starts by itself a little later when the browser can't open its data as the page loads.
+- **AI agents.** Undoing what an agent did keeps what you changed on your characters since.
+
 ## [v2.6.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.6.0) (2026-12-31)
 
 ### New

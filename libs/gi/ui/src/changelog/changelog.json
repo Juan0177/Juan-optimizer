@@ -1,5 +1,13 @@
 [
   {
+    "version": "2.6.1",
+    "date": "2026-12-31",
+    "fixed": [
+      "**Google Drive sync.** The sync starts by itself a little later when the browser can't open its data as the page loads.",
+      "**AI agents.** Undoing what an agent did keeps what you changed on your characters since."
+    ]
+  },
+  {
     "version": "2.6.0",
     "date": "2026-12-31",
     "new": [
