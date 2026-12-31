@@ -13,7 +13,7 @@ import { useSetLevels } from '../useSetLevels'
 
 /** The level, constellation and talents of a member: its theorycraft build's own, if it has them */
 export function LevelsFields() {
-  const { t } = useTranslation(['page_team', 'page_character', 'sheet_gen'])
+  const { t } = useTranslation(['page_team', 'page_character'])
   const database = useDatabase()
   const { character } = useContext(CharacterContext)
   const { buildTc, setBuildTc } = useContext(BuildTcContext)
@@ -60,7 +60,6 @@ export function LevelsFields() {
           options={range(0, maxConstellationCount).map((level) => ({
             value: level,
             label: `C${level}`,
-            ariaLabel: t('sheet_gen:constellationLvl', { level }),
           }))}
           onChange={setConstellation}
         />

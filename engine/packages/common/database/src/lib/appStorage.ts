@@ -1,3 +1,4 @@
+import { awakeTimeout } from '@genshin-optimizer/common/util'
 import {
   DBCachedStorage,
   type KVBackend,
@@ -10,6 +11,7 @@ import {
   type DbSlot,
   type StorageType,
 } from './DBStorage'
+import { withIndexedDb } from './indexedDb'
 import { SandboxStorage } from './SandboxStorage'
 import {
   JOURNAL_KEY,
@@ -298,7 +300,7 @@ export async function openAppStorage({
     db.close()
     throw new StorageUnavailableError(e)
   }
-  backend = new IdbBackend(name, db)
+  backend = new IdbBackend(name, db, () => storage.entries)
   const storage: DBCachedStorage = new DBCachedStorage(
     entries,
     announcingBackend(backend, {
@@ -532,6 +534,26 @@ async function getMeta(db: IDBDatabase): Promise<Meta | undefined> {
   return meta && Array.isArray(meta.keys) ? meta : undefined
 }
 
+/**
+ * A database opened again can be a new one, without the data: a private window's end with the
+ * browser's process that keeps them, others when the browser's data are cleared. What the page
+ * holds goes in then, else only what changes from here on would be there at the next start.
+ */
+async function fillIfNew(db: IDBDatabase, held: () => [string, string][]) {
+  const tx = db.transaction([KV, META], 'readwrite')
+  const check = tx.objectStore(META).get('moved')
+  check.onsuccess = () => {
+    if (check.result) return
+    const kv = tx.objectStore(KV)
+    for (const [key, value] of held()) kv.put(value, key)
+    tx.objectStore(META).put(
+      { at: Date.now(), keys: [] } satisfies Meta,
+      'moved'
+    )
+  }
+  await completion(tx)
+}
+
 async function readAll(db: IDBDatabase): Promise<[string, string][]> {
   const tx = db.transaction(KV, 'readonly')
   const store = tx.objectStore(KV)
@@ -596,24 +618,26 @@ async function tryAgain<T>(
 }
 
 /** Rejects when it takes too long, or only says so where the caller waits (`onSlow`) */
-function openDatabase(
+const openDatabase = (name: string, onSlow?: (error: Error) => void) =>
+  withIndexedDb((factory) => openWith(factory, name, onSlow))
+
+function openWith(
+  factory: IDBFactory,
   name: string,
   onSlow?: (error: Error) => void
 ): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(
+    const endLate = awakeTimeout(
       () => (onSlow ?? reject)(new Error('Opening took too long')),
       OPEN_TIMEOUT_MS
     )
     const fail = (e: unknown) => {
-      clearTimeout(timer)
+      endLate()
       reject(e)
     }
     let open: IDBOpenDBRequest
     try {
-      if (typeof indexedDB === 'undefined')
-        throw new Error('IndexedDB is not available')
-      open = indexedDB.open(name, 1)
+      open = factory.open(name, 1)
     } catch (e) {
       fail(e)
       return
@@ -624,7 +648,7 @@ function openDatabase(
         if (!db.objectStoreNames.contains(store)) db.createObjectStore(store)
     }
     open.onsuccess = () => {
-      clearTimeout(timer)
+      endLate()
       resolve(open.result)
     }
     open.onerror = () => fail(open.error)
@@ -652,7 +676,9 @@ class IdbBackend implements KVBackend {
   private db: IDBDatabase | undefined
   constructor(
     private name: string,
-    db: IDBDatabase
+    db: IDBDatabase,
+    /** All that this page holds */
+    private held: () => [string, string][]
   ) {
     this.watch(db)
   }
@@ -694,7 +720,16 @@ class IdbBackend implements KVBackend {
     await completion(tx)
   }
   private async connection() {
-    if (!this.db) this.watch(await openDatabase(this.name))
+    if (!this.db) {
+      const db = await openDatabase(this.name)
+      try {
+        await fillIfNew(db, this.held)
+      } catch (e) {
+        db.close()
+        throw e
+      }
+      this.watch(db)
+    }
     return this.db as IDBDatabase
   }
   private watch(db: IDBDatabase) {

@@ -2,8 +2,8 @@ import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm, initTeamOpt } from '@genshin-optimizer/gi/db'
+import { handSetCadences } from '@genshin-optimizer/gi/rotation-search'
 import type { i18n } from 'i18next'
-import { handSetCadences } from './draftEnergy'
 import {
   kqmEnergyRotationKey,
   kqmEnergyUpdate,

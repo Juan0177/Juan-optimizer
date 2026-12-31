@@ -10,6 +10,7 @@ import {
 } from './rotationBlocks'
 import { memberHead, nameStarts } from './rotationMembers'
 import { closings, shownText, stepSyntax } from './rotationSyntax'
+import type { TokenProblem } from './rotationTokens'
 
 /**
  * A rotation written the way players write them:
@@ -53,6 +54,8 @@ import { closings, shownText, stepSyntax } from './rotationSyntax'
  *   PU / PU[pyro]  pick up a Crystallize shard now (gcsim's pick_up_crystallize): with one in the
  *                rotation, shards are picked up only where it says (else by a dash, and Archaic
  *                Petra's wearer dashes to one before it leaves the field)
+ *   Q[every=2]  only in every 2nd rotation (2 to 6), any action; in the others it is left out, or its
+ *                fallback plays ("Q[every=2]/N3"); "?" as well: then only when ready too
  *   E? / Q?  only when ready (left out, not waited for, when it is not: "Sucrose N1 E? D")
  *   [Q EEE]?/[N3 N3 N3]  a group played only when its first Skill or Burst is ready, the
  *                alternative instead of all of it ("[Q EEE]?" alone: left out)
@@ -122,6 +125,10 @@ export interface RotationAction {
    * at once when its cooldown is longer
    */
   patience?: number
+  /** Only in every Nth rotation ("Q[every=2]") */
+  every?: number
+  /** Left out in this copy of the rotation, its `every` not come round (`everyNthBursts`) */
+  offTurn?: true
   /** "E!": an optional Skill that a Sacrificial weapon's reset is assumed to make ready */
   assumeReset?: true
   /** An optional action's alternative ("Q?/N3", "E?/N2 CA"): played instead when it is not ready */
@@ -220,6 +227,8 @@ export interface ParsedRotation {
   /** `everyNthBursts`' copies of the written rotation, in order (for a play that counts each) */
   copies?: RotationCopy[]
   warnings: string[]
+  /** Those of `warnings` that leave something written out of play (the others: how it is read) */
+  skipped?: string[]
 }
 
 /** One of `everyNthBursts`' copies of the written rotation */
@@ -466,15 +475,21 @@ export function parseRotation(
   members: readonly RotationMember[],
   placed = false
 ): ParsedRotation {
-  const warnings: string[] = []
+  const problems: TokenProblem[] = []
   const { steps, loopsTo } = readSteps(
     text,
     members,
     { next: 0 },
-    warnings,
+    problems,
     placed ? 0 : undefined
   )
-  return { steps: steps.map((r) => r.step), loopsTo, warnings }
+  const skipped = problems.filter((p) => p.skipped).map((p) => p.message)
+  return {
+    steps: steps.map((r) => r.step),
+    loopsTo,
+    warnings: problems.map((p) => p.message),
+    ...(skipped.length && { skipped }),
+  }
 }
 
 /**
@@ -486,7 +501,7 @@ function readSteps(
   text: string,
   members: readonly RotationMember[],
   ids: { next: number },
-  warnings: string[],
+  problems: TokenProblem[],
   at?: number,
   inner = false,
   depth = 0
@@ -495,6 +510,7 @@ function readSteps(
   // steps naming no member: said once, with every name that was not found
   const unknown: string[] = []
   let loopsTo: CharacterKey | undefined
+  const skip = (message: string) => problems.push({ message, skipped: true })
   for (const {
     block,
     head,
@@ -510,7 +526,7 @@ function readSteps(
     // (a block, "{A Q? -> B E | B N1}", even where its first word reads as a name)
     if (block && 'inside' in block) {
       if (depth >= MAX_BLOCK_DEPTH) {
-        warnings.push('blocks nested too deeply (skipped)')
+        skip('blocks nested too deeply (skipped)')
         continue
       }
       steps.push(
@@ -521,7 +537,7 @@ function readSteps(
               t,
               members,
               ids,
-              warnings,
+              problems,
               at === undefined
                 ? undefined
                 : at + (written.notesTo ?? written.from) + block.from + from,
@@ -529,15 +545,13 @@ function readSteps(
               depth + 1
             ).steps,
           ids,
-          (m) => warnings.push(m)
+          skip
         )
       )
       continue
     }
     if (block) {
-      warnings.push(
-        `"${part.trim().slice(0, 24)}…": no "}" closes the block (skipped)`
-      )
+      skip(`"${part.trim().slice(0, 24)}…": no "}" closes the block (skipped)`)
       continue
     }
     if (!head) {
@@ -553,14 +567,15 @@ function readSteps(
     const { characterKey, name } = head
     const { actions } = syntax
     if (misplaced)
-      warnings.push(
+      skip(
         `${name}: "${misplaced}" is before the name: a step's actions go after it (left out)`
       )
     if (/[{}]/.test(rest))
-      warnings.push(
+      skip(
         `${name}: a block "{…}" is a step of its own, written between "->" ("A E -> {B Q? | B N1} -> C E")`
       )
-    warnings.push(...syntax.problems.map((p) => `${name}: ${p.message}`))
+    for (const { message, skipped } of syntax.problems)
+      problems.push({ message: `${name}: ${message}`, skipped })
     if (loopBack && !inner) {
       loopsTo = characterKey
       continue
@@ -574,11 +589,13 @@ function readSteps(
   }
   if (unknown.length) {
     const names = [...new Set(unknown)].map((n) => `"${n}"`).join(', ')
-    warnings.unshift(
-      unknown.length === 1
-        ? `${names}: no team member with that name (step skipped)`
-        : `${names}: no team member with that name (${unknown.length} steps skipped)`
-    )
+    problems.unshift({
+      message:
+        unknown.length === 1
+          ? `${names}: no team member with that name (step skipped)`
+          : `${names}: no team member with that name (${unknown.length} steps skipped)`,
+      skipped: true,
+    })
   }
   return { steps, loopsTo }
 }

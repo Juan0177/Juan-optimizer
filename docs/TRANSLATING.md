@@ -10,6 +10,8 @@ How to bring a language up to date, and what went wrong when all fourteen were d
 | The site's own | `libs/gi/localization/assets/locales/<lng>/*.json` | us |
 | `build`, `common`, `loadout` | `libs/common/localization/assets/locales/<lng>/*.json` | us |
 | What the simulator says: warnings, notes, a rotation's timeline and frames | `libs/gi/localization/assets/locales/<lng>/simText.json` | us; the key is the English sentence of the engine, `{{0}}`, `{{1}}`… where it fills something in |
+| A language's own home page, `/ja/` (what search engines and link previews show) | `apps/frontend/seo/landings.mts`; its title is `homeTitle` in `ui.json` | us |
+| The pages of numbers in the language, `/ja/teams/`, `/ja/genshin-dps-ranking/`…, and the calculator on them | `apps/frontend/seo/texts/<lng>.json`: every text of `en.json`, a description at most 160 characters long | us |
 | Most of Team optimize and KQM | **only in the code**: `t('teamOpt.x', 'English')` | us; the English file does not have these keys |
 
 So comparing a language's files with the English ones misses most of what is new. Use the check, which reads the code:
@@ -66,7 +68,7 @@ Hit names come from the character's sheet in the other languages (`hitLabel.ts`)
 
 ## Still English in every language
 
-- What's new (`changelog.json`) and the SEO pages.
+- What's new (`changelog.json`), and the pages for search engines of single teams and characters, `/faq/`, `/mcp/`, `/privacy/` and `/terms/`.
 - The new Stygian Onslaught bosses' fights, until they are live (`betaFightText.ts`).
 - The crash page's fallback, shown when even the translations could not load.
 

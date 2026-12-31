@@ -52,6 +52,10 @@ export function validateInsteadAction(
   return { valid: true }
 }
 
+/** A Burst's text without its "?" and how often it was written for: the choice says that */
+const plainBurst = (text: string) =>
+  withoutMarks(text).replace(/\[\s*every\s*=[^\]]*\]/gi, '')
+
 /** One word (as the parser reads it) with its Bursts used as often as chosen */
 export function rewriteBurstWord(
   word: string,
@@ -71,13 +75,11 @@ export function rewriteBurstWord(
    * what is played in its place; never, that alone
    */
   const burst = (text: string, own: string[] = []) => {
-    if (choice.cadence === 1) return [withoutMarks(text)]
+    if (choice.cadence === 1) return [plainBurst(text)]
     const words = insteadOf(own)
     if (choice.cadence === 0) return words
     return [
-      words.length
-        ? `${withoutMarks(text)}/${oneWord(words)}`
-        : withoutMarks(text),
+      words.length ? `${plainBurst(text)}/${oneWord(words)}` : plainBurst(text),
     ]
   }
   /** A Skill or dash with what is left to play when it is not ready ("E/E" is "E") */
@@ -180,7 +182,7 @@ export function rewriteBurstWord(
     const [lead, ...rest] = node.body
     if (lead?.type === 'action' && lead.action.kind === 'burst') {
       const restWords = rest.flatMap((n) => rewrite(s, n))
-      const head = withoutMarks(lead.action.text)
+      const head = plainBurst(lead.action.text)
       if (choice.cadence === 1) return [head, ...restWords]
       const words = insteadOf(
         inner(otherwise ?? []).flatMap((n) => rewrite(s, n))

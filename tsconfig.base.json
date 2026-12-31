@@ -77,6 +77,13 @@
       "@genshin-optimizer/engine/fight": [
         "./engine/packages/fight/src/index.ts"
       ],
+      "@genshin-optimizer/gi/agent": ["./libs/gi/agent/src/index.ts"],
+      "@genshin-optimizer/gi/agent/catalog": [
+        "./libs/gi/agent/src/catalog/index.ts"
+      ],
+      "@genshin-optimizer/gi/agent/threads": [
+        "./libs/gi/agent/src/threads/index.ts"
+      ],
       "@genshin-optimizer/gi/art-scanner": [
         "./libs/gi/art-scanner/src/index.ts"
       ],
@@ -105,6 +112,9 @@
       "@genshin-optimizer/gi/localization": [
         "./libs/gi/localization/src/index.ts"
       ],
+      "@genshin-optimizer/gi/page-mcp": [
+        "./libs/gi/page-mcp/src/index.tsx"
+      ],
       "@genshin-optimizer/gi/page-archive": [
         "./libs/gi/page-archive/src/index.tsx"
       ],
@@ -132,6 +142,9 @@
       "@genshin-optimizer/gi/page-team/stygian-run": [
         "./libs/gi/page-team/src/TeamOptimize/bestTeams/stygian/threeRun.ts"
       ],
+      "@genshin-optimizer/gi/page-team/teamLinkApply": [
+        "./libs/gi/page-team/src/teamLinkApply.ts"
+      ],
       "@genshin-optimizer/gi/page-team/import": [
         "./libs/gi/page-team/src/TeamLinkImport.tsx"
       ],
@@ -143,6 +156,9 @@
       ],
       "@genshin-optimizer/gi/page-weapons": [
         "./libs/gi/page-weapons/src/index.tsx"
+      ],
+      "@genshin-optimizer/gi/rotation-search": [
+        "./libs/gi/rotation-search/src/index.ts"
       ],
       "@genshin-optimizer/gi/schema": [
         "./engine/packages/model/schema/src/index.ts"
@@ -158,6 +174,7 @@
         "./engine/packages/data/stats/src/index.ts"
       ],
       "@genshin-optimizer/gi/svgicons": ["./libs/gi/svgicons/src/index.ts"],
+      "@genshin-optimizer/gi/team-link": ["./libs/gi/team-link/src/index.ts"],
       "@genshin-optimizer/gi/theme": ["./libs/gi/theme/src/index.ts"],
       "@genshin-optimizer/gi/ui": ["./libs/gi/ui/src/index.ts"],
       "@genshin-optimizer/gi/uidata": [

@@ -58,6 +58,7 @@ export const reactionConditionals: DocumentConditional[] = [
         <Box
           component="img"
           src={imgAssets.reaction.superconduct}
+          alt=""
           width="2em"
           height="auto"
         />
@@ -91,6 +92,7 @@ export const reactionConditionals: DocumentConditional[] = [
         <Box
           component="img"
           src={imgAssets.reaction.stellarconduct}
+          alt=""
           width="2em"
           height="auto"
         />
@@ -119,6 +121,7 @@ export const reactionConditionals: DocumentConditional[] = [
         <Box
           component="img"
           src={imgAssets.reaction.polestarField}
+          alt=""
           width="2em"
           height="auto"
         />

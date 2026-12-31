@@ -66,7 +66,7 @@ export function ConstellationToggle({
   value: number
   onChange: (constellation: number) => void
 }) {
-  const { t } = useTranslation(['page_character', 'sheet_gen'])
+  const { t } = useTranslation('page_character')
   return (
     <SolidToggleButtonGroup
       quiet
@@ -83,11 +83,7 @@ export function ConstellationToggle({
       }}
     >
       {range(0, maxConstellationCount).map((level) => (
-        <ToggleButton
-          key={level}
-          value={level}
-          aria-label={t('sheet_gen:constellationLvl', { level })}
-        >
+        <ToggleButton key={level} value={level}>
           C{level}
         </ToggleButton>
       ))}

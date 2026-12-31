@@ -69,6 +69,8 @@ const buildTcArtifactSlotSchema = z.object({
   ) as z.ZodType<ArtifactRarity>,
   /** The artifact it was made from: its set and own substats (read with `buildTcPieces`) */
   piece: buildTcPieceSchema.optional().catch(undefined),
+  /** Nothing was worn there: it gives nothing until it is edited (`wornSlots`) */
+  isEmpty: z.literal(true).optional().catch(undefined),
 })
 export type BuildTcArtifactSlot = z.infer<typeof buildTcArtifactSlotSchema>
 
@@ -403,6 +405,10 @@ export function toBuildTc(
   charTC.artifact.sets = countedSets(sets)
   return charTC
 }
+
+/** The slots of a theorycraft build that have a piece */
+export const wornSlots = (slots: BuildTc['artifact']['slots']) =>
+  Object.values(slots).filter(({ isEmpty }) => !isEmpty)
 
 /** How many pieces of each set count for its effects: 4, 2, or 1 where that has one */
 function countedSets(

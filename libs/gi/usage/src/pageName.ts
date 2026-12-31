@@ -11,6 +11,7 @@ const TOP: Record<string, PageName> = {
   tools: 'tools',
   doc: 'doc',
   setting: 'setting',
+  mcp: 'mcp',
 }
 const TEAM: Record<string, PageName> = {
   optimize: 'team-optimize',
@@ -26,6 +27,7 @@ const MEMBER: Record<string, PageName> = {
 export function pageName(pathname: string): PageName {
   const [page = '', id, part, tab] = pathname.split('/').filter(Boolean)
   if (page === 'characters' && id) return 'character'
+  if (page === 't') return 'team-short-link'
   if (page !== 'teams' || !id) return TOP[page] ?? 'other'
   if (id === 'import') return 'team-link'
   if (!part) return 'team'

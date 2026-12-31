@@ -18,6 +18,7 @@ export interface KqmTriedArgs
     | 'teamOpt'
     | 'attackStates'
     | 'isCancelled'
+    | 'onStep'
     | 'keepWorkers'
     | keyof KqmQuickRun
   > {

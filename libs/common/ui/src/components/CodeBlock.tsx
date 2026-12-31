@@ -19,25 +19,34 @@ const Root = styled('div')(({ theme }) => ({
     display: 'block',
     position: 'relative',
     counterIncrement: 'line',
-    '&::before': {
-      content: 'counter(line)',
-      position: 'absolute',
-      left: 0,
-      width: 36,
-      textAlign: 'right',
-      textIndent: 0,
-      color: theme.palette.text.disabled,
-    },
+  },
+  '& .numbered .line::before': {
+    content: 'counter(line)',
+    position: 'absolute',
+    left: 0,
+    width: 36,
+    textAlign: 'right',
+    textIndent: 0,
+    color: theme.palette.text.disabled,
   },
   '& .comment': { color: theme.palette.text.secondary },
 }))
 
-/** Where the text of a line starts (px), and how much further one it wraps to starts */
+/** Where the text of a line starts (px; without numbers), and how much further one it wraps to starts */
 const GUTTER = 52
+const PADDING = 16
 const WRAP = 24
 
 /** Code to read or copy, its comments quieter */
-export function CodeBlock({ text }: { text: string }) {
+export function CodeBlock({
+  text,
+  isNumbered = true,
+  onCopy,
+}: {
+  text: string
+  isNumbered?: boolean
+  onCopy?: () => void
+}) {
   const { t } = useTranslation('ui')
   const [copied, setCopied] = useState(false)
   useEffect(() => {
@@ -47,7 +56,7 @@ export function CodeBlock({ text }: { text: string }) {
   }, [copied])
   return (
     <Root role="group" aria-label={t('codeSample', 'Code sample')}>
-      <code>
+      <code className={isNumbered ? 'numbered' : undefined}>
         {text.split(/\r\n|\r|\n/).map((line, index) => {
           const indent = Math.max(0, line.search(/\S/))
           const comment = line.search(/(^|\s)\/\//)
@@ -56,7 +65,7 @@ export function CodeBlock({ text }: { text: string }) {
               key={index}
               className="line"
               style={{
-                paddingLeft: `calc(${GUTTER + WRAP}px + ${indent}ch)`,
+                paddingLeft: `calc(${(isNumbered ? GUTTER : PADDING) + WRAP}px + ${indent}ch)`,
                 textIndent: `calc(-${WRAP}px - ${indent}ch)`,
               }}
             >
@@ -77,7 +86,10 @@ export function CodeBlock({ text }: { text: string }) {
         aria-label={copied ? t('copied', 'Copied') : t('copy', 'Copy')}
         sx={{ position: 'absolute', top: 6, right: 6 }}
         onClick={() =>
-          navigator.clipboard.writeText(text).then(() => setCopied(true))
+          navigator.clipboard.writeText(text).then(() => {
+            setCopied(true)
+            onCopy?.()
+          })
         }
       >
         {copied ? (

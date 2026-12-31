@@ -1,11 +1,10 @@
 import type { KqmResult } from '@genshin-optimizer/engine/optimizers/kqm'
-import {
-  kqmTalentLevel,
-  kqmWeaponData,
-} from '@genshin-optimizer/engine/optimizers/kqm'
+import { kqmWeaponData } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
+import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOpt } from '@genshin-optimizer/gi/db'
+import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import type { RunEnemy } from '@genshin-optimizer/gi/ui'
@@ -17,7 +16,7 @@ import { useTranslation } from 'react-i18next'
 import { siteSeconds } from './format'
 import { KqmRollLine } from './KqmBuildView'
 import { TeamPicture } from './KqmShareMenu'
-import { kqmStandardText } from './KqmStandard'
+import { kqmStandardLine } from './kqmLevelsText'
 import {
   SheetBody,
   type SheetRowView,
@@ -59,7 +58,8 @@ export function KqmSheet({
   onSelect: (characterKey: CharacterKey) => void
   disabled?: boolean
 }) {
-  const { t } = useTranslation('page_team')
+  const { t } = useTranslation(['page_team', 'charNames_gen'])
+  const { gender } = useDBMeta()
   const theme = useTheme()
   const [picture, setPicture] = useState(false)
   const { rotation } = useShownRotation(teamId, members, 'kqm')
@@ -67,7 +67,6 @@ export function KqmSheet({
   const paced = usePacedPlay(result.played)
   const field = shownField(paced)
   const hasField = !!rotationTime && !!field
-  const talents = kqmTalentLevel(setup.kqm)
   const rows: SheetRowView[] = members.map(({ characterKey }) => {
     const palette = (
       theme.palette as unknown as Record<string, { main: string } | undefined>
@@ -130,15 +129,13 @@ export function KqmSheet({
         notes={
           <>
             <span>
-              {t('teamOpt.kqm.share.standardTalents', {
-                defaultValue: '{{standard}} · Talents {{talents}}',
-                standard: kqmStandardText(
-                  t as unknown as TFunction,
-                  setup.kqm,
-                  members.map((m) => m.characterKey)
-                ),
-                talents: `${talents}/${talents}/${talents}`,
-              })}
+              {kqmStandardLine(
+                t as unknown as TFunction,
+                setup.kqm,
+                members.map((m) => m.characterKey),
+                (ck) =>
+                  t(`charNames_gen:${charKeyToLocGenderedCharKey(ck, gender)}`)
+              )}
             </span>
             {enemy && (
               <>

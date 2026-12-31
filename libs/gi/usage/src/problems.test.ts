@@ -277,6 +277,18 @@ describe('left out', () => {
     expect(await one()).toMatchObject({ message: 'TypeError: boom' })
   })
 
+  it('but not a frame’s database error, whose class is not the page’s', async () => {
+    reportProblem('storage', {
+      name: 'UnknownError',
+      message: 'Connection lost',
+      [Symbol.toStringTag]: 'DOMException',
+    })
+    expect(await one()).toMatchObject({
+      kind: 'storage',
+      message: 'UnknownError: Connection lost',
+    })
+  })
+
   it('but not a browser without memory, which says no place', async () => {
     uncaught({ message: 'uncaught exception: out of memory' })
     expect(await one()).toMatchObject({ kind: 'error' })

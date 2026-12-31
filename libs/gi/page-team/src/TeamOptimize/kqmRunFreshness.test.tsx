@@ -5,11 +5,12 @@ import type {
   ArtCharDatabase,
   TeamOpt,
   TeamOptEnergyCalculator,
+  TeamOptKqm,
 } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
+import { handSetCadences } from '@genshin-optimizer/gi/rotation-search'
 import type { i18n } from 'i18next'
 import { describe, expect, it, vi } from 'vitest'
-import { handSetCadences } from './draftEnergy'
 import {
   kqmEnergyRotationKey,
   kqmEnergyUpdate,
@@ -208,6 +209,34 @@ describe('a KQM run’s freshness: the variants list and the team’s page decid
       team.enemyOverride = { ...team.enemyOverride, enemyLevel: 100 }
     })
     expect(decisions(rootId)).toEqual([true, true])
+
+    // the levels of the original's members (absent: all at 90), and of ones only its version has
+    const setLevels = (levels?: TeamOptKqm['levels']) =>
+      database.teams.set(rootId, (team) => {
+        const { levels: _, ...kqm } = team.teamOpt!.kqm!
+        team.teamOpt = {
+          ...team.teamOpt!,
+          kqm: levels ? { ...kqm, levels } : kqm,
+        }
+      })
+    for (const [levels, root, version] of [
+      [{ Bennett: 95 }, false, true],
+      [{ Xiangling: 100 }, true, false],
+      [{ Sucrose: 95 }, false, false],
+      [{ Furina: 100 }, true, true],
+      [{}, true, true],
+    ] as const) {
+      const said = JSON.stringify(levels)
+      setLevels(levels)
+      // (its version as the list has it, then once it has taken the original's settings)
+      expect(decisions(rootId), said).toEqual([root, root])
+      expect(decisions(versionId), said).toEqual([version, version])
+      syncVersion(database, versionId, names)
+      expect(decisions(versionId), said).toEqual([version, version])
+      setLevels()
+      syncVersion(database, versionId, names)
+      for (const id of family) expect(decisions(id), said).toEqual([true, true])
+    }
 
     // an ER target typed in Manual ER: the run reads it
     database.teams.set(rootId, (team) => {

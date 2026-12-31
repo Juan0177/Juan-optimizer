@@ -453,6 +453,14 @@ export function teamQuickTokens(
     })
 
   tokens.push({
+    text: 'Q[every=2]',
+    key: 'every',
+    label: t(
+      'teamOpt.writer.syntax.every',
+      'Only in every 2nd · 3rd rotation, up to every 6th. Works on any action. In the others it is left out, or its fallback plays: Q[every=2]/N3'
+    ),
+  })
+  tokens.push({
     text: '->',
     key: 'next',
     label: t('teamOpt.writer.token.next', 'Next step or another member'),
@@ -780,6 +788,13 @@ export function teamSyntaxRows(
       meaning: t(
         'teamOpt.writer.syntax.readyWithin',
         'Waits up to 1 s · 30 frames for it to be ready, else skipped; skipped at once when it can’t be ready in that time'
+      ),
+    },
+    {
+      code: 'Q[every=2] · E[every=3]',
+      meaning: t(
+        'teamOpt.writer.syntax.every',
+        'Only in every 2nd · 3rd rotation, up to every 6th. Works on any action. In the others it is left out, or its fallback plays: Q[every=2]/N3'
       ),
     },
     {

@@ -12,7 +12,7 @@ import {
 } from '@genshin-optimizer/engine/sim'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
+import type { LoadoutDatum, TeamOptKqm } from '@genshin-optimizer/gi/db'
 import {
   ArtCharDatabase,
   defaultTeamOptKqm,
@@ -199,6 +199,37 @@ describe('KQM versions', () => {
       'Xilonen',
     ])
     expect(versionsOf(database, teamId)).toEqual([first, second])
+  })
+
+  it('shares the members’ levels both ways, one set for a member only a version has too', () => {
+    const { database, teamId } = setup()
+    const id = createVersion(
+      database,
+      teamId,
+      [{ from: 'Rosaria', to: 'Xilonen' }],
+      names
+    )
+    const levelsOf = (team: string) =>
+      database.teams.get(team)!.teamOpt!.kqm!.levels
+    const setLevels = (team: string, levels: TeamOptKqm['levels']) =>
+      database.teams.set(team, (t) => {
+        t.teamOpt!.kqm!.levels = levels
+      })
+    setLevels(teamId, { Mavuika: 95 })
+    expect(syncVersion(database, id, names)).toBe(true)
+    expect(levelsOf(id)).toEqual({ Mavuika: 95 })
+
+    const before = kqmSharedKey(database, teamId)
+    setLevels(id, { Mavuika: 95, Xilonen: 100 })
+    expect(pushVersionSettings(database, id, names)).toBe(true)
+    expect(levelsOf(teamId)).toEqual({ Mavuika: 95, Xilonen: 100 })
+    expect(syncVersion(database, id, names)).toBe(false)
+    // (the original has no Xilonen: its own result still holds)
+    expect(kqmSharedKey(database, teamId)).toBe(before)
+
+    setLevels(teamId, undefined)
+    expect(syncVersion(database, id, names)).toBe(true)
+    expect(levelsOf(id)).toBeUndefined()
   })
 
   it('refuses swaps that do not fit the team', () => {

@@ -77,6 +77,8 @@ interface EmilieState {
   markId: number
 }
 
+const SCENT_RESET = 8 * 60
+
 /** C2: the enemy's Dendro RES -30% for 10 s (an enemy modifier, active on its expiry frame) */
 const c2Shred = (ctx: SimContext, delay: number) => {
   if (ctx.constellation('Emilie') >= 2)
@@ -116,6 +118,12 @@ function c6Trigger(ctx: SimContext, s: EmilieState) {
   s.c6IcdEnd = ctx.now + 720
 }
 
+/** A Scent for the case. One without any for 8 s falls back to Level 1; a Level 3 one gathers none */
+function gainScent(ctx: SimContext, s: EmilieState) {
+  s.scents++
+  if (ctx.now >= s.lvl3End) s.scentReset = ctx.now + SCENT_RESET
+}
+
 /**
  * A Lumidouce Case (Level 1) from now for `duration` frames: a tick every 1.5 s, each hit 5 frames
  * after its tick (the case's travel time)
@@ -130,10 +138,9 @@ function spawnCase(
   const gen = ++s.gen
   s.caseEnd = ctx.now + duration
   s.level = level
-  if (!afterBurst) {
-    s.scents = 0
-    s.scentReset = ctx.now + 480
-  }
+  if (!afterBurst) s.scents = 0
+  // (a case stowed for the Burst gathers what came meanwhile)
+  if (!afterBurst || s.scents) s.scentReset = ctx.now + SCENT_RESET
   const collect = (c: SimContext) => {
     if (gen !== s.gen || c.now > s.caseEnd) return
     if (c.now > s.scentReset && s.level > 1) {
@@ -160,9 +167,8 @@ function spawnCase(
     // (native statuses are active on their expiry frame: the 0.5 s check after the 2 s cooldown
     // still sees it, so scents come every 2.5 s)
     if (c.isBurning && c.now > s.scentReady) {
-      s.scents += 1
+      gainScent(c, s)
       s.scentReady = c.now + 120
-      s.scentReset = c.now + 480
     }
     collect(c)
     c.atCharacter('Emilie', 30, scent)
@@ -246,7 +252,7 @@ export const kit = defineKit({
           ctx.isBurning))
     ) {
       s.c1Ready = ctx.now + 175
-      s.scents++
+      gainScent(ctx, s)
     }
     if (hit.characterKey !== 'Emilie' || hit.path[0].startsWith('_')) return
     hit.states = [
@@ -272,9 +278,7 @@ export const kit = defineKit({
             if (covered) {
               ctx.buff('Emilie', ['Emilie', 'c6Fragrance'], 'on', d, 1)
               // its hit generates a Scent
-              ctx.at(d, () => {
-                s.scents++
-              })
+              ctx.at(d, (c2) => gainScent(c2, s))
             }
             ctx.hit(d, {
               path: ['normal', `${i}`],
@@ -292,9 +296,7 @@ export const kit = defineKit({
         const covered = c6Covers(s, ctx.now)
         if (covered) {
           ctx.buff('Emilie', ['Emilie', 'c6Fragrance'], 'on', 26, 1)
-          ctx.at(26, () => {
-            s.scents++
-          })
+          ctx.at(26, (c2) => gainScent(c2, s))
         }
         ctx.hit(26, {
           path: ['charged', 'dmg'],
@@ -336,6 +338,7 @@ export const kit = defineKit({
         // refreshes its timer); C6's window opens with it
         ctx.at(16, (c2) => {
           if (c2.now >= s.lvl3End) spawnCase(c2, s, 1320)
+          else s.scentReset = c2.now + SCENT_RESET
           c6Trigger(c2, s)
         })
         // Spiritbreath Thorn: 10 s apart, its hit 62 frames in
@@ -366,6 +369,7 @@ export const kit = defineKit({
           s.prevLevel = s.level
           const gen = ++s.gen
           s.lvl3End = c2.now + 168 + ext
+          s.scentReset = c2.now + SCENT_RESET
           s.caseEnd = s.lvl3End
           const tick = (c3: SimContext) => {
             if (gen !== s.gen || c3.now >= s.lvl3End) return

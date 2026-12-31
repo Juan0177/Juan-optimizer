@@ -4,6 +4,7 @@ import type { IGOOD } from '@genshin-optimizer/gi/good'
 import { ArtCharDatabase } from '../ArtCharDatabase'
 import type { IGO } from '../exim'
 import van from '../Van_2025-07-16_19-59-13.json'
+import { defLoadoutExportSetting } from './Team'
 import type { TeamOpt, TeamOptAttack } from './TeamOpt'
 import { initTeamOpt } from './TeamOpt'
 import { packTeamAttacks, unpackTeamAttacks } from './teamExportPack'
@@ -102,6 +103,24 @@ describe("a database export's attack lists", () => {
       false
     )
     expect(into.teams.get(teamId)!.teamOpt!).toEqual(stored)
+  })
+
+  it('come back exactly where the team alone is imported', () => {
+    const { database, teamId } = setup()
+    const { teams } = database
+    const packed = packTeamAttacks(
+      teams.export(
+        teamId,
+        teams.get(teamId)!.loadoutData.map(defLoadoutExportSetting)
+      )
+    )
+    expect(packed).toHaveProperty('packedAttacks')
+    const text = JSON.stringify(packed)
+    const into = new ArtCharDatabase(1, new SandboxStorage())
+    const added = into.teams.import(packed)
+    expect(into.teams.get(added)!.teamOpt).toEqual(teams.get(teamId)!.teamOpt)
+    // (what is imported is left as it was)
+    expect(JSON.stringify(packed)).toBe(text)
   })
 
   it('take far less room than the lists as they are', () => {

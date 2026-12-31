@@ -1272,6 +1272,33 @@ describe('energy inputs: optional and alternative Bursts auto-default to every 2
     ).toBe(2)
   })
 
+  it('counts a Burst as often as it is written ("Q[every=2]"), a "?" on it not halved again', () => {
+    const measured = (burst: string) => {
+      const parsed = parseRotation(
+        `Columbina E ${burst} -> Illuga E Q -> Linnea E -> Zibai E N1 E N4 E N4 E Q E N2 E`,
+        zibaiTeam.map((characterKey) => ({ characterKey, name: characterKey }))
+      )
+      const nth = everyNthBursts(parsed, {})!
+      const sim = simulateRotation({
+        rotation: nth.rotation,
+        members: zibaiTeam,
+        elements: Object.fromEntries(
+          zibaiTeam.map((m) => [m, getCharEle(m)])
+        ) as never,
+        constellations: {},
+        repeats: 4,
+        keep: 'last2',
+      })
+      const { members } = energyFromRotation(sim, zibaiTeam, 2 * nth.loops)
+      expect(members.Illuga!.burstEvery).toBe(1)
+      return members.Columbina!.burstEvery
+    }
+    expect(measured('Q[every=2]')).toBe(2)
+    expect(measured('Q?[every=2]')).toBe(2)
+    expect(measured('Q[every=2]/N1')).toBe(2)
+    expect(measured('Q[every=3]')).toBe(3)
+  })
+
   it('does not double-halve Q? that was already skipped on cooldown in a 2-rotation text', () => {
     const team: CharacterKey[] = ['Ineffa', 'Columbina', 'Sucrose', 'Flins']
     // Two ~17s halves in one 34s written rotation: Sucrose's 2nd Q? is skipped on 20s CD, so

@@ -1,0 +1,163 @@
+/**
+ * The numbers of the team pages as files anyone can use: `/data/team-dps.json` with everything,
+ * `/data/team-dps.csv` as a table with a line for each team
+ */
+import type { Upgrades } from './facts'
+import type { Options } from './shell.mts'
+import {
+  calculatorLink,
+  type Team,
+  type Teams,
+  teamLabel,
+  teamPath,
+} from './teams.mts'
+import { ENEMY, setsText } from './words'
+
+export const DATA_JSON = 'data/team-dps.json'
+export const DATA_CSV = 'data/team-dps.csv'
+
+const ABOUT = `The DPS of Genshin Impact teams, each played hit by hit with its rotation against ${ENEMY}, with KQM-standard artifacts and no weapons from limited banners.`
+
+const memberData = ({
+  character,
+  constellation,
+  weapon,
+  sets,
+  sands,
+  goblet,
+  circlet,
+  dps,
+  sharePercent,
+  energyRecharge,
+}: Team['members'][number]) => ({
+  character,
+  constellation,
+  weapon: `${weapon.name} R${weapon.refinement}`,
+  artifacts: setsText(sets),
+  mainStats: { sands, goblet, circlet },
+  dps,
+  sharePercent,
+  energyRecharge,
+})
+
+const csvCell = (value: string | number) =>
+  /[",\n]/.test(String(value))
+    ? `"${String(value).replaceAll('"', '""')}"`
+    : String(value)
+
+export function dataFiles(opts: Options, data: Teams) {
+  const { teams, generated, version, game, upgrades, asMainDps } = data
+  const rows = teams.map((team, i) => ({
+    rank: i + 1,
+    name: teamLabel(team),
+    dps: team.dps,
+    rotationSeconds: team.rotationSeconds,
+    damagePerRotation: team.damagePerRotation,
+    members: team.members.map(memberData),
+    rotation: team.rotation,
+    ...(team.opener && { firstRotation: team.opener }),
+    rotationFrom: team.source.name,
+    page: opts.siteUrl + teamPath(team),
+    calculator: opts.siteUrl + calculatorLink(team),
+  }))
+  const json = {
+    name: 'Genshin Impact team DPS',
+    about: ABOUT,
+    source: `${opts.siteName}, ${opts.siteUrl}`,
+    gameVersion: game,
+    calculatedOn: generated,
+    calculatedWith: `${opts.siteName} ${version}`,
+    teams: rows,
+    // the team's DPS with C0 to C6 of a character: in the best team they have here, and in the best
+    // one built around them where that is another
+    constellations: [upgrades, asMainDps]
+      .flatMap(Object.entries<Upgrades>)
+      .map(([character, { members, free, weapon, withWeapon, rotations }]) => ({
+        character,
+        team: members,
+        dpsByConstellation: free,
+        ...(weapon && {
+          limitedWeapon: `${weapon.name} R${weapon.refinement}`,
+          isSignature: !!weapon.isSignature,
+          dpsWithLimitedWeapon: withWeapon,
+        }),
+        // (where another one than the team's does more)
+        ...(rotations && {
+          otherRotations: rotations.map((other) => ({
+            rotation: other.rotation,
+            ...(other.opener && { firstRotation: other.opener }),
+            atConstellations: other.free ?? [],
+            atConstellationsWithLimitedWeapon: other.withWeapon ?? [],
+          })),
+        }),
+      })),
+  }
+  const head = [
+    'rank',
+    'team',
+    'dps',
+    'rotation_seconds',
+    'damage_per_rotation',
+    ...[1, 2, 3, 4].flatMap((n) => [
+      `character_${n}`,
+      `constellation_${n}`,
+      `weapon_${n}`,
+      `artifacts_${n}`,
+      `dps_${n}`,
+    ]),
+    'rotation',
+    'page',
+  ]
+  const csv = [
+    head,
+    ...rows.map((row) => [
+      row.rank,
+      row.name,
+      row.dps,
+      row.rotationSeconds,
+      row.damagePerRotation,
+      ...row.members.flatMap((m) => [
+        m.character,
+        m.constellation,
+        m.weapon,
+        m.artifacts,
+        m.dps,
+      ]),
+      row.rotation,
+      row.page,
+    ]),
+  ]
+  return {
+    [DATA_JSON]: `${JSON.stringify(json, null, 1)}\n`,
+    [DATA_CSV]: `${csv.map((cells) => cells.map(csvCell).join(',')).join('\n')}\n`,
+  }
+}
+
+/** The files as search engines for data read of them */
+export const datasetLd = (opts: Options, { generated, game }: Teams) => ({
+  '@type': 'Dataset',
+  '@id': `${opts.siteUrl}teams/#dataset`,
+  name: `Genshin Impact team DPS (version ${game})`,
+  description: `${ABOUT} With each member's build, share of the damage and Energy Recharge needs, and what constellations add.`,
+  url: `${opts.siteUrl}teams/`,
+  isAccessibleForFree: true,
+  dateModified: generated,
+  creator: {
+    '@type': 'Organization',
+    name: opts.siteName,
+    url: opts.siteUrl,
+  },
+  keywords: ['Genshin Impact', 'team DPS', 'damage calculation', 'rotations'],
+  distribution: [
+    {
+      '@type': 'DataDownload',
+      encodingFormat: 'text/csv',
+      contentUrl: opts.siteUrl + DATA_CSV,
+    },
+    {
+      '@type': 'DataDownload',
+      encodingFormat: 'application/json',
+      contentUrl: opts.siteUrl + DATA_JSON,
+    },
+  ],
+})

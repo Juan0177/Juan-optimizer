@@ -255,6 +255,15 @@ describe('team.teamOpt (Team Optimize settings)', () => {
       })?.kqm?.constellations
     ).toBeUndefined()
   })
+  it('keeps KQM levels of 95 and 100 for known characters only (90 is every build’s)', () => {
+    const levels = (value: unknown) =>
+      validateTeamOpt({ kqm: { levels: value } })?.kqm?.levels
+    expect(
+      levels({ KamisatoAyaka: 100, Fischl: 95, Nope: 95, Furina: 90 })
+    ).toEqual({ KamisatoAyaka: 100, Fischl: 95 })
+    for (const none of [{ Fischl: 90 }, { Fischl: '95' }, {}, 95, null])
+      expect(levels(none)).toBeUndefined()
+  })
   it('keeps a Battle Pass weapon refinement of R1 to R5 only', () => {
     const kqm = (refinementBp: unknown) =>
       validateTeamOpt({ kqm: { refinement5: 1, refinement4: 5, refinementBp } })
@@ -335,6 +344,24 @@ describe('team.teamOpt (Team Optimize settings)', () => {
     ).toEqual({ Xingqiu: ['EmblemOfSeveredFate'] })
     for (const bad of [{ Xingqiu: [] }, { Xingqiu: 'Emblem' }, 'x', undefined])
       expect(kqm(bad)?.lockedSets).toBeUndefined()
+  })
+  it('keeps each member’s locked main stats, dropping those its slot cannot have', () => {
+    const kqm = (lockedMains: unknown) =>
+      validateTeamOpt({
+        kqm: { refinement5: 1, refinement4: 5, lockedMains },
+      })?.kqm
+    expect(
+      kqm({
+        Xingqiu: { sands: 'enerRech_', goblet: 'critRate_', flower: 'hp' },
+        Nobody: { sands: 'atk_' },
+        Bennett: { circlet: 'heal_', goblet: 'pyro_dmg_' },
+      })?.lockedMains
+    ).toEqual({
+      Xingqiu: { sands: 'enerRech_' },
+      Bennett: { circlet: 'heal_', goblet: 'pyro_dmg_' },
+    })
+    for (const bad of [{ Xingqiu: {} }, { Xingqiu: null }, 'x', undefined])
+      expect(kqm(bad)?.lockedMains).toBeUndefined()
   })
   it('keeps each member’s artifact standard, dropping unknown members and standards', () => {
     const kqm = (memberStandards: unknown) =>

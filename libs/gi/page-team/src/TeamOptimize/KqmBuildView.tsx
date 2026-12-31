@@ -7,9 +7,13 @@ import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
 import {
   kqmArtifactStats,
   kqmBuildRarity,
+  kqmBuildTc,
   kqmChosenRolls,
+  kqmPieceIsFour,
   kqmRollCounts,
+  kqmTcSlots,
   kqmWeaponData,
+  sameTcGear,
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import { artifactAsset } from '@genshin-optimizer/gi/assets'
 import type {
@@ -43,12 +47,6 @@ import { Fragment, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { uniqueName } from '../buildNames'
 import { mainStatLabel } from './format'
-import {
-  kqmBuildTc,
-  kqmPieceIsFour,
-  kqmTcSlots,
-  sameTcGear,
-} from './kqmBuildTc'
 import { TcBuildGear } from './TcBuildGear'
 import { WeaponDetails, WeaponThumb } from './TeamOptResults'
 import { hairline, numSx, type } from './ui'
@@ -311,6 +309,7 @@ export function KqmBuildGear({
   saveAs?: {
     teamId: string
     teamCharId: string
+    level: number
     constellation: number
     talent: number
   }
@@ -348,6 +347,7 @@ function SaveAsTcButton({
   build,
   teamId,
   teamCharId,
+  level,
   constellation,
   talent,
 }: {
@@ -355,6 +355,7 @@ function SaveAsTcButton({
   build: KqmBuild
   teamId: string
   teamCharId: string
+  level: number
   constellation: number
   talent: number
 }) {
@@ -369,11 +370,12 @@ function SaveAsTcButton({
   const made = useMemo(
     () =>
       kqmBuildTc(characterKey, build, {
+        level,
         constellation,
         talent,
         name: baseName,
       }),
-    [characterKey, build, constellation, talent, baseName]
+    [characterKey, build, level, constellation, talent, baseName]
   )
   // (this build saved already, for this team: once is enough)
   const saved = useMemo(
@@ -417,9 +419,10 @@ function SaveAsTcButton({
   return (
     <Tooltip
       arrow
+      describeChild
       title={t(
-        'kqmSave.tip',
-        'Keeps this KQM build (level 90, its constellation and KQM talents) in the character’s saved builds: compare your own build with it, or tweak its rolls on the Theorycraft tab.'
+        'kqmSave.tipLevels',
+        'Keeps this KQM build (its level and constellation, KQM talents) in the character’s saved builds: compare your own build with it, or tweak its rolls on the Theorycraft tab.'
       )}
     >
       <span style={{ alignSelf: 'flex-start' }}>

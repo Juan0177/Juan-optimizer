@@ -94,5 +94,9 @@
   },
   "recent": {
     "edited": "Modificata {{ago}}"
+  },
+  "agents": {
+    "title": "Chiedi della tua squadra a ChatGPT o Claude",
+    "setUp": "Configuralo"
   }
 }

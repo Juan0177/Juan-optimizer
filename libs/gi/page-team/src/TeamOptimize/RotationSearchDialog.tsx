@@ -6,6 +6,20 @@ import type {
   RotationWordStep,
 } from '@genshin-optimizer/engine/sim'
 import { rotationWords } from '@genshin-optimizer/engine/sim'
+import type {
+  ErShort,
+  FoundRotation,
+  RotationPlayed,
+  RunFailure,
+  SearchOutcome,
+  ShownPlay,
+} from '@genshin-optimizer/gi/rotation-search'
+import {
+  listedRotations,
+  loggedFailure,
+  MOST_LISTED,
+  yoursToBeat,
+} from '@genshin-optimizer/gi/rotation-search'
 import { useCounted } from '@genshin-optimizer/gi/usage'
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded'
 import HourglassEmptyRoundedIcon from '@mui/icons-material/HourglassEmptyRounded'
@@ -39,11 +53,6 @@ import {
 } from './RotationSearchStatus'
 import { RunProblem } from './RunProblem'
 import { shownLength } from './rotationLength'
-import type { ErShort, RotationPlayed, ShownPlay } from './rotationSearchSource'
-import type { FoundRotation, SearchOutcome } from './rotationSearchView'
-import { listedRotations, MOST_LISTED, yoursToBeat } from './rotationSearchView'
-import type { RunFailure } from './runFailure'
-import { loggedFailure } from './runFailure'
 import { listOf } from './SlotsUnfilled'
 import { BUDGETS, LENGTHS } from './searchChoices'
 import { hairline, insetSx, numSx, type } from './ui'
@@ -95,7 +104,7 @@ function SearchDialog({
   const allowedSets = useAllowedSets(teamId)
   const { settings, source, fightStart, cancel, inUse, usedOf } = search
   const { run, running, stage, recent, view, ended, error } = search
-  const { searched, stale, staleFrom } = search
+  const { searched, stale, staleFrom, otherMain } = search
   const written = !!text.trim()
   const yourWords = useMemo(() => rotationWords(text, names), [text, names])
   const kindList = useMemo(() => editKinds(t), [t])
@@ -268,7 +277,13 @@ function SearchDialog({
               />
             ) : (
               <>
-                {stale && <StaleNote reason={stale} searchedFrom={staleFrom} />}
+                {(otherMain || stale) && (
+                  <StaleNote
+                    reason={stale}
+                    otherMain={otherMain}
+                    searchedFrom={staleFrom}
+                  />
+                )}
                 {(running || !error) && (
                   <Box>
                     <Box

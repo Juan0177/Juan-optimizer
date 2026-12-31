@@ -3,6 +3,9 @@
   "homeTitle": "Juan-optimizer：原神聖遺物與配裝最佳化工具",
   "characterOptimizers": "角色最佳化工具",
   "faq": "常見問題",
+  "teamDps": "隊伍 DPS",
+  "dpsCalculator": "DPS 計算器",
+  "mcp": "MCP",
   "github": "GitHub",
   "buyMeACoffee": "請我喝杯咖啡",
   "tabs": {
@@ -375,5 +378,12 @@
     "electroFrom": "Somnia 元素爆發"
   },
   "scrollTop": "捲動回頂端",
-  "privacy": "隱私權"
+  "privacy": "隱私權",
+  "agent": {
+    "atWork": "AI 正在計算… {{percent}}%",
+    "stop": "停止",
+    "saved": "AI 已儲存隊伍「{{name}}」。",
+    "equipped": "AI 已變更裝備：{{names}}",
+    "buildName": "來自 AI"
+  }
 }

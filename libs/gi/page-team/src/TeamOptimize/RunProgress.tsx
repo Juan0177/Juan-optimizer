@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { changedMembers } from './apply'
 import { defaultRotationTime, stageNames } from './format'
+import { artifactsToLevel, isWornToLevel } from './leveling'
 import { AnimatedNumber, ProgressBeam, useTitlePrefix } from './motion'
 import { RunAvatars, RunClock, RunText, useNarrowBar } from './RunLine'
 import { RunGlow, type RunMemberView, useElementColor } from './RunMembers'
@@ -62,19 +63,29 @@ function useFound(
   state: TeamOptRunState,
   finished: boolean
 ):
-  | { rate: number; gain: number; searched: boolean; changed: boolean }
+  | {
+      rate: number
+      gain?: number
+      searched: boolean
+      changed: boolean
+      isLeveled: boolean
+    }
   | undefined {
   const database = useDatabase()
   // (as it was when found: equipping it does not make it the team's builds all along)
-  const kept = useRef<{ savedAt?: number; changed: boolean }>({
-    changed: false,
-  })
+  const kept = useRef<{
+    savedAt?: number
+    changed: boolean
+    /** Its gain is over another DPS than the team's own */
+    fromLeveled?: boolean
+  }>({ changed: false })
   if (!finished || state.type !== 'done') return undefined
   const { result, savedAt, teamOpt } = state
   if (kept.current.savedAt !== savedAt)
     kept.current = {
       savedAt,
       changed: changedMembers(database, teamId, result).length > 0,
+      fromLeveled: isWornToLevel(database, teamId, teamOpt),
     }
   const time =
     result.rotationTime ?? teamOpt.rotationTime ?? defaultRotationTime
@@ -83,9 +94,11 @@ function useFound(
     result.before.total / ((result.beforeRotationTime ?? time) || 1)
   return {
     rate,
-    gain: before > 0 ? rate / before - 1 : 0,
+    gain:
+      before > 0 && !kept.current.fromLeveled ? rate / before - 1 : undefined,
     searched: result.optimized.length > 0,
     changed: kept.current.changed,
+    isLeveled: !!artifactsToLevel(database, result, teamOpt).length,
   }
 }
 
@@ -168,9 +181,11 @@ export function TeamRunLine({
   const dps = found
     ? {
         ...found,
-        label: found.changed
-          ? t('teamOpt.run.foundDps', 'DPS')
-          : t('teamOpt.result.dps', 'Team DPS'),
+        label: found.isLeveled
+          ? t('teamOpt.header.leveledDps', 'DPS once leveled')
+          : found.changed
+            ? t('teamOpt.run.foundDps', 'DPS')
+            : t('teamOpt.result.dps', 'Team DPS'),
       }
     : best && { ...best, label: t('teamOpt.run.soFar', 'DPS so far') }
   const rate = run?.long ? status.testedPerSecond : 0

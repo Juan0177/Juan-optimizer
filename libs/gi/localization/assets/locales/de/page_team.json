@@ -616,13 +616,20 @@
       "useFound_one": "Dieses {{count}} wieder nutzen",
       "useFound_other": "Diese {{count}} wieder nutzen",
       "usedAgain_one": "{{count}} Artefakt wird wieder genutzt",
-      "usedAgain_other": "{{count}} Artefakte werden wieder genutzt"
+      "usedAgain_other": "{{count}} Artefakte werden wieder genutzt",
+      "asLeveled": "Als aufgewertet zählen",
+      "asLeveledOff": "jedes mit seiner jetzigen Stufe",
+      "asLeveledOn": "Mainstat auf Maximum, Substats wie jetzt",
+      "asLeveledHint": "„Als aufgewertet zählen“ findet die Artefakte, die sich aufzuwerten lohnen: Die DPS sind die des Teams nach dem Aufwerten."
     },
     "requirements": {
       "mainStats": "Mainstats",
       "title": "Anforderungen"
     },
     "result": {
+      "onceLeveled": "{{value}} nach dem Aufwerten",
+      "toLevel": "Für diese DPS aufzuwertende Artefakte: {{count}}",
+      "untilLeveled": "So wie sie jetzt sind: {{dps}} DPS",
       "buildName": "{{team}} (Team optimiert)",
       "saveAsHint": "Als „{{name}}“ für jedes geänderte Mitglied speichern. Nichts wechselt zwischen Figuren.",
       "customizeSaveName": "Build-Namen oder Standardformat anpassen",
@@ -1132,6 +1139,7 @@
       "critDMG_": "KSCH"
     },
     "header": {
+      "leveledDps": "DPS nach dem Aufwerten",
       "total": "Rotations-SCH",
       "dps": "DPS",
       "dmgShort": "SCH",
@@ -1150,7 +1158,9 @@
       "firstRotation": "Erste Rotation",
       "seconds": "{{value}} s",
       "rotationDamage": "Schaden pro Rotation",
-      "menuHint": "Ein Bild dieses Ergebnisses"
+      "menuHint": "Ein Bild dieses Ergebnisses",
+      "current": "Ein Bild der aktuellen Builds des Teams",
+      "statsHint": "Ein Bild mit den Werten jedes Mitglieds"
     },
     "kqm": {
       "progress": {
@@ -1708,7 +1718,6 @@
       "matchBest": "Erreicht Platz 1 mit",
       "memberArtifacts": "Artefakte von {{character}}",
       "memberNoWeapon": "wähle mindestens eine Waffe, bevor du Builds generierst.",
-      "membersAllHelpStandard": "Jedes Mitglied bekommt einen KQM-Build mit dem gezeigten Sternbild: Stufe 90, die hier eingestellten Talentstufen, fünf Artefakte auf +20 nach dem hier eingestellten Standard ({{standard}}).",
       "minEr": "Min. ER",
       "outOfReachTip": "Selbst mit den meisten Rolls, die jeder Substat haben kann, erreicht er Platz 1 nicht.",
       "ownDetail": "{{rolls}}: {{total}} von {{max}} Rolls",
@@ -1745,7 +1754,6 @@
       "rotationPlayedValue": "Für diese Builds gespielt",
       "ruleArtifactsStandard": "Artefakte auf +20: {{standard}}",
       "ruleConsDefaults": "4★ C6 · 5★ C0–C2",
-      "ruleLevel": "St. 90",
       "ruleTalentsLevel": "Talente {{level}}/{{level}}/{{level}}",
       "runWith": "Gelaufen mit",
       "runWithTip": "Die Einrichtung, mit der diese Builds entstanden sind. Ein Wert nach → ist der jetzige: Starte neu, um ihn zu nutzen.",
@@ -1774,7 +1782,6 @@
       "standardAllTipCustomFull": "Legt die Artefakte aller Mitglieder fest; jedes lässt sich in seiner Zeile ändern. KQM-Standard ist der von KQM: 20 Rolls für Schaden plus 2 von jedem Substat, höchstens 2 je Teil und Wert. Casual, Gut, Sehr gut, Top und Perfekt stammen von dieser Seite: Jedes Teil wird so gebaut, wie das Spiel es macht (4 verschiedene Zeilen, nie sein Mainstat, und 4 oder 5 Aufwertungen); die nützlichen Rolls gehen auf die Werte, die der Build will, der Rest auf ungenutzte. Ein Teil, das nicht so viele gewünschte Zeilen haben kann (sein Mainstat ist eine davon), hat mehr zufällige. Perfekt sind die besten fünf Artefakte, die das Spiel machen kann. Eigene: je Mitglied die Rolls jedes Substats, wie du sie festlegst (ausgehend von den Builds des letzten Laufs), mit Durchschnitts- oder Höchstwerten; KQM wählt Sets, Mainstats und Waffen dazu. Ein 4★-Teil hat 2 Rolls weniger, jeder 0.8 eines 5★-Rolls. Jeder Roll hat den Durchschnittswert von KQM (KT 3.31%, KSCH 6.62%), nur bei Perfekt den höchsten. CV: der höchste Krit-Wert, den die fünf Artefakte erreichen können, die 62.2 eines Krit-Haarreifs eingerechnet. Ohne Krit-Haarreif sind es nur die Substats: Gut 172, Sehr gut 205, Top 232.",
       "standardMixed": "Gemischt",
       "stillImproving": "wird noch besser",
-      "subtitleConsTraveler": "KQM-Standardbuilds für diese Rotation: Stufe 90; 4★ und Reisende C6, Standard-5★ C2, 5★ aus dem kostenlosen Sternbild-Event C1, andere 5★ C0 (alle unten änderbar); die unten eingestellten Talentstufen; fünf Artefakte auf +20 nach dem unten eingestellten Standard ({{standard}}).",
       "tabBeta": "KQM Theorycrafting (Beta)",
       "takenFrom": "Entnommen von",
       "talentsTipStandard": "Die Talentstufen aller Mitglieder (Standardangriff, Fähigkeit, Spezialfähigkeit; Sternbilder kommen obendrauf). Der KQM-Standard ist 10/10/10. Deine letzte Wahl gilt für neue Teams.",
@@ -1948,7 +1955,11 @@
         "valueTip": "Durchschnitt: der Durchschnittsroll von KQM (KT 3.31%, KSCH 6.62%). Max.: jeder Roll mit dem Höchstwert (3.89%, 7.77%)."
       },
       "customTier": "Eigene",
-      "damageShare": "Schadensanteil"
+      "damageShare": "Schadensanteil",
+      "membersAllHelpLevels": "Jedes Mitglied bekommt einen KQM-Build auf der gezeigten Stufe und mit dem gezeigten Sternbild: die hier eingestellten Talentstufen, fünf Artefakte auf +20 nach dem hier eingestellten Standard ({{standard}}).",
+      "subtitleLevels": "KQM-Standardbuilds für diese Rotation: Stufe 90 (95 oder 100, wo unten eingestellt); 4★ und Reisende C6, Standard-5★ C2, 5★ aus dem kostenlosen Sternbild-Event C1, andere 5★ C0 (alle unten änderbar); die unten eingestellten Talentstufen; fünf Artefakte auf +20 nach dem unten eingestellten Standard ({{standard}}).",
+      "levelLabel": "Stufe von {{character}}",
+      "levelNames": "{{level}}: {{names}}"
     },
     "inspect": {
       "byPieces": "Teile",
@@ -2959,6 +2970,7 @@
       "settings": "Einstellungen",
       "shorter": "{{seconds}} s kürzer",
       "staleBuilds": "Aus deiner letzten Suche, vor der Änderung der Builds: Die Gewinne gelten gegenüber den früheren Builds. Such erneut, um sie zu aktualisieren.",
+      "staleMain": "Aus deiner letzten Suche, mit {{before}} als Haupt-DPS. Such erneut, um Rotationen mit {{now}} auf dem Feld zu finden.",
       "staleRotation": "Aus deiner letzten Suche, vor der Änderung deiner Rotation. Such erneut, um von der jetzigen auszugehen.",
       "staleTab": "Aus deiner letzten Suche, vor der Änderung der Einstellungen dieses Tabs: Builds und DPS gelten für die früheren. Such erneut, um sie zu aktualisieren.",
       "staleUsed": "Aus deiner letzten Suche: Seitdem nutzt du eine ihrer Rotationen. Such erneut, um von dieser auszugehen.",
@@ -3203,7 +3215,7 @@
       "burstAutoOption": "Auto · Der Rotation folgen",
       "burstAutoValue": "Auto · {{frequency}}",
       "burstFixedValue": "Fest · {{frequency}}",
-      "burstManualEr": "Wechsle auf automatische ER, um die Burst-Häufigkeit einzustellen.",
+      "burstManualEr": "Wechsle auf automatische ER, um die Burst-Häufigkeit einzustellen, oder schreib sie dazu: Q[every=2].",
       "burstOf": "Burst: {{name}}",
       "burstRule": "„Auto“ plant Q meist jede Rotation und Q? jede zweite. Eine feste Häufigkeit ändert, wann der Burst versucht wird. Q wartet weiterhin, bis er bereit ist. Q? überspringt ihn, wenn nicht.",
       "burstScope": "Aktualisiert die gespeicherte Rotation und den Entwurf",
@@ -3331,7 +3343,8 @@
         "walkTartaglia": "Tartaglia: Nach dem Gehen ist seine nächste Fähigkeit die im Gehen",
         "weakspotTeam": "{{names}}: aufgeladener gezielter Schuss auf eine Schwachstelle (löst Mondschein-Prototyp aus)",
         "xiaoJump": "Xiao: Schreib vor jeden Fall den Sprung. In Geistervertreibung ist J sein hoher Sprung; HP fällt daraus aus großer, LP aus niedriger Höhe. Unter Xianyuns adeptischer Unterstützung schreibst du dasselbe: Gespielt werden ihr unterstützter Sprung und Fall.",
-        "xiaoRotation": "Xiao: beide Ladungen der Fähigkeit, dann Q, dann 12 Sprung-Fälle: 12 passen in die 15 s von Geistervertreibung, 13 nur knapp. [collision] fügt den Treffer auf dem Weg nach unten hinzu ([collision=0.5]: bei der Hälfte)."
+        "xiaoRotation": "Xiao: beide Ladungen der Fähigkeit, dann Q, dann 12 Sprung-Fälle: 12 passen in die 15 s von Geistervertreibung, 13 nur knapp. [collision] fügt den Treffer auf dem Weg nach unten hinzu ([collision=0.5]: bei der Hälfte).",
+        "every": "Nur in jeder 2. · 3. Rotation, höchstens jeder 6. Geht bei jeder Aktion. In den anderen fällt sie weg oder ihr Ersatz wird gespielt: Q[every=2]/N3"
       },
       "syntaxTitle": "So schreibst du es",
       "firstLength": "die erste {{seconds}} s",
@@ -3706,13 +3719,33 @@
     "toTeams": "Zu „Teams“",
     "unreadable": "Ein Team, das nicht importiert werden kann"
   },
+  "teamShare": {
+    "button": "Link teilen",
+    "making": "Link wird erstellt…",
+    "ready": "Der Link ist fertig",
+    "copied": "Link kopiert",
+    "copy": "Kopieren",
+    "note": "Wer den Link hat, kann eine Kopie dieses Teams, wie es jetzt ist, ansehen und ändern.",
+    "failed": "Der Link konnte nicht erstellt werden. Prüfe deine Verbindung und versuch es noch einmal.",
+    "busy": "Das waren viele Links in kurzer Zeit. Versuch es in einer Minute noch einmal.",
+    "again": "Noch einmal versuchen",
+    "shared": "Geteiltes Team",
+    "sharedNote": "Ändere und berechne hier, was du willst: Es ist eine Kopie, deine eigenen Teams bleiben, wie sie sind.",
+    "startOver": "Neu beginnen",
+    "startedOver": "Das Team ist wieder so, wie es geteilt wurde",
+    "add": "Zu meinen Teams",
+    "added": "Zu deinen Teams hinzugefügt",
+    "opening": "Team wird geöffnet…",
+    "gone": "Unter diesem Link gibt es kein Team. Vielleicht wurde er nur zum Teil kopiert, oder ein Jahr lang hat ihn niemand geöffnet.",
+    "openFailed": "Das Team konnte nicht geöffnet werden. Prüfe deine Verbindung und versuch es noch einmal."
+  },
   "kqmSave": {
     "saved": "Gespeichert",
     "button": "Diesen Build speichern",
     "done": "Als „{{name}}“ gespeichert",
     "doneDetail": "Du findest ihn unter „Gespeicherte Builds“: Vergleiche mit ihm oder passe seine Rolls im Tab „Theorycraften“ an",
     "name": "KQM · {{team}}",
-    "tip": "Behält diesen KQM-Build (Stufe 90, sein Sternbild und die KQM-Talente) in den gespeicherten Builds der Figur: Vergleiche deinen eigenen Build mit ihm oder passe seine Rolls im Tab „Theorycraften“ an."
+    "tipLevels": "Behält diesen KQM-Build (seine Stufe, sein Sternbild und die KQM-Talente) in den gespeicherten Builds der Figur: Vergleiche deinen eigenen Build mit ihm oder passe seine Rolls im Tab „Theorycraften“ an."
   },
   "gear": {
     "edit": "Bearbeiten",

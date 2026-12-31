@@ -6,7 +6,6 @@ import { afterEach, describe, expect, it } from 'vitest'
 import {
   damageInputsKey,
   inventoryRequirementsKey,
-  useTeamOpt,
 } from '../TeamOptimize/useTeamOpt'
 import { InApp } from '../tests/openTeam'
 import { teamWithRun } from '../tests/teamWithRun'
@@ -15,14 +14,13 @@ import { useFoundDps } from './useFoundDps'
 afterEach(cleanup)
 
 /** Its last result as the Team page tells it */
-function found() {
-  const { database, teamId, huTao, weapon, flower, worn } = teamWithRun()
+function found(...run: Parameters<typeof teamWithRun>) {
+  const { database, teamId, huTao, weapon, flower, worn } = teamWithRun(...run)
   const { result: shown, rerender } = renderHook(
     ({ dps }: { dps: number | undefined }) =>
       useFoundDps(
         teamId,
         {
-          teamOpt: useTeamOpt(teamId)[0],
           requirementsKey: inventoryRequirementsKey(database, teamId),
           inputsKey: damageInputsKey(database, teamId),
         },
@@ -61,6 +59,12 @@ describe('what Team optimize found, on the Team page', () => {
     expect(shown.current).toBeUndefined()
     rerender({ dps: 130_000 })
     expect(shown.current).toBeUndefined()
+  })
+
+  it('is not told while it takes leveling artifacts', () => {
+    expect(found({ assumeMaxMain: true }, 20).shown.current).toBe(120_000)
+    expect(found({ assumeMaxMain: true }, 16).shown.current).toBeUndefined()
+    expect(found({ assumeMaxMain: false }, 16).shown.current).toBe(120_000)
   })
 
   it('stays when members change places, and is back with one who left', () => {

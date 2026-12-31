@@ -659,13 +659,20 @@
       "useFound_many": "Volver a usar estos {{count}}",
       "usedAgain_one": "{{count}} artefacto se usa de nuevo",
       "usedAgain_other": "{{count}} artefactos se usan de nuevo",
-      "usedAgain_many": "{{count}} artefactos se usan de nuevo"
+      "usedAgain_many": "{{count}} artefactos se usan de nuevo",
+      "asLeveled": "Contar como mejorados",
+      "asLeveledOff": "cada uno con su nivel actual",
+      "asLeveledOn": "Stat principal al máximo, substats como ahora",
+      "asLeveledHint": "«Contar como mejorados» encuentra los artefactos que vale la pena mejorar: el DPS es el del equipo una vez mejorados."
     },
     "requirements": {
       "mainStats": "Stats principales",
       "title": "Requisitos"
     },
     "result": {
+      "onceLeveled": "{{value}} tras mejorarlos",
+      "toLevel": "Artefactos por mejorar para este DPS: {{count}}",
+      "untilLeveled": "Tal como están ahora: {{dps}} DPS",
       "buildName": "{{team}} (equipo optimizado)",
       "saveAsHint": "Se guarda como “{{name}}” para cada miembro que cambia. Nada pasa de un personaje a otro.",
       "customizeSaveName": "Personalizar el nombre de la build o el formato predeterminado",
@@ -1199,6 +1206,7 @@
       "critDMG_": "D. CRIT"
     },
     "header": {
+      "leveledDps": "DPS tras mejorarlos",
       "total": "Daño de rotación",
       "dps": "DPS",
       "dmgShort": "Daño",
@@ -1217,7 +1225,9 @@
       "firstRotation": "Primera rotación",
       "seconds": "{{value}} s",
       "rotationDamage": "Daño por rotación",
-      "menuHint": "Una imagen de este resultado"
+      "menuHint": "Una imagen de este resultado",
+      "current": "Una imagen de las builds actuales del equipo",
+      "statsHint": "Una imagen con las stats de cada miembro"
     },
     "kqm": {
       "progress": {
@@ -1781,7 +1791,6 @@
       "matchBest": "Iguala el n.º 1 con",
       "memberArtifacts": "Artefactos de {{character}}",
       "memberNoWeapon": "elige al menos un arma para él antes de generar builds.",
-      "membersAllHelpStandard": "Cada miembro recibe una build KQM con la constelación mostrada: nivel 90, los niveles de talento puestos aquí y cinco artefactos a +20 con el estándar puesto aquí ({{standard}}).",
       "minEr": "RE mínima",
       "outOfReachTip": "Ni con el máximo de tiradas que admite cada substat iguala el n.º 1.",
       "ownDetail": "{{rolls}}: {{total}} de {{max}} tiradas",
@@ -1820,7 +1829,6 @@
       "rotationPlayedValue": "Jugada con estas builds",
       "ruleArtifactsStandard": "Artefactos a +20: {{standard}}",
       "ruleConsDefaults": "4★ C6 · 5★ C0–C2",
-      "ruleLevel": "Niv. 90",
       "ruleTalentsLevel": "Talentos {{level}}/{{level}}/{{level}}",
       "runWith": "Buscado con",
       "runWithTip": "La configuración con la que se hicieron estas builds. Un valor después de → es el actual: busca de nuevo para usarlo.",
@@ -1851,7 +1859,6 @@
       "standardAllTipCustomFull": "Pone los artefactos de todos los miembros; cada uno se puede cambiar en su fila. Estándar KQM es el de KQM: 20 tiradas colocadas para el daño más 2 de cada substat, como máximo 2 por pieza y stat. Casual, Bueno, Genial, Top y Perfecto son de esta web: cada pieza se construye como las hace el juego (4 líneas distintas, nunca su stat principal, y 4 o 5 mejoras); sus tiradas útiles van a los stats que quiere la build y el resto a stats que no usa. Una pieza en la que no caben tantas líneas deseadas (su stat principal es una de ellas) tiene más al azar. Perfecto son los cinco mejores artefactos que puede hacer el juego. Personalizado: por miembro, las tiradas de cada substat como las pongas (partiendo de las builds de la última búsqueda), con valores medios o máximos; KQM elige los conjuntos, stats principales y armas en torno a ellas. Una pieza de 4★ tiene 2 tiradas menos, cada una de 0.8 de una de 5★. Cada tirada es el valor medio de KQM (Prob. CRIT 3.31%, Daño CRIT 6.62%), salvo en Perfecto, con el máximo. CV: el máximo valor crítico que pueden alcanzar los cinco artefactos, incluidos los 62.2 de una tiara crítica. Sin tiara crítica, son solo los substats: Bueno 172, Genial 205, Top 232.",
       "standardMixed": "Mixto",
       "stillImproving": "aún mejorando",
-      "subtitleConsTraveler": "Builds KQM estándar para esta rotación: nivel 90; C6 para 4★ y el viajero, C2 para los 5★ permanentes, C1 para los 5★ del evento de constelación gratis, C0 para los demás 5★ (cada una se puede cambiar abajo); los niveles de talento puestos abajo; cinco artefactos a +20 con el estándar puesto abajo ({{standard}}).",
       "tabBeta": "Theorycraft KQM (beta)",
       "takenFrom": "Tomada de",
       "talentsTipStandard": "Los niveles de talento de todos los miembros (Ataque Normal, Habilidad, Definitiva; las constelaciones suman los suyos). Los estándares de KQM usan 10/10/10. Tu última elección se usa para los equipos nuevos.",
@@ -2032,7 +2039,11 @@
         "valueTip": "Media: la tirada media de KQM (Prob. CRIT 3.31%, Daño CRIT 6.62%). Máx.: cada tirada con su valor más alto (3.89%, 7.77%)."
       },
       "customTier": "Personalizada",
-      "damageShare": "Parte del daño"
+      "damageShare": "Parte del daño",
+      "membersAllHelpLevels": "Cada miembro recibe una build KQM con el nivel y la constelación mostrados: los niveles de talento puestos aquí y cinco artefactos a +20 con el estándar puesto aquí ({{standard}}).",
+      "subtitleLevels": "Builds KQM estándar para esta rotación: nivel 90 (95 o 100 donde se ponga abajo); C6 para 4★ y el viajero, C2 para los 5★ permanentes, C1 para los 5★ del evento de constelación gratis, C0 para los demás 5★ (cada una se puede cambiar abajo); los niveles de talento puestos abajo; cinco artefactos a +20 con el estándar puesto abajo ({{standard}}).",
+      "levelLabel": "Nivel de {{character}}",
+      "levelNames": "{{level}}: {{names}}"
     },
     "inspect": {
       "byPieces": "Piezas",
@@ -3077,6 +3088,7 @@
       "settings": "Ajustes",
       "shorter": "{{seconds}} s más corta",
       "staleBuilds": "De tu última búsqueda, antes de que cambiaran las builds: sus mejoras son frente a las builds anteriores. Busca de nuevo para actualizarla.",
+      "staleMain": "De tu última búsqueda, con {{before}} como DPS principal. Busca de nuevo para encontrar rotaciones con {{now}} en el campo.",
       "staleRotation": "De tu última búsqueda, antes de que cambiara tu rotación. Busca de nuevo para partir de la que tienes ahora.",
       "staleTab": "De tu última búsqueda, antes de que cambiaran los ajustes de esta pestaña: sus builds y DPS son para los anteriores. Busca de nuevo para actualizarla.",
       "staleUsed": "De tu última búsqueda: desde entonces usaste una de sus rotaciones. Busca de nuevo para partir de ella.",
@@ -3327,7 +3339,7 @@
       "burstAutoOption": "Auto · Seguir la rotación",
       "burstAutoValue": "Auto · {{frequency}}",
       "burstFixedValue": "Fija · {{frequency}}",
-      "burstManualEr": "Cambia a RE automática para poner la frecuencia de la Definitiva.",
+      "burstManualEr": "Cambia a RE automática para poner la frecuencia de la Definitiva, o escríbela: Q[every=2].",
       "burstOf": "Definitiva de {{name}}",
       "burstRule": "Auto suele planear Q en cada rotación y Q? en 1 de cada 2. Una frecuencia fija cambia cuándo se intenta usar la Definitiva. Q sigue esperando a estar lista. Q? se omite si no está disponible.",
       "burstScope": "Actualiza la rotación guardada y el borrador",
@@ -3456,7 +3468,8 @@
         "walkTartaglia": "Tartaglia: tras caminar, su próxima Habilidad es la que usa caminando",
         "weakspotTeam": "{{names}}: Disparo Preciso cargado que acierta en un punto débil (activa Prototipo Luz de Luna)",
         "xiaoJump": "Xiao: escribe el salto antes de cada caída. En Azote de todos los males, J es su salto alto; HP cae desde él como caída alta, LP como baja. Con la potenciación adéptica de Xianyun, escribe lo mismo: se juegan su salto y su caída asistidos.",
-        "xiaoRotation": "Xiao: los dos usos de Habilidad, luego Q y luego 12 caídas con salto: caben 12 en los 15 s de Azote de todos los males, 13 muy justas. [collision] añade el golpe durante el descenso ([collision=0.5]: en la mitad)."
+        "xiaoRotation": "Xiao: los dos usos de Habilidad, luego Q y luego 12 caídas con salto: caben 12 en los 15 s de Azote de todos los males, 13 muy justas. [collision] añade el golpe durante el descenso ([collision=0.5]: en la mitad).",
+        "every": "Solo en 1 de cada 2 · 3 rotaciones, hasta 1 de cada 6. Vale para cualquier acción. En las demás se omite, o se juega su alternativa: Q[every=2]/N3"
       },
       "syntaxTitle": "Cómo se escribe",
       "firstLength": "la primera {{seconds}} s",
@@ -3849,13 +3862,33 @@
     "toTeams": "Ir a Equipos",
     "unreadable": "Un equipo que no se puede importar"
   },
+  "teamShare": {
+    "button": "Compartir enlace",
+    "making": "Creando el enlace…",
+    "ready": "El enlace está listo",
+    "copied": "Enlace copiado",
+    "copy": "Copiar",
+    "note": "Quien tenga el enlace puede ver y cambiar una copia de este equipo tal como está ahora.",
+    "failed": "No se pudo crear el enlace. Comprueba tu conexión e inténtalo de nuevo.",
+    "busy": "Han sido muchos enlaces en poco tiempo. Inténtalo de nuevo en un minuto.",
+    "again": "Intentar de nuevo",
+    "shared": "Equipo compartido",
+    "sharedNote": "Cambia y calcula lo que quieras aquí: es una copia, y tus propios equipos no cambian.",
+    "startOver": "Empezar de nuevo",
+    "startedOver": "El equipo vuelve a estar como se compartió",
+    "add": "Añadir a mis equipos",
+    "added": "Añadido a tus equipos",
+    "opening": "Abriendo el equipo…",
+    "gone": "No hay ningún equipo en este enlace. Quizá se copió solo en parte, o nadie lo abrió durante un año.",
+    "openFailed": "No se pudo abrir el equipo. Comprueba tu conexión e inténtalo de nuevo."
+  },
   "kqmSave": {
     "saved": "Guardadas",
     "button": "Guardar esta build",
     "done": "Guardada como “{{name}}”",
     "doneDetail": "Está en Builds guardadas: compárala o ajusta sus tiradas en la pestaña Theorycraft",
     "name": "KQM · {{team}}",
-    "tip": "Conserva esta build KQM (nivel 90, su constelación y talentos de KQM) en las builds guardadas del personaje: compárala con la tuya o ajusta sus tiradas en la pestaña Theorycraft."
+    "tipLevels": "Conserva esta build KQM (su nivel, su constelación y talentos de KQM) en las builds guardadas del personaje: compárala con la tuya o ajusta sus tiradas en la pestaña Theorycraft."
   },
   "gear": {
     "edit": "Editar",

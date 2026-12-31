@@ -34,7 +34,7 @@ import { sortedJson } from './useTeamOpt'
 
 /**
  * The KQM settings a version takes from its original, so that versions compare like for like: the
- * artifact standard, weapons and sets, refinements, constellations, enemy and extra buffs. A
+ * artifact standard, weapons and sets, refinements, constellations, levels, enemy and extra buffs. A
  * version keeps its own rotation, the switches its rotation sets, its locked weapons, and the ER
  * targets worked out for it (the same way as the original's).
  */
@@ -44,6 +44,7 @@ export const KQM_SHARED = [
   'standard',
   'memberStandards',
   'constellations',
+  'levels',
   'refinement5',
   'refinement4',
   'refinementStandard5',
@@ -127,6 +128,7 @@ export function kqmSharedKey(
     // (the constellations it plays at: the family's with its own over them, its members' only)
     kqm: {
       ...sharedOf(rootKqm, { cons: consFor(database, teamId, rootKqm) }),
+      levels: ownLevels(database, teamId, rootKqm),
       ...once,
     },
     timing,
@@ -251,6 +253,21 @@ function consFor(
       own[k] ?? kqmMemberConstellation(k, rootKqm),
     ])
   )
+}
+
+/**
+ * The levels of `kqm` that are a team's: its members' (a family sets those of every version's
+ * members; absent: all at 90)
+ */
+export function ownLevels(
+  database: ArtCharDatabase,
+  teamId: string,
+  kqm: TeamOptKqm | undefined
+): TeamOptKqm['levels'] {
+  const own = teamOptMembers(database, teamId).flatMap(({ characterKey: k }) =>
+    kqm?.levels?.[k] ? [[k, kqm.levels[k]] as const] : []
+  )
+  return own.length ? Object.fromEntries(own) : undefined
 }
 
 /**

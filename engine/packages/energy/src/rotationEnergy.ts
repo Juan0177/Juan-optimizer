@@ -22,6 +22,7 @@ import {
   averageBurstEvery,
   copyBurstCadence,
   hasCountedOpener,
+  isUnpacedBurst,
 } from './burstCadence'
 import { burstEnergyFrames } from './burstEnergyFrames'
 import {
@@ -421,9 +422,7 @@ export function energyFromRotation(
     // Optional / alternative Bursts ("Q?", "Q?/N3", "Q/N3", "EQ/E") that played every time (never
     // skipped by cooldown or `everyNthBursts`) default to every 2nd for the ER calculator; a cadence
     // of its own is set by hand on its Burst chip
-    const optionalBursts = fullBurstActions.filter(
-      (a) => a.optional || /\?$/.test(a.text)
-    ).length
+    const optionalBursts = fullBurstActions.filter(isUnpacedBurst).length
     const mandatoryBursts = fullBurstActions.length - optionalBursts
     const skippedInWindow = (sim.skippedOptionalBursts ?? []).filter(
       (s) => s.characterKey === key && s.t >= start && s.t < end

@@ -64,6 +64,7 @@ export function BulkActionsMenu({
         {hint && (
           // A subheader, so keyboard navigation skips it
           <ListSubheader
+            role="presentation"
             disableSticky
             sx={{
               maxWidth: 300,

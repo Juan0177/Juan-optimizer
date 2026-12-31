@@ -1,6 +1,7 @@
 import type { PostedError, SteadyWorker } from '@genshin-optimizer/common/util'
 import {
   awakeTimeout,
+  beginLargeRun,
   errorFrom,
   steadyWorker,
   WORKER_START_MS,
@@ -297,6 +298,7 @@ export function kqmRunner(
     rotation,
     fixed,
     isCancelled,
+    onStep,
   }: TriedArgs) => {
     if (!worker || worker.closed) {
       endIdleWorkers()
@@ -324,6 +326,7 @@ export function kqmRunner(
       {
         isRun: false,
         isCancelled,
+        onStep,
         onMeasured: (own) => {
           measured = own
         },
@@ -393,9 +396,11 @@ export async function runTeamKqm(
   args: TeamKqmArgs
 ): Promise<KqmResult | undefined> {
   countRuns(1)
+  const end = beginLargeRun()
   try {
     return await teamKqmInWorker(args)
   } finally {
+    end()
     countRuns(-1)
   }
 }

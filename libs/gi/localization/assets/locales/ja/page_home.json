@@ -90,5 +90,9 @@
   },
   "recent": {
     "edited": "編集：{{ago}}"
+  },
+  "agents": {
+    "title": "自分のチームについてChatGPTやClaudeに聞く",
+    "setUp": "設定する"
   }
 }

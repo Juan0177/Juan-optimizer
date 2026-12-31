@@ -23,6 +23,7 @@ import { yieldBetweenSteps } from './pageTurns'
 import { createRunFailures } from './runFailures'
 import { createBestSoFar, createRunProgress, type OnTurn } from './runProgress'
 import { sessionOf } from './session'
+import { createSetChoices } from './setChoices'
 import type {
   TeamOptAlternative,
   TeamOptBuilds,
@@ -117,6 +118,11 @@ export interface OptimizeTeamRequest {
       weapons: Partial<Record<CharacterKey, ICachedWeapon>>,
       context?: TeamGearContext
     ) => readonly { member: CharacterKey; stat: string; base?: number }[]
+    /** The sets whose 4 pieces change this play, by who may put them on or take them off */
+    setsAsked?: (
+      weapons: Partial<Record<CharacterKey, ICachedWeapon>>,
+      context?: TeamGearContext
+    ) => readonly { member: CharacterKey; set: string }[]
   }
   rotationKey?: string
 }
@@ -200,6 +206,7 @@ export async function optimizeTeam({
     state,
     teamLocations,
     useContext,
+    useSets,
     weaponsIn,
     worn,
   } = setup
@@ -357,13 +364,6 @@ export async function optimizeTeam({
     state.builds = copyState(s).builds
     state.weaponIds = { ...s.weaponIds }
   }
-  const teamAuction = createTeamAuction(setup, {
-    database,
-    isCancelled,
-    onBest: restore,
-    onStep,
-    teamOpt,
-  })
   /** Goes back to `s` unless the team is better now (requirements first) */
   const keepBetter = (s: TeamState) => {
     const was = settledIn(s)
@@ -376,23 +376,45 @@ export async function optimizeTeam({
     )
       restore(s)
   }
-  const found =
-    maxRounds > 0 && !weaponFilter
-      ? await teamAuction(copyState(state))
-      : undefined
-  const unmetThere = found && settledIn(found)?.unmet
-  if (
-    found &&
-    unmetThere &&
-    !order.some(({ characterKey }) => unmetThere[characterKey]?.length)
-  ) {
+  const joint = maxRounds > 0 && !weaponFilter
+  /** Everyone's gear found together from `s`, if that meets every requirement */
+  const searchTogether = async (s: TeamState) => {
+    const found = await createTeamAuction(setup, {
+      database,
+      isCancelled,
+      onBest: restore,
+      onStep,
+      teamOpt,
+    })(copyState(s))
+    const unmetThere = found && settledIn(found)?.unmet
+    if (
+      !found ||
+      !unmetThere ||
+      order.some(({ characterKey }) => unmetThere[characterKey]?.length)
+    )
+      return { found, isMet: false }
     // (what it found is searched in full, one member at a time: its weapons stay)
     restore(found)
     useContext(state)
     await rerunWithoutProvisional({ exchangeLimit: 0, weapons: false })
     // (each step only adds damage in its round's play, not always in the team's own replay)
     keepBetter(found)
-  } else {
+    return { found, isMet: true }
+  }
+  const setChoices = createSetChoices(setup, steps, {
+    isCancelled,
+    rotationForWeapons,
+    search: async (s) => {
+      restore(s)
+      const { isMet } = await searchTogether(s)
+      return isMet ? copyState(state) : undefined
+    },
+  })
+  if (joint) setChoices.start(state)
+  const { found, isMet } = joint
+    ? await searchTogether(state)
+    : { found: undefined, isMet: false }
+  if (!isMet) {
     // (nothing that meets every requirement: maybe one member at a time does)
     restore(start)
     useContext(state)
@@ -416,6 +438,8 @@ export async function optimizeTeam({
     if (!notBelowStart() && !untickedAgainst(start, state).length)
       restore(start)
   }
+  if (joint) restore(await setChoices.tryOthers(copyState(state)))
+  useSets()
   const finalCheckLimited =
     maxRounds > 0 &&
     (await checkFreeArtifacts(

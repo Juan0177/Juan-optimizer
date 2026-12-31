@@ -168,8 +168,7 @@ export const kit = defineKit({
       )
     }
     switch (action.kind) {
-      case 'normal': {
-        const wolf = wolfAt(s, ctx.now)
+      case 'normal':
         return normalString(
           razorNormals,
           action.count ?? 1,
@@ -183,9 +182,10 @@ export const kit = defineKit({
               label: `N${i + 1}`,
             })
             if (j > 0) return
-            // The Wolf Within: a companion hit 1 frame after each normal attack's hit
-            if (wolf)
-              ctx.hit(d + 1, {
+            // The Wolf Within: a companion hit 1 frame after each normal attack's hit, while it is up
+            ctx.at(d, (at) => {
+              if (!wolfAt(s, at.now)) return
+              at.hit(1, {
                 path: ['burst', `companionDmg${i + 1}`],
                 tag: 'burst',
                 element: 'electro',
@@ -193,6 +193,7 @@ export const kit = defineKit({
                 icd: 'burst',
                 label: `The Wolf Within (N${i + 1})`,
               })
+            })
             // C6: Lupus Fulguris on the normal attack's hit, every 10 s; its sigil outside the Wolf Within
             if (c >= 6)
               ctx.at(d, (at) => {
@@ -214,7 +215,6 @@ export const kit = defineKit({
           },
           ctx
         )
-      }
       case 'charged':
         // gcsim has no charged attack for Razor (noted above)
         return { frames: 30 }

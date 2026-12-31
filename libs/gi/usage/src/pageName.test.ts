@@ -12,6 +12,8 @@ it('names the kind of page an address is, never whose or which team', () => {
         '/characters/Danica/talent',
         '/teams',
         '/teams/import',
+        '/t/Ab3dE5',
+        '/t/Ab3dE5/optimize',
         '/teams/team_3',
         '/teams/team_3/',
         '/teams/team_3/optimize',
@@ -23,6 +25,7 @@ it('names the kind of page an address is, never whose or which team', () => {
         '/teams/team_3/Danica/upopt',
         '/artifacts',
         '/setting',
+        '/mcp',
         '/doc/Weights',
         '/my own words',
       ].map((path) => [path, pageName(path)])
@@ -35,6 +38,8 @@ it('names the kind of page an address is, never whose or which team', () => {
     '/characters/Danica/talent': 'character',
     '/teams': 'teams',
     '/teams/import': 'team-link',
+    '/t/Ab3dE5': 'team-short-link',
+    '/t/Ab3dE5/optimize': 'team-short-link',
     '/teams/team_3': 'team',
     '/teams/team_3/': 'team',
     '/teams/team_3/optimize': 'team-optimize',
@@ -46,6 +51,7 @@ it('names the kind of page an address is, never whose or which team', () => {
     '/teams/team_3/Danica/upopt': 'member-upopt',
     '/artifacts': 'artifacts',
     '/setting': 'setting',
+    '/mcp': 'mcp',
     '/doc/Weights': 'doc',
     '/my own words': 'other',
   })

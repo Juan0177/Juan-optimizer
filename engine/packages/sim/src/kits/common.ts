@@ -260,13 +260,15 @@ export const inStance = (ctx: SimContext): SimContext =>
 
 /**
  * How many of `count` presses of `hits` start in a stance with `left` frames of its user's clock to
- * go: the first one, played now, always does
+ * go (`realTime`: of the world's, which their hitlag doesn't stop): the first one, played now,
+ * always does
  */
 export function pressesWithin(
   ctx: SimContext,
   hits: NormalHit[],
   count: number,
-  left: number
+  left: number,
+  realTime = false
 ) {
   const first = ctx.normalSequence(hits.length, 0)
   let start = 0
@@ -274,6 +276,7 @@ export function pressesWithin(
     if (k && start > left) return k
     const row = hits[(first + k) % hits.length]
     start += pressFrames(row, ctx.normalAttackSpeed(k > 0)).framesInto.normal
+    if (realTime) for (const pause of row.hitlag ?? []) start += pause
   }
   return count
 }

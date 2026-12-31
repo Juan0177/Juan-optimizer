@@ -3,6 +3,9 @@
   "homeTitle": "Juan-optimizer: Trình tối ưu Thánh Di Vật & build Genshin Impact",
   "characterOptimizers": "Trình tối ưu cho nhân vật",
   "faq": "FAQ",
+  "teamDps": "DPS đội",
+  "dpsCalculator": "Tính DPS",
+  "mcp": "MCP",
   "github": "GitHub",
   "buyMeACoffee": "Mời tôi một ly cà phê",
   "tabs": {
@@ -375,5 +378,12 @@
     "electroFrom": "Nộ của Somnia"
   },
   "scrollTop": "Cuộn lên đầu trang",
-  "privacy": "Quyền riêng tư"
+  "privacy": "Quyền riêng tư",
+  "agent": {
+    "atWork": "Một AI đang tính toán… {{percent}}%",
+    "stop": "Dừng",
+    "saved": "Một AI đã lưu đội “{{name}}”.",
+    "equipped": "AI đã đổi trang bị: {{names}}",
+    "buildName": "Từ một AI"
+  }
 }

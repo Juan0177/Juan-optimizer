@@ -72,12 +72,18 @@ type Stage =
   | { step: 'done'; result: ImportResult }
 type Status = 'new' | 'update' | 'same'
 
+/** Where an import goes: the player's own database, also from the page of a shared team */
+function usePlayersOwn() {
+  const context = useContext(DatabaseContext)
+  return context.own ?? context
+}
+
 export function EnkaImportDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation('ui')
   const theme = useTheme()
   const phone = useMediaQuery(theme.breakpoints.down('sm'))
-  const database = useDatabase()
-  const { setDatabase } = useContext(DatabaseContext)
+  const { database, setDatabase } = usePlayersOwn()
+  const shown = useDatabase()
   const navigate = useNavigate()
   const [uid, setUid] = useState(readEnkaUid)
   const [stage, setStage] = useState<Stage>({ step: 'form' })
@@ -137,8 +143,12 @@ export function EnkaImportDialog({ onClose }: { onClose: () => void }) {
         let result = await imported.importGOODAsync(good, true, true, false, {
           signal: controller.signal,
         })
-        if (controller.signal.aborted || latestDbRef.current !== database)
+        if (controller.signal.aborted) return
+        // (replaced meanwhile, by another tab's changes: to be started again)
+        if (latestDbRef.current !== database) {
+          setStage({ ...stage, step: 'preview' })
           return
+        }
         if (database.changes !== changes) {
           imported = database.clone()
           result = imported.importGOOD(good, true, true, false)
@@ -151,6 +161,7 @@ export function EnkaImportDialog({ onClose }: { onClose: () => void }) {
         await imported
           .toExtraLocalDBAsync()
           .catch((e) => console.error('Failed to save database backup copy', e))
+        if (shown !== database) shown.importGOOD(good, true, true, false)
         if (!controller.signal.aborted) setStage({ step: 'done', result })
       } catch (err) {
         if (controller.signal.aborted) return
@@ -394,7 +405,7 @@ export function Preview({
   disabled: boolean
 }) {
   const { t } = useTranslation('ui')
-  const database = useDatabase()
+  const { database } = usePlayersOwn()
   const { gender: dbGender } = useDBMeta()
   const gender = data.gender ?? dbGender
   const { nickname, level } = showcase.playerInfo ?? {}

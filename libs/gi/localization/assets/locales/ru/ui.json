@@ -3,6 +3,9 @@
   "homeTitle": "Juan-optimizer: оптимизатор артефактов и билдов Genshin Impact",
   "characterOptimizers": "Оптимизаторы персонажей",
   "faq": "FAQ",
+  "teamDps": "DPS отряда",
+  "dpsCalculator": "Калькулятор DPS",
+  "mcp": "MCP",
   "github": "GitHub",
   "buyMeACoffee": "Угостить кофе",
   "tabs": {
@@ -408,5 +411,12 @@
     "electroFrom": "Взрыв Сомнии"
   },
   "scrollTop": "Наверх",
-  "privacy": "Конфиденциальность"
+  "privacy": "Конфиденциальность",
+  "agent": {
+    "atWork": "ИИ выполняет расчёт… {{percent}}%",
+    "stop": "Стоп",
+    "saved": "ИИ сохранил отряд «{{name}}».",
+    "equipped": "ИИ изменил снаряжение: {{names}}",
+    "buildName": "От ИИ"
+  }
 }

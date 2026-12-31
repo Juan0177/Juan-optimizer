@@ -1,3 +1,4 @@
+import { sameTcGear } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type {
   ArtCharDatabase,
@@ -6,11 +7,10 @@ import type {
   LoadoutExportSetting,
 } from '@genshin-optimizer/gi/db'
 import { defLoadoutExportSetting } from '@genshin-optimizer/gi/db'
-import { sameTcGear } from './TeamOptimize/kqmBuildTc'
 
 /**
  * What a team's export takes of each member: the build it uses (as a TC build), or with
- * `everyBuild` its equipped, saved and TC builds; and its multi-targets. A member in `kqmBuilds`
+ * `everyBuild` its equipped, saved and TC builds; and its multi-targets. A member in `buildsInUse`
  * uses that one in the export instead.
  */
 export function teamExportSettings(
@@ -18,10 +18,10 @@ export function teamExportSettings(
   teamId: string,
   {
     everyBuild,
-    kqmBuilds = {},
+    buildsInUse = {},
   }: {
     everyBuild: boolean
-    kqmBuilds?: Partial<Record<CharacterKey, BuildTc>>
+    buildsInUse?: Partial<Record<CharacterKey, BuildTc>>
   }
 ): LoadoutDataExportSetting {
   return (database.teams.get(teamId)?.loadoutData ?? []).map(
@@ -29,7 +29,7 @@ export function teamExportSettings(
       const loadout = datum && database.teamChars.get(datum.teamCharId)
       if (!datum || !loadout) return defLoadoutExportSetting()
       const { key, customMultiTargets } = loadout
-      const buildInUse = kqmBuilds[key]
+      const buildInUse = buildsInUse[key]
       const { buildType, buildId, buildTcId, teamCharId } = datum
       const inUse = {
         convertEquipped: buildType === 'equipped',

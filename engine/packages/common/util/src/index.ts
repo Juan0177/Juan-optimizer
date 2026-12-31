@@ -17,7 +17,11 @@ export {
   compressToB64GzipAsync,
   unzipFromB64Gzip,
 } from './lib/compress'
-export { deviceMemoryGb, noteTabDied } from './lib/deviceMemory'
+export {
+  deviceMemoryGb,
+  isOutOfMemory,
+  noteOutOfMemory,
+} from './lib/deviceMemory'
 export { Heap } from './lib/heap'
 export { isDev, shouldShowDevComponents } from './lib/isDev'
 export { clamp, clamp01, toDecimal, toPercent, within } from './lib/number'
@@ -51,6 +55,11 @@ export {
   verifyObjKeys,
 } from './lib/object'
 export { getRandomElementFromArray, getRandomIntInclusive } from './lib/random'
+export {
+  beginLargeRun,
+  followSharedMemory,
+  isMemoryShared,
+} from './lib/sharedMemory'
 export type { FilterConfigs, SortConfigs } from './lib/sortFilters'
 export { filterFunction, sortFunction } from './lib/sortFilters'
 export type { SteadyWorker } from './lib/steadyWorker'

@@ -3,6 +3,7 @@
 import { allRotationEdits } from '@genshin-optimizer/engine/optimizers/rotation'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
+import type { FoundRotation } from '@genshin-optimizer/gi/rotation-search'
 import { createTheme, ThemeProvider } from '@mui/material'
 import {
   act,
@@ -14,7 +15,6 @@ import {
 } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { RotationSearchDialog } from './RotationSearchDialog'
-import type { FoundRotation } from './rotationSearchView'
 import { replayTeam } from './tests/replayTeam'
 import type { UsedRotation, useRotationSearch } from './useRotationSearch'
 import { useTeamOpt } from './useTeamOpt'
@@ -115,6 +115,7 @@ function open(
     searched: { main: 'Neuvillette', scope: 'any', saved },
     stale: undefined,
     staleFrom: undefined,
+    otherMain: undefined,
     inUse: () => false,
     usedOf: (rotation) => ({ rotation, saved, withBuilds: true }),
     ...over,
@@ -290,6 +291,19 @@ describe('the rotation search dialog', () => {
     expect(screen.getByText(/· yours before$/)).toBeTruthy()
     expect(screen.getByText('In use')).toBeTruthy()
     expect(uses()).toHaveLength(1)
+  })
+  it('another main DPS picked since: says whose rotations are listed, before anything else', () => {
+    open({
+      stale: 'used',
+      otherMain: { before: 'Furina', now: 'Neuvillette' },
+    })
+    expect(
+      screen.getByText(
+        /with Furina as the main DPS\. Search again for rotations with Neuvillette/
+      )
+    ).toBeTruthy()
+    expect(screen.queryByText(/you’ve since used one/)).toBeNull()
+    expect(screen.getByText(/· yours before$/)).toBeTruthy()
   })
   it('too few artifacts: says which, and searches again with more of them', async () => {
     const { search, database, teamId } = open(

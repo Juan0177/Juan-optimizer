@@ -3,6 +3,9 @@
   "homeTitle": "Juan-optimizer: ottimizzatore di manufatti e build per Genshin Impact",
   "characterOptimizers": "Ottimizzatori dei personaggi",
   "faq": "FAQ",
+  "teamDps": "DPS della squadra",
+  "dpsCalculator": "Calcolatore DPS",
+  "mcp": "MCP",
   "github": "GitHub",
   "buyMeACoffee": "Offrimi un caffè",
   "tabs": {
@@ -511,5 +514,12 @@
   "codeCopied": "Copiato",
   "codeCopy": "Copia il codice",
   "expandText": "Testo completo",
-  "privacy": "Privacy"
+  "privacy": "Privacy",
+  "agent": {
+    "atWork": "Un'IA sta calcolando… {{percent}}%",
+    "stop": "Ferma",
+    "saved": "Un'IA ha salvato la squadra “{{name}}”.",
+    "equipped": "Equipaggiamento cambiato da un'IA: {{names}}",
+    "buildName": "Da un'IA"
+  }
 }

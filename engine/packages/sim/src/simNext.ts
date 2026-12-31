@@ -80,21 +80,22 @@ export function createCancels(
         asked.kind === 'skill' &&
         gearFx.canAssumeSacrificialReset(ctxAt(at, characterKey), characterKey)
       ))
-  /** A Burst of another rotation, or one short of Energy: `playAction` leaves it out itself */
+  /** An action of another rotation, or a Burst short of Energy: `playAction` leaves it out itself */
   const elsewhere = (
     characterKey: CharacterKey,
     asked: RotationAction | undefined,
     kind: RotationAction['kind']
   ) =>
-    asked?.kind === 'burst' &&
-    ((!!asked.onlyShort && !kits[characterKey]?.shortBurstVariant) ||
-      energy.wouldSkip(
-        characterKey,
-        asked,
-        actions,
-        false,
-        kind === 'burst' ? 1 : 0
-      ))
+    !!asked?.offTurn ||
+    (asked?.kind === 'burst' &&
+      ((!!asked.onlyShort && !kits[characterKey]?.shortBurstVariant) ||
+        energy.wouldSkip(
+          characterKey,
+          asked,
+          actions,
+          false,
+          kind === 'burst' ? 1 : 0
+        )))
   /** Whether an action after a written wait is left out, the one before the wait allowing it at `at` */
   const isLeftOut = (
     characterKey: CharacterKey,

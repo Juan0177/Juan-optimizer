@@ -3,6 +3,9 @@
   "homeTitle": "Juan-optimizer: 원신 성유물 및 빌드 최적화",
   "characterOptimizers": "캐릭터별 최적화",
   "faq": "FAQ",
+  "teamDps": "팀 DPS",
+  "dpsCalculator": "DPS 계산기",
+  "mcp": "MCP",
   "github": "GitHub",
   "buyMeACoffee": "커피 한 잔 후원하기",
   "tabs": {
@@ -375,5 +378,12 @@
     "electroFrom": "솜니아 원소폭발"
   },
   "scrollTop": "맨 위로 스크롤",
-  "privacy": "개인정보"
+  "privacy": "개인정보",
+  "agent": {
+    "atWork": "AI가 계산하고 있습니다… {{percent}}%",
+    "stop": "중지",
+    "saved": "AI가 팀을 저장했습니다: {{name}}",
+    "equipped": "AI가 장비를 변경했습니다: {{names}}",
+    "buildName": "AI에서 가져옴"
+  }
 }

@@ -1,7 +1,12 @@
 import type { SteadyWorker } from '@genshin-optimizer/common/util'
 import {
+  beginLargeRun,
   deviceMemoryGb,
   errorFrom,
+  followSharedMemory,
+  isMemoryShared,
+  isOutOfMemory,
+  noteOutOfMemory,
   steadyWorker,
   WORKER_AGAIN_MS,
   workerFailure,
@@ -168,6 +173,11 @@ export interface RotationSearchPool {
    * device with little memory has it for the other work.
    */
   limit: (threads?: number, letGo?: boolean) => void
+  /**
+   * The browser ran out of memory: it has half as many threads from now on, and those left over by
+   * a `limit` end. False: it has a single one.
+   */
+  spare: () => boolean
   threads: () => number
   release: () => void
 }
@@ -180,13 +190,14 @@ const tellPools = () => {
 
 /**
  * The workers that play a search's rotations (the database copied once), till `release` ends them.
- * Beside another search or a KQM run it has a third of them: Chrome gives the page and all its
- * workers 4 GB together, whatever the device has.
+ * Beside another search or a KQM run it has a third of them, also beside one in another tab of its
+ * process: Chrome gives the pages there and all their workers 4 GB together, whatever the device has.
  */
 export function rotationSearchPool(
   database: ArtCharDatabase,
-  threads = rotationSearchThreads()
+  given = rotationSearchThreads()
 ): RotationSearchPool {
+  let threads = given
   let slots: Slot[] = []
   let broken = typeof Worker === 'undefined'
   let released = false
@@ -227,7 +238,7 @@ export function rotationSearchPool(
   let again: ReturnType<typeof setTimeout> | undefined
   let asked: SteadyWorker | undefined
   /** Their file did not load, so far */
-  let missing: Error | undefined
+  let missing: unknown
   const make = () =>
     steadyWorker(
       () =>
@@ -245,11 +256,10 @@ export function rotationSearchPool(
       const failure = errorFrom(
         workerFailure(e, 'A play worker could not start')
       )
-      const loads = slot.answered || !!e.message
-      if (loads) console.warn('A rotation search lost a worker:', failure)
-      else missing = failure
-      lost(slot, loads)
+      lost(slot, failure, slot.answered || !!e.message)
     }
+    worker.onmessageerror = () =>
+      lost(slot, new Error('Could not read what a play worker found'), true)
     slots.push(slot)
   }
   const spawn = () => {
@@ -279,14 +289,20 @@ export function rotationSearchPool(
   }
   /**
    * A worker failed: its rotations go to the others (here when none is left). `loads`: its file
-   * did; otherwise a replacement's would not either, until later
+   * did; otherwise a replacement's would not either, until later. One for which there was too
+   * little memory gets none: that would take as much
    */
-  const lost = (slot: Slot, loads: boolean) => {
+  const lost = (slot: Slot, failure: unknown, loads: boolean) => {
+    if (loads) console.warn('A rotation search lost a worker:', failure)
+    else missing = failure
+    // (several run out at once: those too many as it is say nothing about the others)
+    const isLeftOver = slots.length > threads
     slot.worker.terminate()
     slots = slots.filter((s) => s !== slot)
     if (slot.run) queue.unshift(slot.run)
     if (!loads) askAgain()
-    if (!loads || replacements-- <= 0) able--
+    const isSpared = isOutOfMemory(failure) && (isLeftOver || spare())
+    if (!isSpared && (!loads || replacements-- <= 0)) able--
     if (!able) return playAllHere()
     start()
     dispatch()
@@ -368,7 +384,11 @@ export function rotationSearchPool(
         run = queue.shift()
       }
       if (!run) return
-      send(slot, run)
+      try {
+        send(slot, run)
+      } catch (failure) {
+        return lost(slot, failure, true)
+      }
       free--
     }
   }
@@ -387,15 +407,26 @@ export function rotationSearchPool(
     dispatch()
   }
   const adapt = () => {
-    const isShared = pools.size > 1 || isKqmRunning()
+    const isShared = pools.size > 1 || isKqmRunning() || isMemoryShared()
     most = isShared ? Math.min(limited, Math.ceil(threads / 3)) : limited
-    lean = letsGo || isShared
+    lean = letsGo || isShared || threads < given
     if (lean) trim()
     if (queue.length) start()
     dispatch()
   }
+  const spare = () => {
+    noteOutOfMemory()
+    if (threads === 1) return false
+    threads = Math.ceil(threads / 2)
+    able = Math.min(able, threads)
+    limited = Math.min(limited, threads)
+    adapt()
+    return true
+  }
   pools.add(adapt)
   const unfollow = followKqmRuns(adapt)
+  const unfollowTabs = followSharedMemory(adapt)
+  const end = beginLargeRun()
   tellPools()
   const playing = () => (broken ? 1 : Math.min(most, slots.length || threads))
 
@@ -445,10 +476,13 @@ export function rotationSearchPool(
       letsGo = letGo
       adapt()
     },
+    spare,
     threads: playing,
     release: () => {
       released = true
       unfollow()
+      unfollowTabs()
+      end()
       if (pools.delete(adapt)) tellPools()
       clearTimeout(again)
       asked?.terminate()

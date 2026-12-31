@@ -305,6 +305,7 @@ export function SubstatInput({
       </Box>
       <Box sx={{ px: 1, height: 30 }}>
         <SliderWrapper
+          label={t('editor.substat.substatFormat', { value: index + 1 })}
           value={value}
           marks={marks}
           setValue={(v) =>
@@ -387,6 +388,7 @@ export function SubstatInput({
   )
 }
 function SliderWrapper({
+  label,
   value,
   setValue,
   marks,
@@ -396,6 +398,7 @@ function SliderWrapper({
   unit,
   setInitialValue,
 }: {
+  label: string
   value: number
   setValue: (v: number) => void
   marks: Array<{ value: number }>
@@ -411,6 +414,7 @@ function SliderWrapper({
   return (
     <Box sx={{ position: 'relative' }}>
       <Slider
+        aria-label={label}
         value={innerValue}
         step={null}
         disabled={disabled}

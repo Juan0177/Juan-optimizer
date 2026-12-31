@@ -167,6 +167,7 @@ function useSheet(rows: readonly VersionRow[], rootId: string) {
               team: root,
               timing: savedTimingOf(database, kqmRotationId(rootId)),
               charName,
+              keys: [...new Set(best.flatMap((row) => row.members))],
             })
           : []
       ),
@@ -200,6 +201,7 @@ export function VersionsShare({
   return (
     <>
       <Tooltip
+        describeChild
         title={
           shown.length < 2
             ? t('teamOpt.versions.shareNeeds', 'Run at least two of them first')

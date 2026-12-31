@@ -3,6 +3,9 @@
   "homeTitle": "Juan-optimizer: Pengoptimal Artefak & Build Genshin Impact",
   "characterOptimizers": "Pengoptimal karakter",
   "faq": "FAQ",
+  "teamDps": "DPS tim",
+  "dpsCalculator": "Kalkulator DPS",
+  "mcp": "MCP",
   "github": "GitHub",
   "buyMeACoffee": "Traktir aku kopi",
   "tabs": {
@@ -375,5 +378,12 @@
     "electroFrom": "Burst Somnia"
   },
   "scrollTop": "Gulir kembali ke atas",
-  "privacy": "Privasi"
+  "privacy": "Privasi",
+  "agent": {
+    "atWork": "Agen AI sedang menghitung… {{percent}}%",
+    "stop": "Berhenti",
+    "saved": "Agen AI menyimpan tim “{{name}}”.",
+    "equipped": "Gear diubah oleh agen AI: {{names}}",
+    "buildName": "Dari agen AI"
+  }
 }

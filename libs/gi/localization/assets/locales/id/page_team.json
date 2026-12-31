@@ -573,13 +573,20 @@
       "othersCount": "{{allowed}}/{{total}} karakter",
       "slot": "Slot",
       "useFound_other": "Pakai lagi {{count}} ini",
-      "usedAgain_other": "{{count}} artefak dipakai lagi"
+      "usedAgain_other": "{{count}} artefak dipakai lagi",
+      "asLeveled": "Hitung sebagai level maks",
+      "asLeveledOff": "masing-masing di level sekarang",
+      "asLeveledOn": "Main stat maksimal, substat seperti sekarang",
+      "asLeveledHint": "“Hitung sebagai level maks” menemukan artefak yang layak ditingkatkan: DPS-nya adalah DPS tim setelah artefak itu ditingkatkan."
     },
     "requirements": {
       "mainStats": "Main stat",
       "title": "Persyaratan"
     },
     "result": {
+      "onceLeveled": "{{value}} setelah ditingkatkan",
+      "toLevel": "Artefak yang perlu ditingkatkan untuk DPS ini: {{count}}",
+      "untilLeveled": "Dengan level sekarang: {{dps}} DPS",
       "buildName": "{{team}} (optimasi tim)",
       "saveAsHint": "Simpan sebagai “{{name}}” untuk tiap anggota yang berubah. Tidak ada yang berpindah antarkarakter.",
       "customizeSaveName": "Sesuaikan nama build atau format bawaan",
@@ -1065,6 +1072,7 @@
       "critDMG_": "CD"
     },
     "header": {
+      "leveledDps": "DPS setelah ditingkatkan",
       "total": "DMG rotasi",
       "dps": "DPS",
       "dmgShort": "DMG",
@@ -1083,7 +1091,9 @@
       "firstRotation": "Rotasi pertama",
       "seconds": "{{value}} s",
       "rotationDamage": "Damage per rotasi",
-      "menuHint": "Gambar hasil ini"
+      "menuHint": "Gambar hasil ini",
+      "current": "Gambar build tim saat ini",
+      "statsHint": "Gambar berisi stat tiap anggota"
     },
     "kqm": {
       "progress": {
@@ -1635,7 +1645,6 @@
       "matchBest": "Menyamai #1 dengan",
       "memberArtifacts": "Artefak {{character}}",
       "memberNoWeapon": "pilih setidaknya satu senjata untuk mereka sebelum membuat build.",
-      "membersAllHelpStandard": "Setiap anggota mendapat build KQM pada konstelasi yang ditampilkan: level 90, level talenta yang diatur di sini, lima artefak +20 dengan standar yang diatur di sini ({{standard}}).",
       "minEr": "Min ER",
       "outOfReachTip": "Bahkan dengan roll terbanyak yang bisa ditampung tiap substat, build ini tidak menyamai #1.",
       "ownDetail": "{{rolls}}: {{total}} dari {{max}} roll",
@@ -1670,7 +1679,6 @@
       "rotationPlayedValue": "Dimainkan untuk build ini",
       "ruleArtifactsStandard": "Artefak +20: {{standard}}",
       "ruleConsDefaults": "4★ C6 · 5★ C0–C2",
-      "ruleLevel": "Lv. 90",
       "ruleTalentsLevel": "Talenta {{level}}/{{level}}/{{level}}",
       "runWith": "Dijalankan dengan",
       "runWithTip": "Pengaturan saat build ini dibuat. Nilai setelah → adalah yang sekarang: jalankan lagi untuk memakainya.",
@@ -1697,7 +1705,6 @@
       "standardAllTipCustomFull": "Mengatur artefak semua anggota; masing-masing bisa diubah di barisnya. KQM Standard adalah milik KQM: 20 roll ditempatkan untuk damage ditambah 2 di setiap substat, maksimum 2 per artefak per stat. Kasual, Bagus, Hebat, Top, dan Sempurna adalah milik situs ini: tiap artefak dibuat seperti di game (4 baris berbeda, tidak pernah sama dengan main stat-nya, dan 4 atau 5 peningkatan); roll bergunanya masuk ke stat yang diinginkan build, sisanya ke stat yang tidak dipakai. Artefak yang tidak bisa menampung baris yang diinginkan sebanyak itu (main stat-nya salah satunya) punya lebih banyak roll acak. Sempurna adalah lima artefak terbaik yang bisa dibuat game. Kustom: per anggota, roll tiap substat sesuai pengaturanmu (dimulai dari build proses terakhir), dengan nilai rata-rata atau maksimum; KQM memilih set, main stat, dan senjata yang cocok. Artefak 4★ punya 2 roll lebih sedikit, masing-masing 0.8 dari roll 5★. Setiap roll adalah nilai roll rata-rata KQM (CRIT Rate 3.31%, CRIT DMG 6.62%), kecuali Sempurna, yang tertinggi. CV: nilai crit terbesar yang bisa dicapai lima artefak, termasuk 62.2 dari circlet crit. Tanpa circlet crit hanya dari substat: Bagus 172, Hebat 205, Top 232.",
       "standardMixed": "Campuran",
       "stillImproving": "masih meningkat",
-      "subtitleConsTraveler": "Build KQM standar untuk rotasi ini: level 90; 4★ dan Pengembara C6, 5★ standar C2, 5★ dari event konstelasi gratis C1, 5★ lain C0 (masing-masing bisa diubah di bawah); level talenta yang diatur di bawah; lima artefak +20 dengan standar yang diatur di bawah ({{standard}}).",
       "tabBeta": "Theorycraft KQM (beta)",
       "takenFrom": "Diambil dari",
       "talentsTipStandard": "Level talenta semua anggota (Normal Attack, Skill, Burst; bonus konstelasi ditambahkan di atasnya). KQM Standards memakai 10/10/10. Pilihan terakhirmu dipakai untuk tim baru.",
@@ -1864,7 +1871,11 @@
         "valueTip": "Rata-rata: roll rata-rata KQM (CRIT Rate 3.31%, CRIT DMG 6.62%). Maks: setiap roll pada nilai tertinggi (3.89%, 7.77%)."
       },
       "customTier": "Kustom",
-      "damageShare": "Porsi damage"
+      "damageShare": "Porsi damage",
+      "membersAllHelpLevels": "Setiap anggota mendapat build KQM pada level dan konstelasi yang ditampilkan: level talenta yang diatur di sini, lima artefak +20 dengan standar yang diatur di sini ({{standard}}).",
+      "subtitleLevels": "Build KQM standar untuk rotasi ini: level 90 (95 atau 100 jika diatur di bawah); 4★ dan Pengembara C6, 5★ standar C2, 5★ dari event konstelasi gratis C1, 5★ lain C0 (masing-masing bisa diubah di bawah); level talenta yang diatur di bawah; lima artefak +20 dengan standar yang diatur di bawah ({{standard}}).",
+      "levelLabel": "Level {{character}}",
+      "levelNames": "{{level}}: {{names}}"
     },
     "inspect": {
       "byPieces": "Artefak",
@@ -2841,6 +2852,7 @@
       "settings": "Pengaturan",
       "shorter": "{{seconds}} s lebih singkat",
       "staleBuilds": "Dari pencarian terakhirmu, sebelum build berubah: keuntungannya dibanding build sebelumnya. Cari lagi untuk memperbaruinya.",
+      "staleMain": "Dari pencarian terakhirmu, dengan {{before}} sebagai DPS utama. Cari lagi untuk rotasi dengan {{now}} di medan.",
       "staleRotation": "Dari pencarian terakhirmu, sebelum rotasimu berubah. Cari lagi untuk memulai dari rotasi yang sekarang.",
       "staleTab": "Dari pencarian terakhirmu, sebelum pengaturan tab ini berubah: build dan DPS-nya untuk pengaturan lama. Cari lagi untuk memperbaruinya.",
       "staleUsed": "Dari pencarian terakhirmu: kamu sudah memakai salah satu rotasinya. Cari lagi untuk memulai dari situ.",
@@ -3079,7 +3091,7 @@
       "burstAutoOption": "Otomatis · Ikuti rotasi",
       "burstAutoValue": "Otomatis · {{frequency}}",
       "burstFixedValue": "Tetap · {{frequency}}",
-      "burstManualEr": "Beralih ke ER Otomatis untuk mengatur frekuensi Burst.",
+      "burstManualEr": "Beralih ke ER Otomatis untuk mengatur frekuensi Burst, atau tuliskan: Q[every=2].",
       "burstOf": "Burst {{name}}",
       "burstRule": "Otomatis biasanya menjadwalkan Q setiap rotasi dan Q? setiap rotasi kedua. Frekuensi tetap mengubah kapan Burst dicoba. Q tetap menunggu sampai siap. Q? dilewati jika belum siap.",
       "burstScope": "Memperbarui rotasi tersimpan dan draf",
@@ -3206,7 +3218,8 @@
         "walkTartaglia": "Tartaglia: setelah berjalan, Skill berikutnya adalah versi berjalan",
         "weakspotTeam": "{{names}}: tembakan Membidik Penuh yang mengenai titik lemah (memicu Prototype Crescent)",
         "xiaoJump": "Xiao: tulis lompatan sebelum setiap plunge. Dalam Bane of All Evil, J adalah lompatan tingginya; HP dari sana menjadi plunge tinggi, LP plunge rendah. Dengan Adeptal Assistance Xianyun, tulis sama saja: lompatan dan plunge bantuannya yang dimainkan.",
-        "xiaoRotation": "Xiao: kedua charge Skill, lalu Q, lalu 12 jump-plunge: 12 muat dalam 15 s Bane of All Evil, 13 hanya nyaris. [collision] menambah hit saat turun ([collision=0.5]: pada separuhnya)."
+        "xiaoRotation": "Xiao: kedua charge Skill, lalu Q, lalu 12 jump-plunge: 12 muat dalam 15 s Bane of All Evil, 13 hanya nyaris. [collision] menambah hit saat turun ([collision=0.5]: pada separuhnya).",
+        "every": "Hanya di setiap rotasi ke-2 · ke-3, paling jarang ke-6. Berlaku untuk aksi apa pun. Di rotasi lain dilewati, atau penggantinya dimainkan: Q[every=2]/N3"
       },
       "syntaxTitle": "Cara menulisnya",
       "firstLength": "yang pertama {{seconds}} s",
@@ -3563,13 +3576,33 @@
     "toTeams": "Buka Tim",
     "unreadable": "Tim yang tidak bisa diimpor"
   },
+  "teamShare": {
+    "button": "Bagikan link",
+    "making": "Membuat link…",
+    "ready": "Link sudah siap",
+    "copied": "Link disalin",
+    "copy": "Salin",
+    "note": "Siapa pun yang punya link ini bisa melihat dan mengubah salinan tim ini seperti keadaannya sekarang.",
+    "failed": "Link tidak bisa dibuat. Periksa koneksimu dan coba lagi.",
+    "busy": "Terlalu banyak link dalam waktu singkat. Coba lagi dalam satu menit.",
+    "again": "Coba lagi",
+    "shared": "Tim yang dibagikan",
+    "sharedNote": "Ubah dan hitung apa saja di sini: ini salinan, dan tim milikmu tetap seperti semula.",
+    "startOver": "Mulai dari awal",
+    "startedOver": "Tim kembali seperti saat dibagikan",
+    "add": "Tambahkan ke timku",
+    "added": "Ditambahkan ke timmu",
+    "opening": "Membuka tim…",
+    "gone": "Tidak ada tim di link ini. Mungkin link hanya tersalin sebagian, atau tidak ada yang membukanya selama setahun.",
+    "openFailed": "Tim tidak bisa dibuka. Periksa koneksimu dan coba lagi."
+  },
   "kqmSave": {
     "saved": "Tersimpan",
     "button": "Simpan build ini",
     "done": "Disimpan sebagai “{{name}}”",
     "doneDetail": "Temukan di Build tersimpan: bandingkan, atau ubah roll-nya di tab Theorycraft",
     "name": "KQM · {{team}}",
-    "tip": "Menyimpan build KQM ini (level 90, konstelasi dan talenta KQM-nya) di build tersimpan karakter: bandingkan build-mu dengannya, atau ubah roll-nya di tab Theorycraft."
+    "tipLevels": "Menyimpan build KQM ini (level, konstelasi dan talenta KQM-nya) di build tersimpan karakter: bandingkan build-mu dengannya, atau ubah roll-nya di tab Theorycraft."
   },
   "gear": {
     "edit": "Edit",

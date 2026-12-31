@@ -32,7 +32,11 @@ import {
   parseRotationBuffs,
   parseTeamOptAttacks,
 } from './teamOptAttackSchema'
-import { lockedSetsSchema, lockedWeaponsSchema } from './teamOptLocks'
+import {
+  lockedMainsSchema,
+  lockedSetsSchema,
+  lockedWeaponsSchema,
+} from './teamOptLocks'
 
 const locationCharacterKeySet: ReadonlySet<string> = new Set(
   allLocationCharacterKeys
@@ -386,6 +390,20 @@ const teamOptSchema = z.object({
               result[key as CharacterKey] = value as number
           return Object.keys(result).length ? result : undefined
         }),
+      levels: z
+        .unknown()
+        .optional()
+        .transform((record) => {
+          if (typeof record !== 'object' || record === null) return undefined
+          const result: NonNullable<TeamOptKqm['levels']> = {}
+          for (const [key, value] of Object.entries(record))
+            if (
+              allCharacterKeys.includes(key as CharacterKey) &&
+              (value === 95 || value === 100)
+            )
+              result[key as CharacterKey] = value
+          return Object.keys(result).length ? result : undefined
+        }),
       excludedWeapons: z
         .array(z.unknown())
         .optional()
@@ -470,6 +488,7 @@ const teamOptSchema = z.object({
       keepTeammates: z.literal(true).optional().catch(undefined),
       lockedWeapons: lockedWeaponsSchema,
       lockedSets: lockedSetsSchema,
+      lockedMains: lockedMainsSchema,
       weaponEnergy: z
         .unknown()
         .optional()

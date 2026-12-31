@@ -88,6 +88,7 @@ const weaponsById: Record<string, ICachedWeapon> = {
 
 let optConfigEntries: [string, { statFilters: StatFilters }][] = []
 let charLevels: Partial<Record<CharacterKey, number>> = {}
+let buildTcs: Record<string, object> = {}
 
 const mockDatabase = {
   arts: {
@@ -108,7 +109,7 @@ const mockDatabase = {
   weapons: {
     get: (id: string) => weaponsById[id],
   },
-  buildTcs: { get: () => undefined },
+  buildTcs: { get: (id: string) => buildTcs[id] },
   optConfigs: {
     get: (id: string) =>
       optConfigEntries.find(([k]) => k === id)?.[1] ?? undefined,
@@ -203,6 +204,7 @@ afterEach(() => {
   cleanup()
   optConfigEntries = []
   charLevels = {}
+  buildTcs = {}
   liveTeamOpt = initTeamOpt()
   mockTeam = { name: 'Abyss Team' }
   mockSetTeamOpt.mockReset()
@@ -970,6 +972,32 @@ describe('the other builds in the sets a member has', () => {
   })
 })
 
+it('names its DPS as the one after leveling while it takes that, whoever picked its gear', () => {
+  const card = (leveling?: { count: number; total?: number }) => (
+    <ThemeProvider theme={theme}>
+      <TeamOptResults
+        buffs={[]}
+        teamId="team_1"
+        members={baseMembers}
+        result={makeResult()}
+        seconds={15}
+        runTeamOpt={initTeamOpt()}
+        leveling={leveling}
+        picked
+        rotationTime={20}
+        teamData={undefined}
+        onDiscard={vi.fn()}
+      />
+    </ThemeProvider>
+  )
+  const { rerender } = render(card({ count: 3, total: 1_000_000 }))
+  expect(screen.getByText('DPS once leveled')).toBeTruthy()
+  expect(screen.getByText('As they are now: 50,000 DPS')).toBeTruthy()
+  rerender(card())
+  expect(screen.queryByText('DPS once leveled')).toBeNull()
+  expect(screen.queryByText(/Artifacts to level/)).toBeNull()
+})
+
 // (player idea: a picture of the result shows who is not at level 90)
 it('shows each member’s level beside its constellation, one below 90 marked', () => {
   charLevels = { Sandrone: 80, Furina: 90 }
@@ -1196,6 +1224,53 @@ describe('TeamOptResults ER requirement display', () => {
     expect(screen.getByText('ER ≥100%')).toBeTruthy()
     // Furina shows her calculated ER requirement above 100%
     expect(screen.getAllByText(/^ER ≥\d+(\.\d)?%$/).length).toBe(2)
+  })
+
+  it('counts the Favonius weapon of a theorycraft build as one worn', async () => {
+    const energyCalculator = defaultEnergyCalculator(['Sandrone', 'Furina'], 20)
+    energyCalculator.members.Furina!.favoniusProcs = 2
+    const { id: _id, ...weapon } = weaponsById['w_fav']
+    buildTcs = { tc_build: { weapon } }
+    const onTc = {
+      ...baseMembers[1],
+      weaponId: 'invalid',
+      isTc: true,
+      loadoutDatum: { buildType: 'tc', buildTcId: 'tc_build' },
+    } as unknown as TeamOptMember
+    const needs = async (furina: TeamOptMember, weapons: object) => {
+      render(
+        <ThemeProvider theme={theme}>
+          <TeamOptResults
+            buffs={[]}
+            teamId="team_1"
+            members={[baseMembers[0], furina]}
+            result={makeResult({ weapons })}
+            seconds={15}
+            runTeamOpt={{
+              ...initTeamOpt(),
+              energySource: 'calculator',
+              energyCalculator,
+            }}
+            rotationTime={20}
+            teamData={undefined}
+            onDiscard={vi.fn()}
+          />
+        </ThemeProvider>
+      )
+      const shown = screen
+        .getAllByText(/^ER ≥/)
+        .map(({ textContent }) => textContent)
+      fireEvent.mouseOver(screen.getAllByText(/^ER ≥/)[1])
+      const { textContent } = await screen.findByRole('tooltip')
+      cleanup()
+      return [...shown, textContent]
+    }
+    const worn = await needs(baseMembers[1], {
+      Sandrone: 'w_wgs',
+      Furina: 'w_fav',
+    })
+    expect(worn[2]).toMatch(/Lowered .*Favonius/)
+    expect(await needs(onTc, { Sandrone: 'w_wgs' })).toEqual(worn)
   })
 
   it('shows manual Min ER (with weapon energy relief applied) and "No ER" when unset', () => {

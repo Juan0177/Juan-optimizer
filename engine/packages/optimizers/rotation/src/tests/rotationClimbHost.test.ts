@@ -20,13 +20,16 @@ const likeliest = (most: number) =>
 class ClimbWorker {
   static fails = false
   static asked: ClimbCommand['type'][] = []
+  static garbles = false
   onmessage?: (event: { data: ClimbReply }) => void
   onerror?: (event: { preventDefault(): void }) => void
+  onmessageerror?: () => void
   private readonly climbs = new ClimbSessions()
   postMessage(command: ClimbCommand) {
     ClimbWorker.asked.push(command.type)
     queueMicrotask(() => {
       if (ClimbWorker.fails) this.onerror?.({ preventDefault: () => undefined })
+      else if (ClimbWorker.garbles) this.onmessageerror?.()
       else if (command.type === 'start')
         this.climbs.start(command.id, command.job, command.line)
       else if (command.type === 'turn')
@@ -45,6 +48,7 @@ class ClimbWorker {
 afterEach(() => {
   vi.unstubAllGlobals()
   ClimbWorker.fails = false
+  ClimbWorker.garbles = false
   ClimbWorker.asked = []
 })
 
@@ -65,6 +69,17 @@ describe('the thread of a search’s climbs', () => {
     vi.stubGlobal('Worker', ClimbWorker)
     ClimbWorker.fails = true
     expect(await asked()).toEqual(likeliest(2))
+  })
+
+  it('fails what it was asked once its answer can’t be read, and works on the page after', async () => {
+    vi.stubGlobal('Worker', ClimbWorker)
+    const thread = climbThread()
+    await likelyRotations(thread, { members, main }, 1)
+    ClimbWorker.garbles = true
+    const next = () => likelyRotations(thread, { members, main }, 2)
+    await expect(next()).rejects.toThrow('Could not read')
+    expect(await next()).toEqual(likeliest(2))
+    thread.release()
   })
 
   it('answers nothing more once it is released', async () => {

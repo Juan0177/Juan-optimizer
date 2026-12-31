@@ -244,7 +244,7 @@ export const MembersPanel = section(function MembersPanel({
           locked={lockedTip}
         />
         {actions}
-        <Tooltip arrow title={lockedTip ?? ''}>
+        <Tooltip arrow describeChild title={lockedTip ?? ''}>
           <span>
             <Button
               variant="outlined"

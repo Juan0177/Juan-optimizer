@@ -573,13 +573,20 @@
       "othersCount": "{{allowed}}/{{total}} 角色",
       "slot": "部位",
       "useFound_other": "重新使用這 {{count}} 件",
-      "usedAgain_other": "已重新使用 {{count}} 件聖遺物"
+      "usedAgain_other": "已重新使用 {{count}} 件聖遺物",
+      "asLeveled": "以滿級計算",
+      "asLeveledOff": "以目前等級計算",
+      "asLeveledOn": "主詞條以滿級計，副詞條不變",
+      "asLeveledHint": "「以滿級計算」會找出值得強化的聖遺物：顯示的 DPS 是強化到滿級後的隊伍 DPS。"
     },
     "requirements": {
       "mainStats": "主詞條",
       "title": "需求"
     },
     "result": {
+      "onceLeveled": "強化後 {{value}}",
+      "toLevel": "達到此 DPS 需強化的聖遺物：{{count}}",
+      "untilLeveled": "以目前等級：{{dps}} DPS",
       "buildName": "{{team}}（隊伍最佳化）",
       "saveAsHint": "將每位有變更的成員儲存為「{{name}}」。不會移動角色之間的裝備。",
       "customizeSaveName": "自訂配裝名稱或預設格式",
@@ -1065,6 +1072,7 @@
       "critDMG_": "暴傷"
     },
     "header": {
+      "leveledDps": "強化後的 DPS",
       "total": "循環傷害",
       "dps": "DPS",
       "dmgShort": "傷害",
@@ -1083,7 +1091,9 @@
       "firstRotation": "首次循環",
       "seconds": "{{value}} 秒",
       "rotationDamage": "每循環傷害",
-      "menuHint": "此結果的圖片"
+      "menuHint": "此結果的圖片",
+      "current": "目前配裝的圖片",
+      "statsHint": "含每名成員屬性的圖片"
     },
     "kqm": {
       "progress": {
@@ -1635,7 +1645,6 @@
       "matchBest": "追平第 1 名所需：",
       "memberArtifacts": "{{character}}的聖遺物",
       "memberNoWeapon": "產生配裝前，請至少為其選擇一把武器。",
-      "membersAllHelpStandard": "每位成員都會取得所示命之座的 KQM 配裝：90 級、此處設定的天賦等級，以及五件 +20、採用此處標準的聖遺物（{{standard}}）。",
       "minEr": "最低充能",
       "outOfReachTip": "即使各副詞條都達到上限，也無法追平第 1 名。",
       "ownDetail": "{{rolls}}：{{total}}/{{max}} 條",
@@ -1670,7 +1679,6 @@
       "rotationPlayedValue": "為這些配裝執行",
       "ruleArtifactsStandard": "+20 聖遺物：{{standard}}",
       "ruleConsDefaults": "4★ 6命 · 5★ 0–2命",
-      "ruleLevel": "Lv. 90",
       "ruleTalentsLevel": "天賦 {{level}}/{{level}}/{{level}}",
       "runWith": "執行時的設定",
       "runWithTip": "產生這些配裝時的設定。→ 後的數值為目前設定：重新執行即可使用。",
@@ -1697,7 +1705,6 @@
       "standardAllTipCustomFull": "設定所有成員的聖遺物；可在各列個別變更。KQM 標準為 KQM 自訂的標準：20 條用於提升傷害的分配詞條，加上每種副詞條 2 條，同一件的同一屬性最多 2 條。休閒、良好、優秀、頂尖與完美為本站的評級：每件都依遊戲規則產生（4 種不同副詞條，不與主詞條相同，並有 4 或 5 次強化）；有效詞條落在配裝所需的屬性，其餘落在用不到的屬性。若某件無法容納足夠的有效屬性（主詞條已占其一），則隨機詞條較多。完美為遊戲中可能的最佳五件聖遺物。自訂：依你為各成員設定的副詞條數（以上次執行的配裝為起點），以平均值或最高值計；KQM 會據此挑選套裝、主詞條與武器。4★ 聖遺物少 2 條詞條，每條為 5★ 的 0.8。每條詞條皆為 KQM 平均值（暴擊率 3.31%、暴擊傷害 6.62%），完美則為最高值。CV：五件聖遺物可達到的最高雙暴分數，包含暴擊理之冠的 62.2。若不使用暴擊理之冠則只計副詞條：良好 172、優秀 205、頂尖 232。",
       "standardMixed": "混合",
       "stillImproving": "仍在改進",
-      "subtitleConsTraveler": "此循環的標準 KQM 配裝：90 級；4★ 與旅行者 6命、常駐 5★ 2命、活動贈送命之座的 5★ 1命，其他 5★ 0命（皆可在下方變更）；採用下方設定的天賦等級，以及五件 +20、採用下方標準的聖遺物（{{standard}}）。",
       "tabBeta": "KQM 理論分析（測試版）",
       "takenFrom": "取自",
       "talentsTipStandard": "所有成員的天賦等級（普通攻擊、戰技、爆發；命之座加成另計）。KQM 標準為 10/10/10。新隊伍會沿用你上次的選擇。",
@@ -1864,7 +1871,11 @@
         "valueTip": "平均：KQM 平均詞條（暴擊率 3.31%、暴擊傷害 6.62%）。最高：每條詞條皆為最高值（3.89%、7.77%）。"
       },
       "customTier": "自訂",
-      "damageShare": "傷害占比"
+      "damageShare": "傷害占比",
+      "membersAllHelpLevels": "每位成員都會取得所示等級與命之座的 KQM 配裝：此處設定的天賦等級，以及五件 +20、採用此處標準的聖遺物（{{standard}}）。",
+      "subtitleLevels": "此循環的標準 KQM 配裝：90 級（可在下方設為 95 或 100 級）；4★ 與旅行者 6命、常駐 5★ 2命、活動贈送命之座的 5★ 1命，其他 5★ 0命（皆可在下方變更）；採用下方設定的天賦等級，以及五件 +20、採用下方標準的聖遺物（{{standard}}）。",
+      "levelLabel": "{{character}}的等級",
+      "levelNames": "{{level}}：{{names}}"
     },
     "inspect": {
       "byPieces": "聖遺物",
@@ -2841,6 +2852,7 @@
       "settings": "設定",
       "shorter": "短 {{seconds}} 秒",
       "staleBuilds": "來自上次搜尋，之後配裝已變更：提升幅度是與先前配裝相比。重新搜尋以更新。",
+      "staleMain": "來自上次搜尋，當時的主C是{{before}}。重新搜尋即可找到由{{now}}站場的循環。",
       "staleRotation": "來自上次搜尋，之後你的循環已變更。重新搜尋即可從目前的循環開始。",
       "staleTab": "來自上次搜尋，之後此分頁的設定已變更：配裝與 DPS 依先前的設定。重新搜尋以更新。",
       "staleUsed": "來自上次搜尋：你之後已使用其中一個循環。重新搜尋即可從該循環開始。",
@@ -3079,7 +3091,7 @@
       "burstAutoOption": "自動 · 依循環",
       "burstAutoValue": "自動 · {{frequency}}",
       "burstFixedValue": "固定 · {{frequency}}",
-      "burstManualEr": "切換為自動充能即可設定爆發頻率。",
+      "burstManualEr": "切換為自動充能即可設定爆發頻率，也可以直接寫：Q[every=2]。",
       "burstOf": "{{name}}的爆發",
       "burstRule": "自動通常將 Q 排在每次循環，Q? 排在每 2 次循環。固定頻率會改變嘗試施放爆發的時機。Q 仍會等到就緒，Q? 無法使用時則略過。",
       "burstScope": "更新已儲存的循環與草稿",
@@ -3206,7 +3218,8 @@
         "walkTartaglia": "達達利亞：走路後，下一次戰技為走路時施放的版本",
         "weakspotTeam": "{{names}}：蓄力瞄準射擊命中弱點（觸發試作澹月）",
         "xiaoJump": "魈：每次下落攻擊前都要寫跳躍。靖妖儺舞期間，J 為高跳；HP 由此進行高空下落，LP 為低空下落。處於閒雲的仙力助推時寫法相同：會執行輔助的跳躍與下落。",
-        "xiaoRotation": "魈：兩次戰技，接著 Q，再 12 次跳躍下落：靖妖儺舞的 15 秒內可打 12 次，13 次則非常勉強。[collision] 加入下墜期間的命中（[collision=0.5] 為其中一半）。"
+        "xiaoRotation": "魈：兩次戰技，接著 Q，再 12 次跳躍下落：靖妖儺舞的 15 秒內可打 12 次，13 次則非常勉強。[collision] 加入下墜期間的命中（[collision=0.5] 為其中一半）。",
+        "every": "只在每 2 輪 · 每 3 輪施放一次，最多每 6 輪，任何動作都可以。其餘輪次略過，或執行替代動作：Q[every=2]/N3"
       },
       "syntaxTitle": "編寫方式",
       "firstLength": "第一次 {{seconds}} 秒",
@@ -3563,13 +3576,33 @@
     "toTeams": "前往「隊伍」",
     "unreadable": "無法匯入的隊伍"
   },
+  "teamShare": {
+    "button": "分享連結",
+    "making": "正在產生連結…",
+    "ready": "連結已產生",
+    "copied": "連結已複製",
+    "copy": "複製",
+    "note": "擁有連結的人都可以檢視並修改這個隊伍目前狀態的副本。",
+    "failed": "無法產生連結。請檢查網路連線後再試一次。",
+    "busy": "短時間內產生了太多連結。請一分鐘後再試。",
+    "again": "再試一次",
+    "shared": "分享的隊伍",
+    "sharedNote": "可以在這裡隨意修改與計算：這是副本，你自己的隊伍不會改變。",
+    "startOver": "重新開始",
+    "startedOver": "隊伍已恢復為分享時的樣子",
+    "add": "加入我的隊伍",
+    "added": "已加入你的隊伍",
+    "opening": "正在開啟隊伍…",
+    "gone": "此連結沒有對應的隊伍。可能只複製了一部分，或一年內無人開啟。",
+    "openFailed": "無法開啟隊伍。請檢查網路連線後再試一次。"
+  },
   "kqmSave": {
     "saved": "已儲存",
     "button": "儲存此配裝",
     "done": "已儲存為「{{name}}」",
     "doneDetail": "可在「已儲存的配裝」中找到：可與它比較，或在「理論分析」分頁調整詞條",
     "name": "KQM · {{team}}",
-    "tip": "將此 KQM 配裝（90 級，含其命之座與 KQM 天賦）保留在角色的已儲存配裝中：可與自己的配裝比較，或在「理論分析」分頁調整詞條。"
+    "tipLevels": "將此 KQM 配裝（含其等級、命之座與 KQM 天賦）保留在角色的已儲存配裝中：可與自己的配裝比較，或在「理論分析」分頁調整詞條。"
   },
   "gear": {
     "edit": "編輯",

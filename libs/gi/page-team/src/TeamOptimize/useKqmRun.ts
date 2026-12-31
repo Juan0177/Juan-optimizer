@@ -24,6 +24,12 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import { onFieldByHand } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import type { RunFailure } from '@genshin-optimizer/gi/rotation-search'
+import {
+  kqmExactDps,
+  loggedFailure,
+  whyOf,
+} from '@genshin-optimizer/gi/rotation-search'
 import { KQM_TIER_MODEL, nextPaint } from '@genshin-optimizer/gi/solver'
 import type { RunEnemy } from '@genshin-optimizer/gi/ui'
 import {
@@ -43,14 +49,16 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { kqmEnemyTeam } from '../Enemy/enemyScope'
-import { kqmExactDps } from './kqmDps'
-import { familyTiming, keptTeammates, kqmSharedKey } from './kqmVersions'
+import {
+  familyTiming,
+  keptTeammates,
+  kqmSharedKey,
+  ownLevels,
+} from './kqmVersions'
 import type { RotationTimingSettings } from './RotationTiming'
 import { shownField } from './rotationLength'
 import { kqmRotationReplay, kqmRotationReplayOptions } from './rotationReplay'
 import { attacksPrint, NO_TIMING, runPlayedRotationKey } from './rotationStore'
-import type { RunFailure } from './runFailure'
-import { loggedFailure, whyOf } from './runFailure'
 import {
   sameBuildRoster,
   sameRoster,
@@ -929,7 +937,11 @@ export function kqmSetupKey(
             teamOptMembers(database, teamId).map((m) => m.characterKey)
           ),
         }),
-        kqm: teamOpt.kqm && { ...teamOpt.kqm, ...once },
+        kqm: teamOpt.kqm && {
+          ...teamOpt.kqm,
+          levels: ownLevels(database, teamId, teamOpt.kqm),
+          ...once,
+        },
       }),
       attacksPrint(teamOpt.attacks),
       kqmSharedKey(database, teamId, once, timing),

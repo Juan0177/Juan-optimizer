@@ -18,6 +18,8 @@ import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
 import type { ICachedWeapon, TeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { preloadNamespaces } from '@genshin-optimizer/gi/i18n'
+import type { RunFailure } from '@genshin-optimizer/gi/rotation-search'
+import { loggedFailure } from '@genshin-optimizer/gi/rotation-search'
 import {
   bentoTileSx,
   CharacterName,
@@ -56,8 +58,6 @@ import { createLive, type Live, useLive, useNewLive } from './livePick'
 import { MemberAvatar } from './MemberAvatar'
 import { DrawnCheck, pressSx, workingSx } from './motion'
 import { behindText, RankList, type RankOption } from './RankList'
-import type { RunFailure } from './runFailure'
-import { loggedFailure } from './runFailure'
 import { WeaponDetails, WeaponThumb } from './TeamOptResults'
 import { focusSx, hairline, numSx, quickSx, smallLabelSx, type } from './ui'
 import { type KqmRotation, kqmWrittenRotation } from './useKqmRun'

@@ -68,6 +68,7 @@ import {
 import { formatRateFull, localizeDecimal, secondsText } from './format'
 import { KqmCardViewPicker, useKqmCardView } from './KqmCardViewPicker'
 import { kqmStandardText } from './KqmStandard'
+import { kqmLevelsText } from './kqmLevelsText'
 import {
   betaOf,
   ER_NOTE,
@@ -444,10 +445,10 @@ function useShareText(props: ShareProps) {
       t(`charNames_gen:${charKeyToLocGenderedCharKey(ck, gender)}`)
     const weaponName = (key: string) => t(`weaponNames_gen:${key}`)
     const setName = (key: string) => t(`artifactNames_gen:${key}`)
-    const talents = kqmTalentLevel(setup.kqm)
     const keys = members
       .map((m) => m.characterKey)
       .filter((ck) => result.builds[ck])
+    const talents = kqmTalentLevel(setup.kqm)
     const cons = (ck: CharacterKey) => result.constellations[ck] ?? 0
     // unreleased content the result rests on: a member, a build's weapon or sets
     const beta = betaOf(
@@ -474,15 +475,26 @@ function useShareText(props: ShareProps) {
         t as unknown as TFunction,
         setup.kqm?.energyCalculator
       ),
-      standard: kqmStandardNote(
-        t as unknown as TFunction,
-        talents,
-        kqmStandardText(
+      // juanlab: our note (with the artifacts' rolls), and Stellar's levels above 90 after it
+      standard: [
+        kqmStandardNote(
+          t as unknown as TFunction,
+          talents,
+          kqmStandardText(
+            t as unknown as TFunction,
+            setup.kqm,
+            members.map((m) => m.characterKey)
+          )
+        ),
+        kqmLevelsText(
           t as unknown as TFunction,
           setup.kqm,
+          charName,
           members.map((m) => m.characterKey)
-        )
-      ),
+        ),
+      ]
+        .filter(Boolean)
+        .join(' · '),
       teamLine: keys.map((ck) => `C${cons(ck)} ${charName(ck)}`).join('  ·  '),
     }
   }, [t, locale, gender, team?.name, setup, members, result])

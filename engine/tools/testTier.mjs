@@ -5,7 +5,14 @@ import { fileURLToPath } from 'node:url'
 //   slow            *.slow.test.ts: exhaustive oracles and whole optimizer runs
 //   tools           *.tool.test.ts: env-driven reports and comparisons, never in CI
 //   all             every test file
-const TIMEOUT = { fast: 20_000, slow: 600_000, tools: 3_600_000, all: 600_000 }
+// CI's machines have a quarter of the cores, and slower ones
+const CI = !!process.env['CI']
+const TIMEOUT = {
+  fast: CI ? 120_000 : 20_000,
+  slow: 600_000,
+  tools: 3_600_000,
+  all: 600_000,
+}
 const NEVER = ['**/node_modules/**', '**/dist/**']
 const YIELD = fileURLToPath(new URL('./yieldBetweenTests.mjs', import.meta.url))
 
@@ -31,6 +38,7 @@ export function testTier(
     include,
     exclude,
     testTimeout: TIMEOUT[tier],
+    hookTimeout: CI ? 60_000 : 10_000,
     passWithNoTests: tier !== 'fast',
     setupFiles: tier === 'fast' ? setupFiles : [...setupFiles, YIELD],
   }

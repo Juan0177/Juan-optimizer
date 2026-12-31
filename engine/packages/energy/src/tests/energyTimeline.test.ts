@@ -554,9 +554,7 @@ describe('the written rotation Energy gauge', () => {
       trackEnergyRecharge(
         trace(events),
         settings(),
-        pieces
-          ? { sets: { Bennett: { ShimenawasReminiscence: pieces } } }
-          : {},
+        pieces ? { sets: { Bennett: { ShimenawasReminiscence: pieces } } } : {},
         false
       ).Bennett?.required
     const early = [cast(0), drain(20), particles(100, 10)]

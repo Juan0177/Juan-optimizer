@@ -9,6 +9,7 @@ import type {
   KqmOwnRolls,
   KqmStandardKey,
   LocationCharacterKey,
+  MainStatKey,
   MultiOptHitModeKey,
   WeaponKey,
 } from '@genshin-optimizer/gi/consts'
@@ -313,6 +314,11 @@ export interface TeamOptLockedWeapon {
   refinement?: number
 }
 
+/** Main stats a member's builds keep to (`TeamOptKqm.lockedMains`) */
+export type TeamOptLockedMains = Partial<
+  Record<'sands' | 'goblet' | 'circlet', MainStatKey>
+>
+
 /** KQM mode's settings */
 export interface TeamOptKqm {
   /**
@@ -345,6 +351,8 @@ export interface TeamOptKqm {
   energyRecharge?: Partial<Record<CharacterKey, number>>
   /** A constellation per member over the KQM standard (4★ C6, 5★ C0) */
   constellations?: Partial<Record<CharacterKey, number>>
+  /** The members built above level 90 (KQM's), each at its own level */
+  levels?: Partial<Record<CharacterKey, 95 | 100>>
   /** The members' talent levels (all three; absent: 9, as KQM's guides) */
   talents?: 9 | 10
   /**
@@ -415,6 +423,8 @@ export interface TeamOptKqm {
    * set list; absent: the list's
    */
   lockedSets?: Partial<Record<CharacterKey, ArtifactSetKey[]>>
+  /** Per member, the main stats its builds keep to, by slot; absent: the search chooses */
+  lockedMains?: Partial<Record<CharacterKey, TeamOptLockedMains>>
   /**
    * Per member, its signature weapon (gi/consts `signatureWeapons`): its builds use it at this
    * refinement (1–5, over `lockedWeapons`), or never (0). A team's own: a KQM version's choice,

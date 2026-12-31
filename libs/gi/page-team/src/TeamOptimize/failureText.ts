@@ -11,10 +11,10 @@ import {
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { simText } from '@genshin-optimizer/gi/i18n'
 import { KeyMap } from '@genshin-optimizer/gi/keymap'
+import type { RunFailure } from '@genshin-optimizer/gi/rotation-search'
 import type { TFunction } from 'i18next'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { RunFailure } from './runFailure'
 import { listOf } from './SlotsUnfilled'
 
 const NAMESPACES = ['page_team', 'charNames_gen', 'weaponNames_gen', 'simText']

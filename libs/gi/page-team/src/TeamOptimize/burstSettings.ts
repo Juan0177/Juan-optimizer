@@ -4,6 +4,10 @@ import {
   setBurstCadences,
   withScenarioBurstEvery,
 } from '@genshin-optimizer/engine/optimizers/rotation'
+import type {
+  RotationAction,
+  RotationStep,
+} from '@genshin-optimizer/engine/sim'
 import { kqmBurstEvery, teamBurstEvery } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOpt, TeamOptEnergyCalculator } from '@genshin-optimizer/gi/db'
@@ -85,4 +89,26 @@ export function withoutBursts(tab: Tab, teamOpt: TeamOpt): TeamOpt {
     calculator && { ...calculator, members: members ?? {} }
   )
   return tab === 'team' ? { ...own, energyRotation: undefined } : own
+}
+
+const inFallbacks = (actions: readonly RotationAction[]): boolean =>
+  actions.some((a) => a.kind === 'burst' || inFallbacks(a.otherwise ?? []))
+
+/**
+ * How often a member's Burst comes, for its chip: as often as it is tried (`tried`), but one that
+ * only plays where another action isn't ready ("E?/Q", "{Fischl E? | Fischl Q}") as `measured`
+ */
+export function shownBurstEvery(
+  steps: readonly RotationStep[],
+  key: CharacterKey,
+  tried: number,
+  measured: number | undefined
+) {
+  const actions = steps
+    .filter((step) => step.characterKey === key)
+    .flatMap((step) => step.actions)
+  const isElse = (a: RotationAction) =>
+    !!a.blocks?.some(({ branch }) => branch === 'else')
+  const isPlain = actions.some((a) => a.kind === 'burst' && !isElse(a))
+  return isPlain || !inFallbacks(actions) ? tried : (measured ?? tried)
 }

@@ -213,7 +213,7 @@ describe('the "What raises team damage" jobs in a worker (sensitivityJobs on a s
     expect(page.base!).toBeLessThan((await valued())[0].base!)
   })
 
-  it('values a talent at its highest by its last level (the team a level lower), and only then', () => {
+  it('values a talent at its highest by its last level (the team a level lower), and only then', async () => {
     const { database, teamId, teamOpt, loose } = setup()
     const ayakaChar = database.chars.get(ayaka)!
     database.chars.set(ayaka, {
@@ -240,7 +240,7 @@ describe('the "What raises team damage" jobs in a worker (sensitivityJobs on a s
     }
     const table = sensitivityJobs(database, args)
     const base = table.base!
-    const skill = table.run({ member: ayaka, talent: 'skill' })
+    const skill = await table.run({ member: ayaka, talent: 'skill' })
     expect(skill['talent:skill']).toBeUndefined()
     expect(skill['talentLast:skill']).toBeLessThan(base)
     expect(skill['talentLevel:skill']).toBe(10)
@@ -258,17 +258,18 @@ describe('the "What raises team damage" jobs in a worker (sensitivityJobs on a s
       talent: { auto: 8, skill: 10, burst: 8 },
     })
     // a talent that can still go up: one more level, and no last level
-    const burst = table.run({ member: ayaka, talent: 'burst' })
+    const burst = await table.run({ member: ayaka, talent: 'burst' })
     expect(burst['talent:burst']).toBeGreaterThan(base)
     expect('talentLast:burst' in burst).toBe(false)
     expect('talentLevel:burst' in burst).toBe(false)
     // at the highest its ascension allows
-    const shenheSkill = table.run({ member: shenhe, talent: 'skill' })
+    const shenheSkill = await table.run({ member: shenhe, talent: 'skill' })
     expect(shenheSkill['talent:skill']).toBeUndefined()
     expect(shenheSkill['talentLast:skill']).toBeLessThan(base)
     expect(shenheSkill['talentLevel:skill']).toBe(6)
     expect(
-      'talentLast:burst' in table.run({ member: shenhe, talent: 'burst' })
+      'talentLast:burst' in
+        (await table.run({ member: shenhe, talent: 'burst' }))
     ).toBe(false)
     // the same in a worker, on its snapshot
     const { dbIndex, entries } = sensitivitySnapshot(database, args)
@@ -276,14 +277,14 @@ describe('the "What raises team damage" jobs in a worker (sensitivityJobs on a s
       new ArtCharDatabase(dbIndex, new SandboxStorage(entries)),
       args
     )
-    expect(copy.run({ member: ayaka, talent: 'skill' })).toEqual(skill)
+    expect(await copy.run({ member: ayaka, talent: 'skill' })).toEqual(skill)
     database.chars.set(shenhe, {
       ...database.chars.get(shenhe)!,
       level: 20,
       ascension: 1,
       talent: { auto: 1, skill: 1, burst: 1 },
     })
-    const first = sensitivityJobs(database, args).run({
+    const first = await sensitivityJobs(database, args).run({
       member: shenhe,
       talent: 'skill',
     })
@@ -292,7 +293,7 @@ describe('the "What raises team damage" jobs in a worker (sensitivityJobs on a s
     expect(first['talentLevel:skill']).toBe(1)
   })
 
-  it('reads a theorycraft build without a character of its own at the member’s', () => {
+  it('reads a theorycraft build without a character of its own at the member’s', async () => {
     const { database, teamId, teamOpt, loose } = setup()
     const buildTcId = database.buildTcs.new({
       ...initCharTC(ayaka, 'AmenomaKageuchi'),
@@ -315,10 +316,10 @@ describe('the "What raises team damage" jobs in a worker (sensitivityJobs on a s
     })
     // Ayaka's own talents (8) and level (80): one more level of each is worth something
     expect(
-      table.run({ member: ayaka, talent: 'skill' })['talent:skill']
+      (await table.run({ member: ayaka, talent: 'skill' }))['talent:skill']
     ).toBeGreaterThan(table.base!)
     expect(
-      table.run({ member: ayaka, level: 100 })['level:100']
+      (await table.run({ member: ayaka, level: 100 }))['level:100']
     ).toBeGreaterThan(table.base!)
   })
 

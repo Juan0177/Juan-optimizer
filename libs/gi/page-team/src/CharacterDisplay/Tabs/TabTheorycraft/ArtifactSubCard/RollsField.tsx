@@ -28,7 +28,7 @@ export function RollsField({
       disabled={disabled || (step < 0 && shown <= 0)}
       onClick={() => onChange(Math.max(0, rolls + step))}
       sx={{
-        p: 0.375,
+        p: 0.5,
         borderRadius: 1,
         color: 'text.secondary',
         '&:hover': { color: 'text.primary' },

@@ -42,6 +42,12 @@ export {
   runInvestmentInPool,
   setKqmBuildThreads,
 } from './kqmBuildPool'
+export {
+  kqmBuildTc,
+  kqmPieceIsFour,
+  kqmTcSlots,
+  sameTcGear,
+} from './kqmBuildTc'
 export type { KqmMeasuredEnergy } from './kqmEnergy'
 export { kqmAutomaticCalculator, kqmEnergyInput } from './kqmEnergy'
 export type { KqmQuickRun } from './kqmQuickRun'
@@ -56,13 +62,17 @@ export {
   runTeamKqm,
 } from './kqmRunClient'
 export { kqmTeamSensitivity } from './kqmSensitivity'
+export type { KqmLevel } from './kqmSettings'
 export {
   KQM_ER_DEFAULT,
+  KQM_LEVEL,
   KQM_TALENT_DEFAULT,
   kqmConstellation,
   kqmEnergyRequirement,
   kqmHasEnergyRequirement,
+  kqmLevels,
   kqmMemberConstellation,
+  kqmMemberLevel,
   kqmMemberStandard,
   kqmResultStandardChanged,
   kqmTalentLevel,
@@ -89,6 +99,7 @@ export type { KqmWeaponSource } from './kqmWeaponSources'
 export { KQM_ONE_COPY, kqmWeaponSource } from './kqmWeaponSources'
 export type { KqmWeaponGroup } from './kqmWeapons'
 export {
+  KQM_NOT_IN_GAME,
   KQM_WEAPON_LIST,
   kqmBuiltRefinement,
   kqmDefaultExcludedWeapons,

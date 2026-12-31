@@ -10,7 +10,7 @@ import {
 import { join } from 'node:path'
 import { wrangler } from './wrangler.mjs'
 
-const WORKER = join(import.meta.dirname, '..')
+const WORKERS = join(import.meta.dirname, '../..')
 /** As the Worker (src/totals.ts) */
 const KEPT_DAYS = 90
 const RECOUNTED_DAYS = 3
@@ -26,16 +26,19 @@ export const dayOf = (now, back = 0) =>
 export const daysUpTo = (now, count) =>
   Array.from({ length: count }, (_, i) => dayOf(now, count - 1 - i))
 
-/** What runs SQL statements (`;` between them) on the Worker's database: the rows of each */
-export const wranglerQuery = (where) => async (sql) => {
-  const said = await wrangler(WORKER, [
-    ...['d1', 'execute', 'stellar-usage', where],
-    ...['--json', '--command', sql],
-  ])
-  const answer = parsed(said.slice(said.search(/^[[{]/m)))
-  if (!Array.isArray(answer)) throw new Error('wrangler did not answer in JSON')
-  return answer.map((x) => x.results)
-}
+/** What runs SQL statements (`;` between them) on a Worker's database: the rows of each */
+export const wranglerQuery =
+  (where, worker = 'usage') =>
+  async (sql) => {
+    const said = await wrangler(join(WORKERS, `${worker}-worker`), [
+      ...['d1', 'execute', `stellar-${worker}`, where],
+      ...['--json', '--command', sql],
+    ])
+    const answer = parsed(said.slice(said.search(/^[[{]/m)))
+    if (!Array.isArray(answer))
+      throw new Error('wrangler did not answer in JSON')
+    return answer.map((x) => x.results)
+  }
 
 function parsed(text) {
   try {

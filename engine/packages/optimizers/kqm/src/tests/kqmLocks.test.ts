@@ -73,3 +73,22 @@ describe('a member locked to artifact sets', () => {
     )
   })
 })
+
+describe('a member locked to main stats', () => {
+  it('builds only with them, the other slots free, another element’s goblet too', () => {
+    const settings = kqm({
+      lockedMains: {
+        Xingqiu: { sands: 'enerRech_' },
+        Sucrose: { goblet: 'pyro_dmg_' },
+      },
+    })
+    const { mains } = memberSpace(member('Xingqiu'), settings)
+    expect(new Set(mains.map((m) => m.sands))).toEqual(new Set(['enerRech_']))
+    expect(new Set(mains.map((m) => m.goblet)).size).toBeGreaterThan(1)
+    expect(
+      new Set(
+        memberSpace(member('Sucrose'), settings).mains.map((m) => m.goblet)
+      )
+    ).toEqual(new Set(['pyro_dmg_']))
+  })
+})

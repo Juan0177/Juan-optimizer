@@ -34,12 +34,12 @@ export function ArtifactMainLevelSlot({
     },
     setBuildTc,
   } = useContext(BuildTcContext)
-  const { level, statKey, rarity } = slots[slotKey]
+  const { level, statKey, rarity, isEmpty } = slots[slotKey]
   const keys = artSlotMainKeys[slotKey]
   const setSlot = useCallback(
     (action: Partial<BuildTcArtifactSlot>) => {
       setBuildTc((buildTc) => {
-        const slot = buildTc.artifact.slots[slotKey]
+        const { isEmpty: _, ...slot } = buildTc.artifact.slots[slotKey]
         buildTc.artifact.slots[slotKey] = { ...slot, ...action }
       })
     },
@@ -135,7 +135,10 @@ export function ArtifactMainLevelSlot({
       <Typography
         sx={{ fontSize: 13.5, fontWeight: 600, textAlign: 'right', ...numSx }}
       >
-        {artFigureText(getMainStatDisplayValue(statKey, rarity, level), unit)}
+        {artFigureText(
+          isEmpty ? 0 : getMainStatDisplayValue(statKey, rarity, level),
+          unit
+        )}
         {unit}
       </Typography>
     </Box>

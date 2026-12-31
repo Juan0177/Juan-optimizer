@@ -1,9 +1,9 @@
 // juanlab: three teams for Stygian Onslaught, the search as its page runs it: started, stopped, its results
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import { yieldToPage } from '@genshin-optimizer/gi/rotation-search'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { yieldToPage } from '../../yieldToPage'
 import type { MadeFrom } from '../keptResult'
 import { dataStamp, isChanged } from '../keptResult'
 import { isMine, memberConstellation } from '../memberSource'

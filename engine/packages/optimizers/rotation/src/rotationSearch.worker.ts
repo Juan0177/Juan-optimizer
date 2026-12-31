@@ -1,4 +1,5 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import { isOutOfMemory } from '@genshin-optimizer/common/util'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import type {
   RotationSearchCommand,
@@ -18,6 +19,15 @@ let failed: string | undefined
 
 const post = (reply: RotationSearchReply) => self.postMessage(reply)
 
+/** Out of memory it fails as a whole: a rotation it can't play then is another worker's to play */
+function endIfFull(e: unknown) {
+  if (isOutOfMemory(e)) throw e
+}
+function messageOf(e: unknown) {
+  endIfFull(e)
+  return String((e as Error)?.message ?? e)
+}
+
 self.onmessage = ({ data }: MessageEvent<RotationSearchCommand>) => {
   switch (data.type) {
     case 'data':
@@ -33,7 +43,7 @@ self.onmessage = ({ data }: MessageEvent<RotationSearchCommand>) => {
         )
         dataKey = data.key
       } catch (e) {
-        failed = String((e as Error)?.message ?? e)
+        failed = messageOf(e)
       }
       return
     case 'setup':
@@ -43,7 +53,7 @@ self.onmessage = ({ data }: MessageEvent<RotationSearchCommand>) => {
         failed = undefined
         play = rotationScorer(database, data.setup)
       } catch (e) {
-        failed = String((e as Error)?.message ?? e)
+        failed = messageOf(e)
         play = undefined
       }
       return
@@ -60,7 +70,8 @@ self.onmessage = ({ data }: MessageEvent<RotationSearchCommand>) => {
         scores: data.plays.map(({ text, ...options }) => {
           try {
             return player(text, options)
-          } catch {
+          } catch (e) {
+            endIfFull(e)
             return undefined
           }
         }),

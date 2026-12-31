@@ -659,13 +659,20 @@
       "useFound_many": "Réutiliser ces {{count}} artéfacts",
       "usedAgain_one": "{{count}} artéfact réutilisé",
       "usedAgain_other": "{{count}} artéfacts réutilisés",
-      "usedAgain_many": "{{count}} artéfacts réutilisés"
+      "usedAgain_many": "{{count}} artéfacts réutilisés",
+      "asLeveled": "Compter comme améliorés",
+      "asLeveledOff": "chacun à son niveau actuel",
+      "asLeveledOn": "Stat principale au maximum, substats actuelles",
+      "asLeveledHint": "« Compter comme améliorés » trouve les artéfacts qui valent la peine d’être améliorés : le DPS est celui de l’équipe une fois qu’ils le sont."
     },
     "requirements": {
       "mainStats": "Stats principales",
       "title": "Minimums"
     },
     "result": {
+      "onceLeveled": "{{value}} une fois améliorés",
+      "toLevel": "Artéfacts à améliorer pour ce DPS : {{count}}",
+      "untilLeveled": "Tels qu’ils sont : {{dps}} DPS",
       "buildName": "{{team}} (optimisé en équipe)",
       "saveAsHint": "Enregistre sous « {{name}} » pour chaque membre modifié. Rien ne change de personnage.",
       "customizeSaveName": "Personnaliser le nom du build ou le format par défaut",
@@ -1199,6 +1206,7 @@
       "critDMG_": "DC"
     },
     "header": {
+      "leveledDps": "DPS une fois améliorés",
       "total": "DGT de rotation",
       "dps": "DPS",
       "dmgShort": "DGT",
@@ -1217,7 +1225,9 @@
       "firstRotation": "Première rotation",
       "seconds": "{{value}} s",
       "rotationDamage": "DGT par rotation",
-      "menuHint": "Une image de ce résultat"
+      "menuHint": "Une image de ce résultat",
+      "current": "Une image des builds actuels de l’équipe",
+      "statsHint": "Une image avec les stats de chaque membre"
     },
     "kqm": {
       "progress": {
@@ -1783,7 +1793,6 @@
       "matchBest": "Égale le n° 1 avec",
       "memberArtifacts": "Artéfacts de {{character}}",
       "memberNoWeapon": "sélectionnez au moins une arme pour ce personnage avant de générer les builds.",
-      "membersAllHelpStandard": "Chaque membre reçoit un build KQM à la constellation affichée : niveau 90, les niveaux d’aptitude réglés ici, cinq artéfacts à +20 au standard réglé ici ({{standard}}).",
       "minEr": "RE min",
       "outOfReachTip": "Même avec le maximum de jets que chaque substat peut prendre, il n’égale pas le n° 1.",
       "ownDetail": "{{rolls}} : {{total}} jets sur {{max}}",
@@ -1822,7 +1831,6 @@
       "rotationPlayedValue": "Jouée pour ces builds",
       "ruleArtifactsStandard": "Artéfacts à +20 : {{standard}}",
       "ruleConsDefaults": "4★ C6 · 5★ C0–C2",
-      "ruleLevel": "Niv. 90",
       "ruleTalentsLevel": "Aptitudes {{level}}/{{level}}/{{level}}",
       "runWith": "Lancé avec",
       "runWithTip": "La configuration avec laquelle ces builds ont été faits. Une valeur après → est la valeur actuelle : relancez pour l’utiliser.",
@@ -1853,7 +1861,6 @@
       "standardAllTipCustomFull": "Règle les artéfacts de tous les membres ; chacun peut être changé dans sa ligne. Le Standard KQM est celui de KQM : 20 jets placés pour les DGT plus 2 de chaque substat, au plus 2 par pièce et par stat. Occasionnel, Bon, Excellent, Top et Parfait sont propres à ce site : chaque pièce est faite comme dans le jeu (4 lignes différentes, jamais sa stat principale, et 4 ou 5 améliorations) ; ses jets utiles vont aux stats voulues par le build, le reste à des stats qu’il n’utilise pas. Une pièce qui ne peut pas avoir autant de lignes voulues (sa stat principale en est une) en a plus d’aléatoires. Parfait correspond aux cinq meilleurs artéfacts que le jeu peut donner. Personnalisé : pour chaque membre, les jets de chaque substat que vous réglez (à partir des builds de la dernière recherche), à la valeur moyenne ou max ; KQM choisit les sets, stats principales et armes autour. Une pièce 4★ a 2 jets de moins, chacun valant 0.8 d’un jet 5★. Chaque jet a la valeur moyenne de KQM (taux CRIT 3.31%, DGT CRIT 6.62%), sauf ceux de Parfait, à la valeur la plus haute. CV : la plus grande valeur CRIT que les cinq artéfacts peuvent atteindre, les 62.2 d’un diadème CRIT compris. Sans diadème CRIT, ce sont les substats seules : Bon 172, Excellent 205, Top 232.",
       "standardMixed": "Variés",
       "stillImproving": "encore en amélioration",
-      "subtitleConsTraveler": "Builds KQM standard pour cette rotation : niveau 90 ; 4★ et Voyageur C6, 5★ permanents C2, 5★ de l’événement de constellation gratuite C1, autres 5★ C0 (chacun modifiable ci-dessous) ; les niveaux d’aptitude réglés ci-dessous ; cinq artéfacts à +20 au standard réglé ci-dessous ({{standard}}).",
       "tabBeta": "Theorycraft KQM (bêta)",
       "takenFrom": "Pris à",
       "talentsTipStandard": "Les niveaux d’aptitude de tous les membres (attaque normale, compétence, déchaînement ; les constellations ajoutent les leurs). Les standards KQM utilisent 10/10/10. Votre dernier choix sert pour les nouvelles équipes.",
@@ -2034,7 +2041,11 @@
         "valueTip": "Moyenne : le jet moyen de KQM (taux CRIT 3.31%, DGT CRIT 6.62%). Max : chaque jet à sa valeur la plus haute (3.89%, 7.77%)."
       },
       "customTier": "Personnalisés",
-      "damageShare": "Répartition des DGT"
+      "damageShare": "Répartition des DGT",
+      "membersAllHelpLevels": "Chaque membre reçoit un build KQM au niveau et à la constellation affichés : les niveaux d’aptitude réglés ici, cinq artéfacts à +20 au standard réglé ici ({{standard}}).",
+      "subtitleLevels": "Builds KQM standard pour cette rotation : niveau 90 (95 ou 100 si réglé ci-dessous) ; 4★ et Voyageur C6, 5★ permanents C2, 5★ de l’événement de constellation gratuite C1, autres 5★ C0 (chacun modifiable ci-dessous) ; les niveaux d’aptitude réglés ci-dessous ; cinq artéfacts à +20 au standard réglé ci-dessous ({{standard}}).",
+      "levelLabel": "Niveau de {{character}}",
+      "levelNames": "{{level}} : {{names}}"
     },
     "inspect": {
       "byPieces": "Pièces",
@@ -3079,6 +3090,7 @@
       "settings": "Réglages",
       "shorter": "{{seconds}} s de moins",
       "staleBuilds": "De votre dernière recherche, avant que les builds changent : ses gains sont par rapport aux builds précédents. Relancez la recherche pour l’actualiser.",
+      "staleMain": "De votre dernière recherche, avec {{before}} comme DPS principal. Relancez la recherche pour des rotations où {{now}} attaque en étant déployé.",
       "staleRotation": "De votre dernière recherche, avant que votre rotation change. Relancez la recherche pour partir de l’actuelle.",
       "staleTab": "De votre dernière recherche, avant que les réglages de cet onglet changent : ses builds et son DPS correspondent aux précédents. Relancez la recherche pour l’actualiser.",
       "staleUsed": "De votre dernière recherche : vous avez utilisé depuis l’une de ses rotations. Relancez la recherche pour partir de celle-ci.",
@@ -3329,7 +3341,7 @@
       "burstAutoOption": "Auto · Suit la rotation",
       "burstAutoValue": "Auto · {{frequency}}",
       "burstFixedValue": "Fixe · {{frequency}}",
-      "burstManualEr": "Passez à la RE automatique pour régler la fréquence du déchaînement.",
+      "burstManualEr": "Passez à la RE automatique pour régler la fréquence du déchaînement, ou écrivez-la : Q[every=2].",
       "burstOf": "Déchaînement de {{name}}",
       "burstRule": "Auto prévoit en général Q à chaque rotation et Q? une rotation sur deux. Une fréquence fixe change quand essayer le déchaînement. Q attend toujours d’être prêt. Q? est sauté s’il ne l’est pas.",
       "burstScope": "Met à jour la rotation enregistrée et le brouillon",
@@ -3458,7 +3470,8 @@
         "walkTartaglia": "Tartaglia : après une marche, sa prochaine compétence est celle en marchant",
         "weakspotTeam": "{{names}} : tir visé à pleine charge touchant un point faible (déclenche Lune paisible (prototype))",
         "xiaoJump": "Xiao : écrivez le saut avant chaque attaque plongeante. Pendant Fléau du mal, J est son saut élevé ; HP en retombe avec une chute élevée, LP avec une chute basse. Avec l’aide adeptale de Xianyun, écrivez la même chose : son saut et sa chute assistés sont joués.",
-        "xiaoRotation": "Xiao : ses deux charges de compétence, puis Q, puis 12 sauts avec attaque plongeante : 12 tiennent dans les 15 s de Fléau du mal, 13 tout juste. [collision] ajoute le coup porté pendant la chute ([collision=0.5] : une fois sur deux)."
+        "xiaoRotation": "Xiao : ses deux charges de compétence, puis Q, puis 12 sauts avec attaque plongeante : 12 tiennent dans les 15 s de Fléau du mal, 13 tout juste. [collision] ajoute le coup porté pendant la chute ([collision=0.5] : une fois sur deux).",
+        "every": "Seulement 1 rotation sur 2 · sur 3, jusqu’à 1 sur 6. Marche pour toute action. Dans les autres, elle est sautée ou son repli est joué : Q[every=2]/N3"
       },
       "syntaxTitle": "Comment l’écrire",
       "firstLength": "la première {{seconds}} s",
@@ -3851,13 +3864,33 @@
     "toTeams": "Aller aux équipes",
     "unreadable": "Une équipe impossible à importer"
   },
+  "teamShare": {
+    "button": "Partager par lien",
+    "making": "Création du lien…",
+    "ready": "Le lien est prêt",
+    "copied": "Lien copié",
+    "copy": "Copier",
+    "note": "Toute personne ayant le lien peut voir et modifier une copie de cette équipe telle qu’elle est maintenant.",
+    "failed": "Le lien n’a pas pu être créé. Vérifiez votre connexion et réessayez.",
+    "busy": "Beaucoup de liens en peu de temps. Réessayez dans une minute.",
+    "again": "Réessayer",
+    "shared": "Équipe partagée",
+    "sharedNote": "Modifiez et lancez tout ce que vous voulez ici : c’est une copie, et vos propres équipes ne changent pas.",
+    "startOver": "Recommencer",
+    "startedOver": "Équipe remise telle qu’elle a été partagée",
+    "add": "Ajouter à mes équipes",
+    "added": "Ajoutée à vos équipes",
+    "opening": "Ouverture de l’équipe…",
+    "gone": "Il n’y a pas d’équipe à ce lien. Il a peut-être été copié en partie, ou personne ne l’a ouvert pendant un an.",
+    "openFailed": "L’équipe n’a pas pu être ouverte. Vérifiez votre connexion et réessayez."
+  },
   "kqmSave": {
     "saved": "Enregistré",
     "button": "Enregistrer ce build",
     "done": "Enregistré sous « {{name}} »",
     "doneDetail": "Retrouvez-le dans Builds enregistrés : comparez avec lui, ou ajustez ses jets dans l’onglet Theorycraft",
     "name": "KQM · {{team}}",
-    "tip": "Garde ce build KQM (niveau 90, sa constellation et ses aptitudes KQM) dans les builds enregistrés du personnage : comparez-y votre propre build, ou ajustez ses jets dans l’onglet Theorycraft."
+    "tipLevels": "Garde ce build KQM (son niveau, sa constellation et ses aptitudes KQM) dans les builds enregistrés du personnage : comparez-y votre propre build, ou ajustez ses jets dans l’onglet Theorycraft."
   },
   "gear": {
     "edit": "Modifier",

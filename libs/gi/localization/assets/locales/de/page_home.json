@@ -92,5 +92,9 @@
   },
   "recent": {
     "edited": "Bearbeitet {{ago}}"
+  },
+  "agents": {
+    "title": "Frag ChatGPT oder Claude nach deinem Team",
+    "setUp": "Einrichten"
   }
 }

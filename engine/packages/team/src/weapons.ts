@@ -13,6 +13,7 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import { getCharWeaponType, getWeaponStat } from '@genshin-optimizer/gi/stats'
 import type { TeamOptMember } from './members'
+import { memberWeapon } from './members'
 
 export const DEFAULT_WEAPON_MIN_RARITY = 3
 export const DEFAULT_WEAPON_MIN_LEVEL = 70
@@ -539,16 +540,28 @@ export function weaponCalculatorImpact(
   }
 }
 
-/** The members' current weapons */
+/**
+ * The weapons of the members on theorycraft builds: not among a run's or a result's, but they give
+ * Energy as any other
+ */
+export const keptTeamWeapons = (
+  database: ArtCharDatabase,
+  members: readonly TeamOptMember[]
+) =>
+  teamOptCurrentWeapons(
+    database,
+    members.filter((member) => member.isTc)
+  )
+
+/** The members' current weapons, also those of theorycraft builds */
 export function teamOptCurrentWeapons(
   database: ArtCharDatabase,
   members: readonly TeamOptMember[]
 ): Partial<Record<CharacterKey, ICachedWeapon>> {
   const weapons: Partial<Record<CharacterKey, ICachedWeapon>> = {}
-  for (const { characterKey, weaponId, isTc } of members) {
-    if (isTc) continue
-    const weapon = database.weapons.get(weaponId)
-    if (weapon) weapons[characterKey] = weapon
+  for (const member of members) {
+    const weapon = memberWeapon(database, member)
+    if (weapon) weapons[member.characterKey] = weapon
   }
   return weapons
 }

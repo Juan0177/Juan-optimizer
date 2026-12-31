@@ -65,6 +65,18 @@ export const kqmMemberConstellation = (
   kqm: Pick<TeamOptKqm, 'constellations'> | undefined
 ): number => kqm?.constellations?.[key] ?? kqmConstellation(key)
 
+/** The level of a KQM build unless the team sets a higher one, as KQM Standards have it */
+export const KQM_LEVEL = 90
+/** The levels a member's KQM build can have */
+export const kqmLevels = [KQM_LEVEL, 95, 100] as const
+export type KqmLevel = (typeof kqmLevels)[number]
+
+/** The level a KQM build is made at: the team's own choice, else `KQM_LEVEL` */
+export const kqmMemberLevel = (
+  key: CharacterKey,
+  kqm: Pick<TeamOptKqm, 'levels'> | undefined
+): KqmLevel => kqm?.levels?.[key] ?? KQM_LEVEL
+
 /** The members' talent levels: as set, else 10/10/10 (KQM Standards since 2026-11; 9 is the other choice) */
 export const KQM_TALENT_DEFAULT = 10
 

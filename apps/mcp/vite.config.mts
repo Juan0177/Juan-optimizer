@@ -1,0 +1,81 @@
+import { resolve } from 'node:path'
+import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin'
+import { defineConfig } from 'vite'
+import { testTier } from '../../engine/tools/testTier.mjs'
+import pkg from '../../package.json' with { type: 'json' }
+import {
+  readBetaContent,
+  releasedOnlyPlugin,
+} from '../frontend/vite-plugin-released.mts'
+import { SCRIPTS } from './manifests.mts'
+import { packagePlugin } from './vite-plugin-package.mts'
+import { engineWorkersPlugin } from './vite-plugin-workers.mts'
+
+const beta = readBetaContent(
+  resolve(import.meta.dirname, '../frontend/beta-content.json')
+)
+
+export default defineConfig(() => ({
+  root: import.meta.dirname,
+  cacheDir: '../../node_modules/.vite/apps/mcp',
+
+  // (players install it: unreleased content stays out, as on stellaroptimizer.com)
+  plugins: [
+    releasedOnlyPlugin(beta, { locales: false }),
+    nxViteTsPaths(),
+    engineWorkersPlugin(),
+    packagePlugin(beta),
+  ],
+
+  define: {
+    __VERSION__: JSON.stringify(pkg.version),
+    __GO_BETA_KITS__: 'false',
+    // (`giveWorkers`; Bun's and Deno's own can't run the engine's scripts)
+    Worker: 'globalThis.EngineWorker',
+    // (Node's own asks for a file to keep it in)
+    localStorage: 'undefined',
+    'globalThis.localStorage': 'undefined',
+  },
+
+  // everything goes into the scripts: npx then has one small package to fetch
+  ssr: { noExternal: true as const },
+
+  build: {
+    ssr: true,
+    outDir: '../../dist/apps/mcp',
+    emptyOutDir: true,
+    target: 'node18',
+    minify: true,
+    license: { fileName: 'THIRD-PARTY-LICENSES.md' },
+    rolldownOptions: {
+      input: {
+        main: 'src/main.ts',
+        engine: 'src/engine.ts',
+        worker: 'src/worker.ts',
+      },
+      output: {
+        entryFileNames: `${SCRIPTS}/[name].mjs`,
+        chunkFileNames: `${SCRIPTS}/[name]-[hash].mjs`,
+        banner: ({ name }: { name: string }) =>
+          name === 'main' ? '#!/usr/bin/env node' : '',
+      },
+      treeshake: {
+        // (workspace libraries are imported through barrel files, as in the site's build)
+        moduleSideEffects: (id: string) =>
+          /\/(libs|engine)\//.test(id) ? false : undefined,
+      },
+    },
+  },
+
+  test: {
+    watch: false,
+    globals: true,
+    environment: 'node',
+    ...testTier('src/**/*', 'ts'),
+    reporters: ['default'],
+    coverage: {
+      reportsDirectory: '../../coverage/apps/mcp',
+      provider: 'v8' as const,
+    },
+  },
+}))

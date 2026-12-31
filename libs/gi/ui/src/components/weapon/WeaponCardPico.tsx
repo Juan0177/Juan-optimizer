@@ -6,6 +6,7 @@ import { useWeapon } from '@genshin-optimizer/gi/db-ui'
 import { getWeaponStat, weaponHasRefinement } from '@genshin-optimizer/gi/stats'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
 import { Box, Typography } from '@mui/material'
+import { useTranslation } from 'react-i18next'
 import { weaponStatTexts } from '../gear/weaponStats'
 import { WeaponNameTooltip } from './WeaponNameTooltip'
 
@@ -16,6 +17,7 @@ export function WeaponCardPico({ weaponId }: { weaponId: string }) {
 }
 
 function WeaponCardPicoObj({ weapon }: { weapon: ICachedWeapon }) {
+  const { t } = useTranslation('weaponNames_gen', { useSuspense: false })
   const tooltipAddl = (
     <Box>
       {weaponStatTexts(weapon).map(({ key, text }) => (
@@ -47,6 +49,7 @@ function WeaponCardPicoObj({ weapon }: { weapon: ICachedWeapon }) {
             component="img"
             loading="lazy"
             src={weaponAsset(weapon.key, weapon.ascension >= 2)}
+            alt={t(weapon.key)}
             maxWidth="100%"
             maxHeight="100%"
             sx={{ mt: 'auto' }}

@@ -44,7 +44,12 @@ export function ImportStrip({
     if (!isTc) return []
     const { buildTcId } = loadoutDatum
     const build = database.buildTcs.get(buildTcId)
-    const choice = levelsChoice(build, database.chars.get(characterKey))
+    const character = database.chars.get(characterKey)
+    // (a character the player does not have has no levels of its own)
+    const isMissing =
+      source?.added?.includes(characterKey) &&
+      !Object.values(character?.equippedArtifacts ?? {}).some(Boolean)
+    const choice = isMissing ? undefined : levelsChoice(build, character)
     return build && choice ? [{ characterKey, buildTcId, build, choice }] : []
   })
   if (!source?.referenceDps && !choices.length) return null

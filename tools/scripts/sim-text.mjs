@@ -18,7 +18,7 @@ const CALLS = [
   [/(notes|warnings)\.(add|push|unshift)$/, [0]],
   [/errors\.push$/, [0]],
   [/^say$/, [0, 2]],
-  [/^skip$/, [1]],
+  [/^skip$/, [0, 1]],
   [/^problem$/, [2]],
   [/^(warnHeldPress|warnGroundPlunge)$/, [3]],
   [

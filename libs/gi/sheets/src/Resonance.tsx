@@ -379,6 +379,7 @@ export function getMoonsignSheet(uiData: UIData | undefined): IResonance {
       <Box
         component="img"
         src={imgAssets.resonance.moonsign}
+        alt=""
         width="2em"
         height="auto"
       />
@@ -393,6 +394,7 @@ export function getMoonsignSheet(uiData: UIData | undefined): IResonance {
             <Box
               component="img"
               src={imgAssets.resonance.moonsign}
+              alt=""
               width="2em"
               height="auto"
             />
@@ -415,12 +417,14 @@ export function getMoonsignSheet(uiData: UIData | undefined): IResonance {
               <Box
                 component="img"
                 src={imgAssets.resonance.moonsign}
+                alt=""
                 width="2em"
                 height="auto"
               />
               <Box
                 component="img"
                 src={imgAssets.resonance.moonsign}
+                alt=""
                 width="2em"
                 height="auto"
               />
@@ -456,12 +460,14 @@ export const hexereiSheet: IResonance = {
       <Box
         component="img"
         src={imgAssets.resonance.hexerei}
+        alt=""
         width="2em"
         height="auto"
       />
       <Box
         component="img"
         src={imgAssets.resonance.hexerei}
+        alt=""
         width="2em"
         height="auto"
       />
@@ -478,12 +484,14 @@ export const hexereiSheet: IResonance = {
             <Box
               component="img"
               src={imgAssets.resonance.hexerei}
+              alt=""
               width="2em"
               height="auto"
             />
             <Box
               component="img"
               src={imgAssets.resonance.hexerei}
+              alt=""
               width="2em"
               height="auto"
             />
@@ -520,12 +528,14 @@ export function MoonsignConditionalSection(
           <Box
             component="img"
             src={imgAssets.resonance.moonsign}
+            alt=""
             width="2em"
             height="auto"
           />
           <Box
             component="img"
             src={imgAssets.resonance.moonsign}
+            alt=""
             width="2em"
             height="auto"
           />

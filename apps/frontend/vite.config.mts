@@ -20,6 +20,7 @@ import * as changelog from '../../libs/gi/ui/src/changelog/types'
 import * as early from '../../libs/gi/usage/src/early'
 import pkg from '../../package.json' with { type: 'json' }
 import { missingLocales } from './locales-missing.mts'
+import { NAMESPACE } from './src/app/agent/workerStart'
 import { importHelpers } from './src/app/importAgain'
 import { bootProgressPlugin } from './vite-plugin-boot-progress.mts' // juanlab
 import {
@@ -375,12 +376,21 @@ function pageGlobals() {
  * stellaroptimizer.com (Cloudflare Pages): files with a content hash in their name never change, so
  * neither Cloudflare nor the browser asks for them again. Not the rest of assets/ (texts, sounds).
  */
-const CLOUDFLARE_HEADERS = ['js', 'css', 'webp', 'png', 'svg']
-  .map(
+const CLOUDFLARE_HEADERS = [
+  ...['js', 'css', 'webp', 'png', 'svg'].map(
     (ext) =>
       `/assets/*.${ext}\n  Cache-Control: public, max-age=31536000, immutable\n`
-  )
-  .join('')
+  ),
+  // (what AI agents can use here, for those that look at the headers)
+  '/\n  Link: </llms.txt>; rel="describedby"; type="text/markdown", </mcp/>; rel="service-doc"; type="text/html"\n',
+  // (Google reads there that the connector is ours, tools/mcp-worker/listing: a file without a type)
+  '/.well-known/google-connected-apps\n  Content-Type: application/json\n',
+  // (the site has these addresses as well: search engines are to show its own)
+  ...[
+    'https://:project.pages.dev/*',
+    'https://:version.:project.pages.dev/*',
+  ].map((copy) => `${copy}\n  X-Robots-Tag: noindex\n`),
+].join('')
 function buildVersionPlugin(): Plugin {
   return {
     name: 'go-build-version',
@@ -463,15 +473,22 @@ export default defineConfig(({ command }) => ({
     seoPagesPlugin({
       siteUrl: SITE_URL,
       siteName: 'Juan-optimizer',
+      englishTexts: `assets/locales/en/${NAMESPACE}.json?v=${hashLocales()}`,
+      // juanlab: niente pagine in altre lingue (né home né pagine dei numeri): la home è già in italiano
       languagePages: false,
       // juanlab: niente pagina Privacy di Stellar (Google Drive spento, niente conteggi, Feedback come issue)
       privacyPage: false,
+      // juanlab: niente Termini di Stellar (parlano del suo sito, del suo connettore e del suo programma)
+      termsPage: false,
+      // juanlab: niente pagina /mcp/ di Stellar: il suo programma per gli agenti AI apre i team su stellaroptimizer.com
+      agentsPage: false,
       upcoming: new Set(beta.characters),
       // the released-only build: no beta characters' pages, no beta weapons or sets in rankings
       exclude: released
         ? new Set([...beta.characters, ...beta.weapons, ...beta.artifactSets])
         : undefined,
     }),
+    // juanlab: niente scheda per ChatGPT e Claude (chatCardPlugin): la carica solo il connettore di Stellar
     react(),
     nxViteTsPaths(),
     // Nx executor for vite does not support `assets` prop for copying files.
@@ -562,6 +579,11 @@ export default defineConfig(({ command }) => ({
     assetsInlineLimit: (file: string) =>
       file.includes('/libs/gi/assets/') ? false : undefined,
     rolldownOptions: {
+      input: {
+        index: resolve(__dirname, 'index.html'),
+        // `/genshin-dps-calculator/`: seoPagesPlugin makes its page
+        calculator: resolve(__dirname, 'src/calculator/main.ts'),
+      },
       // (Vite lists the scripts to preload with an import by this one's base, '/' when unset: with
       // ours it found none of them)
       experimental: { chunkImportMap: { baseUrl: './' } },
@@ -608,7 +630,7 @@ export default defineConfig(({ command }) => ({
     watch: false,
     globals: true,
     environment: 'jsdom',
-    ...testTier('src/**/*', 'ts,tsx'),
+    ...testTier('{seo,src}/**/*', 'ts,tsx'),
     reporters: ['default'],
     coverage: {
       reportsDirectory: '../../coverage/apps/frontend',

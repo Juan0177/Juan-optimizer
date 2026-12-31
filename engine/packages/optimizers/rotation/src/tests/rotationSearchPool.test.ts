@@ -30,6 +30,24 @@ vi.mock('@genshin-optimizer/engine/optimizers/kqm', async (original) => ({
   },
 }))
 
+const tabs = vi.hoisted(() => ({
+  isShared: false,
+  runs: 0,
+  followers: new Set<() => void>(),
+}))
+vi.mock('@genshin-optimizer/common/util', async (original) => ({
+  ...(await original<object>()),
+  isMemoryShared: () => tabs.isShared,
+  followSharedMemory: (follower: () => void) => {
+    tabs.followers.add(follower)
+    return () => tabs.followers.delete(follower)
+  },
+  beginLargeRun: () => {
+    tabs.runs++
+    return () => tabs.runs--
+  },
+}))
+
 // (tests share their workers' modules: a pool loaded by an earlier file would not have the mock)
 let m: typeof import('../rotationSearchPool')
 beforeAll(async () => {
@@ -43,6 +61,7 @@ class HeldWorker {
   static made: HeldWorker[] = []
   onmessage?: (event: { data: RotationSearchReply }) => void
   onerror?: (event: { message: string; preventDefault(): void }) => void
+  onmessageerror?: () => void
   plays: Extract<RotationSearchCommand, { type: 'play' }>[] = []
   terminated = false
   constructor() {
@@ -147,6 +166,22 @@ describe('the threads a rotation search plays with', () => {
     expect(kqm.followers.size).toBe(1)
   })
 
+  it('leaves two thirds to a run of another tab in its process, and takes them back', async () => {
+    const ended = play(9)
+    expect(tabs.runs).toBe(1)
+    tabs.isShared = true
+    for (const tell of tabs.followers) tell()
+    expect(pool.threads()).toBe(1)
+    for (const worker of busy()) worker.end()
+    await vi.waitFor(() => expect(ended).toHaveLength(3))
+    expect(alive()).toHaveLength(1)
+    tabs.isShared = false
+    for (const tell of tabs.followers) tell()
+    expect(busy()).toHaveLength(3)
+    pool.release()
+    expect([tabs.runs, tabs.followers.size]).toEqual([0, 0])
+  })
+
   it('goes on with the others when a worker fails, and here when all of them did', async () => {
     const ended = play(3)
     const fail = () =>
@@ -161,6 +196,118 @@ describe('the threads a rotation search plays with', () => {
     for (let i = 0; i < 5; i++) fail()
     expect(alive()).toHaveLength(0)
     await vi.waitFor(() => expect(ended).toEqual([0, 0, 0]))
+  })
+
+  it('gives the rotations of a worker whose answer can’t be read to another', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const ended = play(3)
+    busy()[0].onmessageerror?.()
+    expect(warn).toHaveBeenCalledOnce()
+    for (const worker of busy()) worker.end()
+    await vi.waitFor(() => expect(ended.sort()).toEqual([1, 2, 3]))
+    warn.mockRestore()
+  })
+
+  describe('when the memory runs out', () => {
+    const device = new Map<string, string>()
+    beforeEach(() => {
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+      vi.stubGlobal('localStorage', {
+        getItem: (key: string) => device.get(key) ?? null,
+        setItem: (key: string, value: string) => device.set(key, value),
+      })
+      pool.release()
+      HeldWorker.made = []
+      pool = m.rotationSearchPool(
+        new ArtCharDatabase(1, new SandboxStorage()),
+        8
+      )
+    })
+    afterEach(() => {
+      device.clear()
+      vi.restoreAllMocks()
+    })
+    const fill = (worker: HeldWorker) =>
+      worker.onerror?.({
+        message: 'uncaught exception: out of memory',
+        preventDefault: () => undefined,
+      })
+    const endAll = async () => {
+      while (busy().length) for (const worker of busy()) worker.end()
+      await new Promise((resolve) => setTimeout(resolve))
+    }
+
+    it('goes on with half of them, and none is started instead', async () => {
+      const ended = play(20)
+      expect(busy()).toHaveLength(8)
+      fill(busy()[0])
+      expect(pool.threads()).toBe(4)
+      // (what the others are at is played to its end)
+      expect(alive()).toHaveLength(7)
+      for (const worker of busy()) worker.end()
+      expect(alive()).toHaveLength(4)
+      await endAll()
+      expect(ended.sort((a, b) => a - b)).toEqual(
+        Array.from({ length: 20 }, (_, i) => i + 1)
+      )
+      expect(HeldWorker.made).toHaveLength(8)
+      pool.limit()
+      expect(pool.threads()).toBe(4)
+    })
+
+    it('takes several that fail at once for one time', async () => {
+      const ended = play(12)
+      for (const worker of busy().slice(0, 4)) fill(worker)
+      expect(pool.threads()).toBe(4)
+      expect(alive()).toHaveLength(4)
+      fill(busy()[0])
+      expect(pool.threads()).toBe(2)
+      await endAll()
+      expect(ended).toHaveLength(12)
+      expect(ended).not.toContain(0)
+      expect(HeldWorker.made).toHaveLength(8)
+    })
+
+    it('starts a single one again, and plays here once that never helps', async () => {
+      const ended = play(1)
+      while (alive().length) fill(alive()[0])
+      expect(HeldWorker.made.length).toBeGreaterThan(8)
+      expect(HeldWorker.made.length).toBeLessThanOrEqual(16)
+      await vi.waitFor(() => expect(ended).toEqual([0]))
+      expect(pool.spare()).toBe(false)
+    })
+
+    it('ends those left over while others work', () => {
+      play(8)
+      expect(pool.spare()).toBe(true)
+      pool.limit(1)
+      for (const worker of busy()) worker.end()
+      expect(alive()).toHaveLength(1)
+    })
+
+    it('goes on with the others where one can’t be sent a rotation', async () => {
+      const { postMessage } = HeldWorker.prototype
+      let sent = 0
+      vi.spyOn(HeldWorker.prototype, 'postMessage').mockImplementation(
+        function (this: HeldWorker, command) {
+          if (command.type === 'play' && ++sent === 3)
+            throw new Error('out of memory')
+          postMessage.call(this, command)
+        }
+      )
+      const ended = play(6)
+      await endAll()
+      expect(ended.sort()).toEqual([1, 2, 3, 4, 5, 6])
+      expect(pool.threads()).toBe(4)
+    })
+
+    it('the next searches here have fewer from the start', () => {
+      vi.stubGlobal('navigator', { hardwareConcurrency: 12 })
+      expect(m.rotationSearchThreads()).toBe(8)
+      play(1)
+      fill(busy()[0])
+      expect(m.rotationSearchThreads()).toBe(3)
+    })
   })
 
   describe('when their file does not load', () => {

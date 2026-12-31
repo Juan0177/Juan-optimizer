@@ -2,7 +2,9 @@
 import { deepClone } from '@genshin-optimizer/common/util'
 import { automaticEnergyCalculator } from '@genshin-optimizer/engine/energy'
 import {
+  kqmBuildTc,
   kqmMemberConstellation,
+  kqmMemberLevel,
   kqmTalentLevel,
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import { withScenarioBurstEvery } from '@genshin-optimizer/engine/optimizers/rotation'
@@ -23,7 +25,6 @@ import { nextPaint } from '@genshin-optimizer/gi/solver'
 import type { i18n } from 'i18next'
 import { uniqueName } from '../../buildNames'
 import type { GameMode } from '../../Enemy/gameMode'
-import { kqmBuildTc } from '../kqmBuildTc'
 import { applySavedRotationAsync } from '../rotationReplay'
 import {
   frameDataKey,
@@ -283,6 +284,7 @@ export async function saveRow(
       if (!build) throw new Error(`${k} has no build.`)
       const buildTcId = database.buildTcs.new({
         ...kqmBuildTc(k, build, {
+          level: kqmMemberLevel(k, saved),
           constellation,
           talent: kqmTalentLevel(saved),
           name: autoTcName(name, source.rolls),

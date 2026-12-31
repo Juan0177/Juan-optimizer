@@ -45,6 +45,7 @@ import { teamSet, teamWeapon } from './kqmSearchSizes'
 import {
   kqmEnergyRequirement,
   kqmMemberConstellation,
+  kqmMemberLevel,
   kqmTalentLevel,
 } from './kqmSettings'
 import type { MemberSpace } from './kqmSpace'
@@ -211,7 +212,7 @@ export function createKqmRunProblems(
     optimized.map(({ characterKey }) => [
       characterKey,
       {
-        level: 90,
+        level: kqmMemberLevel(characterKey, kqm),
         ascension: 6,
         constellation: kqmMemberConstellation(characterKey, kqm),
         talent: {

@@ -198,6 +198,7 @@ export const kit = defineKit({
     if (!inWhite && !c2) return
     let flag: [string, string] | undefined
     if (hit.path[0] === '_reaction') {
+      if (hit.onGadget) return
       flag =
         hit.path[1] === 'crystallize' && hit.element === 'pyro'
           ? ['a1WhiteGeo', 'geo']

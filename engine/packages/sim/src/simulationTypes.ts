@@ -128,6 +128,8 @@ export interface SimulationResult {
     variant?: ActionVariant
     /** From an optional action ("E?", "Q?", "Q/N3", "EQ/E") */
     optional?: true
+    /** Written for every Nth rotation ("Q[every=2]") */
+    every?: number
     /** The frames an optional one could still have been waited for ("Q?1"), its cooldown over */
     patience?: number
     /** A Burst played as another action's fallback ("tE/Q", "E?/Q") */

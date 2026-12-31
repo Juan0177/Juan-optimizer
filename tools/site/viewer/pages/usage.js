@@ -288,7 +288,53 @@ const GROUP_ICONS = {
   ...{ Rotations: 'rejection', KQM: 'trend', 'Team optimize': 'timer' },
   ...{ 'Share pictures': 'image', Site: 'language' },
 }
-function features({ uses, headline }) {
+/** The short links to teams: how many there are, and in how many visits one was opened */
+function linksPart({ links, pages }) {
+  const { error, sites = [], made } = links
+  const opened = pages.find((x) => x.name === 'team-short-link')
+  const line = (name, x) =>
+    el(
+      'tr',
+      {},
+      el('td.text', {}, name),
+      el('td', {}, number(x.links)),
+      made !== undefined && el('td', {}, number(x.made))
+    )
+  return card(
+    { title: 'Short team links', icon: 'team' },
+    links.links === undefined
+      ? el('p.note', {}, `Not known: ${error}`)
+      : el(
+          'table.numbers',
+          {},
+          el(
+            'thead',
+            {},
+            el(
+              'tr',
+              {},
+              el('th'),
+              el('th', {}, 'There are'),
+              made !== undefined && el('th', {}, 'Made in this time')
+            )
+          ),
+          el(
+            'tbody',
+            {},
+            sites.map((x) => line(SITES[x.site] ?? 'Elsewhere', x)),
+            sites.length !== 1 && line('All', links)
+          )
+        ),
+    el(
+      'p.note.after',
+      {},
+      `Opened in ${counted(opened.visits, 'visit')}, counted since v2.6.3`
+    )
+  )
+}
+
+function features(numbers) {
+  const { uses, headline } = numbers
   const most = Math.max(
     ...uses.flatMap((x) => x.uses).map((x) => x.share),
     0.01
@@ -326,6 +372,7 @@ function features({ uses, headline }) {
           )
         )
       }),
+      linksPart(numbers),
       unused.length > 0 &&
         card(
           { title: 'Nobody used', look: 'unused' },

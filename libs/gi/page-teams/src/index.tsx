@@ -26,23 +26,27 @@ import {
 } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { preloadNamespaces } from '@genshin-optimizer/gi/i18n'
+import type { TeamLinkJson } from '@genshin-optimizer/gi/team-link'
+import {
+  encodeTeamLink,
+  TEAM_LINK_PARAM,
+  TEAM_LINK_PATH,
+  teamLinkFromText,
+} from '@genshin-optimizer/gi/team-link'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
-import type { TeamLinkJson } from '@genshin-optimizer/gi/ui'
 import {
   CharacterMultiAutocomplete,
   CharacterMultiSelectionModal,
   CharacterName,
-  encodeTeamLink,
   iconAsset,
   kqmTheorycraftingEnabled,
   MoveGrip,
   newTeamOf,
-  TEAM_LINK_PARAM,
-  TEAM_LINK_PATH,
+  TEAM_SHARE_PATH,
   TeamCard,
   teamCardHeight,
-  teamLinkFromText,
   teamRowHeight,
+  teamShareIdOf,
   useMoveMembers,
 } from '@genshin-optimizer/gi/ui'
 import { countUse } from '@genshin-optimizer/gi/usage'
@@ -113,6 +117,7 @@ export default function PageTeams() {
     'charNames_gen',
   ])
   const database = useDatabase()
+  const { gender } = useDBMeta()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -153,6 +158,12 @@ export default function PageTeams() {
     )
   }
   const importData = (text: string) => {
+    const shareId = teamShareIdOf(text)
+    if (shareId) {
+      onHideImport()
+      navigate(`${TEAM_SHARE_PATH}/${shareId}`)
+      return
+    }
     // a team link (from another site), or its JSON: opened on the import page
     const linked = teamLinkFromText(text)
     if (linked) {
@@ -245,7 +256,9 @@ export default function PageTeams() {
         ascending
       )
     return groupByOnField
-      ? groupTeams(database, ids)
+      ? groupTeams(database, ids, (key) =>
+          t(`charNames_gen:${charKeyToLocGenderedCharKey(key, gender)}`)
+        )
       : [{ key: undefined, ids }]
   }, [
     visibleBaseIds,
@@ -257,6 +270,8 @@ export default function PageTeams() {
     teamOrder,
     groupByOnField,
     currentDps.settled,
+    gender,
+    t,
   ])
   const lists = useMemo(() => groups.map(({ ids }) => ids), [groups])
   // (a search shows what it finds in folded groups too)
@@ -394,6 +409,7 @@ export default function PageTeams() {
             <>
               {hiddenVersionCount > 0 && (
                 <Tooltip
+                  describeChild
                   title={t(
                     'page_teams:toolbar.showVersionsTip',
                     'Variants stay hidden here by default; toggle to include them, or show single ones from their team’s variants.'

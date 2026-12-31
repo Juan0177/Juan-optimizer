@@ -9,6 +9,7 @@ import {
   canWield,
   energyNeedsFromFilters,
   isWeaponExcludedFor,
+  keptTeamWeapons,
   tabStartsWithoutEnergy,
   teamOptBonusStats,
   teamOptMembers,
@@ -27,8 +28,9 @@ import type {
   TeamOpt,
 } from '@genshin-optimizer/gi/db'
 import { packRefLists, withForcedSet } from '@genshin-optimizer/gi/db'
-import { evaluateNodes, evaluateTeamRotation } from './evaluate'
+import { evaluateNodes, evaluateTeamRotation, scaled } from './evaluate'
 import { createPlayFormulas } from './playFormulas'
+import { rulesWearing, type SetsWorn } from './setChoices'
 import { fourPieceSet, meetsSetRules, SET_KEYS, WEAPON_KEYS } from './setRules'
 import type { OptimizeTeamRequest } from './solve'
 import { hash53, PROBLEM_MEMO_SIZE, problemMemo } from './solveMemo'
@@ -99,13 +101,13 @@ export function createTeamSetup({
   // only on those that give Energy).
   const givesEnergy = ({ id, key }: ICachedWeapon) =>
     isFavonius(key) || isCalcEnergyWeapon(key) || !!teamOpt.weaponEnergy[id]
-  const requirements = new Map<
-    string,
-    {
-      filters: ReturnType<typeof teamStatFilters>
-      needs: ReturnType<typeof energyNeedsFromFilters>
-    }
-  >()
+  const keptWeapons = keptTeamWeapons(database, members)
+  const requirementsOf = (weapons: Parameters<typeof teamStatFilters>[1]) => {
+    const held = { ...keptWeapons, ...weapons }
+    const filters = teamStatFilters(statFilters, held, teamOpt)
+    return { filters, needs: energyNeedsFromFilters(filters) }
+  }
+  const requirements = new Map<string, ReturnType<typeof requirementsOf>>()
   const requirementsFor = (
     weapons: Partial<Record<CharacterKey, ICachedWeapon>>
   ) => {
@@ -119,8 +121,7 @@ export function createTeamSetup({
       .join('|')
     let value = requirements.get(key)
     if (!value) {
-      const filters = teamStatFilters(statFilters, weapons, teamOpt)
-      value = { filters, needs: energyNeedsFromFilters(filters) }
+      value = requirementsOf(weapons)
       requirements.set(key, value)
       if (requirements.size > 128)
         requirements.delete(requirements.keys().next().value!)
@@ -222,8 +223,28 @@ export function createTeamSetup({
    * its own with the build it had.
    */
   let context: TeamGearContext = copyState(worn)
+  let wears: SetsWorn | undefined
   const useContext = (s: TeamGearContext) => {
-    context = copyState(s)
+    context = { ...copyState(s), ...(wears && { wears }) }
+  }
+  const ownRules = new Map(
+    Object.values(optConfigs).map((c) => [c, c.artSetExclusion])
+  )
+  /** Only builds with these of the sets that change the play (none: whatever the members' rules allow) */
+  const useSets = (
+    choice?: SetsWorn,
+    asked?: ReadonlyMap<CharacterKey, ReadonlySet<string>>
+  ) => {
+    wears = choice
+    for (const [key, config] of Object.entries(optConfigs)) {
+      const set = choice?.[key as CharacterKey]
+      const rules = ownRules.get(config)!
+      config.artSetExclusion =
+        set === undefined
+          ? rules
+          : rulesWearing(rules, set, asked?.get(key as CharacterKey) ?? [])
+    }
+    useContext(context)
   }
   const playIn = (
     weapons: Partial<Record<CharacterKey, ICachedWeapon>>,
@@ -767,6 +788,7 @@ export function createTeamSetup({
     teamLocations,
     timeIn,
     useContext,
+    useSets,
     weaponsIn,
     worn,
   }
@@ -775,25 +797,3 @@ export function createTeamSetup({
 export type TeamSetup = NonNullable<ReturnType<typeof createTeamSetup>>
 
 export type Problem = NonNullable<ReturnType<TeamSetup['problemIn']>>
-
-/** An evaluation's damage times `scale` (its requirements as they are) */
-function scaled(
-  evaluation: TeamOptEvaluation,
-  scale: number
-): TeamOptEvaluation {
-  const times = <K extends string>(byKey: Partial<Record<K, number>>) =>
-    Object.fromEntries(
-      Object.entries(byKey).map(([k, v]) => [k, (v as number) * scale])
-    ) as Partial<Record<K, number>>
-  return {
-    ...evaluation,
-    total: evaluation.total * scale,
-    members: times(evaluation.members),
-    attacks: Object.fromEntries(
-      Object.entries(evaluation.attacks).map(([k, list]) => [
-        k,
-        (list as number[] | undefined)?.map((v) => v * scale),
-      ])
-    ),
-  }
-}

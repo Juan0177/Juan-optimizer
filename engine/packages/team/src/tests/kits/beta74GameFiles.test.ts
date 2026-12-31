@@ -140,7 +140,8 @@ describe('7.4 beta kits as the game files apply them', () => {
       at: ReturnType<typeof pair>,
       stat: string,
       ...switches: ReturnType<typeof st>[]
-    ) => at(['normal', '0'], switches).stat(stat) - at(['normal', '0']).stat(stat)
+    ) =>
+      at(['normal', '0'], switches).stat(stat) - at(['normal', '0']).stat(stat)
 
     const keqing = pair('Keqing', 'Shenhe', 0)
     const grand = st('Keqing', 'grandAccord')
@@ -161,10 +162,12 @@ describe('7.4 beta kits as the game files apply them', () => {
       [['charged', 'dmg'], 1.05],
     ] as const)
       expect(
-        hit(huTao, 'HuTao', [...path], [
-          ...stance,
-          st('Yelan', 'lockEnlightened'),
-        ]).dmg / hit(huTao, 'HuTao', [...path], stance).dmg
+        hit(
+          huTao,
+          'HuTao',
+          [...path],
+          [...stance, st('Yelan', 'lockEnlightened')]
+        ).dmg / hit(huTao, 'HuTao', [...path], stance).dmg
       ).toBeCloseTo(mult, 9)
 
     const bloom = (at: ReturnType<typeof pair>, name: string) =>

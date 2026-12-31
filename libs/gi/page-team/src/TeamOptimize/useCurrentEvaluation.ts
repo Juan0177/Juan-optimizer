@@ -40,7 +40,6 @@ export function useCurrentEvaluation(
       enabled &&
       JSON.stringify([
         teamOpt.attacks,
-        teamOpt.assumeMaxMain,
         teamOpt.onField,
         teamOpt.bonusStats,
         teamOpt.extraBuffsOff,

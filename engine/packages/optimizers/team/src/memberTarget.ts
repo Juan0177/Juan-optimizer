@@ -38,7 +38,11 @@ import type {
   TeamOptAttack,
   TeamOptBuffState,
 } from '@genshin-optimizer/gi/db'
-import { initTeamOpt, teamRotationScope } from '@genshin-optimizer/gi/db'
+import {
+  initTeamOpt,
+  teamRotationScope,
+  wornSlots,
+} from '@genshin-optimizer/gi/db'
 import { getMainStatValue } from '@genshin-optimizer/gi/util'
 import type { Data, OptNode } from '@genshin-optimizer/gi/wr'
 import {
@@ -52,7 +56,8 @@ import type { evaluateTeamRotation } from './evaluate'
 
 /**
  * Team optimize's rotation as its page evaluates it: the members' current builds, the team's
- * energy weapons lowering the members' Energy Recharge requirements
+ * energy weapons lowering the members' Energy Recharge requirements. Their artifacts count at
+ * their own levels: only a run's builds are counted as leveled (`TeamOpt.assumeMaxMain`)
  */
 export function teamOptCurrentSettings(
   database: ArtCharDatabase,
@@ -68,7 +73,6 @@ export function teamOptCurrentSettings(
     arts: {},
     ...(weapons && { weapons }),
     attacks: withAttackStates(teamOpt.attacks, attackStates),
-    mainStatAssumptionLevel: teamOpt.assumeMaxMain ? 20 : 0,
     statFilters: teamStatFilters(
       Object.fromEntries(
         members.map((m) => [
@@ -433,7 +437,7 @@ export const tcBareGear = ({
 }: BuildTc): BareGear => ({
   weapon: { id: '', location: '', lock: false, ...weapon },
   sets,
-  mains: Object.values(slots).map(({ statKey, rarity, level }) => ({
+  mains: wornSlots(slots).map(({ statKey, rarity, level }) => ({
     key: statKey,
     rarity,
     level,

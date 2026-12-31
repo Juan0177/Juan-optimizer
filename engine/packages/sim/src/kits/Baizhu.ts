@@ -1,5 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { ActionResult, SimContext } from '../types'
+import type { SimContext } from '../types'
 import { defineKit } from '../types'
 import {
   GCSIM,
@@ -32,33 +32,11 @@ const A4_DURATION = 360
 const C2_ICD = 300
 
 interface BaizhuState {
-  /** Universal Diagnosis charges (undefined until the first use) */
-  charges?: number
-  /** Frame the next charge comes back (undefined: all charges are back) */
-  restoreAt?: number
   /** Seamless Shield: a replaced shield does not expire (its version no longer matches) */
   shieldVersion: number
   shieldExpiry?: number
   /** C2's 5 s ICD runs until this frame */
   c2Until: number
-}
-
-const maxCharges = (ctx: SimContext) =>
-  ctx.constellation('Baizhu') >= 1 ? 2 : 1
-
-/** Brings the skill's charges up to now; returns the charges before the next use */
-function settleCharges(ctx: SimContext, s: BaizhuState): number {
-  const max = maxCharges(ctx)
-  if (s.charges === undefined) s.charges = max
-  let charges = s.charges
-  let restoreAt = s.restoreAt
-  while (charges < max && restoreAt !== undefined && restoreAt <= ctx.now) {
-    charges++
-    restoreAt = charges < max ? restoreAt + SKILL_CD : undefined
-  }
-  s.charges = charges
-  s.restoreAt = restoreAt
-  return charges
 }
 
 /** Spiritvein: the Dendro DMG of a Seamless Shield's summon or expiry */
@@ -172,13 +150,6 @@ export const kit = defineKit({
         }
       }
       case 'skill': {
-        const charges = settleCharges(ctx, s)
-        if (charges === 0)
-          return {
-            frames: 0,
-            failed: 'Baizhu: no Universal Diagnosis charge',
-          }
-        s.charges = charges - 1
         // gcsim's chain: 3 hits, 48 frames apart (a hop to another target adds 6 frames: not
         // modelled, the hits stay on the target)
         ctx.hit(13, {
@@ -229,9 +200,8 @@ export const kit = defineKit({
         })
         // C6: the first hit makes a Seamless Shield
         if (c >= 6) ctx.at(13, (c2) => seamlessShield(c2, s))
-        const restoreAt = s.restoreAt ?? ctx.now + SKILL_CD_DELAY + SKILL_CD
-        s.restoreAt = restoreAt
-        const result: ActionResult = {
+        return {
+          cooldown: { key: 'skill', frames: SKILL_CD, delay: SKILL_CD_DELAY },
           frames: 47,
           framesInto: {
             normal: 49,
@@ -243,10 +213,6 @@ export const kit = defineKit({
             swap: 28,
           },
         }
-        // no charge left: the next cast waits for the first one back (cooldownKey)
-        if (s.charges === 0)
-          result.cooldown = { key: 'skill', frames: restoreAt - ctx.now }
-        return result
       }
       case 'burst':
         // no damage of its own (gcsim's Q-Start is not implemented): the Seamless Shield's
@@ -285,13 +251,8 @@ export const kit = defineKit({
         return { frames: 30 }
     }
   },
-  // Universal Diagnosis waits for a charge; the burst for its cooldown
-  cooldownKey: (s: BaizhuState, action) =>
-    action.kind === 'burst'
-      ? 'burst'
-      : action.kind === 'skill' && s.charges === 0
-        ? 'skill'
-        : undefined,
+  // C1: two charges of Universal Diagnosis
+  charges: (cons) => ({ skill: cons >= 1 ? 2 : 1 }),
   onHit(ctx, s: BaizhuState, hit) {
     if (ctx.constellation('Baizhu') < 2) return
     // C2: a hit by the active character (Baizhu included) makes a Gossamer Sprite: Splice (damage

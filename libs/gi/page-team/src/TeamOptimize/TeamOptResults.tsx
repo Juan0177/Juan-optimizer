@@ -3,6 +3,7 @@ import {
   useDataManagerValues,
 } from '@genshin-optimizer/common/database-ui'
 import { BootstrapTooltip } from '@genshin-optimizer/common/ui'
+import { notEmpty } from '@genshin-optimizer/common/util'
 import {
   calculateEnergyRecharge,
   isCalcEnergyWeapon,
@@ -19,10 +20,15 @@ import type {
 } from '@genshin-optimizer/engine/team'
 import {
   memberCharacter,
+  memberWeapon,
   teamEnergyNeeds,
 } from '@genshin-optimizer/engine/team'
 import { artifactAsset } from '@genshin-optimizer/gi/assets'
-import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
+import type {
+  ArtifactSetKey,
+  CharacterKey,
+  WeaponKey,
+} from '@genshin-optimizer/gi/consts'
 import { allArtifactSlotKeys, maxLevel } from '@genshin-optimizer/gi/consts'
 import type {
   ICachedWeapon,
@@ -62,14 +68,12 @@ import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded'
 import CloseIcon from '@mui/icons-material/Close'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import HistoryRoundedIcon from '@mui/icons-material/HistoryRounded'
-import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined'
 import MoreHorizRoundedIcon from '@mui/icons-material/MoreHorizRounded'
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded'
 import SaveIcon from '@mui/icons-material/Save'
 import TrendingDownIcon from '@mui/icons-material/TrendingDown'
 import TrendingUpRoundedIcon from '@mui/icons-material/TrendingUpRounded'
 import UndoIcon from '@mui/icons-material/Undo'
-import ViewListRoundedIcon from '@mui/icons-material/ViewListRounded'
 import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded'
 import {
   alpha,
@@ -142,6 +146,7 @@ import {
   mainStatCaption,
 } from './format'
 import { LiveTotal } from './LiveTotal'
+import { type Leveling, LevelingNote } from './leveling'
 import { type Live, useNewLive } from './livePick'
 import { MemberAvatar } from './MemberAvatar'
 import { MemberStatsDialog } from './MemberStatsDialog'
@@ -155,6 +160,12 @@ import {
   TalentBadge,
 } from './memberBadges'
 import { DrawnCheck, sheenOnceSx } from './motion'
+import {
+  menuHintSx,
+  menuItemSx,
+  menuPaperSx,
+  PictureMenuItems,
+} from './PictureMenu'
 import type { ResultDetailsData } from './ResultDetails'
 import { useResultDetails } from './ResultDetails'
 import { ResultLayoutSwitch } from './ResultLayoutSwitch'
@@ -228,6 +239,8 @@ export function TeamOptResults({
   result,
   seconds,
   runTeamOpt,
+  leveling,
+  isCurrentLeveled,
   rotationTime,
   onCompareInvestments,
   onDiscard,
@@ -305,6 +318,10 @@ export function TeamOptResults({
   timeline?: ReactNode
   /** The settings the result was found with (its rotation) */
   runTeamOpt: TeamOpt
+  /** Its DPS takes leveling some of its artifacts */
+  leveling?: Leveling
+  /** So does the DPS of the current builds it is compared with */
+  isCurrentLeveled?: boolean
   /** How long one rotation takes (seconds): damage is then shown per second */
   rotationTime?: number
   /** Scroll to / focus the interactive Investment comparison panel */
@@ -381,6 +398,13 @@ export function TeamOptResults({
   const { gender } = useDBMeta()
   const beforeTime = result.beforeRotationTime ?? rotationTime
   const beforeRate = before.total / (beforeTime || 1)
+  const beforeDps = formatRate(before.total, beforeTime, true)
+  const beforeText = isCurrentLeveled
+    ? t('teamOpt.result.onceLeveled', {
+        defaultValue: '{{value}} once leveled',
+        value: beforeDps,
+      })
+    : beforeDps
   const afterRate = after.total / (rotationTime || 1)
   const gain = beforeRate > 0 ? afterRate / beforeRate - 1 : 0
   // recomputed with the database: an applied result has no changes left
@@ -443,8 +467,8 @@ export function TeamOptResults({
       baseFilters[m.characterKey] = m.isTc
         ? {}
         : (configMap.get(m.teamChar.optConfigId)?.statFilters ?? {})
-      const wid = result.weapons?.[m.characterKey] ?? m.weaponId
-      const w = wid ? database.weapons.get(wid) : undefined
+      const found = result.weapons?.[m.characterKey]
+      const w = found ? database.weapons.get(found) : memberWeapon(database, m)
       if (w) resultWeapons[m.characterKey] = w
     }
     const needs = teamEnergyNeeds(baseFilters, resultWeapons, runTeamOpt)
@@ -454,17 +478,10 @@ export function TeamOptResults({
       fromCalc && runTeamOpt.energyCalculator
         ? calculateEnergyRecharge(keys, runTeamOpt.energyCalculator, {}, {})
         : undefined
-    const calcEnergyWeaponIds = fromCalc
-      ? [
-          ...new Set(
-            Object.values(resultWeapons)
-              .filter(
-                (w): w is ICachedWeapon =>
-                  !!w && (isFavonius(w.key) || isCalcEnergyWeapon(w.key))
-              )
-              .map((w) => w.id)
-          ),
-        ]
+    const calcEnergyWeapons = fromCalc
+      ? Object.values(resultWeapons)
+          .map(({ key }) => key)
+          .filter((key) => isFavonius(key) || isCalcEnergyWeapon(key))
       : []
     const liveNeeds =
       stale && !refreshDps?.applied
@@ -495,13 +512,15 @@ export function TeamOptResults({
           ? {
               base: calcBase,
               relief: Math.round((calcBase - need) * 10) / 10,
-              energyWeaponIds: calcEnergyWeaponIds,
+              energyWeapons: calcEnergyWeapons,
             }
           : manualEnergy && need !== undefined
             ? {
                 base: Math.round((need + manualEnergy.relief) * 10) / 10,
                 relief: manualEnergy.relief,
-                energyWeaponIds: manualEnergy.weaponIds,
+                energyWeapons: manualEnergy.weaponIds
+                  .map((id) => database.weapons.get(id)?.key)
+                  .filter(notEmpty),
               }
             : {}),
         ...(liveNeed !== undefined &&
@@ -661,11 +680,13 @@ export function TeamOptResults({
               <Box sx={{ gridArea: 'head', minWidth: 0 }}>
                 <Typography component="p" sx={smallLabelSx}>
                   {rotationTime
-                    ? picked
-                      ? t('teamOpt.header.pickedDps', 'DPS with your picks')
-                      : notWorn || stale
-                        ? t('teamOpt.header.foundDps', 'DPS found')
-                        : t('teamOpt.result.dps', 'Team DPS')
+                    ? leveling
+                      ? t('teamOpt.header.leveledDps', 'DPS once leveled')
+                      : picked
+                        ? t('teamOpt.header.pickedDps', 'DPS with your picks')
+                        : notWorn || stale
+                          ? t('teamOpt.header.foundDps', 'DPS found')
+                          : t('teamOpt.result.dps', 'Team DPS')
                     : t('teamOpt.result.total', 'Rotation damage')}
                 </Typography>
                 {/* the figure, then what to know about it as pills on its row (no extra lines: the
@@ -706,7 +727,7 @@ export function TeamOptResults({
                       tone={gain > 0.0005 ? 'success' : 'neutral'}
                       tip={t('teamOpt.result.from', {
                         defaultValue: 'from {{value}}',
-                        value: formatRate(before.total, beforeTime, true),
+                        value: beforeText,
                       })}
                     >
                       {formatGain(gain, i18n?.language)}
@@ -787,7 +808,7 @@ export function TeamOptResults({
                           {t('teamOpt.result.belowNow', {
                             defaultValue:
                               'Below your current builds ({{value}})',
-                            value: formatRate(before.total, beforeTime, true),
+                            value: beforeText,
                           })}
                           {!!startUnmet.length && (
                             <>
@@ -864,7 +885,7 @@ export function TeamOptResults({
                         <span>
                           {t('teamOpt.result.currentMisses', {
                             defaultValue: 'Current builds {{value}}',
-                            value: formatRate(before.total, beforeTime, true),
+                            value: beforeText,
                           })}
                           {' · '}
                           <CharacterName
@@ -878,7 +899,7 @@ export function TeamOptResults({
                       ) : (
                         t('teamOpt.result.belowNowShort', {
                           defaultValue: 'Below current · {{value}}',
-                          value: formatRate(before.total, beforeTime, true),
+                          value: beforeText,
                         })
                       )}
                     </HeadPill>
@@ -921,6 +942,12 @@ export function TeamOptResults({
                   )}
                   <EquipUndoPill teamId={teamId} />
                 </Box>
+                {leveling && (
+                  <LevelingNote
+                    leveling={leveling}
+                    rotationTime={rotationTime}
+                  />
+                )}
                 {/* one quiet line: how it was found, and the enemy it is for */}
                 <Typography
                   component="div"
@@ -1139,7 +1166,7 @@ export function TeamOptResults({
                     </AppliedStatus>
                   ) : (
                     <>
-                      <Tooltip arrow title={equipBlocked}>
+                      <Tooltip arrow describeChild title={equipBlocked}>
                         <span>
                           <Button
                             variant="outlined"
@@ -1821,18 +1848,7 @@ export function TeamOptResults({
                     onClose={() => setMoreAnchor(null)}
                     anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
                     transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-                    slotProps={{
-                      paper: {
-                        sx: {
-                          mt: 0.75,
-                          minWidth: 220,
-                          borderRadius: tokens.radius.inset,
-                          bgcolor: tokens.raised,
-                          border: `1px solid ${tokens.hairlineStrong}`,
-                          boxShadow: '0 16px 40px rgba(0, 0, 0, 0.55)',
-                        },
-                      },
-                    }}
+                    slotProps={{ paper: { sx: menuPaperSx } }}
                   >
                     {onCompareInvestments && (
                       <MenuItem
@@ -1854,43 +1870,14 @@ export function TeamOptResults({
                         </Box>
                       </MenuItem>
                     )}
-                    <MenuItem
-                      onClick={() => {
+                    <PictureMenuItems
+                      onPick={(kind) => {
                         setMoreAnchor(null)
+                        if (kind === 'card') return setTeamCardOpen(true)
                         detailsOpen.set(true)
                         setSheetPictureOpen(true)
                       }}
-                      sx={menuItemSx}
-                    >
-                      <ViewListRoundedIcon />
-                      <Box>
-                        {t('teamOpt.sheet.pictureTitle', 'Team sheet')}
-                        <Typography component="span" sx={menuHintSx}>
-                          {t(
-                            'teamOpt.sheet.menuHint',
-                            'A picture with the builds and rotation'
-                          )}
-                        </Typography>
-                      </Box>
-                    </MenuItem>
-                    <MenuItem
-                      onClick={() => {
-                        setMoreAnchor(null)
-                        setTeamCardOpen(true)
-                      }}
-                      sx={menuItemSx}
-                    >
-                      <ImageOutlinedIcon />
-                      <Box>
-                        {t('teamOpt.card.button', 'Team card')}
-                        <Typography component="span" sx={menuHintSx}>
-                          {t(
-                            'teamOpt.card.menuHint',
-                            'A picture of this result'
-                          )}
-                        </Typography>
-                      </Box>
-                    </MenuItem>
+                    />
                   </Menu>
                   {sheetPictureOpen && (
                     <SheetPictureDialog
@@ -2031,6 +2018,7 @@ export function TeamOptResults({
                 weaponKeptBy={weaponCopies.get(member.characterKey)}
                 compare={compare}
                 excludedArts={excludedArts}
+                isCountedLeveled={!!leveling}
                 onToggleExcluded={toggleExcluded}
                 selected={selected === member.characterKey}
                 onSelect={
@@ -2584,7 +2572,7 @@ interface MemberErMeta {
   /** Calculator mode: Burst set to Unused */
   burstUnused?: boolean
   /** Team energy weapons that lowered the requirement */
-  energyWeaponIds?: string[]
+  energyWeapons?: WeaponKey[]
   /** Current ER requirement (%) from live settings, when different from this result's */
   liveNeed?: number
 }
@@ -2607,12 +2595,9 @@ function MemberErPill({
   actualEr?: number
 }) {
   const { t } = useTranslation('page_team')
-  const database = useDatabase()
   const need = shortfall ? shortfall.min * 100 : meta?.need
   const isShort = !!shortfall
-  const reliefWeapons = (meta?.energyWeaponIds ?? [])
-    .map((id) => database.weapons.get(id))
-    .filter((w): w is ICachedWeapon => !!w)
+  const reliefWeapons = [...new Set(meta?.energyWeapons)]
 
   const tip = (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.375 }}>
@@ -2657,10 +2642,10 @@ function MemberErPill({
             {reliefWeapons.length > 0 && (
               <>
                 {' ('}
-                {reliefWeapons.map((w, i) => (
-                  <Fragment key={w.id}>
+                {reliefWeapons.map((key, i) => (
+                  <Fragment key={key}>
                     {i > 0 && ', '}
-                    <WeaponName weaponKey={w.key} />
+                    <WeaponName weaponKey={key} />
                   </Fragment>
                 ))}
                 {')'}
@@ -2737,22 +2722,6 @@ const metaLinkSx: SxProps<Theme> = {
   '&:hover': { textDecorationColor: giTokens.parchment },
   '&.Mui-disabled': { color: 'text.secondary' },
 }
-const menuItemSx: SxProps<Theme> = {
-  gap: 1.5,
-  py: 1,
-  alignItems: 'flex-start',
-  fontSize: 13.5,
-  fontWeight: 600,
-  '& > svg': { fontSize: 18, mt: '1px', color: 'text.secondary' },
-}
-const menuHintSx: SxProps<Theme> = {
-  display: 'block',
-  fontSize: 12,
-  fontWeight: 450,
-  color: 'text.secondary',
-  mt: 0.125,
-}
-
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
   !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -2781,6 +2750,7 @@ function MemberResult({
   weaponKeptBy,
   compare,
   excludedArts,
+  isCountedLeveled,
   onToggleExcluded,
   selected,
   onSelect,
@@ -2807,6 +2777,8 @@ function MemberResult({
   compare: boolean
   /** Artifacts excluded from the team's optimization, and the toggle */
   excludedArts: ReadonlySet<string>
+  /** The DPS counts artifacts below their maximum as leveled */
+  isCountedLeveled?: boolean
   onToggleExcluded: (id: string) => void
   /** Its equipment is compared below (the inspector), and choosing it */
   selected?: boolean
@@ -3257,6 +3229,7 @@ function MemberResult({
                   disableTooltip={isNew}
                   hideMaxLevel
                   hideMainStat
+                  isCountedLeveled={isCountedLeveled}
                 />
               )
               const excluded = !!id && excludedArts.has(id)

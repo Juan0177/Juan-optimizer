@@ -299,6 +299,7 @@ function Of({ icon, count }: { icon: ReactNode; count: number }) {
   return (
     <Box
       component="span"
+      aria-hidden
       sx={{
         display: 'inline-flex',
         alignItems: 'center',

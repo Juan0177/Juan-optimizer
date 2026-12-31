@@ -1282,8 +1282,8 @@
       "notes": "Beidou replaces Valeriy. E N3 Q occupies her cooldown, and Mitya uses normal strings to trigger Stormbreaker between Charged Attacks.",
       "reaction": "stellarConduct",
       "replay": {
-        "dps": 125609,
-        "seconds": 20.76,
+        "dps": 125547,
+        "seconds": 21.3,
         "checkDps": false
       }
     },
@@ -1928,7 +1928,7 @@
       "notes": "Skirk’s initial E N1 is a setup at the start. Recasting it before the supports every cycle stalls the main stance.",
       "reaction": "frozen",
       "replay": {
-        "dps": 114443,
+        "dps": 107111,
         "seconds": 21.52,
         "checkDps": true
       }

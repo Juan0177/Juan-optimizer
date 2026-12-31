@@ -322,13 +322,20 @@
       "edit": "Edit",
       "excludedView": "Excluded",
       "findView": "Find artifacts",
-      "slot": "Slot"
+      "slot": "Slot",
+      "asLeveled": "Count as leveled",
+      "asLeveledOff": "each at its level now",
+      "asLeveledOn": "Main stat at max, substats as now",
+      "asLeveledHint": "Count as leveled finds the artifacts worth leveling: the DPS is what the team does once they are."
     },
     "requirements": {
       "mainStats": "Main stats",
       "title": "Requirements"
     },
     "result": {
+      "onceLeveled": "{{value}} once leveled",
+      "toLevel": "Artifacts to level for this DPS: {{count}}",
+      "untilLeveled": "As they are now: {{dps}} DPS",
       "buildName": "{{team}} (team optimized)",
       "saveAsHint": "Save as “{{name}}” for each changed member. Nothing moves between characters.",
       "customizeSaveName": "Customize build name or default format",
@@ -675,6 +682,7 @@
       "heal_": "Healing"
     },
     "header": {
+      "leveledDps": "DPS once leveled",
       "total": "Rotation DMG",
       "dps": "DPS",
       "equippedTip": "With the builds equipped now",

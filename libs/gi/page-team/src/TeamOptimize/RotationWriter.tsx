@@ -53,6 +53,7 @@ import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack, TeamOptKqm } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { i18n, useSimText } from '@genshin-optimizer/gi/i18n'
+import type { RotationPlayed } from '@genshin-optimizer/gi/rotation-search'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
 import { CharacterName, Toast } from '@genshin-optimizer/gi/ui'
@@ -93,6 +94,7 @@ import { AttackEditor } from './AttackEditor'
 import { HitLabel, useAttackInfo, variantColor } from './AttackName'
 import type { TeamBuff } from './buffs'
 import { buffsForAttacker, useTeamBuffs } from './buffs'
+import { shownBurstEvery } from './burstSettings'
 import { DraftDps } from './DraftDps'
 import { changeBurstCadence, useDraftEnergy } from './draftEnergy'
 import { FirstRotationsButton } from './FirstRotationsButton'
@@ -142,7 +144,6 @@ import {
   useMemberNames,
   useSimTeam,
 } from './rotationReplay'
-import type { RotationPlayed } from './rotationSearchSource'
 import type { WriterUndo } from './rotationStore'
 import {
   cadenceKey,
@@ -688,6 +689,7 @@ export function RotationConfigureButton({
   return (
     <Tooltip
       arrow
+      describeChild
       title={
         edited
           ? t(
@@ -2167,7 +2169,15 @@ function WriterModal({
                               every={
                                 draftEnergy.energy === 'stale'
                                   ? undefined
-                                  : (burstEvery[k] ?? 1)
+                                  : shownBurstEvery(
+                                      result.rotation?.steps ?? [],
+                                      k,
+                                      burstEvery[k] ?? 1,
+                                      (
+                                        draftEnergy.energy?.calculator ??
+                                        draftEnergy.calculator
+                                      )?.members[k]?.burstEvery
+                                    )
                               }
                               onChange={
                                 member && draftEnergy.automatic
@@ -2364,7 +2374,7 @@ function WriterModal({
                         (figures ? teamBuffs : kqmBuffs) ?? [],
                         openedHit.characterKey
                       )}
-                      mainStatAssumptionLevel={teamOpt.assumeMaxMain ? 20 : 0}
+                      mainStatAssumptionLevel={0}
                       members={members}
                       onField={
                         (figures ? teamOpt.onField : teamOpt.kqm?.onField) ??

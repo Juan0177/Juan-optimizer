@@ -1,7 +1,7 @@
 import { useDataManagerValues } from '@genshin-optimizer/common/database-ui'
 import { useBoolState } from '@genshin-optimizer/common/react-util'
 import { artifactAsset, weaponAsset } from '@genshin-optimizer/gi/assets'
-import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
+import type { ArtifactSetKey, WeaponKey } from '@genshin-optimizer/gi/consts'
 import {
   allArtifactSlotKeys,
   charKeyToLocCharKey,
@@ -109,6 +109,7 @@ function SetIcons({
 }: {
   sets: { setKey: ArtifactSetKey; count: number }[]
 }) {
+  const { t } = useTranslation('artifactNames_gen', { useSuspense: false })
   return (
     <>
       {sets.map(({ setKey, count }) => (
@@ -120,7 +121,7 @@ function SetIcons({
           <Box
             component="img"
             src={artifactAsset(setKey, 'flower')}
-            alt=""
+            alt={t(setKey)}
             sx={{ width: 20, height: 20 }}
           />
           {count}
@@ -180,7 +181,10 @@ function SavedRow({
         meta={
           <>
             {weapon && (
-              <WeaponImg src={weaponAsset(weapon.key, weapon.ascension >= 2)} />
+              <WeaponImg
+                weaponKey={weapon.key}
+                ascended={weapon.ascension >= 2}
+              />
             )}
             <SetIcons sets={sets} />
             <TeamsMeta teams={teams} />
@@ -267,7 +271,7 @@ function TcRow({
         <>
           {kind && <span>{kind}</span>}
           {!buildTc.directStats && (
-            <WeaponImg src={weaponAsset(buildTc.weapon.key, true)} />
+            <WeaponImg weaponKey={buildTc.weapon.key} ascended />
           )}
           <SetIcons sets={sets} />
           <TeamsMeta teams={teams} />
@@ -297,6 +301,20 @@ function TcRow({
   )
 }
 
-function WeaponImg({ src }: { src: string }) {
-  return <Box component="img" src={src} alt="" sx={{ width: 20, height: 20 }} />
+function WeaponImg({
+  weaponKey,
+  ascended,
+}: {
+  weaponKey: WeaponKey
+  ascended: boolean
+}) {
+  const { t } = useTranslation('weaponNames_gen', { useSuspense: false })
+  return (
+    <Box
+      component="img"
+      src={weaponAsset(weaponKey, ascended)}
+      alt={t(weaponKey)}
+      sx={{ width: 20, height: 20 }}
+    />
+  )
 }

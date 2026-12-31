@@ -82,6 +82,7 @@ export function createKqmRunHost(post: (reply: KqmWorkerReply) => void) {
           database,
           rotation: { ...rotation, database },
           isCancelled,
+          onStep: steps.onStep,
         })
         if (!isCancelled()) post({ type: 'result', id, ...run, last: true })
         return

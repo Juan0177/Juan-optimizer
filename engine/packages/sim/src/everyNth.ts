@@ -6,9 +6,7 @@ import type {
   RotationCopy,
   RotationStep,
 } from './parse'
-
-/** At most this many written rotations are played as one (members bursting every 2nd and 3rd: 6) */
-export const MAX_LOOPS = 6
+import { MAX_LOOPS } from './rotationTokens'
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a)
 
@@ -19,18 +17,36 @@ const everyOf =
     return n >= 2 ? n : 1
   }
 
-/** A Burst among the actions, or in their fallbacks ("E?/Q", "[E? N1 : Q]") */
-const hasBurst = (actions: readonly RotationAction[]): boolean =>
-  actions.some(
-    (a) => a.kind === 'burst' || (!!a.otherwise && hasBurst(a.otherwise))
-  )
+/**
+ * How often an action comes round: every Nth rotation as written ("Q[every=2]"), a Burst as its
+ * member's cadence has it when that is every 2nd or rarer
+ */
+const turnOf = (a: RotationAction, every: number) =>
+  a.kind === 'burst' && every > 1 ? every : (a.every ?? 1)
 
-/** The action in a copy without its member's Burst: Bursts "short only", in fallbacks too */
-const withoutBurst = (a: RotationAction): RotationAction => {
-  const otherwise = a.otherwise?.map(withoutBurst)
+/** `turnOf` of the actions, and of their fallbacks ("E?/Q", "[E? N1 : Q]") */
+const turnsOf = (actions: readonly RotationAction[], every: number): number[] =>
+  actions.flatMap((a) => [
+    turnOf(a, every),
+    ...turnsOf(a.otherwise ?? [], every),
+  ])
+
+/**
+ * The action in one copy, marked where it doesn't come round: a Burst "short only", anything else
+ * left out; in fallbacks too
+ */
+const inTurn = (
+  a: RotationAction,
+  every: number,
+  comesRound: (a: RotationAction, n: number) => boolean
+): RotationAction => {
+  const otherwise = a.otherwise?.map((o) => inTurn(o, every, comesRound))
+  const isOff = !comesRound(a, turnOf(a, every))
+  if (!otherwise && !isOff) return a
   return {
     ...a,
-    ...(a.kind === 'burst' && { onlyShort: true }),
+    ...(isOff &&
+      (a.kind === 'burst' ? { onlyShort: true } : { offTurn: true })),
     ...(otherwise && { otherwise }),
   }
 }
@@ -56,7 +72,7 @@ const inCopy = (a: RotationAction, k: number): RotationAction =>
       }
 
 /**
- * Whether a copy's step plays anything: not when only Bursts left out remain, with the groups
+ * Whether a copy's step plays anything: not when only actions left out remain, with the groups
  * they lead ("[Q E N1]?" with no fallback); a member's with a short Burst may still play it
  * ("Varesa Q": her Volcano Kablam, decided where it is played)
  */
@@ -70,7 +86,7 @@ function stepPlays(
   for (const a of actions) {
     const out =
       (a.inGroup !== undefined && omitted.has(a.inGroup)) ||
-      (!!a.onlyShort && !a.otherwise?.length)
+      ((!!a.onlyShort || !!a.offTurn) && !a.otherwise?.length)
     if (out && a.group !== undefined) omitted.add(a.group)
     if (!out) plays = true
   }
@@ -78,9 +94,9 @@ function stepPlays(
 }
 
 /**
- * The written rotations a Burst cadence repeats over (`everyNthBursts`' `loops`): the members'
- * every-Nth together (every 2nd and 3rd: 6), the longest one past `MAX_LOOPS`; 1 when every
- * member that bursts in the rotation bursts every rotation
+ * The written rotations a cadence repeats over (`everyNthBursts`' `loops`): the members' every-Nth
+ * Bursts and the actions written so together (every 2nd and 3rd: 6), the longest one past
+ * `MAX_LOOPS`; 1 when everything in the rotation comes round every time
  */
 export function burstCycle(
   rotation: Pick<ParsedRotation, 'steps'>,
@@ -90,8 +106,7 @@ export function burstCycle(
   const ns = [
     ...new Set(
       rotation.steps
-        .filter((s) => hasBurst(s.actions))
-        .map((s) => every(s.characterKey))
+        .flatMap((s) => turnsOf(s.actions, every(s.characterKey)))
         .filter((n) => n > 1)
     ),
   ]
@@ -121,11 +136,12 @@ export function cadenceStart(
 
 /**
  * The rotation as played when some members use their Elemental Burst only every Nth rotation
- * (KQM's ER calculator, "Burst: Every 2nd"): `loops` written rotations in a row, each such member's
- * Burst kept in one of every N of them (a step left with nothing to do is left out, no swap to
- * it). `index` is each played action's position in the written rotation (for its timing edits).
+ * (KQM's ER calculator, "Burst: Every 2nd"), or an action is written so ("E[every=2]"): `loops`
+ * written rotations in a row, each such action kept in one of every N of them (a step left with
+ * nothing to do is left out, no swap to it). `index` is each played action's position in the
+ * written rotation (for its timing edits).
  * `copies`: exactly that many written rotations instead (the first few counted from the start).
- * Undefined when no member that bursts in the rotation bursts less than every rotation.
+ * Undefined when everything in the rotation comes round every time.
  */
 export function everyNthBursts(
   rotation: ParsedRotation,
@@ -139,6 +155,11 @@ export function everyNthBursts(
     typeof fromCopy === 'number'
       ? () => fromCopy
       : (ck: CharacterKey) => fromCopy[ck] ?? 0
+  // (an opener that has the action stands for one rotation of it)
+  const isOpened = (ck: CharacterKey, kind: RotationAction['kind']) =>
+    !!rotation.opener?.some(
+      (s) => s.characterKey === ck && s.actions.some((a) => a.kind === kind)
+    )
   const cycle = burstCycle(rotation, burstEvery)
   if (cycle < 2 || (copies !== undefined && copies < 1)) return undefined
   const loops = copies ?? cycle
@@ -157,9 +178,17 @@ export function everyNthBursts(
         // Varesa's Kablam or Flins' Symphony, and leaves the full ones out)
         actions.push(
           inCopy(
-            (k + offsetOf(step.characterKey)) % every(step.characterKey) === 0
-              ? action
-              : withoutBurst(action),
+            inTurn(
+              action,
+              every(step.characterKey),
+              ({ kind }, n) =>
+                (k +
+                  (kind === 'burst'
+                    ? offsetOf(step.characterKey)
+                    : +isOpened(step.characterKey, kind))) %
+                  n ===
+                0
+            ),
             k
           )
         )

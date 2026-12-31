@@ -1,7 +1,7 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
 import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { BuildTc } from '@genshin-optimizer/gi/db'
+import type { BuildTc, TeamOptKqm } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
@@ -34,6 +34,7 @@ const resultOf = (builds: Partial<Record<CharacterKey, KqmBuild>>) => ({
 function team({
   run = true,
   bennettSets = bennett.sets,
+  levels = undefined as TeamOptKqm['levels'],
   rotations = {
     inventory: { Text: 'Bennett Q E -> Raiden Q' },
     kqm: { Text: 'Bennett E -> Raiden E Q 2N5' },
@@ -49,7 +50,11 @@ function team({
       enemyOverride: { enemyLevel: 95 } as never,
       teamOpt: {
         ...initTeamOpt(),
-        kqm: { talents: 9, enemy: { enemyOverride: { enemyLevel: 103 } } },
+        kqm: {
+          talents: 9,
+          levels,
+          enemy: { enemyOverride: { enemyLevel: 103 } },
+        },
       } as never,
       rotationDocuments: rotations as never,
     }
@@ -139,6 +144,22 @@ describe('Export team on the KQM tab', () => {
       },
     })
     expect(second?.weapon.refinement).toBe(5)
+  })
+
+  it('gives a member raised to level 95 or 100 at that level, to gcsim too', () => {
+    const made = team({ levels: { RaidenShogun: 95, Bennett: 100 } })
+    open(made, true)
+    click('Copy to clipboard')
+    expect(imported().map((build) => build?.character?.level)).toEqual([
+      95, 100,
+    ])
+    click(/Export/)
+    click(/gcsim config/)
+    const config = text(
+      document.querySelector('pre[aria-label="gcsim config"]')!
+    )
+    expect(config).toMatch(/raidenshogun char lvl=95\//)
+    expect(config).toMatch(/bennett char lvl=100\//)
   })
 
   it('gives the equipment picked in its results, while they show it', () => {

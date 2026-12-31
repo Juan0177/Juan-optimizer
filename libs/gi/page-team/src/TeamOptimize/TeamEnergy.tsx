@@ -17,6 +17,7 @@ import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import {
   canWield,
   isWeaponExcludedFor,
+  memberWeapon,
   teamCalculatorEnergy,
   teamCalculatorTargets,
   teamEnergyAuto,
@@ -33,6 +34,7 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { useSimText } from '@genshin-optimizer/gi/i18n'
+import { handSetCadences } from '@genshin-optimizer/gi/rotation-search'
 import { giCtaSx } from '@genshin-optimizer/gi/theme'
 import CloseIcon from '@mui/icons-material/Close'
 import { Box, Button, Drawer, IconButton, Typography } from '@mui/material'
@@ -47,7 +49,6 @@ import {
 import { useTranslation } from 'react-i18next'
 import type { WorkedEnergy } from './automaticEnergy'
 import { energyPlayed, energyPlayKey, playEnergy } from './automaticEnergy'
-import { handSetCadences } from './draftEnergy'
 import type { EnergyGear } from './energyEstimate'
 import { energyEstimate } from './energyEstimate'
 import type { EnergyFight } from './KqmEnergyCalculator'
@@ -390,7 +391,7 @@ export function useTeamEnergy(
       weapons: (key) => {
         const member = members.find((m) => m.characterKey === key)
         if (!member) return []
-        const current = database.weapons.get(member.weaponId)
+        const current = memberWeapon(database, member)
         const list =
           teamOpt.optimizeWeapons && !member.isTc && !teamOpt.keep.includes(key)
             ? teamOptWeaponCandidates(

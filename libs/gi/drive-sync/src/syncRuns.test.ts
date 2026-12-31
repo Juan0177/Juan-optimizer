@@ -619,11 +619,17 @@ describe('what can go wrong', () => {
 
 describe('many results', () => {
   it('has as many in Drive as the site keeps, the newest ones', async () => {
-    const teams: string[] = []
-    for (let i = 0; i < 104; i++) teams.push(await newTeam(pc))
+    const teams = await on(pc, (db) =>
+      Array.from({ length: 104 }, () => teamOf(db, HU_TAO))
+    )
     await settle(pc)
-    for (const [i, team] of teams.entries())
-      await on(pc, (db) => find(db, team, i))
+    await on(pc, (db) => {
+      for (const [i, team] of teams.entries()) {
+        drive.now += MINUTE
+        vi.setSystemTime(drive.now)
+        find(db, team, i)
+      }
+    })
     await settle(pc, phone)
     const kept = teams.slice(-100).sort()
     expect(drive.runs.map((run) => run.team).sort()).toEqual(kept)

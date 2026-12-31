@@ -110,7 +110,11 @@ const shares = (score: RotationScore | undefined) => {
  * Whether the main DPS plays its role in a rotation: a support does not take the field over.
  * Unprofiled plays keep it.
  */
-function roleRule({ main, written, only }: RotationSearchJob) {
+function roleRule({
+  main,
+  written,
+  only,
+}: Pick<RotationSearchJob, 'main' | 'written' | 'only'>) {
   const was = written?.score.profile
   if (only && was)
     return ({ profile: now }: RotationScore) =>
@@ -133,6 +137,23 @@ function roleRule({ main, written, only }: RotationSearchJob) {
       )
     )
   }
+}
+
+/**
+ * Whether a search keeps a play, however long it is: it warns of nothing that the rotation written
+ * does not, and is one as a player would write it. `check`: the main DPS's role is known already
+ */
+export function keepRule(
+  job: Pick<RotationSearchJob, 'main' | 'written' | 'only'>
+) {
+  const { score: own, warnings = [] } = job.written ?? {}
+  const known = new Set([...(own?.warnings ?? []), ...warnings])
+  const keepsRole = roleRule(job)
+  const mayOutwait = !!own && outwaits(own)
+  return (score: RotationScore, check?: boolean) =>
+    score.warnings.every((w) => known.has(w)) &&
+    (check || keepsRole(score)) &&
+    (mayOutwait || !outwaits(score))
 }
 
 /**
@@ -215,12 +236,7 @@ export function searchRules(job: RotationSearchJob): {
     funded,
     needs: written?.score.er,
   })
-  const known = new Set([
-    ...(written?.score.warnings ?? []),
-    ...(written?.warnings ?? []),
-  ])
-  const keepsRole = roleRule(job)
-  const mayOutwait = !!written && outwaits(written.score)
+  const keeps = keepRule(job)
   const longest = (only ? undefined : job.longest) ?? Number.POSITIVE_INFINITY
   const settings = {
     members,
@@ -248,9 +264,7 @@ export function searchRules(job: RotationSearchJob): {
       allowed: writeRule(job, parts, writtenSteps),
       moves: (steps, score) => rotationMoves(steps, score, settings),
       value: (score, steps, check) =>
-        score.warnings.every((w) => known.has(w)) &&
-        (check || (keepsRole(score) && loopSeconds(score) <= longest)) &&
-        (mayOutwait || !outwaits(score))
+        keeps(score, check) && (check || loopSeconds(score) <= longest)
           ? worth.of(score, steps)
           : undefined,
       short: (score) =>
@@ -259,9 +273,7 @@ export function searchRules(job: RotationSearchJob): {
         of: (steps) => shapeOf(steps, main),
         // (one with a single visit is played twice in a row there)
         others: (steps, score) =>
-          score &&
-          shapeOf(steps, main) < 2 &&
-          2 * loopSeconds(score) > longest
+          score && shapeOf(steps, main) < 2 && 2 * loopSeconds(score) > longest
             ? []
             : inOtherVisits(steps, main),
       },

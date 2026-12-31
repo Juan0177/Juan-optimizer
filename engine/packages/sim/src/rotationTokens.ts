@@ -83,6 +83,9 @@ export const MOST_NORMALS = 20
 /** The longest one wait or Mizuki's time out of range ("W60", "OUT60"), in seconds */
 export const LONGEST_WAIT = 60
 
+/** At most this many written rotations are played as one (an action every 2nd, another every 3rd: 6) */
+export const MAX_LOOPS = 6
+
 /**
  * The ways a member's kit lets its actions be written beyond the plain ones, for a rotation
  * search to try: Charged Attacks with beams (Sandrone) or bullets (Chasca), or stopped after some
@@ -432,6 +435,7 @@ const SETTING_FIELD: Partial<
     | 'pickup'
     | 'short'
     | 'manChaiDelay'
+    | 'every'
   >
 > = {
   movement: 'movement',
@@ -451,6 +455,7 @@ const SETTING_FIELD: Partial<
   pickup_droplets: 'pickup',
   short: 'short',
   man_chai_delay: 'manChaiDelay',
+  every: 'every',
 }
 
 /** One "[setting]" after an action, checked against the action and its member's kit */
@@ -472,6 +477,16 @@ function applySetting(
   const field = SETTING_FIELD[key]
   if (field) delete action[field]
   switch (key) {
+    case 'every': {
+      const n = whole(value)
+      if (n !== undefined && n >= 1 && n <= MAX_LOOPS) {
+        if (n > 1) action.every = n
+      } else
+        say(
+          `"${text}": every 2nd to ${MAX_LOOPS}th rotation, as [every=2] (played in every rotation)`
+        )
+      return
+    }
     case 'movement': {
       if (kind === 'swap') return ignored()
       if (kind === 'wait' && !action.walk) {

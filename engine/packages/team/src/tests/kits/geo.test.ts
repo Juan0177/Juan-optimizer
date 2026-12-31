@@ -289,10 +289,12 @@ describe('Zhongli (7.4 beta: Enlightened)', () => {
 
   it('Accord: Planet Befall gains 49/59/69% of his Max HP with 1/2/3 other Liyue characters', () => {
     const share = (members: Member[]) => {
-      const { of } = reader(members, 0)('Zhongli', 'Zhongli', [], [
-        'burst',
-        'dmg',
-      ])
+      const { of } = reader(members, 0)(
+        'Zhongli',
+        'Zhongli',
+        [],
+        ['burst', 'dmg']
+      )
       // (A4 gives 33% on its own)
       return of('burst_dmgInc') / of('hp') - 0.33
     }
@@ -308,7 +310,10 @@ describe('Zhongli (7.4 beta: Enlightened)', () => {
       0.25,
       6
     )
-    expect(hp('Yelan') - at('Yelan', 'Yelan', []).of('hp_')).toBeCloseTo(0.25, 6)
+    expect(hp('Yelan') - at('Yelan', 'Yelan', []).of('hp_')).toBeCloseTo(
+      0.25,
+      6
+    )
     expect(hp('Bennett')).toBe(at('Bennett', 'Bennett', []).of('hp_'))
   })
 })

@@ -3,6 +3,9 @@
   "homeTitle": "Juan-optimizer：原神圣遗物与配装优化器",
   "characterOptimizers": "角色优化器",
   "faq": "常见问题",
+  "teamDps": "队伍DPS",
+  "dpsCalculator": "DPS计算器",
+  "mcp": "MCP",
   "github": "GitHub",
   "buyMeACoffee": "请我喝杯咖啡",
   "tabs": {
@@ -375,5 +378,12 @@
     "electroFrom": "Somnia爆发"
   },
   "scrollTop": "返回顶部",
-  "privacy": "隐私"
+  "privacy": "隐私",
+  "agent": {
+    "atWork": "AI正在计算… {{percent}}%",
+    "stop": "停止",
+    "saved": "AI已保存队伍“{{name}}”。",
+    "equipped": "AI已更改装备：{{names}}",
+    "buildName": "来自AI"
+  }
 }

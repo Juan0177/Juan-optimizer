@@ -18,6 +18,7 @@ import type {
   TeamOptKqm,
 } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
+import { handSetCadences } from '@genshin-optimizer/gi/rotation-search'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { kqmEnergyEstimate } from './energyEstimate'
@@ -46,16 +47,6 @@ export interface DraftEnergy {
   calculator: TeamOptEnergyCalculator
   burstEvery: BurstEvery | undefined
   minEr?: Partial<Record<CharacterKey, number>>
-}
-
-/** The Burst cadences set by hand in a calculator (its Burst chips'), none: undefined */
-export function handSetCadences(
-  calculator: TeamOptEnergyCalculator | undefined
-): BurstEvery | undefined {
-  const set = Object.entries(calculator?.members ?? {}).flatMap(([k, m]) =>
-    m?.edited?.includes('burstEvery') ? [[k, m.burstEvery] as const] : []
-  )
-  return set.length ? (Object.fromEntries(set) as BurstEvery) : undefined
 }
 
 /** The tab's normal Automatic ER sync measures the saved rotation on a change, including Auto.

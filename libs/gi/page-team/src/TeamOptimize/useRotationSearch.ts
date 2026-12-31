@@ -5,6 +5,7 @@ import type {
 import {
   allRotationEdits,
   fightStart,
+  likelyMain,
   mainMember,
   openerTiming,
 } from '@genshin-optimizer/engine/optimizers/rotation'
@@ -23,7 +24,30 @@ import { tabStartsWithoutEnergy } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
-import { useNumWorkers } from '@genshin-optimizer/gi/ui'
+import type {
+  FoundRotation,
+  RotationPlayed,
+  RotationSearchBase,
+  RunFailure,
+  SearchFight,
+  SearchOutcome,
+  SearchStage,
+  SearchView,
+  TabRotation,
+  TriedNow,
+} from '@genshin-optimizer/gi/rotation-search'
+import {
+  kqmSearchSource,
+  LONGEST_ROTATION,
+  loggedFailure,
+  NoFirstBuilds,
+  searchSettings,
+  startRotationSearch,
+  teamSearchSource,
+  whyOf,
+  yieldToPage,
+} from '@genshin-optimizer/gi/rotation-search'
+import { holdDatabases, useNumWorkers } from '@genshin-optimizer/gi/ui'
 import { countRun } from '@genshin-optimizer/gi/usage'
 import {
   type RefObject,
@@ -35,7 +59,6 @@ import {
   useState,
 } from 'react'
 import { searchSettingsKey } from './foundRotation'
-import { likelyMain } from './likelyMain'
 import {
   type SearchRun,
   type StaleReason,
@@ -49,34 +72,11 @@ import {
   useRemembered,
   useSearchMemory,
 } from './rotationSearchMemory'
-import { NoFirstBuilds } from './rotationSearchRun'
-import {
-  kqmSearchSource,
-  type RotationPlayed,
-  type RotationSearchBase,
-  type TabRotation,
-  teamSearchSource,
-} from './rotationSearchSource'
-import {
-  type SearchFight,
-  searchSettings,
-  startRotationSearch,
-} from './rotationSearchStart'
-import type {
-  FoundRotation,
-  SearchOutcome,
-  SearchStage,
-  SearchView,
-  TriedNow,
-} from './rotationSearchView'
-import { LONGEST_ROTATION } from './rotationSearchView'
 import {
   kqmRotationId,
   playedRotationKey,
   useRotationSettings,
 } from './rotationStore'
-import type { RunFailure } from './runFailure'
-import { loggedFailure, whyOf } from './runFailure'
 import type { BUDGETS, LENGTHS, TeamChoices } from './searchChoices'
 import {
   chooseForSearches,
@@ -90,7 +90,6 @@ import {
   setTeamFight,
   withChoices,
 } from './teamChoices'
-import { yieldToPage } from './yieldToPage'
 
 /** What a search is for: a tab's team, its rotation if one is written, and its last run's builds */
 export interface RotationSearchInput {
@@ -325,7 +324,9 @@ export function useRotationSearch({
   const main =
     pickedMain && names.some((n) => n.characterKey === pickedMain)
       ? pickedMain
-      : likelyMain(text, names)
+      : searched && view?.found.some((r) => r.text === text)
+        ? searched.main
+        : likelyMain(text, names)
   // (another main DPS's rotation is another rotation)
   const canKeep = !!ownMain && ownMain === main
   const scope: SearchScope = canKeep ? (pickedScope ?? 'any') : 'any'
@@ -431,6 +432,7 @@ export function useRotationSearch({
     setRunning(true)
     keepBuilds(memory)
     const endRun = countRun('rotation-search')
+    const letGo = holdDatabases()
     startRotationSearch({
       database,
       gender,
@@ -461,6 +463,7 @@ export function useRotationSearch({
       onView: live(setView),
       onTried: live(setRecent),
     })
+      .finally(letGo)
       .then(
         live(({ ended, ...found }) => {
           endRun(ended === 'cancelled' ? 'stopped' : 'done')
@@ -518,6 +521,12 @@ export function useRotationSearch({
         : undefined,
     [stale, from, names]
   )
+  const nameOf = (key: CharacterKey) =>
+    names.find((n) => n.characterKey === key)?.name ?? key
+  const otherMain =
+    !running && view?.found.length && searched && searched.main !== main
+      ? { before: nameOf(searched.main), now: nameOf(main) }
+      : undefined
   const isOther = stale === 'settings'
   const usedOf = useCallback(
     (rotation: FoundRotation): UsedRotation => ({
@@ -624,6 +633,8 @@ export function useRotationSearch({
     searched,
     stale,
     staleFrom,
+    /** It had another main DPS than the one picked now */
+    otherMain,
     /** Whether the tab has a rotation now, its first rotation too */
     inUse,
     usedOf,
