@@ -55,6 +55,7 @@ export interface Problem {
   running: string[]
   trail: string[]
   heap: number | undefined
+  limit: number | undefined
   memory: number | undefined
   cores: number | undefined
 }
@@ -262,6 +263,7 @@ function problemOf(value: unknown, build: string): Problem | undefined {
       ? value['trail'].filter(isTrail).slice(-MAX_TRAIL)
       : [],
     heap: amount(value['heap']) || undefined,
+    limit: amount(value['limit']) || undefined,
     // (0.25 to 8 GB, as browsers tell it)
     memory:
       typeof memory === 'number' && memory > 0
