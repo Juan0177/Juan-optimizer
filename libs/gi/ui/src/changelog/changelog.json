@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.13.1",
+    "date": "2027-01-01",
+    "improved": [
+      "**Enemy level.** Changing the game mode sets the enemy's level: 110 for Stygian Onslaught, 100 for the Spiral Abyss. You can still change it by hand, and a Stygian boss you picked keeps the level of its difficulty."
+    ]
+  },
+  {
     "version": "2.13.0",
     "date": "2027-01-01",
     "new": [

@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.13.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.13.1) (2027-01-01)
+
+### Improved
+
+- **Enemy level.** Changing the game mode sets the enemy's level: 110 for Stygian Onslaught, 100 for the Spiral Abyss. You can still change it by hand, and a Stygian boss you picked keeps the level of its difficulty.
+
 ## [v2.13.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.13.0) (2027-01-01)
 
 ### New
