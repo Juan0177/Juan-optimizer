@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.6.2",
+    "date": "2026-12-31",
+    "fixed": [
+      "**Rotation search.** Searches in two tabs at the same time share your browser's memory instead of using it up."
+    ]
+  },
+  {
     "version": "2.6.1",
     "date": "2026-12-31",
     "fixed": [

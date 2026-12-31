@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.6.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.6.2) (2026-12-31)
+
+### Fixed
+
+- **Rotation search.** Searches in two tabs at the same time share your browser's memory instead of using it up.
+
 ## [v2.6.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.6.1) (2026-12-31)
 
 ### Fixed
