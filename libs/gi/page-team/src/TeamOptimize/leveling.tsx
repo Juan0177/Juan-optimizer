@@ -123,33 +123,34 @@ export function LevelingNote({
         ...numSx,
         mt: 1,
         display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        columnGap: 0.75,
+        alignItems: 'flex-start',
+        gap: 0.5,
         color: 'text.primary',
-        '& > svg': { fontSize: 16, color: tokens.gold, mx: -0.25 },
+        '& > svg': { fontSize: 16, color: tokens.gold, ml: -0.25, mt: 0.125 },
       }}
     >
       <KeyboardDoubleArrowUpRoundedIcon />
       <span>
-        {t('teamOpt.result.toLevel', {
-          defaultValue: 'Artifacts to level for this DPS: {{count}}',
-          count,
-        })}
+        <Box component="span" sx={{ display: 'inline-block' }}>
+          {t('teamOpt.result.toLevel', {
+            defaultValue: 'Artifacts to level for this DPS: {{count}}',
+            count,
+          })}
+        </Box>
+        {total !== undefined && (
+          <>
+            <Box component="span" aria-hidden sx={{ opacity: 0.5, mx: 0.75 }}>
+              ·
+            </Box>
+            <Box component="span" sx={{ display: 'inline-block' }}>
+              {t('teamOpt.result.untilLeveled', {
+                defaultValue: 'As they are now: {{dps}} DPS',
+                dps: formatRateFull(total, rotationTime),
+              })}
+            </Box>
+          </>
+        )}
       </span>
-      {total !== undefined && (
-        <>
-          <Box component="span" aria-hidden sx={{ opacity: 0.5 }}>
-            ·
-          </Box>
-          <span>
-            {t('teamOpt.result.untilLeveled', {
-              defaultValue: 'As they are now: {{dps}} DPS',
-              dps: formatRateFull(total, rotationTime),
-            })}
-          </span>
-        </>
-      )}
     </Box>
   )
 }
