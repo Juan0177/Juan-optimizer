@@ -35,6 +35,11 @@ interface Connection {
 let connection: Connection | undefined
 let channel: BroadcastChannel | undefined
 
+/** What is kept would not open: tried again after this (ms), then after twice as long each time */
+const AGAIN = 2000
+const AGAIN_AT_MOST = 5 * 60_000
+let again: ReturnType<typeof setTimeout> | undefined
+
 /**
  * Goes on with the connection there is, or makes the one the player signed in for. Once per page,
  * whichever part of it asks first
@@ -51,11 +56,18 @@ export async function begin() {
   }
 }
 
-async function resume() {
-  const [auth, account] = await Promise.all([
-    kept.get('auth'),
-    kept.get('account'),
-  ])
+async function resume(wait = AGAIN) {
+  const read = Promise.all([kept.get('auth'), kept.get('account')])
+  const found = await read.catch((e: unknown) => {
+    if (wait === AGAIN) console.error(e)
+  })
+  if (!found) {
+    // (nothing else would start the sync on this page)
+    clearTimeout(again)
+    again = setTimeout(resume, wait, Math.min(2 * wait, AGAIN_AT_MOST))
+    return
+  }
+  const [auth, account] = found
   end()
   if (!account) showOff()
   else if (auth) run(account)
@@ -115,6 +127,7 @@ function run(account: Account): Driver {
   return driver
 }
 function end() {
+  clearTimeout(again)
   connection?.driver.stop()
   connection = undefined
 }
