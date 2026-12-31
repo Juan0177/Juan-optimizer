@@ -1842,7 +1842,14 @@
         "teamDmg": "隊伍傷害",
         "tipBody": "隊伍卡片，以及武器、聖遺物套裝與命之座圖表的圖片，可用於 Discord、Reddit 或 X。",
         "tipOk": "知道了",
-        "tipTitle": "分享這些配裝"
+        "tipTitle": "分享這些配裝",
+        "runWeapons": "僅此次執行的武器",
+        "everyWeapon": "比較所有武器",
+        "everyWeaponAt": "紀行與 4★ 祈願武器為精1和精5，免費 4★ 為精5，5★ 為精1。",
+        "everyWeaponRunning": "正在比較所有武器…",
+        "show": "顯示",
+        "showTop": "前 {{n}} 名",
+        "showAll": "全部（{{n}}）"
       },
       "custom": {
         "close": "關閉",

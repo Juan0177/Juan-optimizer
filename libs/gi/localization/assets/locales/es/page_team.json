@@ -2006,7 +2006,14 @@
         "teamDmg": "Daño del equipo",
         "tipBody": "Una tarjeta del equipo y gráficos de armas, conjuntos de artefactos y constelaciones, como imágenes para Discord, Reddit o X.",
         "tipOk": "Entendido",
-        "tipTitle": "Compartir estas builds"
+        "tipTitle": "Compartir estas builds",
+        "runWeapons": "Solo las armas de la búsqueda",
+        "everyWeapon": "Comparar todas las armas",
+        "everyWeaponAt": "Armas del Pase de Batalla y de 4★ de gachapón con R1 y R5, 4★ gratis con R5, 5★ con R1.",
+        "everyWeaponRunning": "Comparando todas las armas…",
+        "show": "Mostrar",
+        "showTop": "Top {{n}}",
+        "showAll": "Todo ({{n}})"
       },
       "custom": {
         "close": "Cerrar",

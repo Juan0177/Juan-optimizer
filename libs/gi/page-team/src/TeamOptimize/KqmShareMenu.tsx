@@ -65,6 +65,11 @@ import {
   type ComboRotation,
   type ConsRotationTexts,
 } from './consRotationTexts'
+import {
+  EveryWeaponButton,
+  EveryWeaponProgress,
+  useEveryWeapon,
+} from './everyWeapon'
 import { formatRateFull } from './format'
 import { kqmStandardLine } from './kqmLevelsText'
 import { MemberAvatar } from './MemberAvatar'
@@ -75,6 +80,7 @@ import {
   usePacedPlay,
 } from './rotationLength'
 import { shownRotation } from './shownRotation'
+import { type Top, TopPick, topRows } from './topRows'
 
 type Picture = 'team' | 'weapons' | 'sets' | 'constellations'
 
@@ -116,9 +122,12 @@ export function KqmShareMenu({
   disabled,
   onShareConstellations,
   shown,
+  runSettings,
   ...props
 }: ShareProps & {
   disabled?: boolean
+  /** the settings the result's damage is for (`setup` with the rotation as played) */
+  runSettings: TeamOpt
   onShareConstellations?: () => void
   /**
    * The team as shown: the run's, or with other equipment picked in the inspector or a top team
@@ -167,6 +176,10 @@ export function KqmShareMenu({
   const [member, setMember] = useState<CharacterKey>(ck)
   // the 100% picked for a member's weapons or sets, while the page is open
   const [bases, setBases] = useState<Partial<Record<string, string>>>({})
+  // the weapons picture compares all of them, not only the run's
+  const [everyWeapon, setEveryWeapon] = useState(false)
+  // how many options are shown; absent: the best 20 of the run's, every weapon where all are compared
+  const [top, setTop] = useState<Top>()
   const choose = (picture: Picture) => {
     setAnchor(null)
     if (picture === 'constellations') return onShareConstellations?.()
@@ -353,8 +366,13 @@ export function KqmShareMenu({
       {(open === 'weapons' || open === 'sets') && (
         <ComparePicture
           {...props}
+          runSettings={runSettings}
           characterKey={member}
           kind={open}
+          everyWeapon={everyWeapon && open === 'weapons'}
+          onEveryWeapon={setEveryWeapon}
+          top={top ?? (everyWeapon && open === 'weapons' ? 'all' : 20)}
+          onTop={setTop}
           tabs={tabs}
           base={bases[`${open} ${member}`]}
           onBase={(id) =>
@@ -666,7 +684,8 @@ function useCompareChart(
   title: string,
   rows: CompareRow[] | undefined,
   /** the rows' weapons or sets (keys): unreleased ones mark the chart beta too */
-  rowKeys: string[]
+  rowKeys: string[],
+  showsAll = false
 ) {
   const s = useShareText(props)
   const { characterKey: ck, rotationTime } = props
@@ -689,6 +708,7 @@ function useCompareChart(
               standard,
             }),
       rows,
+      showsAll,
       member: {
         ...kqmCardFace(ck, s.gender),
         ...compareChartArt(ck, s.gender),
@@ -717,12 +737,13 @@ function useCompareChart(
             }),
       },
     }
-  }, [s, rows, title, ck, rotationTime, beta])
+  }, [s, rows, title, ck, rotationTime, beta, showsAll])
   return { data, beta, s }
 }
 
 /** An option of a comparison, told apart by its id */
-type ComparedOption = CompareRow & { id: string }
+/** `keys`: its weapon or sets */
+type ComparedOption = CompareRow & { id: string; keys: string[] }
 
 /** Which option of a comparison is its 100%: any of them, or the usual one (cleared) */
 function BasePick({
@@ -789,6 +810,11 @@ function BasePick({
 function ComparePicture({
   kind,
   tabs,
+  runSettings,
+  everyWeapon,
+  onEveryWeapon,
+  top,
+  onTop,
   base: picked,
   onBase,
   onClose,
@@ -796,6 +822,11 @@ function ComparePicture({
 }: ShareProps & {
   kind: ComparedKind
   tabs: ReactNode
+  runSettings: TeamOpt
+  everyWeapon: boolean
+  onEveryWeapon: (isOn: boolean) => void
+  top: Top
+  onTop: (top: Top) => void
   /** the 100% picked (`optionId`); absent, or not ranked now: the usual one */
   base?: string
   onBase: (id: string | undefined) => void
@@ -805,14 +836,22 @@ function ComparePicture({
   const database = useDatabase()
   const { result, characterKey: ck } = props
   const own = result.builds[ck]
+  const every = useEveryWeapon({
+    teamId: props.teamId,
+    result,
+    runSettings,
+    characterKey: ck,
+    isOn: everyWeapon,
+  })
+  const compared = everyWeapon ? every.weapons : result.rankings[ck]?.[kind]
   const options = useMemo((): ComparedOption[] | undefined => {
-    const ranking = result.rankings[ck]
-    if (!ranking || !own) return undefined
-    return ranking[kind].map((o) => {
-      const shown = { id: optionId(kind, o), value: o.total, unmet: o.unmet }
+    if (!compared || !own) return undefined
+    return compared.map((o) => {
+      const ranked = { id: optionId(kind, o), value: o.total, unmet: o.unmet }
       if (kind === 'weapons')
         return {
-          ...shown,
+          ...ranked,
+          keys: [o.weapon.key],
           label: s.weaponName(o.weapon.key),
           tag: `R${o.weapon.refinement}`,
           icons: [
@@ -824,7 +863,8 @@ function ComparePicture({
         }
       const sets = Object.entries(o.sets)
       return {
-        ...shown,
+        ...ranked,
+        keys: Object.keys(o.sets),
         label: sets
           .map(([key, n]) =>
             sets.length > 1 ? `${s.setName(key)}` : `${n}× ${s.setName(key)}`
@@ -833,18 +873,22 @@ function ComparePicture({
         icons: sets.map(([key]) => ({ src: artifactDefIcon(key as never) })),
       }
     })
-  }, [result, ck, own, kind, s])
+  }, [compared, own, kind, s])
   const usual = useMemo(
-    () => own && usualBase(kind, result.rankings[ck]?.[kind] ?? [], own),
-    [result, ck, own, kind]
+    () => own && usualBase(kind, compared ?? [], own),
+    [compared, own, kind]
   )
   const base = options?.some((o) => o.id === picked) ? picked : usual
+  const shown = useMemo(
+    () => options && topRows(options, top, base),
+    [options, top, base]
+  )
   const rows = useMemo(
     () =>
-      options?.map(
-        ({ id, ...row }): CompareRow => ({ ...row, base: id === base })
+      shown?.map(
+        ({ id, keys: _, ...row }): CompareRow => ({ ...row, base: id === base })
       ),
-    [options, base]
+    [shown, base]
   )
   const title =
     kind === 'weapons'
@@ -858,14 +902,8 @@ function ComparePicture({
           cons: s.cons(ck),
           name: s.charName(ck),
         })
-  const rowKeys = useMemo(() => {
-    const ranking = result.rankings[ck]
-    if (!ranking) return []
-    return kind === 'weapons'
-      ? ranking.weapons.map((o) => o.weapon.key)
-      : ranking.sets.flatMap((o) => Object.keys(o.sets))
-  }, [result, ck, kind])
-  const { data, beta } = useCompareChart(props, title, rows, rowKeys)
+  const rowKeys = useMemo(() => shown?.flatMap((o) => o.keys) ?? [], [shown])
+  const { data, beta } = useCompareChart(props, title, rows, rowKeys, true)
   const render = useMemo(() => data && (() => renderCompareChart(data)), [data])
   const watermark = () =>
     shareRecord(database, props, s, kind, beta, readShareStyle().name, {
@@ -881,10 +919,16 @@ function ComparePicture({
       use="picture-compare"
       title={title}
       alt={title}
-      fileName={`${safeName(s.charName(ck))}-${kind}`}
-      aspectRatio={`${COMPARE_CHART_WIDTH} / ${compareChartHeight(rows)}`}
+      fileName={`${safeName(s.charName(ck))}-${everyWeapon ? 'all-' : ''}${kind}`}
+      aspectRatio={`${COMPARE_CHART_WIDTH} / ${compareChartHeight(rows, true)}`}
       render={render}
       watermark={watermark}
+      placeholder={
+        everyWeapon &&
+        !every.weapons && (
+          <EveryWeaponProgress count={every.count} failure={every.failure} />
+        )
+      }
       header={
         <Box
           sx={{
@@ -900,7 +944,10 @@ function ComparePicture({
           {options && base && (
             <Box
               sx={{
+                display: 'flex',
+                gap: 1.5,
                 flex: { xs: '1 1 100%', md: '0 1 490px' },
+                minWidth: 0,
                 pt: 0.5,
                 '& .MuiInputBase-input': {
                   fontSize: { md: 14 },
@@ -908,15 +955,27 @@ function ComparePicture({
                 },
               }}
             >
-              <BasePick
-                options={options}
-                value={base}
-                usual={usual}
-                unmetLabel={s.t(
-                  'page_team:teamOpt.kqm.share.unmet',
-                  'ER unmet'
-                )}
-                onChange={onBase}
+              <TopPick count={options.length} value={top} onChange={onTop} />
+              <Box sx={{ flex: '1 1 0', minWidth: 0 }}>
+                <BasePick
+                  options={options}
+                  value={base}
+                  usual={usual}
+                  unmetLabel={s.t(
+                    'page_team:teamOpt.kqm.share.unmet',
+                    'ER unmet'
+                  )}
+                  onChange={onBase}
+                />
+              </Box>
+            </Box>
+          )}
+          {kind === 'weapons' && (
+            <Box sx={{ flex: '1 1 100%' }}>
+              <EveryWeaponButton
+                isOn={everyWeapon}
+                isRunning={every.isRunning}
+                onChange={onEveryWeapon}
               />
             </Box>
           )}

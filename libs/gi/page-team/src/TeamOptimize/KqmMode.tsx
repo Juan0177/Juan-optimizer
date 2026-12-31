@@ -2763,6 +2763,7 @@ export function KqmResults({
             result={result}
             shown={view}
             setup={setup ?? runSettings}
+            runSettings={runSettings}
             members={members}
             characterKey={compared}
             rotationTime={rotationTime}

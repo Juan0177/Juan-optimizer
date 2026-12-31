@@ -2006,7 +2006,14 @@
         "teamDmg": "Danni della squadra",
         "tipBody": "Una scheda della squadra e grafici di armi, set di manufatti e costellazioni, come immagini per Discord, Reddit o X.",
         "tipOk": "Ho capito",
-        "tipTitle": "Condividi queste build"
+        "tipTitle": "Condividi queste build",
+        "runWeapons": "Solo le armi della ricerca",
+        "everyWeapon": "Confronta tutte le armi",
+        "everyWeaponAt": "Armi del Pass battaglia e 4★ dei desideri a R1 e R5, 4★ gratuite a R5, 5★ a R1.",
+        "everyWeaponRunning": "Confronto di tutte le armi…",
+        "show": "Mostra",
+        "showTop": "Top {{n}}",
+        "showAll": "Tutto ({{n}})"
       },
       "custom": {
         "close": "Chiudi",

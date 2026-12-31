@@ -439,6 +439,7 @@ export function pickTeamKqm({
   rotation,
   database,
   isCancelled,
+  onStep,
   onPreview,
   result,
   characterKey,
@@ -447,7 +448,7 @@ export function pickTeamKqm({
   ...job
 }: Job &
   Written &
-  Pick<KqmRunArgs, 'database' | 'isCancelled'> &
+  Pick<KqmRunArgs, 'database' | 'isCancelled' | 'onStep'> &
   Pick<Parameters<typeof compareTeamKqm>[0], 'result' | 'onPreview'> &
   Pick_): Promise<KqmResult | undefined> {
   const pick = { characterKey, weapon, sets }
@@ -463,7 +464,7 @@ export function pickTeamKqm({
           ...requestOf({ database, teamId: job.teamId }, job, { rotation }),
           pick: { ...pick, result: isThere ? at.number : result },
         },
-        { isRun: false, isCancelled, onShown: onPreview }
+        { isRun: false, isCancelled, onStep, onShown: onPreview }
       )
     },
     async () => {
@@ -475,6 +476,7 @@ export function pickTeamKqm({
           database,
           result,
           isCancelled,
+          onStep,
           onPreview,
           builders: kqmBuildWorkers,
           replay: player?.replay,

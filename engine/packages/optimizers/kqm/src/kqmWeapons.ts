@@ -263,3 +263,63 @@ export const kqmDefaultExcludedWeapons = () =>
       offByDefault.includes(group)
     )
   })
+
+/**
+ * What each group is compared at when every weapon is: a 4★ that may be a single copy or five at
+ * both ends, a 5★ as one gets it
+ */
+const EVERY_WEAPON_AT = {
+  bp: [1, 5],
+  wish4: [1, 5],
+  standard4: [1, 5],
+  standard5: [1],
+  wish5: [1],
+} as const satisfies Record<KqmWeaponGroup, readonly number[]>
+
+/**
+ * Every weapon a member may wield, each at the refinements worth comparing (`EVERY_WEAPON_AT`; a
+ * free one at the one set for it, else the only one it comes at, a 3★ at R5), whatever the
+ * settings leave out
+ */
+export function kqmEveryWeapon(
+  characterKey: CharacterKey,
+  kqm: TeamOptKqm = defaultTeamOptKqm
+): KqmWeapon[] {
+  return kqmWeapons(characterKey, undefined, { all: true }).flatMap(
+    ({ key, refinement }) => {
+      // (Moonweaver's Dawn: a free copy, and a weapon banner's too)
+      const group = key === 'MoonweaversDawn' ? 'wish4' : kqmWeaponGroup(key)
+      const at =
+        group && getWeaponStat(key).rarity > 3
+          ? EVERY_WEAPON_AT[group]
+          : [kqm.refinements?.[key] ?? refinement]
+      return at.map((r) => ({ key, refinement: r }))
+    }
+  )
+}
+
+/**
+ * A run's settings with every weapon allowed to one member (`kqmEveryWeapon`, and the one it
+ * holds), the others' as they are: for `compareTeamKqm` to rank them all on the run's team
+ */
+export function kqmWithEveryWeapon(
+  kqm: TeamOptKqm = defaultTeamOptKqm,
+  characterKey: CharacterKey,
+  held: KqmWeapon
+): TeamOptKqm {
+  const every = kqmEveryWeapon(characterKey, kqm)
+  const isListed = every.some(
+    ({ key, refinement }) => key === held.key && refinement === held.refinement
+  )
+  const { [characterKey]: _, ...signature } = kqm.signature ?? {}
+  return {
+    ...kqm,
+    signature,
+    lockedWeapons: {
+      ...kqm.lockedWeapons,
+      [characterKey]: isListed ? every : [...every, held],
+    },
+    // (they are all in the list already)
+    compareRefinements: undefined,
+  }
+}

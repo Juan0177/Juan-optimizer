@@ -1842,7 +1842,14 @@
         "teamDmg": "Damage tim",
         "tipBody": "Kartu tim, serta grafik senjata, set artefak, dan konstelasi, sebagai gambar untuk Discord, Reddit, atau X.",
         "tipOk": "Mengerti",
-        "tipTitle": "Bagikan build ini"
+        "tipTitle": "Bagikan build ini",
+        "runWeapons": "Hanya senjata dari proses",
+        "everyWeapon": "Bandingkan semua senjata",
+        "everyWeaponAt": "Senjata Battle Pass dan wish 4★ di R1 dan R5, 4★ gratis di R5, 5★ di R1.",
+        "everyWeaponRunning": "Membandingkan semua senjata…",
+        "show": "Tampilkan",
+        "showTop": "Top {{n}}",
+        "showAll": "Semua ({{n}})"
       },
       "custom": {
         "close": "Tutup",
