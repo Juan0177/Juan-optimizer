@@ -172,7 +172,7 @@ describe('energy gauges', () => {
       character: 'Bennett',
       set: 'ShimenawasReminiscence',
     })
-    const after = (sets: Record<string, number>) =>
+    const played = (sets: Record<string, number>) =>
       energyGauges(
         trace([drain(10), cast(100), particles(200, 4), drain(300)]),
         settings(),
@@ -180,12 +180,12 @@ describe('energy gauges', () => {
         { Bennett: 1 },
         false
       )
-    const worn = after({ ShimenawasReminiscence: 4 })
+    const worn = played({ ShimenawasReminiscence: 4 })
     expect(worn.gauges.Bennett!.points.map((p) => p.energy)).toEqual([
       60, 45, 0, 12, 12,
     ])
     expect(worn.shortfalls[0]).toMatchObject({ frame: 100, short: 15 })
-    const without = after({ ShimenawasReminiscence: 2 })
+    const without = played({ ShimenawasReminiscence: 2 })
     expect(without.gauges.Bennett!.points.map((p) => p.energy)).toEqual([
       60, 0, 12,
     ])

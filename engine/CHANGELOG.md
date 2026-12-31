@@ -26,6 +26,7 @@ See AGENTS.md for the rules.
 - 2026-12-30 18:40 +05:30 · pending · formulas: Kinich’s Charged Attack has its own row (three hits), and his mid-air attack, stamina cost and plunges theirs: each read its neighbour’s. normalRows.test.ts
 - 2026-12-30 18:40 +05:30 · pending · sim: Emilie’s Lumidouce Case keeps its level for 8 s from the last Scent, also from her Burst, C1 and C6; it fell back 8 s after the Skill. dendro.test.ts
 - 2026-12-30 18:40 +05:30 · pending · sim: Razor’s The Wolf Within strikes with each attack that lands while it is up; a string that ended after it had none or all. stanceStrings.test.ts
+- 2026-12-30 18:40 +05:30 · pending · tools, tests: longer time limits where `CI` is set (`testTier`), and the type, lint and format errors that the site’s CI finds in the engine.
 - 2026-12-30 17:38 +05:30 · dee46a10 · model/db: main stats can be locked for KQM builds, per member and slot (`TeamOptKqm.lockedMains`, `TeamOptLockedMains`); a main stat its slot cannot have is left out when read. TeamOpt.test.ts
 - 2026-12-30 17:38 +05:30 · dee46a10 · optimizers/kqm: the main stats a member is locked to are the only ones its builds are made with (`lockedMains`); `KQM_NOT_IN_GAME` is exported: the weapons KQM's lists name that the game does not have. kqmLocks.test.ts
 - 2026-12-30 17:38 +05:30 · e7583be3 · optimizers/kqm: `kqmBuildTc` and `sameTcGear` moved here from the page that alone used them, with their tests: a KQM build as a theorycraft build

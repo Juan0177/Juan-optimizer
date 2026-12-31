@@ -127,10 +127,7 @@ const burstHp_ = [0, 0.49, 0.59, 0.69]
 export const accord_burst_dmgInc = equal(
   en.accord,
   1,
-  prod(
-    subscript(sum(tally.liyue, -1), burstHp_, { unit: '%' }),
-    input.total.hp
-  )
+  prod(subscript(sum(tally.liyue, -1), burstHp_, { unit: '%' }), input.total.hp)
 )
 
 // Accord: Empyrean Resonance's hits lower every RES by 0.5% per 1,000 of his Max HP (17.5% at most)

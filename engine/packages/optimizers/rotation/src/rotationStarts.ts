@@ -252,8 +252,7 @@ export function rotationParts(
     return times > 1 ? `${Math.min(MOST_REPEATS, times)}[${combo}]` : combo
   }
   const heldAgain = (lead: string, hits: number) => {
-    const each =
-      roughSeconds([`N${hits}`]) + TRIES_READY * roughSeconds(['hE'])
+    const each = roughSeconds([`N${hits}`]) + TRIES_READY * roughSeconds(['hE'])
     const times = Math.min(MOST_REPEATS, Math.round(left / each))
     return visit(main, `${lead} ${times}[N${hits} hE?]`)
   }

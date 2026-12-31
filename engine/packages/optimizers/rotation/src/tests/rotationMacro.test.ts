@@ -248,7 +248,10 @@ describe('a rotation’s plan', () => {
       'Bennett E Q -> HuTao E N2 CA',
       'Bennett E -> HuTao E N2 CA',
     ].map((text, i) => candidate(text, 110 - i))
-    const twice = candidate('Bennett E Q -> HuTao E -> Bennett E -> HuTao Q', 97)
+    const twice = candidate(
+      'Bennett E Q -> HuTao E -> Bennett E -> HuTao Q',
+      97
+    )
     const first = (count: number, behind = twice) =>
       shapesFirst([...once, behind], count, team, 'HuTao').map(
         (c) => c.estimate

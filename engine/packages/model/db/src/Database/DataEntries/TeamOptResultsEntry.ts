@@ -273,9 +273,7 @@ export class TeamOptResultsEntry extends DataEntry<
       Object.entries(isObject(obj['current']) ? obj['current'] : {}).flatMap(
         ([teamId, saved]) => {
           const summary = validSummary(saved)
-          return summary && validStates(summary)
-            ? [[teamId, summary]]
-            : []
+          return summary && validStates(summary) ? [[teamId, summary]] : []
         }
       )
     )

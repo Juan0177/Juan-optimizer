@@ -259,9 +259,7 @@ export function searchRules(job: RotationSearchJob): {
         of: (steps) => shapeOf(steps, main),
         // (one with a single visit is played twice in a row there)
         others: (steps, score) =>
-          score &&
-          shapeOf(steps, main) < 2 &&
-          2 * loopSeconds(score) > longest
+          score && shapeOf(steps, main) < 2 && 2 * loopSeconds(score) > longest
             ? []
             : inOtherVisits(steps, main),
       },

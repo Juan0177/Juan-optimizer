@@ -1,4 +1,7 @@
-import type { ArtifactSetKey, ArtifactSlotKey } from '@genshin-optimizer/gi/consts'
+import type {
+  ArtifactSetKey,
+  ArtifactSlotKey,
+} from '@genshin-optimizer/gi/consts'
 import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import type { ICachedArtifact } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
@@ -85,35 +88,34 @@ const isFour = (arts: readonly ICachedArtifact[]) =>
   )
 
 describe('what Energy Recharge costs with the artifacts there are', () => {
-  it.each([3, 14, 159, 2653])(
-    'as the best of all builds tells (inventory %i)',
-    (seed) => {
-      const pool = inventory(seed)
-      const all = [...builds(pool)].map((arts) => worthOf(arts.map(valuesOf)))
-      const most = Math.max(...all.map(({ er }) => er))
-      const best = Math.max(...all.map(({ damage }) => damage))
-      const own = [...builds(pool)].find(
-        (arts) => worthOf(arts.map(valuesOf)).damage === best
-      )!
-      const steps = inventoryErSteps({
-        own,
-        pool,
-        valuesOf,
-        worthOf,
-        isAllowed: () => true,
-      })
-      expect(steps[0].cost).toBe(0)
-      for (let need = 100; need <= most; need++) {
-        const exact =
-          best -
-          Math.max(
-            ...all.filter(({ er }) => er >= need).map(({ damage }) => damage)
-          )
-        expect(costAt(steps, need)).toBeCloseTo(exact, 6)
-      }
-      expect(costAt(steps, most + 1)).toBe(Number.POSITIVE_INFINITY)
+  it.each([
+    3, 14, 159, 2653,
+  ])('as the best of all builds tells (inventory %i)', (seed) => {
+    const pool = inventory(seed)
+    const all = [...builds(pool)].map((arts) => worthOf(arts.map(valuesOf)))
+    const most = Math.max(...all.map(({ er }) => er))
+    const best = Math.max(...all.map(({ damage }) => damage))
+    const own = [...builds(pool)].find(
+      (arts) => worthOf(arts.map(valuesOf)).damage === best
+    )!
+    const steps = inventoryErSteps({
+      own,
+      pool,
+      valuesOf,
+      worthOf,
+      isAllowed: () => true,
+    })
+    expect(steps[0].cost).toBe(0)
+    for (let need = 100; need <= most; need++) {
+      const exact =
+        best -
+        Math.max(
+          ...all.filter(({ er }) => er >= need).map(({ damage }) => damage)
+        )
+      expect(costAt(steps, need)).toBeCloseTo(exact, 6)
     }
-  )
+    expect(costAt(steps, most + 1)).toBe(Number.POSITIVE_INFINITY)
+  })
 
   it('more at once where a build has to give up its set', () => {
     const own = allArtifactSlotKeys.map((slot) =>
@@ -140,37 +142,36 @@ describe('what Energy Recharge costs with the artifacts there are', () => {
     expect(costAt(steps, 171)).toBeCloseTo(600)
   })
 
-  it.each([1, 11, 42])(
-    'with five different sets too, where two of one are not allowed (inventory %i)',
-    (seed) => {
-      const sets = ['GladiatorsFinale', 'EmblemOfSeveredFate', 'NoblesseOblige']
-      const others = ['Instructor', 'Berserker', 'TheExile', 'WanderersTroupe']
-      const pool = inventory(seed, [...sets, ...others], 7)
-      const isAllowed = (arts: readonly ICachedArtifact[]) => {
-        const { size } = new Set(arts.map((art) => art.setKey))
-        return size === 5 || size === 1 || isFour(arts)
-      }
-      const all = [...builds(pool)].filter(isAllowed)
-      const worths = all.map((arts) => worthOf(arts.map(valuesOf)))
-      const best = Math.max(...worths.map(({ damage }) => damage))
-      const steps = inventoryErSteps({
-        own: all[worths.findIndex(({ damage }) => damage === best)],
-        pool,
-        valuesOf,
-        worthOf,
-        isAllowed,
-      })
-      const most = Math.max(...worths.map(({ er }) => er))
-      expect(steps.at(-1)!.er).toBe(most)
-      for (let need = 100; need <= most; need++) {
-        const left = worths.filter(({ er }) => er >= need)
-        const exact = best - Math.max(...left.map(({ damage }) => damage))
-        // (about: not all the sets a build could have so far are kept apart)
-        expect(costAt(steps, need)).toBeGreaterThanOrEqual(exact - 1e-6)
-        expect(costAt(steps, need)).toBeLessThanOrEqual(exact + best * 0.02)
-      }
+  it.each([
+    1, 11, 42,
+  ])('with five different sets too, where two of one are not allowed (inventory %i)', (seed) => {
+    const sets = ['GladiatorsFinale', 'EmblemOfSeveredFate', 'NoblesseOblige']
+    const others = ['Instructor', 'Berserker', 'TheExile', 'WanderersTroupe']
+    const pool = inventory(seed, [...sets, ...others], 7)
+    const isAllowed = (arts: readonly ICachedArtifact[]) => {
+      const { size } = new Set(arts.map((art) => art.setKey))
+      return size === 5 || size === 1 || isFour(arts)
     }
-  )
+    const all = [...builds(pool)].filter(isAllowed)
+    const worths = all.map((arts) => worthOf(arts.map(valuesOf)))
+    const best = Math.max(...worths.map(({ damage }) => damage))
+    const steps = inventoryErSteps({
+      own: all[worths.findIndex(({ damage }) => damage === best)],
+      pool,
+      valuesOf,
+      worthOf,
+      isAllowed,
+    })
+    const most = Math.max(...worths.map(({ er }) => er))
+    expect(steps.at(-1)!.er).toBe(most)
+    for (let need = 100; need <= most; need++) {
+      const left = worths.filter(({ er }) => er >= need)
+      const exact = best - Math.max(...left.map(({ damage }) => damage))
+      // (about: not all the sets a build could have so far are kept apart)
+      expect(costAt(steps, need)).toBeGreaterThanOrEqual(exact - 1e-6)
+      expect(costAt(steps, need)).toBeLessThanOrEqual(exact + best * 0.02)
+    }
+  })
 
   it('builds its member’s set rules leave out are none', () => {
     const own = allArtifactSlotKeys.map((slot) =>
