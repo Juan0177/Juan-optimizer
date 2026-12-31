@@ -2,12 +2,7 @@ import type {
   KqmResult,
   KqmStep,
 } from '@genshin-optimizer/engine/optimizers/kqm'
-import {
-  KQM_WEAPON_LIST,
-  kqmDefaultExcludedWeapons,
-  kqmRunner,
-} from '@genshin-optimizer/engine/optimizers/kqm'
-import { parseFrameData, parseTiming } from '@genshin-optimizer/engine/team'
+import { kqmRunner } from '@genshin-optimizer/engine/optimizers/kqm'
 import type {
   ArtifactSetKey,
   CharacterKey,
@@ -18,6 +13,8 @@ import type {
   TeamOpt,
   TeamOptKqm,
 } from '@genshin-optimizer/gi/db'
+import { tabRotation } from './fight'
+import { fillSettings } from './fill'
 import type { AgentNames } from './names'
 import type { AskedTeam, WholeTeam } from './team'
 import { filledBuild, isWhole, keysOf, rotationNames } from './team'
@@ -63,21 +60,6 @@ export interface StandardBuildsRun {
   teamOpt: TeamOpt
 }
 
-/** Every weapon for `member`, limited banners' too; the others keep to KQM's list without those */
-function everyWeaponFor(
-  member: CharacterKey,
-  keys: readonly CharacterKey[]
-): Partial<TeamOptKqm> {
-  const others = keys.filter((key) => key !== member)
-  return {
-    weaponList: KQM_WEAPON_LIST,
-    excludedWeapons: [],
-    excludedWeaponMembers: Object.fromEntries(
-      kqmDefaultExcludedWeapons().map((weapon) => [weapon, others])
-    ),
-  }
-}
-
 /** A team in a database of its own, set to get KQM-standard builds that keep to what is given of each */
 export function standardTeam(
   team: AskedTeam,
@@ -91,7 +73,7 @@ export function standardTeam(
     kqm: {
       ...saved.kqm!,
       ...locksOf(team),
-      ...(everyWeaponOf && everyWeaponFor(everyWeaponOf, keysOf(team))),
+      ...fillSettings(team.fill ?? {}, keysOf(team), everyWeaponOf),
       energySource: 'calculator',
     },
   }
@@ -135,9 +117,7 @@ export async function standardBuilds(
       names: rotationNames(team, names),
       teamOpt,
       text: team.rotation,
-      opener: team.opener ?? '',
-      timing: parseTiming(null),
-      frameData: parseFrameData(null),
+      ...tabRotation(team),
       database,
     },
   })

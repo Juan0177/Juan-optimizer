@@ -8,7 +8,12 @@ import type {
   SubstatKey,
   WeaponKey,
 } from '@genshin-optimizer/gi/consts'
-import type { DirectStatKey, Team, TeamOpt } from '@genshin-optimizer/gi/db'
+import type {
+  DirectStatKey,
+  Team,
+  TeamOpt,
+  TeamOptEnergyCalculator,
+} from '@genshin-optimizer/gi/db'
 
 /**
  * Something wrong with a link or a team in it. An error keeps the team (or the whole link, without
@@ -87,7 +92,16 @@ export interface TeamLinkTeam {
   }
   enemy?: Pick<
     Team,
-    'enemyOverride' | 'enemyHp' | 'freezeImmune' | 'innateAura'
+    | 'enemyOverride'
+    | 'enemyPreset'
+    | 'enemyHp'
+    | 'fightSettings'
+    | 'freezeImmune'
+    | 'innateAura'
+  >
+  /** What the Energy Recharge calculator counts, where it is not what a new team's does */
+  energy?: Partial<
+    Pick<TeamOptEnergyCalculator, 'enemyParticles' | 'clearTime' | 'rng'>
   >
   buffs?: NonNullable<TeamOpt['bonusStats']>
   reference?: {

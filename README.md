@@ -129,6 +129,7 @@ npx -y stellar-optimizer help simulate_team    # one tool's input, as JSON Schem
 |---|---|
 | `simulate_team` | A team's DPS, each member's share, stats and Energy Recharge need |
 | `rank_builds` | The best weapons and artifact sets for a character in a team |
+| `rank_upgrades` | What to pull next: constellations and signature weapons ranked by the DPS they add |
 | `search_rotations` | A better rotation for a team |
 | `find_teams` | Known teams and rotations for a character, with their sources |
 | `search_game_data`, `get_game_data` | Talents, constellations, weapons and artifact sets, with the exact numbers |
@@ -136,6 +137,7 @@ npx -y stellar-optimizer help simulate_team    # one tool's input, as JSON Schem
 | `list_teams` | The teams the player saved in Stellar Optimizer, from its database file |
 | `optimize_artifacts` | Who should wear which of the player's artifacts |
 | `get_guide` | How to write a rotation, and what is assumed |
+| `share_picture` | A picture of a team, or of several compared, to post or send |
 | `open_team` | Shows a team in Stellar Optimizer in the player's browser |
 
 ### How to answer well

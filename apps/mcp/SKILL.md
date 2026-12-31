@@ -2,7 +2,7 @@
 name: stellar-optimizer
 description: Calculates Genshin Impact damage with the Stellar Optimizer engine instead of guessing. Use it whenever someone asks for a Genshin Impact team's DPS, compares characters, teams, weapons, artifact sets, main stats, constellations or rotations, asks how much Energy Recharge someone needs, wants a better rotation or builds from their own artifacts (GOOD file or UID), or asks what a talent, constellation, weapon or artifact set does.
 license: AGPL-3.0-or-later
-compatibility: Needs Node.js 18 or newer. Works without internet access; only reading a UID needs it.
+compatibility: Needs Node.js 18 or newer. Works without internet access; only reading a UID and the art in pictures need it.
 ---
 
 # Stellar Optimizer
@@ -31,7 +31,9 @@ rotation search about a minute, or longer where you give it more `"seconds"`. Gi
 |---|---|
 | A team's DPS, or two teams, weapons or constellations compared | `simulate_team`, once per variant with one thing changed |
 | The best weapon, artifact set or main stats for someone | `rank_builds` with `"rankFor"` |
+| What to pull next: a constellation or a weapon | `rank_upgrades`, with the constellations and weapons they have |
 | A better rotation for a team | `search_rotations` |
+| A picture of a team to post | the tool that calculated it, with `--picture <folder>` |
 | Teams or a rotation for a character | `find_teams` |
 | What a talent, constellation, weapon or set does | `get_game_data`; to find its name, `search_game_data` |
 | Builds from their own artifacts | `optimize_artifacts` with `--inventory <file or UID>` |
@@ -52,6 +54,10 @@ special about each character.
 - A member whose Energy Recharge is below what the rotation needs would miss Bursts in the game. Say so.
 - Compare numbers from this tool with each other, not with those of other calculators or videos:
   their rotations, enemies and builds differ.
+- For Stygian Onslaught give `"fight": {"mode": "stygian"}`, or its boss in `"enemy"`: Bursts start empty
+  and no Energy comes from enemies, so the best rotation and builds are other ones.
+- `"fill"` says how builds they left out are chosen: `{"artifacts": "casual"}` for an average player's,
+  `{"limitedWeapons": true}`, `{"leaveOut": ["Emblem"]}`.
 - With `--inventory`, ask for the file or UID. Do not look for one on their computer.
 - The answer's `link` opens the team in Stellar Optimizer (https://stellaroptimizer.com), where they
   can go on by hand. Copy it exactly, as a link, when they want to see or keep the team.

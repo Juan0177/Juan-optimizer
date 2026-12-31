@@ -10,8 +10,6 @@ import type {
 } from '@genshin-optimizer/gi/consts'
 import {
   allCharacterKeys,
-  allElementWithPhyKeys,
-  allMainStatKeys,
   allSubstatKeys,
   allWeaponKeys,
   artifactSetKeyOf,
@@ -20,19 +18,20 @@ import {
   validateCharLevelAsc,
   validateWeaponLevelAsc,
 } from '@genshin-optimizer/gi/consts'
-import type { DirectStatKey, Team, TeamOpt } from '@genshin-optimizer/gi/db'
+import type { DirectStatKey, TeamOpt } from '@genshin-optimizer/gi/db'
 import {
   defaultInitialWeaponKey,
   directStatKeys,
-  isInnateAura,
 } from '@genshin-optimizer/gi/db'
 import { getCharWeaponType, getWeaponStat } from '@genshin-optimizer/gi/stats'
+import { allInputPremodKeys } from '@genshin-optimizer/gi/wr-types'
 import {
   isObject,
   TEAM_LINK_FORMAT,
   TEAM_LINK_LIMITS,
   TEAM_LINK_VERSION,
 } from './format'
+import { readFight } from './readFight'
 import type {
   TeamLink,
   TeamLinkBuild,
@@ -41,10 +40,8 @@ import type {
   TeamLinkTeam,
 } from './types'
 
-const BUFF_STATS: ReadonlySet<string> = new Set([
-  ...allSubstatKeys,
-  ...allMainStatKeys,
-])
+/** Every stat the site's extra buffs offer */
+const BUFF_STATS: ReadonlySet<string> = new Set(allInputPremodKeys)
 const SLOTS = ['flower', 'plume', 'sands', 'goblet', 'circlet'] as const
 
 /** Reads a link's data (`decodeTeamLink`'s) into teams to import, with what is wrong with them */
@@ -191,6 +188,7 @@ function readTeam(raw: unknown, index: number): TeamLink['teams'][number] {
       'members',
       'rotation',
       'enemy',
+      'fight',
       'buffs',
       'reference',
       'extensions',
@@ -290,6 +288,7 @@ function readTeam(raw: unknown, index: number): TeamLink['teams'][number] {
     members.push(member)
   })
   if (members.length !== rawMembers.length) return { name, problems }
+  const keys: readonly string[] = members.map((m) => m.characterKey)
 
   const team: TeamLinkTeam = {
     name: name ?? members.map((m) => m.characterKey).join(' / '),
@@ -392,96 +391,22 @@ function readTeam(raw: unknown, index: number): TeamLink['teams'][number] {
     }
   }
 
-  const enemy = raw['enemy']
-  if (isObject(enemy)) {
-    const at = `${base}.enemy`
-    unused(
-      enemy,
-      [
-        'level',
-        'resistance',
-        'resistances',
-        'defenseReduction',
-        'defenseIgnore',
-        'hp',
-        'freezeImmune',
-        'innateAura',
-      ],
-      at,
-      problems,
-      index
-    )
-    const all = num(
-      enemy['resistance'],
-      `${at}.resistance`,
-      -200,
-      200,
-      10,
-      false
-    )
-    const each = isObject(enemy['resistances']) ? enemy['resistances'] : {}
-    for (const key of Object.keys(each))
-      if (!(allElementWithPhyKeys as readonly string[]).includes(key))
-        problem({
-          level: 'warning',
-          code: 'unused',
-          at: `${at}.resistances.${key}`,
-        })
-    const enemyOverride: Team['enemyOverride'] = {
-      enemyLevel: num(enemy['level'], `${at}.level`, 1, 200, 100),
-      enemyDefRed_: num(
-        enemy['defenseReduction'],
-        `${at}.defenseReduction`,
-        0,
-        100,
-        0,
-        false
-      ),
-      enemyDefIgn_: num(
-        enemy['defenseIgnore'],
-        `${at}.defenseIgnore`,
-        0,
-        100,
-        0,
-        false
-      ),
-    }
-    for (const ele of allElementWithPhyKeys)
-      enemyOverride[`${ele}_enemyRes_`] = num(
-        each[ele],
-        `${at}.resistances.${ele}`,
-        -200,
-        200,
-        all,
-        false
-      )
-    const freezeImmune = bool(enemy['freezeImmune'], `${at}.freezeImmune`)
-    const innate = enemy['innateAura']
-    const innateAura = isInnateAura(innate) ? innate : undefined
-    if (innate !== undefined && !innateAura)
-      problem({
-        level: 'warning',
-        code: 'element',
-        at: `${at}.innateAura`,
-        value: String(innate),
-      })
-    team.enemy = {
-      enemyOverride,
-      ...(freezeImmune !== undefined ? { freezeImmune } : {}),
-      ...(innateAura ? { innateAura } : {}),
-    }
-    if (enemy['hp'] !== undefined) {
-      const hp = num(enemy['hp'], `${at}.hp`, 1, 1e12, 0)
-      if (hp > 0) team.enemy.enemyHp = hp
-    }
-  }
+  Object.assign(
+    team,
+    readFight(raw, base, keys, {
+      problem,
+      num,
+      bool,
+      unused: (object, known, at) => unused(object, known, at, problems, index),
+    })
+  )
 
   const buffs = raw['buffs']
   if (isObject(buffs)) {
     const out: NonNullable<TeamOpt['bonusStats']> = {}
     for (const [who, stats] of Object.entries(buffs)) {
       const at = `${base}.buffs.${who}`
-      if (who !== 'team' && !members.some((m) => m.characterKey === who)) {
+      if (who !== 'team' && !keys.includes(who)) {
         problem({ level: 'warning', code: 'character', at, value: who })
         continue
       }

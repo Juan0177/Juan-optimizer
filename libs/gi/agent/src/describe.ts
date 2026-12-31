@@ -3,6 +3,7 @@ import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
 import { uiInput } from '@genshin-optimizer/gi/wr'
+import { fightText } from './fight'
 import type { AgentNames } from './names'
 import type { PlayedTeam } from './play'
 import type { AskedMember, WholeTeam } from './team'
@@ -108,6 +109,7 @@ export function outcomeOf(
       return {
         character: names.characterName(key),
         dps: rounded(damage / seconds),
+        damagePerRotation: rounded(damage),
         sharePercent: rounded((100 * damage) / (evaluation.total || 1), 1),
         fieldSeconds: rounded(played.fieldTime[key] ?? 0, 1),
         energyRecharge: {
@@ -182,16 +184,25 @@ export function outcomeText(
     warnings,
   }: { assumptions: readonly string[]; warnings: readonly string[] }
 ) {
-  const { level = 100, resistance = 10 } = team.enemy ?? {}
   return [
-    `${keysOf(team).map(names.characterName).join(' / ')}: ${thousands(outcome.dps)} DPS (${thousands(outcome.damagePerRotation)} damage per ${outcome.rotationSeconds} s rotation, one level ${level} enemy with ${resistance}% RES).`,
+    `${keysOf(team).map(names.characterName).join(' / ')}: ${thousands(outcome.dps)} DPS (${thousands(outcome.damagePerRotation)} damage per ${outcome.rotationSeconds} s rotation; ${fightText(team, names)}).`,
     ...outcome.members.map((member, i) => {
       const { has, needs } = member.energyRecharge
       return `- ${member.character}: ${thousands(member.dps)} DPS, ${member.sharePercent}% (${buildLine(team.members[i]!, names)}; ER ${has}%${needs === undefined ? '' : `, needs ${typeof needs === 'number' ? `${needs}%` : needs}`})`
     }),
-    `Rotation: ${team.rotation}`,
-    ...(team.opener ? [`First rotation: ${team.opener}`] : []),
+    ...rotationText(team),
     ...(assumptions.length ? [`Assumed: ${assumptions.join(' ')}`] : []),
     ...(warnings.length ? [`Notes: ${warnings.join(' ')}`] : []),
   ].join('\n')
 }
+
+export const rotationText = ({
+  rotation,
+  opener,
+}: {
+  rotation: string
+  opener?: string
+}) => [
+  `Rotation: ${rotation}`,
+  ...(opener ? [`First rotation: ${opener}`] : []),
+]

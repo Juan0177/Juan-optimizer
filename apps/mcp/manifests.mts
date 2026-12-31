@@ -5,6 +5,8 @@ export const SKILL = `skills/${NAME}`
 /** The program lies in the skill: a chat that takes the skill alone can calculate as well */
 export const SCRIPTS = `${SKILL}/scripts`
 export const ICON = 'icon.png'
+/** Draws the share pictures; without it (an app that installs no packages) the rest works */
+export const CANVAS = '@napi-rs/canvas'
 const MAIN = 'scripts/main.mjs'
 
 const TITLE = 'Stellar Optimizer'
@@ -44,6 +46,7 @@ const npmPackage = {
   type: 'module',
   bin: { [NAME]: `${SKILL}/${MAIN}` },
   engines: { node: '>=18' },
+  optionalDependencies: { [CANVAS]: pkg.devDependencies[CANVAS] },
 }
 
 const forClaude = {

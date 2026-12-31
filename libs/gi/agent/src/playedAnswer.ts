@@ -3,7 +3,9 @@ import { encodeTeamLink, teamLinkUrl } from '@genshin-optimizer/gi/team-link'
 import type { AgentCall } from './context'
 import type { TeamOutcome } from './describe'
 import { outcomeOf, outcomeText } from './describe'
+import { tabRotation } from './fight'
 import type { AgentNames } from './names'
+import { pictureOf } from './picture'
 import type { PlayedTeam } from './play'
 import { playTeam } from './play'
 import type { WholeTeam } from './team'
@@ -51,7 +53,9 @@ function warningsOf(
 /** A whole team played, as an answer: its numbers, what to know about them, a link to the team */
 export function playedAnswer(
   team: WholeTeam,
-  { names, host, agentName = 'an AI agent' }: AgentCall
+  { names, host, agentName = 'an AI agent' }: AgentCall,
+  /** Where its builds are from, for its picture */
+  builds?: string
 ) {
   const { database, teamId } = scratchTeam(team, names)
   const played = playTeam({
@@ -60,7 +64,7 @@ export function playedAnswer(
     gender: host.database.gender,
     names: rotationNames(team, names),
     text: team.rotation,
-    opener: team.opener ?? '',
+    saved: tabRotation(team),
   })
   const outcome = outcomeOf(team, played, names)
   const warnings = warningsOf(outcome, played, names)
@@ -77,5 +81,6 @@ export function playedAnswer(
     text: (assumptions: readonly string[]) =>
       outcomeText(team, outcome, names, { assumptions, warnings }),
     link,
+    picture: pictureOf(team, outcome, names, host.database.gender, builds),
   }
 }

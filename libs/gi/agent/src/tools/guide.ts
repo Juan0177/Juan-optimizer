@@ -50,12 +50,13 @@ const methodGuide = `What the numbers are:
   - The rotation is played hit by hit, frame by frame: cooldowns, animation lengths, Energy particles, which hits react with which aura, how long each buff lasts and whom it reaches. Damage comes from the game's own formulas and talent values.
   - DPS is the average with crits averaged, over a loop once it is steady, divided by the loop's length.
   - The enemy: one, standing still, level 100 with 10% resistance to everything unless given. Every attack in reach hits. In fights with several enemies, area attacks do more than shown.
+  - Spiral Abyss is the default. For Stygian Onslaught give "fight": {"mode": "stygian"}, or a boss in "enemy": no Energy particles come from it and Bursts start empty, so everyone needs more Energy Recharge.
   - KQM-standard artifacts (what a missing build gets): 5★ level 20 pieces, 2 rolls of each substat and 20 more placed where they help most, after everyone's Energy needs are met. A well-invested account does about the same.
   - Default constellations: C0 for limited 5★ characters, C2 for standard 5★, C6 for 4★ and the Traveler. Weapons 5★ R1, others R5. Give the player's own when known.
 
 How sure it is:
   - The same team always gives the same number. Between two builds or teams, a difference under about 2% is a tie.
-  - Rotations matter most: a team with a rotation made here can do better with another one, and search_rotations looks for it. Human play loses some time; no ping is counted.
+  - Rotations matter most: a team with a rotation made here can do better with another one, and search_rotations looks for it. Every input is as early as the game takes it, with 100 ms of ping: "playerSkill" and "ping" in "fight" play it as a person does.
   - Other calculators give other numbers for the same team when their rotation, enemy, Energy or artifact standard differs. Compare numbers from one tool with each other.`
 
 const statsGuide = `Percent stats end in "_" and are written as the game shows them (46.6 for 46.6%).
@@ -68,6 +69,15 @@ const statsGuide = `Percent stats end in "_" and are written as the game shows t
   heal_                   Healing Bonus
   pyro_dmg_, hydro_dmg_, electro_dmg_, cryo_dmg_, anemo_dmg_, geo_dmg_, dendro_dmg_, physical_dmg_
                           Elemental and Physical DMG Bonus
+
+Only in "buffs" (food, blessings, a member's effect that is not counted), beside those above:
+  all_dmg_, normal_dmg_, charged_dmg_, plunging_dmg_, skill_dmg_, burst_dmg_
+                          DMG Bonus of all or one kind of attacks. Also _critRate_, _critDMG_
+                          (skill_critRate_) and _dmgInc (burst_dmgInc: flat DMG added)
+  vaporize_dmg_, melt_dmg_, swirl_dmg_, hyperbloom_dmg_, lunarcharged_dmg_ ...
+                          a reaction's DMG Bonus
+  pyro_enemyRes_ ...      the enemy's resistance: -20 is 20% shred
+  enemyDefRed_, enemyDefIgn_, atkSPD_, incHeal_
 
 A member's build can be given three ways:
   1. artifacts: sets, main stats (sands, goblet, circlet) and "substats", the totals over all five pieces without main stats.

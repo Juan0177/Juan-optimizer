@@ -12,6 +12,7 @@ import { getGuide } from './tools/guide'
 import { listInventory, loadInventory } from './tools/inventory'
 import { optimizeArtifacts } from './tools/optimizeArtifacts'
 import { rankBuilds } from './tools/rankBuilds'
+import { rankUpgrades } from './tools/rankUpgrades'
 import { listTeams } from './tools/savedTeams'
 import { searchRotations } from './tools/searchRotations'
 import { simulateTeam } from './tools/simulateTeam'
@@ -24,6 +25,7 @@ type AgentTool<Name extends AgentToolName> = (
 const tools: { [Name in AgentToolName]: AgentTool<Name> } = {
   simulate_team: simulateTeam,
   rank_builds: rankBuilds,
+  rank_upgrades: rankUpgrades,
   search_rotations: searchRotations,
   find_teams: findTeams,
   search_game_data: searchGameData,

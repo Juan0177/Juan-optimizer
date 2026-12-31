@@ -58,6 +58,7 @@ describe('the MCP server', () => {
     const { tools } = await client.listTools()
     expect(tools.map(({ name }) => name)).toEqual([
       ...Object.keys(agentTools),
+      'share_picture',
       'open_team',
     ])
     for (const { name, title, description, annotations } of tools) {
@@ -65,12 +66,13 @@ describe('the MCP server', () => {
       expect(description, name).toMatch(/^Use this /)
       // (a client asks before each call of a tool that changes something: none does)
       expect(annotations, name).toMatchObject({
-        readOnlyHint: true,
+        // (a picture is saved as a file)
+        readOnlyHint: name !== 'share_picture',
         destructiveHint: false,
       })
     }
     // (every conversation carries the list: it has to stay small)
-    expect(JSON.stringify(tools).length).toBeLessThan(24_000)
+    expect(JSON.stringify(tools).length).toBeLessThan(37_000)
   })
 
   it('gives each team a name, and shows the team by it', async () => {

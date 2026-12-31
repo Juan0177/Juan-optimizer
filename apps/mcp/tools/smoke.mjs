@@ -52,8 +52,10 @@ assert.deepEqual(tools.map(({ name }) => name).sort(), [
   'open_team',
   'optimize_artifacts',
   'rank_builds',
+  'rank_upgrades',
   'search_game_data',
   'search_rotations',
+  'share_picture',
   'simulate_team',
 ])
 done(`${client.getServerVersion().version} answers, ${tools.length} tools`)

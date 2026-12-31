@@ -21,12 +21,13 @@ import { McpServer } from '@modelcontextprotocol/server'
 import { z } from 'zod'
 import { agentNameOf } from './agentName'
 import { openInBrowser } from './browser'
+import { pictureInput } from './pictureInput'
 import { SITE_URL } from './site'
 
 declare const __VERSION__: string
 
 const instructions = `${agentInstructions}
-- Each simulated team gets a "name" ("team-3"). Offer the player to see it: open_team shows it in Stellar Optimizer in their browser, where they can change everything.`
+- Each simulated team gets a "name" ("team-3"). Offer the player to see it: open_team shows it in Stellar Optimizer in their browser, where they can change everything. A picture of it to post or send: share_picture.`
 
 const failed = (text: string): CallToolResult => ({
   isError: true,
@@ -107,6 +108,71 @@ function register(
   )
 }
 
+const unknownTeam = (team: string, teams: AnsweredTeams) =>
+  `There is no "${team}" in this session. ${teams.names().length ? `There are: ${teams.names().join(', ')}.` : 'Simulate a team first.'}`
+
+function registerSharePicture(server: McpServer, teams: AnsweredTeams) {
+  server.registerTool(
+    'share_picture',
+    {
+      title: 'Make a picture of a team',
+      description:
+        'Use this when the player wants an image of a team to post or send: its DPS, builds, shares of the damage, Energy Recharge and rotation, with the characters’ art, as Stellar Optimizer’s own share pictures. For a team that was simulated here, or several compared in one picture. Saves a PNG and returns it. Do not draw such a picture yourself.',
+      inputSchema: pictureInput,
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
+    },
+    async (input) => {
+      const asked = [input.team, ...(input.compareWith ?? [])]
+      const answers = asked.map((name) => ({ name, ...teams.get(name) }))
+      const unknown = answers.find(({ picture }) => !picture)
+      if (unknown) return failed(unknownTeam(unknown.name, teams))
+      try {
+        const { drawPicture } = await import('./picture.js')
+        const made = await drawPicture(
+          answers.map(({ picture }) => picture!),
+          input
+        )
+        if (!made)
+          return failed(
+            `Pictures can't be drawn by this installation: it lacks the package @napi-rs/canvas, which "npx -y stellar-optimizer" brings along. In Stellar Optimizer the player gets the same picture with "Share" beside the team's result: ${answers[0]!.link}`
+          )
+        const { shown, file, lacksArt } = made
+        return {
+          content: [
+            {
+              type: 'image',
+              data: shown.toString('base64'),
+              mimeType: 'image/jpeg',
+            },
+            {
+              type: 'text',
+              text: [
+                file
+                  ? `Saved as ${file}, larger than shown here.`
+                  : 'It could not be saved: give a "folder" that can be written to.',
+                ...(lacksArt
+                  ? [
+                      `Some art is missing, as ${SITE_URL} could not be reached.`,
+                    ]
+                  : []),
+              ].join(' '),
+            },
+          ],
+          structuredContent: { ...(file && { file }), lacksArt },
+        }
+      } catch (error) {
+        if (error instanceof AgentError) return failed(error.message)
+        throw error
+      }
+    }
+  )
+}
+
 function registerOpenTeam(server: McpServer, teams: AnsweredTeams) {
   server.registerTool(
     'open_team',
@@ -130,10 +196,7 @@ function registerOpenTeam(server: McpServer, teams: AnsweredTeams) {
     },
     async ({ team, onlyLink }) => {
       const link = teams.get(team)?.link
-      if (!link)
-        return failed(
-          `There is no "${team}" in this session. ${teams.names().length ? `There are: ${teams.names().join(', ')}.` : 'Simulate a team first.'}`
-        )
+      if (!link) return failed(unknownTeam(team, teams))
       const isOpened = !onlyLink && (await openInBrowser(link))
       return {
         content: [
@@ -171,6 +234,7 @@ export function createServer(pool: EnginePool) {
   const teams = createAnsweredTeams()
   for (const tool of Object.values(agentTools))
     register(server, tool, pool, teams)
+  registerSharePicture(server, teams)
   registerOpenTeam(server, teams)
   return server
 }

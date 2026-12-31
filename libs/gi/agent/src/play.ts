@@ -18,8 +18,6 @@ import type {
 import {
   favoniusHolders,
   measuredEnergy,
-  parseFrameData,
-  parseTiming,
   simTeamOf,
   simulateWritten,
   teamOptMembers,
@@ -28,6 +26,7 @@ import {
 } from '@genshin-optimizer/engine/team'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
+import type { TabRotation } from '@genshin-optimizer/gi/rotation-search'
 import { energyPlay } from '@genshin-optimizer/gi/rotation-search'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
 import { AgentError } from './catalog/types'
@@ -59,7 +58,8 @@ export interface PlayArgs {
   gender: GenderKey
   names: RotationMember[]
   text: string
-  opener: string
+  /** Its first rotation, and how it is played */
+  saved: TabRotation
 }
 
 /** What the rotation gives each member's Bursts, at the Burst cadence it can fund */
@@ -69,14 +69,12 @@ function rotationEnergy({
   gender,
   names,
   text,
-  opener,
+  saved,
 }: PlayArgs): { energy: RotationEnergy; rotationTime: number } | undefined {
   const members = teamOptMembers(database, teamId)
   const played = {
     text,
-    opener,
-    timing: parseTiming(null),
-    frameData: parseFrameData(null),
+    ...saved,
     names,
     members,
     database,
@@ -120,7 +118,7 @@ export function automaticSettings(args: PlayArgs) {
  * what Stellar Optimizer's team page works out for the same team
  */
 export function playTeam(args: PlayArgs): PlayedTeam {
-  const { database, teamId, gender, names, text, opener } = args
+  const { database, teamId, gender, names, text, saved } = args
   const members = teamOptMembers(database, teamId)
   const keys = members.map((m) => m.characterKey)
   const own = simTeamOf(members, database)
@@ -135,9 +133,7 @@ export function playTeam(args: PlayArgs): PlayedTeam {
     names,
     teamOpt: settings,
     text,
-    opener,
-    timing: parseTiming(null),
-    frameData: parseFrameData(null),
+    ...saved,
     warnings,
     includeEnergy: false,
   })?.({ gear: own.gear, overrides: {} })

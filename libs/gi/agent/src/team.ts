@@ -32,6 +32,10 @@ import {
 } from '@genshin-optimizer/gi/team-link'
 import type { MemberInput, TeamInput } from './catalog/inputs'
 import { AgentError } from './catalog/types'
+import type { AskedFight } from './fight'
+import { askedFight, fightInputOf } from './fight'
+import type { AskedFill } from './fill'
+import { askedFill, fillInputOf } from './fill'
 import type { AgentNames } from './names'
 
 export type MainSlot = 'sands' | 'goblet' | 'circlet'
@@ -65,11 +69,12 @@ export interface AskedMember {
   build: AskedBuild
 }
 
-export interface AskedTeam {
+export interface AskedTeam extends AskedFight {
   members: AskedMember[]
+  /** How what its builds lack is chosen, where that was said */
+  fill?: AskedFill
   rotation?: string
   opener?: string
-  enemy?: { level?: number; resistance?: number }
 }
 
 /** Where the rotation came from, when it was not given */
@@ -112,19 +117,30 @@ const comesInFiveStars = (key: ArtifactSetKey) =>
 
 /**
  * The best pieces the sets come in: 4★ ones at +16 for a set that has no 5★, the flower and plume
- * first (`kqmPieceIsFour`)
+ * first (`kqmPieceIsFour`), but for what is `said` of some
  */
-function bestPieces({ sets, fiveStarSlot = 'circlet' }: AskedBuild) {
+function bestPieces(
+  { sets, fiveStarSlot = 'circlet' }: AskedBuild,
+  said: AskedBuild['pieces'] = {}
+) {
   const fourStars = Object.entries(sets ?? {}).reduce(
     (sum, [key, count]) =>
       comesInFiveStars(key as ArtifactSetKey) ? sum : sum + count,
     0
   )
-  const slots = allArtifactSlotKeys.filter((slot) => slot !== fiveStarSlot)
+  const orderOf = (slot: ArtifactSlotKey) => {
+    const { rarity } = said[slot] ?? {}
+    return rarity ? (rarity < 5 ? -1 : 1) : 0
+  }
+  const slots = [
+    ...allArtifactSlotKeys.filter((slot) => slot !== fiveStarSlot),
+    fiveStarSlot,
+  ].sort((a, b) => orderOf(a) - orderOf(b))
   return Object.fromEntries(
-    [...slots, fiveStarSlot].map((slot, i) => [
+    slots.map((slot, i) => [
       slot,
-      i < fourStars ? { rarity: 4, level: 16 } : { rarity: 5, level: 20 },
+      said[slot] ??
+        (i < fourStars ? { rarity: 4, level: 16 } : { rarity: 5, level: 20 }),
     ])
   ) as Record<ArtifactSlotKey, { rarity: number; level: number }>
 }
@@ -166,7 +182,7 @@ function askedBuild(
   }
   if (artifacts?.substats) build.substats = given(artifacts.substats)
   if (artifacts?.pieces)
-    build.pieces = { ...bestPieces(build), ...given(artifacts.pieces) }
+    build.pieces = bestPieces(build, given(artifacts.pieces))
   if (stats && !isEmpty(given(stats))) build.stats = given(stats)
   return build
 }
@@ -248,7 +264,12 @@ export function askedTeam(
     members,
     ...(input.rotation?.trim() && { rotation: input.rotation.trim() }),
     ...(input.opener?.trim() && { opener: input.opener.trim() }),
-    ...(input.enemy && { enemy: input.enemy }),
+    ...(input.fill && { fill: askedFill(input.fill, names) }),
+    ...askedFight(
+      input,
+      members.map((m) => m.characterKey),
+      names
+    ),
   }
   checkWritten(team, names)
   return team
@@ -382,10 +403,13 @@ export function teamJson(
           rotation: {
             text: team.rotation,
             ...(team.opener && { opener: team.opener }),
+            ...team.played,
             energy: 'automatic',
           },
         }),
         ...(team.enemy && { enemy: team.enemy }),
+        ...(team.fight && { fight: team.fight }),
+        ...(team.buffs && { buffs: team.buffs }),
       },
     ],
   }
@@ -433,6 +457,7 @@ export function teamInputOf(team: AskedTeam, names: AgentNames): TeamInput {
     ),
     ...(team.rotation && { rotation: team.rotation }),
     ...(team.opener && { opener: team.opener }),
-    ...(team.enemy && { enemy: team.enemy }),
+    ...fightInputOf(team, names),
+    ...(team.fill && { fill: fillInputOf(team.fill, names) }),
   }
 }

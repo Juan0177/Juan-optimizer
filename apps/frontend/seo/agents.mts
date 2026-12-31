@@ -271,6 +271,7 @@ const catalogOf = (opts: Options, { version, description }: Downloads) => ({
       capabilities: [
         'simulate_team',
         'rank_builds',
+        'rank_upgrades',
         'search_rotations',
         'find_teams',
         'optimize_artifacts',

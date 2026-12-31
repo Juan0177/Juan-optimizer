@@ -22,6 +22,7 @@ const HELP = `Stellar Optimizer ${__VERSION__}: Genshin Impact team DPS for AI a
 
   --inventory <UID or GOOD file>       Loads the player's characters and gear first
   --json                               Prints the answer as JSON
+  --picture <folder>                   Saves a picture of the team there, to post or send
   --open                               Opens the team in Stellar Optimizer in the browser
 
 Example:
@@ -70,6 +71,7 @@ export async function runCommand(args: string[], pool: EnginePool) {
         inventory: { type: 'string' },
         json: { type: 'boolean' },
         open: { type: 'boolean' },
+        picture: { type: 'string' },
         help: { type: 'boolean', short: 'h' },
         version: { type: 'boolean', short: 'v' },
       },
@@ -87,12 +89,26 @@ export async function runCommand(args: string[], pool: EnginePool) {
     if (values.inventory)
       await pool.run('load_inventory', inventoryInput(values.inventory))
     const answer = await pool.run(name, await inputOf(input))
-    const { data, link } = answer
+    const { data, link, picture } = answer
     process.stdout.write(
       values.json
         ? `${JSON.stringify({ ...data, ...(link && { link }) }, null, 2)}\n`
         : `${answer.text}\n${link ? `Link: ${link}\n` : ''}`
     )
+    if (values.picture && picture) {
+      const { drawPicture } = await import('./picture.js')
+      const made = await drawPicture([picture], { folder: values.picture })
+      if (!made?.file)
+        throw new AgentError(
+          made
+            ? `No picture could be saved in ${values.picture}.`
+            : 'Pictures need the package @napi-rs/canvas: "npx -y stellar-optimizer" brings it along.'
+        )
+      // (JSON is all that standard output has with --json)
+      process[values.json ? 'stderr' : 'stdout'].write(
+        `Picture: ${made.file}\n`
+      )
+    }
     if (values.open && link) await openInBrowser(link)
     return 0
   } catch (error) {

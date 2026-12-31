@@ -9,7 +9,8 @@ Ask for things like:
 - "How much DPS does Raiden, Xingqiu, Bennett, Xiangling do?"
 - "Is Homa or a refined Dragon's Bane better for my Hu Tao team, and by how much?"
 - "How much Energy Recharge does my Xiangling need in this rotation?"
-- "Find a better rotation for this team."
+- "Find a better rotation for this team in Stygian Onslaught."
+- "Make a picture of it that I can post."
 - "Here is my GOOD file. Which artifacts should each of them wear?"
 
 ## Install
@@ -81,6 +82,7 @@ chat that calculates any other one on your device.
 |---|---|
 | `simulate_team` | A team's DPS from its rotation: each member's share, stats and Energy Recharge needs. Names are enough; whatever is missing is filled in and named |
 | `rank_builds` | The best weapons and artifact sets for a character in a team, and where each weapon comes from |
+| `rank_upgrades` | What to pull next: every constellation and signature weapon ranked by the DPS it adds to the team, for one pull and more |
 | `search_rotations` | A better rotation for a team: plays thousands of them for half a minute, or as long as you say, and gives the good ones builds of their own |
 | `find_teams` | Known teams and rotations for a character, with their sources |
 | `search_game_data`, `get_game_data` | Characters, talents, constellations, weapons and sets, with the exact numbers |
@@ -88,7 +90,14 @@ chat that calculates any other one on your device.
 | `list_teams` | The teams you saved in Stellar Optimizer, from its database file |
 | `optimize_artifacts` | Who should wear which of your artifacts for the most team DPS |
 | `get_guide` | How to write a rotation, and what is assumed |
+| `share_picture` | A picture of a team, or of several compared, to post: seven layouts, fourteen color schemes |
 | `open_team` | Opens a team in Stellar Optimizer in your browser |
+
+Every tool for teams takes the enemy (a level and resistances, or a Stygian Onslaught boss), the fight
+(Spiral Abyss or Stygian Onslaught, starting Energy and HP, the first rotations or the steady pace,
+how exactly it is played), extra buffs such as food, and how builds you leave out are chosen (artifact
+quality, refinements, limited weapons or not, what nobody gets). `optimize_artifacts` keeps to the sets,
+main stats and minimum stats you name for a member.
 
 ## Without MCP
 
@@ -101,9 +110,10 @@ npx -y stellar-optimizer help
 
 ## Privacy
 
-Teams, builds and files stay on your computer. Only `load_inventory` with a UID goes online: it asks
-stellaroptimizer.com for the characters that UID shows in game (from enka.network). What is loaded is
-forgotten when the agent closes.
+Teams, builds and files stay on your computer. Two tools go online:
+`load_inventory` with a UID asks stellaroptimizer.com for the characters that UID shows in game (from
+enka.network), and `share_picture` gets the characters' art from there. What is loaded is forgotten
+when the agent closes.
 
 ## License
 

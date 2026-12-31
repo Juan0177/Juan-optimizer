@@ -1,3 +1,4 @@
+import type { KqmCardData } from '@genshin-optimizer/gi/share-picture'
 import type { z } from 'zod'
 
 /** A tool as an agent sees it: no engine in here, so a list of them costs nothing to load */
@@ -29,6 +30,12 @@ export type AgentGear = Record<
   { artifacts: Partial<Record<string, string>>; weapon?: string }
 >
 
+/** A team as the site's share pictures show it, and the number it is compared by */
+export interface AgentPicture {
+  card: KqmCardData
+  dps: number
+}
+
 /** What a tool answers: `data` for programs, `text` the same for a reader, short */
 export interface AgentAnswer {
   data: Record<string, unknown>
@@ -37,6 +44,8 @@ export interface AgentAnswer {
   link?: string
   /** What was found for the members to wear: for a host that can put it on them */
   gear?: AgentGear
+  /** The same team as a picture shows it: for a host that can draw one */
+  picture?: AgentPicture
 }
 
 export interface AgentProgress {

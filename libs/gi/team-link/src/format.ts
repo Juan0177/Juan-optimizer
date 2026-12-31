@@ -83,6 +83,35 @@ export interface TeamLinkTeamJson {
     freezeImmune?: boolean
     /** The enemy's own element: pyro, hydro, electro, cryo or dendro */
     innateAura?: string
+    /**
+     * A Stygian Onslaught boss, by its id in the game's data: its RES and HP are its own, its level
+     * the difficulty's ('dire', the default, or 'fearless')
+     */
+    stygianBoss?: number
+    difficulty?: string
+    /** The phase its RES is of (default: the one most of its HP is taken in) */
+    phase?: string
+  }
+  fight?: {
+    /**
+     * 'stygian' (default against a Stygian boss): the enemies drop no Energy particles, and the
+     * fight starts with empty Energy. 'abyss' (default): 9 particles, full Energy
+     */
+    mode?: string
+    /** Particles the enemies drop over `clearTime` seconds, instead of the mode's */
+    enemyParticles?: number
+    clearTime?: number
+    /** How many particles Skills are counted on to make: 'average', 'safe' (default) or 'worst' */
+    particleLuck?: string
+    startingEnergy?: 'full' | 'empty'
+    /** Members' HP at the start, % of Max HP, by character */
+    startingHp?: Record<string, number>
+    /** How the team plays a boss's mechanics, where its rotation cannot tell */
+    wardSeconds?: number
+    healSeconds?: number
+    summonDefeated?: boolean
+    blastShield?: string
+    hitsTaken?: number
   }
   buffs?: Record<string, Record<string, number>>
   reference?: {
