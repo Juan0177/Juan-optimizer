@@ -15,8 +15,6 @@ import { daysUpTo, readNewUsage, wranglerQuery } from './store.mjs'
 const STATE = join(homedir(), '.config', 'stellar-feedback')
 const I18N = join(import.meta.dirname, '../../../libs/gi/i18n/src/i18n.ts')
 
-/** The last hours are read more often than the last days */
-const HOURS_MAX_AGE = 5 * 60_000
 /** Counting the short links goes through all of them */
 const LINKS_MAX_AGE = 60 * 60_000
 
@@ -57,7 +55,7 @@ export function createReports(where) {
     })
     numbersOf = new Map()
   })
-  const read = (wants, maxAge) => reads.ask(wants, !!data, maxAge)
+  const read = (wants) => reads.ask(wants, !!data)
   const queryLinks = wranglerQuery(where, 'share')
   let links
   const linkReads = reading(async () => {
@@ -93,7 +91,7 @@ export function createReports(where) {
     async usage(filters, wants) {
       const isLinksKnown = !!links || !!linkReads.state().error
       await Promise.all([
-        read(wants, filters.hours ? HOURS_MAX_AGE : undefined),
+        read(wants),
         linkReads.ask(wants, isLinksKnown, LINKS_MAX_AGE),
       ])
       const choice = JSON.stringify(filters)

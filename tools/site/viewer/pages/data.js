@@ -25,6 +25,7 @@ function sourceOf(path, name, query = {}) {
   const address = `${path}?${new URLSearchParams(query)}`
   if (sources.has(address)) return sources.get(address)
   const shown = new Set()
+  const watching = new Set()
   let askedAt = 0
   const source = {
     last: undefined,
@@ -38,6 +39,8 @@ function sourceOf(path, name, query = {}) {
       return () => shown.delete(draw)
     },
     isFollowed: () => shown.size > 0,
+    /** `draw` gets the answers others ask for: it never has anything read */
+    watch: (draw) => watching.add(draw),
     async read(wants) {
       askedAt = Date.now()
       try {
@@ -63,7 +66,7 @@ function sourceOf(path, name, query = {}) {
     },
     show(found) {
       source.last = found
-      for (const draw of [...shown]) draw(found)
+      for (const draw of [...shown, ...watching]) draw(found)
     },
   }
   sources.set(address, source)
