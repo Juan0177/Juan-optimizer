@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.7.3",
+    "date": "2026-12-31",
+    "fixed": [
+      "**A rotation search lists the closest rotations too.** When none of the rotations beats yours, the closest ones are listed all the same, with how far behind each is, and can be used. Before, the list was empty."
+    ]
+  },
+  {
     "version": "2.7.2",
     "date": "2026-12-31",
     "fixed": [

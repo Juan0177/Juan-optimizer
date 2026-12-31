@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.7.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.7.3) (2026-12-31)
+
+### Fixed
+
+- **A rotation search lists the closest rotations too.** When none of the rotations beats yours, the closest ones are listed all the same, with how far behind each is, and can be used. Before, the list was empty.
+
 ## [v2.7.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.7.2) (2026-12-31)
 
 ### Fixed
