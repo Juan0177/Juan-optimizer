@@ -3,8 +3,8 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
-- 2026-12-31 15:53 +05:30 · pending · sim: Pingmo’s Skill hits at 36 frames and ends at 43 (4 and 27 before), her Burst at 104 and 114 (78 and 98): Shenhe’s frames were a stand-in, these are measured from beta runs. Shimenawa’s Reminiscence’s 10 s, and its cooldown, run on the wearer’s own clock, which hitlag holds, as in gcsim. pingmo.test.ts, artifactSets.test.ts
-- 2026-12-31 15:07 +05:30 · pending · optimizers/kqm: every weapon can be ranked for one member on a run’s team, whatever the settings leave out (`kqmWithEveryWeapon`, `kqmEveryWeapon`): Battle Pass and 4★ wish weapons at R1 and R5, free 4★ at R5, 5★ at R1. A pick says how far it is (`pickTeamKqm`’s `onStep`). kqmEveryWeapon.test.ts
+- 2026-12-31 15:53 +05:30 · 9999d6c5 · sim: Pingmo’s Skill hits at 36 frames and ends at 43 (4 and 27 before), her Burst at 104 and 114 (78 and 98): Shenhe’s frames were a stand-in, these are measured from beta runs. Shimenawa’s Reminiscence’s 10 s, and its cooldown, run on the wearer’s own clock, which hitlag holds, as in gcsim. pingmo.test.ts, artifactSets.test.ts
+- 2026-12-31 15:07 +05:30 · 4d1531a8 · optimizers/kqm: every weapon can be ranked for one member on a run’s team, whatever the settings leave out (`kqmWithEveryWeapon`, `kqmEveryWeapon`): Battle Pass and 4★ wish weapons at R1 and R5, free 4★ at R5, 5★ at R1. A pick says how far it is (`pickTeamKqm`’s `onStep`). kqmEveryWeapon.test.ts
 - 2026-12-31 14:50 +05:30 · f5b06273 · sim: `gcsimFound` is exported: the character a name in a gcsim config stands for, for what reads a whole config
 - 2026-12-31 12:30 +05:30 · c34bed5b · optimizers/rotation: `rewriteBursts` is exported, and writes how often a Burst comes into the rotation too where asked (`BurstChoice.isSaid`: "Q[every=2]/N4"), for who has no Energy calculator to set it on
 - 2026-12-31 11:41 +05:30 · d24adb3a · optimizers/kqm: the comparison of constellations and weapons (`startInvestment`, `investmentScope`, `comparisonScorer`) is here, from the team page, so that others can run it
