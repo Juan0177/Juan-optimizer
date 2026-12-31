@@ -1,0 +1,24 @@
+# Juan-optimizer's own Google Drive sign-in: Stellar's Worker (src/) set up for our site, on our
+# Cloudflare account. How to set it up, step by step: README.md, in Italian.
+#
+# Every command needs `--config juanlab.toml` (without it wrangler takes Stellar's wrangler.toml).
+name = "juanlab-drive"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+# The only site it serves, with its folder
+SITE = "https://juan0177.github.io/Juan-optimizer"
+# Where it is itself: `DRIVE_WORKER` in libs/gi/drive-sync/src/juanlab.ts is the same
+ADDRESS = "https://juanlab-drive.gianni-nacu-4055.workers.dev"
+
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "2601"
+simple = { limit = 30, period = 60 }
+
+# (off, as in Stellar's: the logs would keep the sign-ins' addresses for days)
+[observability]
+enabled = false

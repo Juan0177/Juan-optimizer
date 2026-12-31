@@ -7,7 +7,7 @@ import {
 } from '@genshin-optimizer/common/ui'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
-import { DriveSync } from '@genshin-optimizer/gi/drive-sync'
+import { DRIVE_SYNC, DriveSync } from '@genshin-optimizer/gi/drive-sync'
 import {
   preloadNamespaces,
   teamPageNamespaces,
@@ -350,7 +350,8 @@ function App() {
                 <ScrollTop />
                 {/* juanlab: il Feedback va al Worker di JuanLab (issue su GitHub e messaggio su Discord) */}
                 <FeedbackButton />
-                <DriveSync />
+                {/* juanlab: spento finché il nostro Worker non è attivo */}
+                {DRIVE_SYNC && <DriveSync />}
               </HashRouter>
               <SaveErrorNotice />
               <StorageBlockedNotice />

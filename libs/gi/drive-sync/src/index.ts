@@ -1,5 +1,6 @@
 export { readSignInAnswer } from './answer'
 export { isSyncKey } from './device'
+export { DRIVE_SYNC } from './juanlab'
 export { forgetSync } from './store'
 export { DriveSync } from './ui/DriveSync'
 export { DriveSyncIcon } from './ui/DriveSyncIcon'

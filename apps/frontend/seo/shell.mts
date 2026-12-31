@@ -36,10 +36,11 @@ export type Options = {
    */
   languagePages?: boolean
   /**
-   * juanlab: false for no `/privacy/` page and no Google Drive sync in the FAQ: Stellar's page tells of
-   * its Drive sync, its counting and its Feedback, which Juan-optimizer has not or has otherwise
+   * juanlab: another `/privacy/` page than Stellar's, which tells of its counting, its links and its
+   * Feedback (Juan-optimizer has not, or has otherwise); false for none, and no Google Drive sync in
+   * the FAQ. Either way the FAQ says what holds for Juan-optimizer
    */
-  privacyPage?: boolean
+  privacyPage?: false | ((opts: Options) => string)
   /**
    * juanlab: false for no `/terms/` page: Stellar's terms are for its own site, its connector and
    * its program for AI agents
@@ -252,7 +253,7 @@ export function page({
 <meta name="description" content="${esc(description)}" />
 ${index ? '' : '<meta name="robots" content="noindex, follow" />\n'}<link rel="canonical" href="${url}" />
 ${isTranslated && index ? `${alternates(opts.siteUrl, name).join('\n')}\n` : ''}<meta name="theme-color" content="#08080a" />
-<link rel="icon" type="image/svg+xml" href="${up}favicon.svg" />
+<link rel="icon" type="image/png" href="${up}favicon-32x32.png" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="${esc(opts.siteName)}" />
 <meta property="og:title" content="${esc(title)}" />
@@ -267,7 +268,7 @@ ${isTranslated && index ? `${alternates(opts.siteUrl, name).join('\n')}\n` : ''}
 <style>${CSS.trim()}</style>
 ${isPublic(opts) ? `${LEAVE_WWW}\n` : ''}${head}</head>
 <body>
-<header><a href="${home}"><img src="${up}favicon.svg" alt="Logo" />${esc(opts.siteName)}</a></header>
+<header><a href="${home}"><img src="${up}favicon-32x32.png" alt="Logo" />${esc(opts.siteName)}</a></header>
 <main>
 ${spaced(body)}
 </main>

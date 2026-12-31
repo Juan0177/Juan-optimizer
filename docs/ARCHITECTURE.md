@@ -98,10 +98,10 @@ A library uses only libraries below it. Nothing imports a page (the app loads th
 
 | Folder | What |
 |---|---|
-| `tools/drive-worker` | Cloudflare worker: the sign-in with Google for `libs/gi/drive-sync` (it holds the client secret, and keeps nothing) |
+| `tools/drive-worker` | Cloudflare worker: the sign-in with Google for `libs/gi/drive-sync` (it holds the client secret, and keeps nothing). juanlab: `juanlab.toml` sets it up for Juan-optimizer, on our own account (`README.md` there) |
 | `tools/enka-worker` | Cloudflare worker: the Enka.Network import proxy |
 | `tools/feedback-worker` | Cloudflare worker: the feedback button's store |
-| `tools/gcsim-worker` | Cloudflare worker: the Import from gcsim share-link proxy |
+| `tools/gcsim-worker` | Cloudflare worker: the Import from gcsim share-link proxy. juanlab: `juanlab.toml` sets it up for Juan-optimizer |
 | `tools/mcp-worker` | Cloudflare worker: the connector for ChatGPT, Claude and other chats on the web (`/api/mcp`). It calculates nothing: it answers from the files the SEO pages are made with (`apps/frontend/seo/facts.ts`), and its card (`apps/frontend/src/chat`) calculates any other team on the player's device |
 | `tools/rotation-library` | Downloads KQM's database for the generated rotation library (juanlab) |
 | `tools/share-worker` | Cloudflare worker: short links to teams (`/t/<id>`): it keeps a team link’s data. The site’s half is `libs/gi/ui/src/util/teamShare.ts` and `libs/gi/page-team/src/share`, where a link opens the team’s pages on a database of its own (`guest.ts`) |

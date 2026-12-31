@@ -3,7 +3,10 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { yieldToPage } from '@genshin-optimizer/gi/rotation-search'
-import { selectableCharacterKeys } from '@genshin-optimizer/gi/ui'
+import {
+  holdDatabases,
+  selectableCharacterKeys,
+} from '@genshin-optimizer/gi/ui'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { comboMainMember } from '../kqmVersionCombos'
@@ -27,10 +30,18 @@ import { weaponSettingsKey } from './weaponSettings'
 let last: Promise<unknown> = Promise.resolve()
 /**
  * One at a time, also across a dialog closed and opened again: each ends by letting the engine's
- * workers go, which the next would be using
+ * workers go, which the next would be using. Meanwhile no other tab or device changes the databases
+ * here (`holdDatabases`): what is found could not be saved
  */
 export function inTurn<T>(job: () => Promise<T>): Promise<T> {
-  const next = last.then(job)
+  const next = last.then(async () => {
+    const letGo = holdDatabases()
+    try {
+      return await job()
+    } finally {
+      letGo()
+    }
+  })
   last = next.catch(() => undefined)
   return next
 }

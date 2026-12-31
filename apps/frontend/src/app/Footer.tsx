@@ -1,3 +1,4 @@
+import { DRIVE_SYNC } from '@genshin-optimizer/gi/drive-sync/card'
 import {
   ChangelogDialog,
   currentRelease,
@@ -18,15 +19,16 @@ const GCSIM_URL = 'https://github.com/genshinsim/gcsim'
 const KQMSIM_URL = 'https://github.com/KQM-git/kqmsim'
 /**
  * The static pages, made for search engines: plain addresses, no routes of the app's.
- * juanlab: niente /mcp/ (agentsPage: false) né Privacy di Stellar (privacyPage: false), e niente
- * cartelle per lingua (languagePages: false)
+ * juanlab: niente /mcp/ (agentsPage: false) né cartelle per lingua (languagePages: false); la nostra
+ * Privacy c'è insieme a Google Drive
  */
-const PAGES = [
+const PAGES: readonly (readonly [address: string, name: string])[] = [
   [BUILDS_PATH, 'characterOptimizers'],
   [TEAMS_PATH, 'teamDps'],
   [CALCULATOR_PATH, 'dpsCalculator'],
   ['faq/', 'faq'],
-] as const
+  ...(DRIVE_SYNC ? [['privacy/', 'privacy'] as const] : []),
+]
 
 export default function Footer() {
   return (

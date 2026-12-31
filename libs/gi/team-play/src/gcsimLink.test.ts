@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fetchGcsimConfig, gcsimLinkOf } from './gcsimLink'
+import { fetchGcsimConfig, gcsimLinkOf, production } from './gcsimLink'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -55,6 +55,20 @@ describe('gcsim share links', () => {
         decodeURIComponent(String(fetch.mock.calls[1][0]).split('q=')[1])
       )
     ).toEqual({ query: { _id: 'kqm-1' }, limit: 1 })
+  })
+
+  // juanlab
+  it('asks our own Worker, and nobody else, from our site', async () => {
+    const fetch = vi.fn(async (_url: string) =>
+      Response.json({ config: 'bennett burst;' })
+    )
+    vi.stubGlobal('fetch', fetch)
+    vi.stubGlobal('location', { host: 'juan0177.github.io' })
+    await fetchGcsimConfig(gcsimLinkOf('https://gcsim.app/sh/abc')!)
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+      `${production}gcsim/abc`,
+    ])
+    expect(production).toMatch(/^https:\/\/juanlab-/)
   })
 
   it('says why a link did not load', async () => {

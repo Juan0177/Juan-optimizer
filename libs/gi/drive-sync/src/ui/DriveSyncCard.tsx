@@ -90,7 +90,8 @@ function Off() {
             'driveSync.about.where',
             'They are saved in your own Google Drive, in a hidden folder that only this site can open. It can’t see any of your other files.'
           )}{' '}
-          <Link href="/privacy/" target="_blank" rel="noreferrer">
+          {/* juanlab: from the page, not the root (the site is in a folder) */}
+          <Link href="privacy/" target="_blank" rel="noreferrer">
             {t('driveSync.about.privacy', 'Privacy')}
           </Link>
         </Typography>
