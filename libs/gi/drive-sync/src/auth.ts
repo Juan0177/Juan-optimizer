@@ -1,5 +1,6 @@
 import { digest } from './digest'
 import { type Account, Drive, DriveError } from './drive'
+import { DRIVE_WORKER, isLocal } from './juanlab'
 import { kept } from './store'
 import { notesKey, SLOTS } from './versions'
 
@@ -10,11 +11,10 @@ import { notesKey, SLOTS } from './versions'
  * left for Google.
  */
 
-const WORKER = /^(localhost|127\.0\.0\.1)$/.test(
-  globalThis.location?.hostname ?? ''
-)
+// juanlab: our own Worker
+const WORKER = isLocal(globalThis.location?.hostname ?? '')
   ? 'http://localhost:8789/api/drive'
-  : 'https://stellaroptimizer.com/api/drive'
+  : DRIVE_WORKER
 /** How long the player may take at Google */
 const SIGN_IN_TIME = 60 * 60_000
 /** A token is asked for anew when it has less than this left */

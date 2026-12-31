@@ -22,6 +22,12 @@ export interface Env extends GoogleEnv {
   SEAL_KEY: string
   /** On one's own computer: the Worker's address there. The site may be there too */
   LOCAL?: string
+  /**
+   * juanlab: another site's own Worker (juanlab.toml): where that site is, with its folder, and
+   * where the Worker is. It then serves that site only
+   */
+  SITE?: string
+  ADDRESS?: string
   LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> }
 }
 
@@ -48,7 +54,11 @@ const MAX_BODY = 8 * 1024
 
 const isSite = (origin: string | null, env: Env): origin is string =>
   !!origin &&
-  (SITES.includes(origin) || (!!env.LOCAL && LOCAL_SITE.test(origin)))
+  ((env.SITE ? [new URL(env.SITE).origin] : SITES).includes(origin) ||
+    (!!env.LOCAL && LOCAL_SITE.test(origin)))
+/** juanlab: a site's address with its folder: GitHub Pages serves ours in one (`/Juan-optimizer`) */
+const homeOf = (site: string, { SITE }: Env) =>
+  SITE && new URL(SITE).origin === site ? SITE.replace(/\/+$/, '') : site
 
 async function sha256(value: string) {
   const digest = await crypto.subtle.digest(
@@ -69,8 +79,8 @@ const goTo = (address: string) =>
       'Referrer-Policy': 'no-referrer',
     },
   })
-const backTo = (site: string, answer: Record<string, string>) =>
-  goTo(`${site}/#/setting?${new URLSearchParams(answer)}`)
+const backTo = (home: string, answer: Record<string, string>) =>
+  goTo(`${home}/#/setting?${new URLSearchParams(answer)}`)
 const plain = (status: number, text: string) =>
   new Response(text, { status, headers: { 'Cache-Control': 'no-store' } })
 
@@ -96,7 +106,8 @@ async function callback(
     env.SEAL_KEY
   )
   if (!state) return plain(400, 'Bad request')
-  const { site, check, until } = state
+  const { check, until } = state
+  const site = homeOf(state.site, env)
   if (until < Date.now()) return backTo(site, { 'drive-error': 'expired' })
   const code = searchParams.get('code')
   if (!code) {
@@ -169,7 +180,7 @@ export default {
       return new Response(null, { status: 204 })
     if (path === 'token') return token(request, env)
     if (request.method !== 'GET') return plain(405, 'Method not allowed')
-    const redirect = `${env.LOCAL ?? SITES[0]}/api/drive/callback`
+    const redirect = `${env.LOCAL ?? env.ADDRESS ?? SITES[0]}/api/drive/callback`
     return (path === 'start' ? start : callback)(url, env, redirect, request)
   },
 }

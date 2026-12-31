@@ -96,7 +96,7 @@ A library uses only libraries below it. Nothing imports a page (the app loads th
 
 | Folder | What |
 |---|---|
-| `tools/drive-worker` | Cloudflare worker: the sign-in with Google for `libs/gi/drive-sync` (it holds the client secret, and keeps nothing) |
+| `tools/drive-worker` | Cloudflare worker: the sign-in with Google for `libs/gi/drive-sync` (it holds the client secret, and keeps nothing). juanlab: `juanlab.toml` sets it up for Juan-optimizer, on our own account (`README.md` there) |
 | `tools/enka-worker` | Cloudflare worker: the Enka.Network import proxy |
 | `tools/feedback-worker` | Cloudflare worker: the feedback button's store |
 | `tools/gcsim-worker` | Cloudflare worker: the Import from gcsim share-link proxy |
