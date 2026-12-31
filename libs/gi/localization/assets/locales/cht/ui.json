@@ -1,9 +1,10 @@
 {
   "pageTitle": "Stellar Optimizer",
-  "homeTitle": "Stellar Optimizer：原神聖遺物與配裝最佳化工具",
+  "homeTitle": "Stellar Optimizer：原神聖遺物與配裝最佳化、傷害計算工具",
   "characterOptimizers": "角色最佳化工具",
   "faq": "常見問題",
   "teamDps": "隊伍 DPS",
+  "dpsCalculator": "DPS 計算器",
   "mcp": "MCP",
   "github": "GitHub",
   "buyMeACoffee": "請我喝杯咖啡",

@@ -1,9 +1,10 @@
 {
   "pageTitle": "Stellar Optimizer",
-  "homeTitle": "Stellar Optimizer：原神の聖遺物・ビルド最適化ツール",
+  "homeTitle": "Stellar Optimizer: 原神の聖遺物・ビルド最適化とダメージ計算",
   "characterOptimizers": "キャラクター別の最適化",
   "faq": "よくある質問",
   "teamDps": "チームDPS",
+  "dpsCalculator": "DPS計算ツール",
   "mcp": "MCP",
   "github": "GitHub",
   "buyMeACoffee": "コーヒーをおごる",

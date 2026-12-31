@@ -1,9 +1,10 @@
 {
   "pageTitle": "Stellar Optimizer",
-  "homeTitle": "Stellar Optimizer: ตัวปรับบิลด์และอาร์ติแฟกต์ Genshin Impact",
+  "homeTitle": "Stellar Optimizer: ปรับบิลด์และคำนวณความเสียหาย Genshin Impact",
   "characterOptimizers": "ปรับบิลด์รายตัวละคร",
   "faq": "คำถามที่พบบ่อย",
   "teamDps": "DPS ทีม",
+  "dpsCalculator": "คำนวณ DPS",
   "mcp": "MCP",
   "github": "GitHub",
   "buyMeACoffee": "เลี้ยงกาแฟ",

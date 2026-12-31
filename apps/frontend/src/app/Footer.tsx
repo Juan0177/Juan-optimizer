@@ -2,7 +2,7 @@ import { ChangelogDialog, currentRelease } from '@genshin-optimizer/gi/ui'
 import GitHubIcon from '@mui/icons-material/GitHub'
 import LocalCafeOutlinedIcon from '@mui/icons-material/LocalCafeOutlined'
 import { AppBar, Box, Link, Skeleton, Typography } from '@mui/material'
-import { Suspense, useState } from 'react'
+import { Fragment, Suspense, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { ReleasedSiteLink } from './BetaSiteLink'
 import { openFeedback } from './Feedback'
@@ -13,6 +13,15 @@ const KQMSIM_URL = 'https://github.com/KQM-git/kqmsim'
 const BUY_ME_A_COFFEE_URL = 'https://www.buymeacoffee.com/neevans'
 /** Buy Me a Coffee's yellow, kept to the cup and the outline so the footer stays quiet */
 const COFFEE = '#FFDD00'
+/** The static pages, made for search engines: plain addresses, no routes of the app's */
+const PAGES = [
+  ['optimizers/', 'characterOptimizers'],
+  ['teams/', 'teamDps'],
+  ['genshin-dps-calculator/', 'dpsCalculator'],
+  ['mcp/', 'mcp'],
+  ['faq/', 'faq'],
+  ['privacy/', 'privacy'],
+] as const
 
 export default function Footer() {
   return (
@@ -100,26 +109,14 @@ function FooterContent() {
           }}
         >
           <Typography variant="caption" sx={{ color: 'neutral400.main' }}>
-            {/* plain links (not hash routes) to the static pages made for search engines */}
-            <Link href="optimizers/" color="inherit" underline="hover">
-              {t('characterOptimizers')}
-            </Link>
-            {' · '}
-            <Link href="teams/" color="inherit" underline="hover">
-              {t('teamDps')}
-            </Link>
-            {' · '}
-            <Link href="mcp/" color="inherit" underline="hover">
-              {t('mcp')}
-            </Link>
-            {' · '}
-            <Link href="faq/" color="inherit" underline="hover">
-              {t('faq')}
-            </Link>
-            {' · '}
-            <Link href="privacy/" color="inherit" underline="hover">
-              {t('privacy', 'Privacy')}
-            </Link>
+            {PAGES.map(([address, name], i) => (
+              <Fragment key={address}>
+                {i > 0 && ' · '}
+                <Link href={address} color="inherit" underline="hover">
+                  {t(name)}
+                </Link>
+              </Fragment>
+            ))}
           </Typography>
           <ReleasedSiteLink />
           {/* (phones have no floating Feedback button: here and in the menu) */}
