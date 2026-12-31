@@ -6,6 +6,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import names from '../../../libs/gi/usage/src/names.json' with { type: 'json' }
 import { compareVersions, errorList } from './errors.mjs'
+import { LINKS, linkNumbers } from './links.mjs'
 import { isOf, usageNumbers } from './numbers.mjs'
 import { reading } from './reading.mjs'
 import { stackReader } from './stacks.mjs'
@@ -16,6 +17,8 @@ const I18N = join(import.meta.dirname, '../../../libs/gi/i18n/src/i18n.ts')
 
 /** The last hours are read more often than the last days */
 const HOURS_MAX_AGE = 5 * 60_000
+/** Counting the short links goes through all of them */
+const LINKS_MAX_AGE = 60 * 60_000
 
 /** The languages the site has */
 export const siteLanguages = () =>
@@ -55,6 +58,11 @@ export function createReports(where) {
     numbersOf = new Map()
   })
   const read = (wants, maxAge) => reads.ask(wants, !!data, maxAge)
+  const queryLinks = wranglerQuery(where, 'share')
+  let links
+  const linkReads = reading(async () => {
+    ;[links] = await queryLinks(LINKS)
+  })
 
   /** An error's places, kept once they are known: a source map takes a second to read */
   function placesReader() {
@@ -83,13 +91,23 @@ export function createReports(where) {
   return {
     read,
     async usage(filters, wants) {
-      await read(wants, filters.hours ? HOURS_MAX_AGE : undefined)
+      const isLinksKnown = !!links || !!linkReads.state().error
+      await Promise.all([
+        read(wants, filters.hours ? HOURS_MAX_AGE : undefined),
+        linkReads.ask(wants, isLinksKnown, LINKS_MAX_AGE),
+      ])
       const choice = JSON.stringify(filters)
       if (data && !numbersOf.has(choice))
         numbersOf.set(choice, usageNumbers(data, filters, languages))
+      const numbers = numbersOf.get(choice)
+      const state = reads.state()
+      const { error, isReading } = linkReads.state()
       return {
-        ...{ where, ...reads.state() },
-        numbers: numbersOf.get(choice),
+        ...{ where, ...state, isReading: state.isReading || isReading },
+        numbers: numbers && {
+          ...numbers,
+          links: { ...(links && linkNumbers(links, filters)), error },
+        },
       }
     },
     async errors(filters, wants) {
