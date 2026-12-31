@@ -104,13 +104,12 @@ async function knownTeams() {
 }
 
 async function answerOf({ name, kind, mainDps, members, rotations }) {
+  const named = members.map((character) => ({ character }))
   const {
     name: id,
     team,
     ...played
-  } = await call('simulate_team', {
-    members: members.map((character) => ({ character })),
-  })
+  } = await call('simulate_team', { members: named })
   const { link } = await call('open_team', { team: id, onlyLink: true })
   const { source } = rotations.find((each) => each.rotation === team.rotation)
   const guide =
@@ -118,11 +117,7 @@ async function answerOf({ name, kind, mainDps, members, rotations }) {
     rotations.find((each) => each.source.name !== FOUND_BY_US)
   const asInGuide =
     guide &&
-    (await call('simulate_team', {
-      ...team,
-      rotation: guide.rotation,
-      opener: guide.opener,
-    }))
+    (await call('simulate_team', { members: named, ...rotationOf(guide) }))
   const ranks = await each(team.members, async ({ character }) => {
     const { weapons, artifactSets } = await call('rank_builds', {
       ...team,

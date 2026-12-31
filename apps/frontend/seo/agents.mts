@@ -9,6 +9,7 @@ import { join, resolve } from 'node:path'
 // biome-ignore lint/style/noRestrictedImports: build-time Node code tells the same commands as the app's page
 import * as install from '../../../libs/gi/page-mcp/src/install'
 import {
+  CALCULATOR_PATH,
   code,
   esc,
   isPublic,
@@ -17,10 +18,13 @@ import {
   publicUrl,
   ROOT,
 } from './shell.mts'
+import type { Teams } from './teams.mts'
 
+export const { CONNECTOR } = install
 const {
   chatGptForm,
   claudeFile,
+  claudeLink,
   commands,
   cursorLink,
   PACKAGE,
@@ -45,8 +49,6 @@ const EXAMPLES = [
   "Is Staff of Homa or a refined Dragon's Bane better for Hu Tao in this team, and by how much?",
   'How much Energy Recharge does Xiangling need in this rotation?',
   'What does C1 change for my Neuvillette team?',
-  'Find a better rotation for this team.',
-  'Here is my GOOD file. Which artifacts should each of them wear?',
 ]
 
 const NATIONAL = {
@@ -63,19 +65,45 @@ tool_timeout_sec = 300`
 
 const megabytes = (bytes: number) => `${(bytes / 1e6).toFixed(1)} MB`
 
-export function agentsPage(opts: Options, downloads: Downloads | undefined) {
+export function agentsPage(
+  opts: Options,
+  { teams, game }: Teams,
+  downloads: Downloads | undefined
+) {
   const name = esc(opts.siteName)
   const site = publicUrl(opts)
   const download = (file: string) =>
     `<a href="${site}${PAGE}${file}">${file}</a> (${megabytes(downloads?.files[file].length ?? 0)})`
   const body = `<h1>Genshin Impact DPS in ChatGPT, Claude and other AI agents</h1>
-<p class="lead">Ask an AI how much damage a team does, and it usually guesses from memory. With ${name} it calculates: it plays the rotation hit by hit, with the game's own numbers. Free, with no account, on your own computer.</p>
+<p class="lead"><strong>${name} is a free MCP server for Genshin Impact.</strong> Ask an AI how much damage a team does, and it usually guesses from memory. With this it answers with calculated numbers: each team is played hit by hit, with the game's own data. It needs no account.</p>
 <h2>What you can ask</h2>
 <ul>
 ${EXAMPLES.map((example) => `<li>${esc(example)}</li>`).join('\n')}
 </ul>
-<h2>Set it up on your computer</h2>
-<p>You do this once. Then ask as you always do: the agent calculates whenever a number is needed.</p>
+<p>You set it up once. Then ask as you always do.</p>
+<h2>On the web or on your phone</h2>
+<p>Add this address to the chat as a connector:</p>
+${code(CONNECTOR)}
+<p>It answers from ${teams.length} <a href="../teams/">calculated teams</a> (version ${game}). For any other team it shows a card in the chat, which calculates it on your device in 10 to 30 seconds.</p>
+<h3>ChatGPT</h3>
+<ol>
+<li>On <a href="https://chatgpt.com/plugins">ChatGPT's Plugins page</a>, select the plus button, then "Add custom MCP server".</li>
+<li>Enter the name ${name}, the address above as the server URL, and "No authentication".</li>
+<li>Confirm, select "Create as a plugin" and install it. In a new chat, type @ to pick it.</li>
+</ol>
+<p>Not every plan has this. Where it is missing, ask ChatGPT to get the program below:</p>
+${code(`Install the npm package ${PACKAGE} and calculate the team DPS of Raiden, Xingqiu, Bennett and Xiangling with it.`)}
+<h3>Claude</h3>
+<p><a href="${esc(claudeLink)}">Add it to Claude</a>: the name and the address are filled in, so you only confirm. On the free plan you can have one connector of this kind. On a Team or Enterprise plan, an owner adds it.</p>
+<h3>Gemini, Grok, Perplexity and Le Chat</h3>
+<table><tbody>
+<tr><td>Gemini</td><td>On <a href="https://gemini.google.com">gemini.google.com</a>, open Settings, then "Connected Apps", and select "Add a custom app". So far only in the US, for adults, in English.</td></tr>
+<tr><td>Grok</td><td>On <a href="https://grok.com/connectors">grok.com/connectors</a>, select "New Connector", then "Custom".</td></tr>
+<tr><td>Perplexity</td><td>Open "Plugins", select "Add custom", "Add MCP connector", then "Remote". Under "Advanced", set the authentication to "None".</td></tr>
+<tr><td>Le Chat</td><td>On its Connectors page, select "Add Connector", then "Custom MCP Connector". The name has to be one word: StellarOptimizer.</td></tr>
+</tbody></table>
+<h2>On your computer</h2>
+<p>The program does more than the connector. You can also ask it to find a better rotation, or give it your GOOD file or UID and ask who should wear which of your artifacts.</p>
 <h3>The ChatGPT desktop app</h3>
 <p>In its settings, open "MCP servers", select "Add server" and enter this. Then save it and restart ChatGPT.</p>
 <table><tbody>
@@ -109,23 +137,18 @@ ${
 ${code(commands.skill)}
 `
     : ''
-}<h2>On the web or on your phone</h2>
-<p>ChatGPT and Claude have a computer of their own for each chat. The program runs there, so you need nothing on yours.</p>
-<h3>ChatGPT</h3>
-<p>Ask it to get the program:</p>
-${code(`Install the npm package ${PACKAGE} and calculate the team DPS of Raiden, Xingqiu, Bennett and Xiangling with it.`)}
-<h3>Claude</h3>
-${
+}${
   downloads
-    ? `<p>The same works in Claude. To have it in every chat, add it as a skill once:</p>
+    ? `<h3>The program in Claude on the web</h3>
+<p>Claude has a computer of its own for each chat, and the program can run there. Add it as a skill:</p>
 <ol>
 <li>Download ${download(skillFile)}.</li>
 <li>In Claude's settings, turn on "Code execution and file creation".</li>
 <li>Open "Plugins" (or "Customize", then "Skills"), select "Add" and upload the file.</li>
 </ol>
 `
-    : '<p>The same works in Claude.</p>\n'
-}<h2>What it can do</h2>
+    : ''
+}<h2>What the program can do</h2>
 <table><tbody>
 <tr><td>Calculate a team</td><td>Its DPS, what each member adds, their stats, and how much Energy Recharge each of them needs. The names are enough: builds and a rotation are filled in, and it says which.</td></tr>
 <tr><td>Compare</td><td>Weapons, artifact sets, main stats, constellations, teammates and rotations, by what they do for the whole team.</td></tr>
@@ -135,9 +158,10 @@ ${
 <tr><td>Go on by hand</td><td>It opens a team in ${name}, with its rotation and builds.</td></tr>
 </tbody></table>
 <h2>How right the numbers are</h2>
-<p>It is the same engine as the site's: frame data, cooldowns, Energy, buffs and reactions are all part of the result. <a href="../teams/">These teams</a> are calculated with it. Each answer names what was assumed: the enemy, constellations, weapons and where the rotation is from. Other calculators and videos use other rotations, enemies and builds, so compare numbers from the same tool only.</p>
+<p>It is the same engine as the site's: frame data, cooldowns, Energy, buffs and reactions are all part of the result. Each answer names what was assumed: the enemy, constellations, weapons and where the rotation is from. Other calculators and videos use other rotations, enemies and builds, so compare numbers from the same tool only.</p>
 <h2>Where it runs</h2>
-<p>On your own computer, or on the one that ChatGPT or Claude has for the chat. Nothing is calculated on our servers, and we don't see your teams or files. Only a UID goes online: the characters it shows in the game come from <a href="https://enka.network/">Enka.Network</a>, through this site.</p>
+<p>Nothing is calculated on our servers. The connector gets the names you ask about, answers from numbers it has, and keeps none of it; its card calculates on your device. The program runs on your own computer, and we don't see your teams or files. Only a UID goes online: the characters it shows in the game come from <a href="https://enka.network/">Enka.Network</a>, through this site.</p>
+<p>Without an agent, the <a href="../${CALCULATOR_PATH}">team DPS calculator</a> does the same in your browser.</p>
 <h2>Agents in your browser</h2>
 <p>An agent that works in your browser finds the same tools on this site. It can calculate with your characters and saved teams, save a team, and put a build on your characters. While it calculates, a note at the top of the page shows it and has a Stop button. What it changes can be undone.</p>
 <p>Browsers with WebMCP offer the tools to their agent. In a script on the page:</p>
@@ -146,13 +170,13 @@ await stellarOptimizer.call('simulate_team', ${JSON.stringify(NATIONAL)})`)}
 <h2>On the command line</h2>
 <p>An agent that can run commands needs no setup at all:</p>
 ${code(COMMANDS.join('\n'))}
-<p>The program is open source: <a href="${SOURCE}">${name} on GitHub</a>.</p>`
+<p>The program is open source: <a href="${SOURCE}">${name} on GitHub</a>. To open a team with its builds and rotation in ${name} from your own site or tool, use the <a href="../import-spec/">team link format</a>.</p>`
   return page({
     opts,
     path: PAGE,
-    title: `Genshin DPS in ChatGPT, Claude & Other AI Agents | ${opts.siteName}`,
+    title: 'Genshin Impact MCP Server: Team DPS in ChatGPT & Claude',
     description:
-      'Let ChatGPT, Claude and other AI agents calculate Genshin Impact team DPS, builds and Energy Recharge instead of guessing. Free, on your own computer.',
+      'A free MCP server that lets ChatGPT, Claude, Gemini and other AI agents answer Genshin Impact team DPS, builds and Energy Recharge with calculated numbers.',
     body,
     breadcrumb: [
       { name: opts.siteName, path: '' },
@@ -164,8 +188,7 @@ ${code(COMMANDS.join('\n'))}
         name: `${opts.siteName} for AI agents`,
         url: site + PAGE,
         applicationCategory: 'GameApplication',
-        operatingSystem: 'macOS, Windows, Linux',
-        softwareRequirements: 'Node.js 18 or newer',
+        operatingSystem: 'Web, macOS, Windows, Linux',
         license: 'https://www.gnu.org/licenses/agpl-3.0.html',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       },
@@ -210,6 +233,13 @@ export function readDownloads(): Downloads | undefined {
 
 const json = (value: object) => `${JSON.stringify(value, null, 2)}\n`
 
+const QUESTIONS = [
+  'How much DPS does the Raiden National team do in Genshin Impact?',
+  'What are the best weapon and artifacts for Hu Tao in Genshin Impact?',
+  'Which of these two Genshin Impact teams does more damage?',
+  'How much Energy Recharge does Xiangling need in my Genshin team?',
+]
+
 /** What registries of tools for agents read of a site (https://agenticresourcediscovery.org/spec) */
 const catalogOf = (opts: Options, { version, description }: Downloads) => ({
   specVersion: '1.0',
@@ -218,6 +248,19 @@ const catalogOf = (opts: Options, { version, description }: Downloads) => ({
     documentationUrl: publicUrl(opts) + PAGE,
   },
   entries: [
+    {
+      identifier: `urn:air:${new URL(publicUrl(opts)).host}:mcp:${PACKAGE}`,
+      displayName: `${opts.siteName}: Genshin Impact team DPS`,
+      type: 'application/mcp-server-card+json',
+      url: `${CONNECTOR}/server-card`,
+      capabilities: [
+        'get_team_dps',
+        'get_character_build',
+        'get_gear_users',
+        'get_dps_ranking',
+      ],
+      representativeQueries: QUESTIONS,
+    },
     {
       identifier: `urn:air:${new URL(publicUrl(opts)).host}:skill/${PACKAGE}`,
       displayName: `${opts.siteName}: Genshin Impact DPS calculator`,
@@ -234,10 +277,7 @@ const catalogOf = (opts: Options, { version, description }: Downloads) => ({
         'get_game_data',
       ],
       representativeQueries: [
-        'How much DPS does the Raiden National team do in Genshin Impact?',
-        'What are the best weapon and artifacts for Hu Tao in Genshin Impact?',
-        'Which of these two Genshin Impact teams does more damage?',
-        'How much Energy Recharge does Xiangling need in my Genshin team?',
+        ...QUESTIONS,
         'Which of my Genshin artifacts should each character wear?',
       ],
     },

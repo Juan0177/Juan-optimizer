@@ -1,9 +1,17 @@
+import { htmlLang } from '@genshin-optimizer/gi/i18n'
 import { ChangelogDialog, currentRelease } from '@genshin-optimizer/gi/ui'
 import GitHubIcon from '@mui/icons-material/GitHub'
 import LocalCafeOutlinedIcon from '@mui/icons-material/LocalCafeOutlined'
 import { AppBar, Box, Link, Skeleton, Typography } from '@mui/material'
 import { Fragment, Suspense, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
+import {
+  BUILDS_PATH,
+  CALCULATOR_PATH,
+  folderOf,
+  NUMBER_PATHS,
+  TEAMS_PATH,
+} from '../../seo/paths'
 import { ReleasedSiteLink } from './BetaSiteLink'
 import { openFeedback } from './Feedback'
 
@@ -15,9 +23,9 @@ const BUY_ME_A_COFFEE_URL = 'https://www.buymeacoffee.com/neevans'
 const COFFEE = '#FFDD00'
 /** The static pages, made for search engines: plain addresses, no routes of the app's */
 const PAGES = [
-  ['optimizers/', 'characterOptimizers'],
-  ['teams/', 'teamDps'],
-  ['genshin-dps-calculator/', 'dpsCalculator'],
+  [BUILDS_PATH, 'characterOptimizers'],
+  [TEAMS_PATH, 'teamDps'],
+  [CALCULATOR_PATH, 'dpsCalculator'],
   ['mcp/', 'mcp'],
   ['faq/', 'faq'],
   ['privacy/', 'privacy'],
@@ -31,7 +39,8 @@ export default function Footer() {
   )
 }
 function FooterContent() {
-  const { t } = useTranslation('ui')
+  const { t, i18n } = useTranslation('ui')
+  const folder = folderOf(htmlLang(i18n.resolvedLanguage ?? 'en'))
   const [changelogOpen, setChangelogOpen] = useState(false)
   return (
     <AppBar
@@ -112,7 +121,13 @@ function FooterContent() {
             {PAGES.map(([address, name], i) => (
               <Fragment key={address}>
                 {i > 0 && ' · '}
-                <Link href={address} color="inherit" underline="hover">
+                <Link
+                  href={
+                    NUMBER_PATHS.includes(address) ? folder + address : address
+                  }
+                  color="inherit"
+                  underline="hover"
+                >
                   {t(name)}
                 </Link>
               </Fragment>
