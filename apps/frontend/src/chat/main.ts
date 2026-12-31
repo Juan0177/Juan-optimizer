@@ -153,12 +153,18 @@ async function calculate(
 }
 
 /** The result in words: the model has only seen that the card would calculate it */
-function inWords({ dps, rotationSeconds, members, rotation }: ShownTeam) {
+function inWords({
+  dps,
+  rotationSeconds,
+  members,
+  rotation,
+  opener,
+}: ShownTeam) {
   const parts = members.map(
     ({ character, constellation, weapon, dps: own, sharePercent }) =>
       `${character} C${constellation} with ${weapon.name} R${weapon.refinement}: ${fmtInt(own)} DPS (${pct(sharePercent)})`
   )
-  return `Calculated by ${SITE_NAME} on the player's device: ${list(members.map((m) => m.character))} do ${fmtInt(dps)} DPS in a rotation of ${rotationSeconds} s.\n${parts.join('\n')}\nRotation: ${rotation}`
+  return `Calculated by ${SITE_NAME} on the player's device: ${list(members.map((m) => m.character))} do ${fmtInt(dps)} DPS in a rotation of ${rotationSeconds} s.\n${parts.join('\n')}\nRotation: ${rotation}${opener ? `\nPlayed once, before it: ${opener}` : ''}`
 }
 
 /** Chats show the cards of an old conversation again: only one that is looked at calculates */

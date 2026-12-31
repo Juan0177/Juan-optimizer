@@ -1,6 +1,7 @@
 import type { SimContext, SimHit } from '../types'
 import { defineKit } from '../types'
 import {
+  AIMED_CHARGE,
   flatEnergy,
   GCSIM,
   type NormalHit,
@@ -82,6 +83,10 @@ export const kit = defineKit({
   characterKey: 'Faruzan',
   element: 'anemo',
   source: `${GCSIM}/faruzan`,
+  chargeLetGo: (s: FaruzanState, _action, at) =>
+    s.galeEnd !== undefined && at < s.galeEnd && s.hurricanes > 0
+      ? 49
+      : AIMED_CHARGE,
   init: (): FaruzanState => ({
     giftFrom: -1,
     giftEnd: -1,

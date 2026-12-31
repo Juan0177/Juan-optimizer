@@ -562,7 +562,6 @@ export const kit = defineKit({
     decreased: 0,
     c4Ready: -1,
   }),
-  chargeLetGo: () => true,
   staminaCost: (_ctx, _s: SandroneState, action) =>
     action.kind === 'charged' ? 0 : undefined,
   act(ctx, s: SandroneState, action, previous) {

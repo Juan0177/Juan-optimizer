@@ -5,11 +5,7 @@ import type {
   RotationMember,
   RotationTimingSettings,
 } from '@genshin-optimizer/engine/sim'
-import {
-  isSacrificialWeapon,
-  rotationWaits,
-  WornGear,
-} from '@genshin-optimizer/engine/sim'
+import { rotationWaits, WornGear } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import type { KqmPlayed, KqmReplayInput } from './kqmPlayed'
@@ -147,32 +143,17 @@ export function writtenTeamReplay({
       gearAnswers: worn.answers,
     }
     if (!includeEnergy || (wantsEnergy && !wantsEnergy(result))) return result
-    const energyPlay = own.members.some((key) =>
-      isSacrificialWeapon(gear[key]?.weapon)
-    )
-      ? simulateWrittenWithPlay({
-          ...playArgs,
-          sacrificial: false,
-          timelineOnly: true,
-        })
-      : undefined
-    const energySim =
-      energyPlay?.played?.counted?.sim ?? energyPlay?.played?.sim
     return {
       ...result,
       energy: writtenEnergy(
-        energySim ?? sim,
+        sim,
         rotations,
         playArgs,
         played.fromStart === undefined,
         tabStartsWithoutEnergy(database, teamId),
-        (energyPlay ?? whole).play,
-        (energyPlay ?? whole).opening
+        whole.play,
+        whole.opening
       ),
-      ...(energySim && {
-        energyRotationTime:
-          Math.round((energySim.frames / 60 / rotations) * 10) / 10,
-      }),
     }
   }
 }

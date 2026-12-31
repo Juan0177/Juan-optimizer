@@ -1,21 +1,14 @@
 import { notEmpty, objKeyMap } from '@genshin-optimizer/common/util'
-import {
-  isCalcEnergyWeapon,
-  isFavonius,
-} from '@genshin-optimizer/engine/energy'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import {
   addBonusStats,
   canWield,
-  energyNeedsFromFilters,
   isWeaponExcludedFor,
-  keptTeamWeapons,
   tabStartsWithoutEnergy,
   teamOptBonusStats,
   teamOptMembers,
   teamRotationNodes,
   teamRuleInputs,
-  teamStatFilters,
   withAttackStates,
 } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
@@ -30,6 +23,7 @@ import type {
 import { packRefLists, withForcedSet } from '@genshin-optimizer/gi/db'
 import { evaluateNodes, evaluateTeamRotation, scaled } from './evaluate'
 import { createPlayFormulas } from './playFormulas'
+import { createRequirements } from './requirements'
 import { rulesWearing, type SetsWorn } from './setChoices'
 import { fourPieceSet, meetsSetRules, SET_KEYS, WEAPON_KEYS } from './setRules'
 import type { OptimizeTeamRequest } from './solve'
@@ -53,6 +47,7 @@ import { copyState, memberPools } from './teamState'
 export function createTeamSetup({
   attackStates,
   database,
+  easedEr,
   from,
   gender,
   maxRounds,
@@ -66,6 +61,7 @@ export function createTeamSetup({
   OptimizeTeamRequest,
   | 'attackStates'
   | 'database'
+  | 'easedEr'
   | 'from'
   | 'gender'
   | 'rankingBonusStats'
@@ -97,37 +93,11 @@ export function createTeamSetup({
       optConfigs[m.characterKey]?.statFilters ?? {},
     ])
   ) as Partial<Record<CharacterKey, StatFilters>>
-  // The calculator and manual weapon relief depend on the ordered weapons, never artifacts (and
-  // only on those that give Energy).
-  const givesEnergy = ({ id, key }: ICachedWeapon) =>
-    isFavonius(key) || isCalcEnergyWeapon(key) || !!teamOpt.weaponEnergy[id]
-  const keptWeapons = keptTeamWeapons(database, members)
-  const requirementsOf = (weapons: Parameters<typeof teamStatFilters>[1]) => {
-    const held = { ...keptWeapons, ...weapons }
-    const filters = teamStatFilters(statFilters, held, teamOpt)
-    return { filters, needs: energyNeedsFromFilters(filters) }
-  }
-  const requirements = new Map<string, ReturnType<typeof requirementsOf>>()
-  const requirementsFor = (
-    weapons: Partial<Record<CharacterKey, ICachedWeapon>>
-  ) => {
-    const key = members
-      .map(({ characterKey }) => {
-        const weapon = weapons[characterKey]
-        return weapon && givesEnergy(weapon)
-          ? `${weapon.id}:${weapon.key}:${weapon.refinement}`
-          : ''
-      })
-      .join('|')
-    let value = requirements.get(key)
-    if (!value) {
-      value = requirementsOf(weapons)
-      requirements.set(key, value)
-      if (requirements.size > 128)
-        requirements.delete(requirements.keys().next().value!)
-    }
-    return value
-  }
+  const requirementsFor = createRequirements(
+    { database, teamOpt, easedEr },
+    members,
+    statFilters
+  )
   const mainStatAssumptionLevel = teamOpt.assumeMaxMain ? 20 : 0
   const attacks = withAttackStates(teamOpt.attacks, attackStates)
   // the extra buffs (food, an Abyss blessing...) of each member
@@ -610,6 +580,7 @@ export function createTeamSetup({
       bonusStats,
       ownBonusStats,
       statFilters,
+      easedEr,
       teamCond: teamEntry?.conditional,
       rules: teamRuleInputs(database, teamId),
       startsEmpty:

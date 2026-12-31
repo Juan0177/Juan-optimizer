@@ -27,24 +27,45 @@ export function neverPlayed({
   return [...new Set(places)].filter((i) => !played.has(i))
 }
 
-/** A rotation without the words all of whose actions are at `places`; undefined: there are none */
+/** The strings cut short each time they are played, by place: the most of each that is played */
+export function neverWhole({
+  leftOut = [],
+  actions,
+}: Pick<SimulationResult, 'leftOut' | 'actions'>): Record<number, string> {
+  const cuts = leftOut.flatMap((o) => o.actions.filter((a) => a.hits))
+  const most: Record<number, string> = {}
+  for (const i of new Set(cuts.flatMap((a) => a.index ?? []))) {
+    const hits = cuts.flatMap((a) => (a.index === i && a.hits) || [])
+    const plays = actions.filter((a) => a.index === i)
+    const longest = plays[hits.indexOf(Math.max(...hits))]
+    if (longest && hits.length === plays.length) most[i] = longest.text
+  }
+  return most
+}
+
+/**
+ * A rotation without the words all of whose actions are at `places`, and with `cut`'s words for the
+ * strings at theirs; undefined: there are none
+ */
 export function withoutActions(
   text: string,
   places: readonly number[],
-  members: readonly RotationMember[]
+  members: readonly RotationMember[],
+  cut: Readonly<Record<number, string>> = {}
 ): string | undefined {
   const out = new Set(places)
   let count = 0
   let isShorter = false
   const steps = rotationWords(text, members).map((step) => {
     const words = actionWords(step.words)
-    const kept = words.filter((word) => {
+    const kept = words.flatMap((word) => {
       const from = count
       count += wordActions([word], step.characterKey).length
-      for (let i = from; i < count; i++) if (!out.has(i)) return true
-      return from === count
+      if (count === from + 1 && cut[from]) return [cut[from]]
+      for (let i = from; i < count; i++) if (!out.has(i)) return [word]
+      return from === count ? [word] : []
     })
-    if (!kept.length || kept.length === words.length) return step
+    if (!kept.length || kept.join() === words.join()) return step
     isShorter = true
     return { ...step, words: wrapped(kept) }
   })

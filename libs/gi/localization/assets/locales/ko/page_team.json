@@ -1240,7 +1240,6 @@
         "methodCadence": "작성된 로테이션이 원소폭발 일정과 맞을 때까지 로테이션 평균을 사용합니다.",
         "methodSkippedBurst": "작성된 로테이션에 미사용으로 표시한 원소폭발이 있는 동안 로테이션 평균을 사용합니다.",
         "methodUseRotation": "로테이션 입력값 사용",
-        "noSacrificialResets": "원충은 제례 무기의 스킬 초기화가 없다고 가정합니다: {{seconds}}초 로테이션(초기화 시 {{withResets}}초).",
         "withFavoniusMethod": "페보니우스 사용(R{{r}}) · {{method}}:",
         "source": "ERC 7.3 기반 · 원본 시트",
         "intro": "한 로테이션의 스킬 사용, 입자 수집, 필드 시간을 확인하세요. 원충은 팀 전체를 계산해 KQM에 적용됩니다. 특성이나 효과로 얻는 추가 에너지는 보너스 에너지에 입력하세요.",

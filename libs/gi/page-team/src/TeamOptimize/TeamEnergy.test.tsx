@@ -41,9 +41,8 @@ it('is up to date only once the written rotation’s ER is saved, the Favonius C
   )
   const saved = () => database.teams.get(teamId)?.teamOpt
   apply()
-  const { result } = renderHook(
-    () => useTeamEnergy(teamId, members, ...useTeamOpt(teamId)),
-    {
+  const open = () =>
+    renderHook(() => useTeamEnergy(teamId, members, ...useTeamOpt(teamId)), {
       wrapper: ({ children }) => (
         <DatabaseContext.Provider
           value={{ database, databases: [database], setDatabase: vi.fn() }}
@@ -51,8 +50,8 @@ it('is up to date only once the written rotation’s ER is saved, the Favonius C
           <I18nextProvider i18n={i18n}>{children}</I18nextProvider>
         </DatabaseContext.Provider>
       ),
-    }
-  )
+    })
+  const { result, unmount } = open()
   for (const text of rotations) {
     act(() => {
       setWrittenRotation(database, teamId, { text, opener: '', timing: '{}' })
@@ -72,4 +71,18 @@ it('is up to date only once the written rotation’s ER is saved, the Favonius C
       energyCalculator: { favoniusCrit: { Columbina: 0.5 } },
     })
   }
+  unmount()
+
+  // (the same rotation, saved when it was measured otherwise: right again once opened)
+  const right = saved()!.energyCalculator!
+  database.teams.set(teamId, (team) => {
+    team.teamOpt!.energyCalculator!.rotationTime = right.rotationTime + 11.5
+  })
+  const asked = steps.length
+  open()
+  await waitFor(() => expect(steps.length).toBeGreaterThan(asked), {
+    timeout: 20_000,
+  })
+  await act(async () => steps.at(-1)!({ Columbina: 0.5 }))
+  await waitFor(() => expect(saved()!.energyCalculator).toEqual(right))
 }, 60_000)

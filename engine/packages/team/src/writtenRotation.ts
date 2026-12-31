@@ -294,7 +294,7 @@ export function prepareWritten({
   batch?: 0 | 1
   /** Only the first of the samples (`RotationSampleOptions.firstOnly`) */
   firstSample?: boolean
-  /** Replay with Composed disabled for an ER target that does not rely on resets. */
+  /** False: no Sacrificial weapon resets a Skill (what the ER would be without) */
   sacrificial?: boolean
   /** Bursts waiting for their Energy (`SimulationRequest.energyWaits`, `replayWithEnergy`) */
   energyWaits?: Partial<Record<CharacterKey, number[]>>

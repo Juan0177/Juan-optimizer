@@ -6,6 +6,7 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
+  SHORTEST_HOLD,
   templateJump,
 } from './common'
 
@@ -71,6 +72,7 @@ export const kit = defineKit({
   moonsign: 1,
   element: 'geo',
   source: `${GCSIM}/illuga`,
+  skillLetGo: () => SHORTEST_HOLD,
   // (C4's DEF goes to the member on the field at each tick (c4Recipient): the sheet's switch,
   // which gives it to the active member too, would count it twice)
   simOnlyBuffs: () => [['Illuga', 'c4BurstActive']],

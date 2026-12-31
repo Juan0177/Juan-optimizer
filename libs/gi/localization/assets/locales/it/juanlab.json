@@ -141,6 +141,35 @@
     "entries": [
       {
         "date": "2026-12-31",
+        "title": "Aggiornamento a Stellar Optimizer 2.12.0",
+        "summary": "Tempi dei tasti più vicini al gioco reale per le abilità Normale e Casual; la RE automatica con le armi sacrificali si misura sulla rotazione giocata, con i ripristini dell'abilità; le celle di «Cosa aumenta il danno della squadra» mostrano il DPS; meno ricerche di Team optimize che finiscono con un minimo irraggiungibile.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**Cosa aumenta il danno della squadra**: passa il mouse su una cella, o tienila premuta sul telefono, per vedere il DPS della squadra ora e con quella modifica.",
+              "**Abilità del giocatore Normale e Casual**: i tempi dei tasti sono più vicini al gioco reale, quindi durata e DPS di molte rotazioni cambiano, soprattutto a Casual. Un'abilità tenuta premuta un po' troppo è in ritardo solo quando lasciarla la fa partire. Pro non cambia."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Ricarica di energia con le armi sacrificali**: la RE automatica si calcola sulla rotazione come viene giocata, con i ripristini dell'abilità dati dall'arma, così i Tripudi hanno l'energia in tempo. Le squadre prendono la nuova RE quando le apri: rifai l'ottimizzazione per avere build che la raggiungono.",
+              "**Team optimize**: le ricerche non finiscono più con «Un minimo è irraggiungibile» quando una build soddisfa i minimi scambiando più pezzi insieme, o quando la migliore è sotto la RE automatica di meno dell'1%.",
+              "**Abilità del giocatore Normale e Casual**: le serie di attacchi finiscono quando finisce la loro postura, e un'abilità che non sarà pronta a breve viene saltata invece di aspettarla."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Team optimize, che qui gioca meno campioni di una rotazione casuale, misura la RE automatica con le armi sacrificali sulla sua rotazione intera, come il resto della ricerca.",
+              "Nessun testo nuovo da tradurre: Stellar ha solo tolto l'avviso sulla RE calcolata senza i ripristini delle armi sacrificali."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-31",
         "title": "Aggiornamento a Stellar Optimizer 2.10.0",
         "summary": "Nella scheda KQM l'immagine delle armi può confrontare tutte le armi e mostrarne solo le prime; Condividi → Investimenti è lo stesso confronto della pagina; una ricerca di rotazioni mostra le più vicine anche quando nessuna batte la tua; tempi più fedeli al gioco per Pingmo e la Reminiscenza di Shimenawa; e nuovi strumenti per gli agenti AI.",
         "sections": [

@@ -78,8 +78,9 @@ describe('a gcsim config', () => {
       link: 'https://gcsim.app/sh/abc-123',
     })
     expect(dps).toBeGreaterThan(1000)
+    // (juanlab: shared links go through our own Worker, not Stellar's server)
     expect(asked).toEqual([
-      'https://stellaroptimizer.com/api/gcsim/gcsim/abc-123',
+      'https://juanlab-gcsim.gianni-nacu-4055.workers.dev/gcsim/gcsim/abc-123',
     ])
     vi.stubGlobal(
       'fetch',

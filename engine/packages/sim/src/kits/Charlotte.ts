@@ -173,6 +173,7 @@ export const kit = defineKit({
   characterKey: 'Charlotte',
   element: 'cryo',
   source: `${GCSIM}/charlotte`,
+  skillLetGo: () => 81,
   init: (): CharlotteState => ({
     holdMarkEnd: -1,
     markId: 0,

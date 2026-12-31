@@ -5,6 +5,7 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
+  SHORTEST_HOLD,
   shieldMarker,
   templateJump,
 } from './common'
@@ -74,6 +75,7 @@ export const kit = defineKit({
   characterKey: 'Dahlia',
   element: 'hydro',
   source: `${GCSIM}/dahlia`,
+  skillLetGo: () => SHORTEST_HOLD,
   init: (): State => ({ end: -1, speed: 0, poll: 0, cast: 0 }),
   onStart(c) {
     if (c.calculate('Dahlia', ['total', 'hp']) === undefined)

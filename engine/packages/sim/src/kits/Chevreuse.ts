@@ -8,6 +8,7 @@ import {
   type NormalHit,
   normalString,
   particleMarker,
+  SHORTEST_HOLD,
   templateJump,
 } from './common'
 
@@ -123,6 +124,7 @@ export const kit = defineKit({
   characterKey: 'Chevreuse',
   element: 'pyro',
   source: `${GCSIM}/chevreuse`,
+  skillLetGo: () => SHORTEST_HOLD,
   init: (): ChevreuseState => ({
     bladeIcdEnd: -1,
     particleIcdEnd: -1,

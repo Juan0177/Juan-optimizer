@@ -1,6 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharStat } from '@genshin-optimizer/gi/stats'
-import { kitFramesInto } from './kits/common'
+import { AIMED_CHARGE, kitFramesInto } from './kits/common'
 import type { RotationAction } from './parse'
 import type { ActionResult, KitModel } from './types'
 import { FPS } from './types'
@@ -9,7 +9,7 @@ import { FPS } from './types'
 export const PLAYER_SKILLS = ['pro', 'normal', 'casual'] as const
 export type PlayerSkill = (typeof PLAYER_SKILLS)[number]
 /** To raise when Normal and Casual play otherwise: a rotation saved at one is played again once */
-export const PLAYER_SKILL_VERSION = 2
+export const PLAYER_SKILL_VERSION = 3
 
 /**
  * How a button has to be pressed, by what the game does with a press that comes too early
@@ -23,6 +23,25 @@ export const PLAYER_SKILL_VERSION = 2
  */
 export type Press = 'kept' | 'tapped' | 'arriving' | 'timed' | 'weaved'
 
+/** What a kit does while a button is held (`KitModel`) */
+export interface HeldButtons<S> {
+  /**
+   * Its held Skill differs from a tap only in a state of its own (Nightsoul's Blessing): played
+   * alone, the two look alike (`holdsSkill`)
+   */
+  heldSkill?: true
+  /**
+   * Its held Skill goes off as the button is let go, after this many frames at the least (none, or
+   * unset: by itself, and holding on for a moment delays nothing)
+   */
+  skillLetGo?(state: S, action: RotationAction): number | undefined
+  /**
+   * Its Charged Attack goes off as the button is let go, charged after this many frames at `at`
+   * (none: it plays by itself; unset: a bow's aimed shot)
+   */
+  chargeLetGo?(state: S, action: RotationAction, at: number): number | undefined
+}
+
 /** Frames a player's presses come after their earliest ones */
 interface PressLateness {
   /** Half the time between two taps */
@@ -34,15 +53,22 @@ interface PressLateness {
   weaved: number
   /** The hand's way between the party buttons and the others */
   reach: number
-  /** A held Skill let go of */
-  held: number
+  /**
+   * A charge or a held Skill let go of, by how long it takes: too early, it is a weak shot or a
+   * pressed Skill; once it is full, its light shows (`most`)
+   */
+  letGo: { least: number; perFrame: number; most: number }
 }
 
 /**
- * Tapping: 10 or 6 times a second. Timed: KQM's frames page adds 10 for human error; practised
+ * Tapping: 10 or 8 times a second. Timed: KQM's frames page adds 10 for human error; practised
  * people are off by 6 % of the wait, 40 ms at least (Lee & Oulasvirta 2016). Weaved: Hu Tao's
- * combos leave 6 a dash where KQM's guide calls them consistent, 14 at average difficulty. The
- * hand: a thumb takes 0.35 s to 0.4 s across a phone, a finger half of that to a key next to it.
+ * combos leave 6 a dash where KQM's guide calls them consistent, 14 to 19 for the average player.
+ * The hand: a thumb takes 0.35 s to 0.4 s across a phone, a finger half of that to a key next to
+ * it. A charge: twice that 6 % late, not to let go too early. Normal's turns come out as those of
+ * the 13 fights practised players recorded on lunaris.moe/runs, Ganyu's shots let go 13 late. After
+ * a held Skill that goes off by itself (Shenhe's, Zhongli's, Anastasya's) their next press was in
+ * time: Anastasya's needs its button for 45 frames, and she can't act for 10 more.
  */
 const PLAYER_LATENESS: Record<Exclude<PlayerSkill, 'pro'>, PressLateness> = {
   normal: {
@@ -51,20 +77,20 @@ const PLAYER_LATENESS: Record<Exclude<PlayerSkill, 'pro'>, PressLateness> = {
     timedPerSecond: 2,
     weaved: 1,
     reach: 16,
-    held: 2,
+    letGo: { least: 5, perFrame: 1 / 8, most: 15 },
   },
   casual: {
-    tapped: 5,
+    tapped: 4,
     timed: 10,
     timedPerSecond: 0,
-    weaved: 4,
-    reach: 19,
-    held: 3,
+    weaved: 5,
+    reach: 18,
+    letGo: { least: 8, perFrame: 3 / 16, most: 22 },
   },
 }
 
-/** An aimed shot's charge, about: it is let go of once full */
-const CHARGE_FRAMES = 86
+/** A swap at no ping: what ping adds runs down the game's swap cooldown, but not ours */
+const SWAP_TAKES = 4
 /** A longer wait is timed no less exactly: the animation shows when it ends */
 const LONGEST_TIMED = 2 * FPS
 
@@ -86,8 +112,8 @@ export function latenessRanges(
     arriving: always(Math.max(level.tapped, level.reach - swapFrames)),
     timed: [level.timed, most],
     weaved: [level.timed + level.weaved, most + level.weaved],
-    letGo: always(timedLate(level, CHARGE_FRAMES)),
-    held: always(level.held),
+    letGo: [level.letGo.least, level.letGo.most],
+    held: [0, level.letGo.most],
   }
 }
 
@@ -122,12 +148,28 @@ const CUT_CHARGED_SWAP: readonly Kind[] = ['dash', 'jump', 'swap']
 const buttonOf = (kind: Kind | undefined) =>
   kind === 'charged' || kind === 'plunge' ? 'normal' : kind
 
-/** Whether a Charged Attack goes off as its button is let go, charged, and is an aimed shot */
-function charging(kit: KitModel, state: unknown, action: RotationAction) {
-  if (action.kind !== 'charged') return { letGo: false, aimed: false }
+const letGoLate = ({ letGo }: PressLateness, charge: number) =>
+  Math.round(
+    Math.min(letGo.most, Math.max(letGo.least, charge * letGo.perFrame))
+  )
+
+/** How long what goes off as its button is let go charges, and whether it is an aimed shot */
+function charging(
+  kit: KitModel,
+  state: unknown,
+  action: RotationAction,
+  at: number
+): { charge?: number; aimed: boolean } {
+  if (action.kind === 'skill' && action.hold)
+    return { charge: kit.skillLetGo?.(state, action), aimed: false }
+  if (action.kind !== 'charged') return { aimed: false }
   const bow = getCharStat(kit.characterKey).weaponType === 'bow'
-  const letGo = kit.chargeLetGo?.(state, action) ?? bow
-  return { letGo, aimed: letGo && bow }
+  const charge = kit.chargeLetGo
+    ? kit.chargeLetGo(state, action, at)
+    : bow
+      ? AIMED_CHARGE
+      : undefined
+  return { charge, aimed: bow && charge !== undefined }
 }
 
 function cutBy(kind: Kind, result: ActionResult, aimed: boolean) {
@@ -140,11 +182,16 @@ function cutBy(kind: Kind, result: ActionResult, aimed: boolean) {
 }
 
 /** The hands a rotation is played with: how late each of its presses comes (none at Pro) */
-export function createPlayer(skill: PlayerSkill | undefined) {
+export function createPlayer(
+  skill: PlayerSkill | undefined,
+  swapFrames: number
+) {
   if (!skill || skill === 'pro') return undefined
   const level = PLAYER_LATENESS[skill]
   let last: LastPress | undefined
   let swappedAt: number | undefined
+  /** Whether the action pressed last is an aimed shot: as it was pressed, before it played */
+  let aiming = false
 
   const timed = (frames: number) => timedLate(level, frames)
 
@@ -167,22 +214,28 @@ export function createPlayer(skill: PlayerSkill | undefined) {
   }
 
   return {
-    /** The party button, which takes from `at` on (`waited`: not before) */
+    /**
+     * The party button, which takes from `at` on (`waited`: not before; `cooling`: on its cooldown
+     * until then)
+     */
     swap(
       from: CharacterKey,
       at: number,
-      waited: boolean
+      { waited, cooling }: { waited: boolean; cooling: boolean }
     ): LatePress | undefined {
       const own = last?.actor === from ? last : undefined
       const press =
-        !waited && (own?.counted || own?.cutBy.includes('swap'))
+        !waited && !cooling && (own?.counted || own?.cutBy.includes('swap'))
           ? 'timed'
           : 'tapped'
       const since = own ? at - own.at : level.reach
+      const tapped = cooling
+        ? Math.max(0, level.tapped - Math.max(0, swapFrames - SWAP_TAKES))
+        : level.tapped
       const late = own?.told
         ? 0
         : Math.max(
-            press === 'timed' ? timed(since) : level.tapped,
+            press === 'timed' ? timed(since) : tapped,
             level.reach - since
           )
       swappedAt = at + late
@@ -202,7 +255,8 @@ export function createPlayer(skill: PlayerSkill | undefined) {
     ): LatePress | undefined {
       const own =
         swappedAt === undefined && last?.actor === actor ? last : undefined
-      const { aimed, letGo } = charging(kit, state, action)
+      const { aimed, charge } = charging(kit, state, action, at)
+      aiming = aimed
       const reach = swappedAt === undefined ? 0 : level.reach - (at - swappedAt)
       // (the fight begins with its first press)
       const isFirst = !last && swappedAt === undefined
@@ -214,13 +268,7 @@ export function createPlayer(skill: PlayerSkill | undefined) {
             : pressOf(action, own, aimed, waited)
       swappedAt = undefined
       const since = own ? at - own.at : 0
-      const held = told
-        ? 0
-        : letGo
-          ? timed(CHARGE_FRAMES)
-          : action.hold
-            ? level.held
-            : 0
+      const held = told || charge === undefined ? 0 : letGoLate(level, charge)
       const late =
         held +
         {
@@ -235,8 +283,6 @@ export function createPlayer(skill: PlayerSkill | undefined) {
     /** What the action pressed at `at` did (`told`: its frames are the player's own) */
     pressed(
       actor: CharacterKey,
-      kit: KitModel,
-      state: unknown,
       action: RotationAction,
       result: ActionResult,
       at: number,
@@ -244,7 +290,7 @@ export function createPlayer(skill: PlayerSkill | undefined) {
     ) {
       const { count = 1, kind } = action
       const own = last?.actor === actor ? last : undefined
-      const { aimed } = charging(kit, state, action)
+      const aimed = aiming
       const lastHit =
         result.normalStarts?.at(-1)?.offset ??
         (result.frames * (count - 1)) / count

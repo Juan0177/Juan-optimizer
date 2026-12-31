@@ -141,6 +141,35 @@
     "entries": [
       {
         "date": "2026-12-31",
+        "title": "Update to Stellar Optimizer 2.12.0",
+        "summary": "Button timings closer to real play for the Normal and Casual player skills; Automatic ER with Sacrificial weapons is measured on the rotation as it is played, Skill resets included; the cells of What raises team damage show the DPS; fewer Team optimize runs that end with a minimum out of reach.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**What raises team damage**: hover over a cell, or hold it on a phone, to see your team's DPS now and with that change.",
+              "**Player skill: Normal and Casual**: button timings are closer to real play, so the length and DPS of many rotations change, mostly at Casual. A Skill held a little too long is late only when letting go sets it off. Pro is unchanged."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Energy Recharge with Sacrificial weapons**: Automatic ER is worked out for the rotation as it is played, with the weapon's Skill resets, so Bursts have their Energy in time. Teams get their new ER when you open them: optimize again for builds that reach it.",
+              "**Team optimize**: runs no longer end with \"A minimum is out of reach\" when a build meets the minimums by trading several pieces at once, or when the best one is less than 1% short of Automatic ER.",
+              "**Player skill: Normal and Casual**: attack strings end when their stance does, and a Skill that won't be ready soon is skipped instead of waited for."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Team optimize, which here plays fewer samples of a random kit's rotation, measures Automatic ER with Sacrificial weapons on its whole rotation, like the rest of the run.",
+              "No new texts to translate: Stellar only removed the note about ER worked out without Sacrificial resets."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-31",
         "title": "Update to Stellar Optimizer 2.10.0",
         "summary": "On the KQM tab the Weapons picture can compare every weapon and show only the top ones; Share → Investments is the same comparison as the page's; a rotation search lists the closest ones even when none beats yours; timings closer to the game for Pingmo and Shimenawa's Reminiscence; and new tools for AI agents.",
         "sections": [

@@ -301,14 +301,14 @@ describe('Frame inspector', () => {
       steps(text, 'casual')
       expect(locks()).toBe(before)
       expect(screen.getAllByText('10 f late')).toHaveLength(1)
-      expect(screen.getAllByText('14 f late')).toHaveLength(1)
-      expect(screen.getByText('Swap → Yelan · 5 f late')).toBeTruthy()
+      expect(screen.getAllByText('15 f late')).toHaveLength(1)
+      expect(screen.getByText('Swap → Yelan · 4 f late')).toBeTruthy()
       fireEvent.click(
         screen.getAllByRole('button', { name: /^HuTao D · \d+ f$/ })[1]
       )
       expect(
         screen.getByText(
-          'Pressed 14 f late: going back and forth between two buttons.'
+          'Pressed 15 f late: going back and forth between two buttons.'
         )
       ).toBeTruthy()
     })

@@ -1308,7 +1308,6 @@
         "methodCadence": "Yazılı rotasyon Patlama planıyla eşleşene kadar rotasyon ortalaması kullanılıyor.",
         "methodSkippedBurst": "Yazılı rotasyonda kullanılmıyor olarak işaretlenmiş bir Patlama olduğu için rotasyon ortalaması kullanılıyor.",
         "methodUseRotation": "Rotasyonun girdilerini kullan",
-        "noSacrificialResets": "ER, Kurban silahlarının Beceri sıfırlamalarını saymaz: {{seconds}} sn’lik rotasyon (onlarla {{withResets}} sn sürer).",
         "withFavoniusMethod": "Favonius ile (R{{r}}) · {{method}}:",
         "source": "ERC 7.3 temel alındı · Kaynak tablo",
         "intro": "Bir rotasyon için beceri kullanımlarını, parçacık toplamayı ve alan süresini onayla. ER bütün takım için hesaplanır, sonra KQM’e uygulanır. Yetenek veya etkilerden gelen ek Enerji, Bonus Enerji’ye yazılır.",

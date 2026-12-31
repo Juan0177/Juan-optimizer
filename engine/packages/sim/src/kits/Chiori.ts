@@ -6,6 +6,7 @@ import {
   normalString,
   pausedBy,
   rotationBuffsOf,
+  SHORTEST_HOLD,
   templateJump,
   turretParticles,
   turretReady,
@@ -178,6 +179,7 @@ export const kit = defineKit({
   characterKey: 'Chiori',
   element: 'geo',
   source: `${GCSIM}/chiori`,
+  skillLetGo: () => SHORTEST_HOLD,
   simOnlyBuffs: rotationBuffsOf('Chiori', { a4Construct: 0 }),
   init: (): ChioriState => ({
     particles: new Map(),

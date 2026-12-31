@@ -1,6 +1,7 @@
 import type { SimContext } from '../types'
 import { defineKit } from '../types'
 import {
+  AIMED_CHARGE,
   flatEnergy,
   GCSIM,
   type NormalHit,
@@ -99,6 +100,8 @@ export const kit = defineKit({
   characterKey: 'KujouSara',
   element: 'electro',
   source: `${GCSIM}/sara`,
+  chargeLetGo: (s: SaraState, _action, at) =>
+    at < s.coverEnd ? 50 : AIMED_CHARGE,
   init: (): SaraState => ({ coverEnd: -1, c1Ready: 0, a4Ready: -1 }),
   onStart(ctx) {
     ctx.state('KujouSara', ['KujouSara', 'timeline'], 'on')

@@ -193,11 +193,11 @@ describe('PlayerSkillDropdown', () => {
       )
     }
     expect(lates('Attack (an early press is kept)')).toEqual(['0', '0'])
-    expect(lates('Skill, Burst, dash or swap')).toEqual(['3', '5'])
-    expect(lates('First button after a swap')).toEqual(['4', '7'])
+    expect(lates('Skill, Burst, dash or swap')).toEqual(['3', '4'])
+    expect(lates('First button after a swap')).toEqual(['4', '6'])
     expect(lates('Cutting an attack short (N1 E)')).toEqual(['4–8', '10'])
-    expect(lates('Back and forth (N1 E N1 E)')).toEqual(['5–9', '14'])
-    expect(screen.getByText(/Usually about 11% longer$/)).toBeTruthy()
+    expect(lates('Back and forth (N1 E N1 E)')).toEqual(['5–9', '15'])
+    expect(screen.getByText(/Usually about 10% longer$/)).toBeTruthy()
     fireEvent.click(screen.getByRole('menuitemradio', { name: /Normal/i }))
     await waitFor(() =>
       expect(onChange).toHaveBeenCalledWith({

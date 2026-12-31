@@ -127,7 +127,7 @@ describe('KQM with the ER calculator', () => {
     expect(calculatorOn(holding(other))).toBe(calculator.value)
     expect(every(calculatorOn(holding('SacrificialSword')))).toBe(3)
 
-    const itsOwn = { ...play, energyRotationTime: 18 }
+    const itsOwn = { ...play, rotationTime: 18 }
     expect(every(calculatorOn(holding(other), itsOwn))).toBe(1)
     const reset = calculatorOn(holding('SacrificialSword'), itsOwn)
     expect(every(reset)).toBe(3)

@@ -16,7 +16,6 @@ import {
 import { lazy, Suspense } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
-  MinErField,
   OptimizeTabLimits,
   otherWeaponCounts,
   RequirementsButton,
@@ -91,35 +90,6 @@ it('keeps the run window up while a constraint’s name loads its translation', 
 })
 
 afterEach(cleanup)
-
-it('says an Automatic Min ER assumes no Sacrificial Skill resets, with the time the rotation plays in with them, only when the two differ', async () => {
-  const minEr = (sacrificialTimes?: { seconds: number; withResets: number }) =>
-    render(
-      <MinErField
-        characterName="Faruzan"
-        optConfigId="optConfig_0"
-        statFilters={{}}
-        calculated={194.6}
-        sacrificialTimes={sacrificialTimes}
-      />
-    )
-  const tip = async () => {
-    fireEvent.mouseOver(
-      screen.getByLabelText('Faruzan minimum ER (%)', { selector: 'span' })
-    )
-    return (await screen.findByRole('tooltip')).textContent
-  }
-  minEr({ seconds: 29, withResets: 19.1 })
-  expect(await tip()).toContain(
-    'ER assumes no Sacrificial Skill resets: a 29.0 s rotation (it plays in 19.1 s with them).'
-  )
-  cleanup()
-  minEr()
-  expect(await tip()).not.toContain('Sacrificial')
-  cleanup()
-  minEr({ seconds: 29, withResets: 29 })
-  expect(await tip()).not.toContain('Sacrificial')
-})
 
 it('counts the weapons a member may get besides its own, and says it keeps its own when there are none', () => {
   const { rerender } = render(<WeaponCandidates count={0} />)

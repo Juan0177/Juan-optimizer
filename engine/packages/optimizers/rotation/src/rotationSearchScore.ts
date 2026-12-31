@@ -44,7 +44,7 @@ import {
 import type { RotationScore } from './rotationCandidate'
 import type { OpenerPlay } from './rotationFirst'
 import { automaticOpener, fightStart } from './rotationFirst'
-import { neverPlayed } from './rotationLeftOut'
+import { neverPlayed, neverWhole } from './rotationLeftOut'
 import { rotationProfile } from './rotationProfile'
 
 /**
@@ -281,14 +281,13 @@ export function rotationScorer(
     }
     const calculatorOf = (played: ReturnType<typeof playAt>) => {
       const time = played.rotationTime ?? 0
-      const energyTime = played.energyRotationTime ?? time
       return {
         ...withRotationEnergy(
           savedCalc
             ? syncEnergyCalculator(
                 keys,
                 savedCalc,
-                energyTime,
+                time,
                 teamOpt.onField ?? keys[0],
                 setup.constellations
               )
@@ -296,7 +295,7 @@ export function rotationScorer(
           keys,
           played.energy!
         ),
-        rotationTime: energyTime,
+        rotationTime: time,
       }
     }
     const expected = cadenceFromCalculator
@@ -319,6 +318,7 @@ export function rotationScorer(
     if (!played || !time || !exactTime) return undefined
     const { attacks, damage, low: tooLow } = played.dealt ?? deal(played)
     const leftOut = played.counted ? neverPlayed(played.counted.sim) : []
+    const cut = played.counted ? neverWhole(played.counted.sim) : {}
     const score = {
       dps: (damage?.total ?? 0) / exactTime,
       time,
@@ -328,6 +328,7 @@ export function rotationScorer(
       warnings: [...new Set(played.warnings)],
       waits: played.stalls,
       ...(leftOut.length && { leftOut }),
+      ...(Object.keys(cut).length && { cut }),
     }
     if (tooLow) return { ...score, er: {}, low: true }
     const needs =

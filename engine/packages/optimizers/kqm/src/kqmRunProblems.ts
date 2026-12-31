@@ -114,14 +114,8 @@ export const playedKey = (p: KqmPlayed | undefined, isRefit: boolean) => {
   if (hit !== undefined) return hit
   const key = contentHash(
     isRefit
-      ? [p.attacks, p.rotationTime, p.energyRotationTime, p.energy]
-      : [
-          p.attacks,
-          p.rotationTime,
-          p.energyRotationTime,
-          p.energy?.opening,
-          p.energy?.timeline,
-        ]
+      ? [p.attacks, p.rotationTime, p.energy]
+      : [p.attacks, p.rotationTime, p.energy?.opening, p.energy?.timeline]
   )
   if (!cached) {
     cached = []

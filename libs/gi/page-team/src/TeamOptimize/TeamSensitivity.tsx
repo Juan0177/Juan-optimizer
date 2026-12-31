@@ -1,5 +1,5 @@
 import { section } from '@genshin-optimizer/common/react-util'
-import { InfoTooltipInline } from '@genshin-optimizer/common/ui'
+import { InfoTooltipInline, useTips } from '@genshin-optimizer/common/ui'
 import type {
   KqmResult,
   SensitivityArgs,
@@ -41,9 +41,10 @@ import type { Theme } from '@mui/material'
 import { alpha, Box, ButtonBase, Skeleton, Typography } from '@mui/material'
 import type { SystemStyleObject } from '@mui/system'
 import type { ReactNode } from 'react'
-import { Fragment, useEffect, useMemo, useState } from 'react'
+import { Fragment, memo, useEffect, useMemo, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { whenIdle } from '../whenIdle'
+import { formatRateFull } from './format'
 import { kqmStandardShort } from './KqmStandard'
 import { MemberAvatar } from './MemberAvatar'
 import { bloomInSx, finePointer } from './motion'
@@ -371,6 +372,7 @@ export const TeamSensitivity = section(function TeamSensitivity({
   members,
   teamOpt,
   result,
+  rotationTime,
   savedAt,
   index,
 }: {
@@ -381,6 +383,8 @@ export const TeamSensitivity = section(function TeamSensitivity({
   /** The settings the result was found with */
   teamOpt: TeamOpt
   result: TeamOptResult | { kqm: KqmResult }
+  /** The result's rotation length: its damage is told per second with it */
+  rotationTime: number | undefined
   /** When the result was found (which saved result it is) */
   savedAt?: number
   /** Which of the result's team builds it is (0: the best) */
@@ -390,6 +394,7 @@ export const TeamSensitivity = section(function TeamSensitivity({
   const { gender } = useDBMeta()
   const database = useDatabase()
   const kqm = 'kqm' in result
+  const { total } = ('kqm' in result ? result.kqm : result).after
   const levels = members.map((m) =>
     levelOfMember(database, m, kqm ? teamOpt : undefined)
   )
@@ -418,6 +423,25 @@ export const TeamSensitivity = section(function TeamSensitivity({
       standardRank(id.slice(9) as KqmStandardKey)
     return reached || value === null ? 0 : value
   }
+  const tips = useTips({
+    parts: '[data-change]',
+    touch: true,
+    contentOf: ({ dataset }) => {
+      const [characterKey, id] = dataset['change']!.split('|') as [
+        CharacterKey,
+        RowId,
+      ]
+      return (
+        <ChangeTip
+          value={cellOf(characterKey, id)}
+          last={lastOf(cells, characterKey, id)}
+          level={levelOf(cells, characterKey, id)}
+          total={total}
+          rotationTime={rotationTime}
+        />
+      )
+    },
+  })
 
   const groups: {
     label: ReactNode
@@ -625,7 +649,11 @@ export const TeamSensitivity = section(function TeamSensitivity({
       </Box>
       {/* the table's best change, in a line: what to work on first */}
       <BestLine best={settled ? best : undefined} />
-      <Box sx={{ overflowX: 'auto', overflowY: 'hidden', mx: -0.5 }}>
+      {tips.element}
+      <Box
+        {...tips.on}
+        sx={{ overflowX: 'auto', overflowY: 'hidden', mx: -0.5 }}
+      >
         <Box
           component="table"
           sx={(theme) => ({
@@ -783,6 +811,7 @@ export const TeamSensitivity = section(function TeamSensitivity({
                     {members.map(({ characterKey }, i) => (
                       <SensitivityCell
                         key={characterKey}
+                        change={`${characterKey}|${row.id}`}
                         value={cellOf(characterKey, row.id)}
                         last={lastOf(cells, characterKey, row.id)}
                         level={levelOf(cells, characterKey, row.id)}
@@ -883,7 +912,64 @@ const talentNames: Record<SensitivityTalent, string> = {
 const GAIN = '#34d399'
 const LOSS = '#fb7185'
 
-function SensitivityCell({
+/** The figures behind a cell's percent: what the team does without the change and with it */
+export function ChangeTip({
+  value,
+  last,
+  level,
+  total,
+  rotationTime,
+}: {
+  value: number | null | undefined
+  last?: number
+  level?: number
+  /** The team's damage per rotation as it is */
+  total: number
+  rotationTime: number | undefined
+}) {
+  const { t } = useTranslation('page_team')
+  // (the difference of the two figures as they are shown, so that they add up)
+  const [from, to] = (
+    typeof value === 'number'
+      ? [total, total * (1 + value)]
+      : [total / (1 + (last ?? 0)), total]
+  ).map((damage) => Math.round(damage / (rotationTime || 1)))
+  const gain = to - from
+  return (
+    <Box sx={numSx}>
+      {value === null && level && (
+        <Box sx={{ mb: 0.5 }}>
+          {t('teamOpt.sens.lastTip', {
+            defaultValue:
+              'At its highest: what level {{to}} adds over level {{from}}',
+            from: level - 1,
+            to: level,
+          })}
+        </Box>
+      )}
+      <Box sx={smallLabelSx}>
+        {rotationTime
+          ? t('teamOpt.result.dps', 'Team DPS')
+          : t('teamOpt.result.total', 'Rotation damage')}
+      </Box>
+      <Box sx={{ fontSize: 14, whiteSpace: 'nowrap' }}>
+        {formatRateFull(from, undefined)}
+        {' → '}
+        <b>{formatRateFull(to, undefined)}</b>
+        {!!gain && (
+          <Box component="span" sx={{ ml: 1, color: gain < 0 ? LOSS : GAIN }}>
+            {gain < 0 ? '−' : '+'}
+            {formatRateFull(Math.abs(gain), undefined)}
+          </Box>
+        )}
+      </Box>
+    </Box>
+  )
+}
+
+/** (kept as it is while other cells come in) */
+export const SensitivityCell = memo(function SensitivityCell({
+  change,
   value,
   last,
   level,
@@ -891,6 +977,8 @@ function SensitivityCell({
   max,
   highlight,
 }: {
+  /** Whose change it is, and which: what its tooltip is found by */
+  change: string
   /** undefined: still computing; null: not possible (a talent at its highest) */
   value: number | null | undefined
   /** A talent at its highest: what its last level adds, and that level */
@@ -923,6 +1011,7 @@ function SensitivityCell({
       {/* a heatmap tile: a gain deeper and brighter as it grows (the table's largest, the
           deepest), a loss in rose, nothing a faint dash on an empty tile */}
       <Box
+        data-change={lastShown || !zero ? change : undefined}
         sx={{
           display: 'grid',
           placeItems: 'center',
@@ -968,16 +1057,6 @@ function SensitivityCell({
         {lastShown ? (
           <Box
             component="span"
-            title={
-              level
-                ? t('teamOpt.sens.lastTip', {
-                    defaultValue:
-                      'At its highest: what level {{to}} adds over level {{from}}',
-                    from: level - 1,
-                    to: level,
-                  })
-                : undefined
-            }
             sx={{ display: 'inline-flex', alignItems: 'baseline', gap: 0.75 }}
           >
             <Box
@@ -1002,7 +1081,7 @@ function SensitivityCell({
       </Box>
     </Box>
   )
-}
+})
 /** A value's cell: no line of its own, its tile spaced from the next */
 const cellSx = { '&&': { p: '3px', borderTop: 'none' } } as const
 

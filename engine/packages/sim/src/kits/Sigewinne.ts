@@ -121,6 +121,7 @@ export const kit = defineKit({
   characterKey: 'Sigewinne',
   element: 'hydro',
   source: `${GCSIM}/sigewinne`,
+  skillLetGo: () => 24,
   simOnlyBuffs: rotationBuffsOf('Sigewinne', { a1Conva: 0 }),
   init: (): SigewinneState => ({
     thornIcdUntil: -1,

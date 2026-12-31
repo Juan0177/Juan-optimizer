@@ -56,8 +56,9 @@ changes. Pro stays byte-identical in the gear characterization.
 - `ctx.now` is when the button is pressed, `ctx.late` how long after it could be. A kit that keeps
   the end of its own last animation compares it to `ctx.now - ctx.late` (Nicole, Mitya, Sandrone):
   otherwise a late press counts as one from idle and loses or gains a windup.
-- `chargeLetGo` is for a Charged Attack that goes off as its button is let go (bows by default):
-  it is held a little longer than it has to be.
+- `chargeLetGo` is for a Charged Attack that goes off as its button is let go (bows by default),
+  `skillLetGo` for a held Skill that does: it is held a little longer than it has to be. A held
+  Skill that goes off by itself has none, and is named in playerSkill.test.ts.
 
 ## What a kit does
 

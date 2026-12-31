@@ -19,15 +19,11 @@ import {
 import type { Database } from './rotationStore'
 import { savedPlayedRotationKey } from './rotationStore'
 
-/**
- * A play of the written rotation for its ER inputs (`teamRotationEnergyAsync`): its length (s),
- * and the length with Sacrificial Skill resets when they change it (the play has none)
- */
+/** A play of the written rotation for its ER inputs (`teamRotationEnergyAsync`): its length (s) */
 export interface WorkedEnergy {
   for: string
   energy?: RotationEnergy
   rotationTime?: number
-  sacrificialRotationTime?: number
 }
 
 /** The last play of each team's written rotation for its ER inputs (by its play key) */
@@ -71,7 +67,6 @@ export async function playEnergy(
     for: key,
     energy: result?.energy,
     rotationTime: result?.rotationTime,
-    sacrificialRotationTime: result?.sacrificialRotationTime,
   }
   const byTeam = playedEnergy.get(keptFor) ?? new Map<string, WorkedEnergy>()
   playedEnergy.set(keptFor, byTeam)

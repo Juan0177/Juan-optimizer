@@ -122,7 +122,7 @@ export function createKqmRunSettings({
     }
   }
   const calculator = {
-    value: calculatorFor(played.value?.energyRotationTime ?? rotationTimeNow()),
+    value: calculatorFor(rotationTimeNow()),
   }
   const calculators = new WeakMap<
     KqmPlayed,
@@ -130,7 +130,7 @@ export function createKqmRunSettings({
   >()
   /**
    * The calculator's settings for a team on a play (absent: the play now). With a Sacrificial
-   * weapon its inputs are the play's own, whose Energy leaves the resets out.
+   * weapon its inputs are the play's own: the saved ones may be without its resets.
    */
   const calculatorOn = (
     state: Partial<Record<CharacterKey, KqmBuild>>,
@@ -147,8 +147,7 @@ export function createKqmRunSettings({
       known.set(
         asPlayed,
         calculatorFor(
-          play.energyRotationTime ??
-            (simulation ? simulation.rotationTime : rotationTimeNow()),
+          simulation ? simulation.rotationTime : rotationTimeNow(),
           play,
           asPlayed
         )

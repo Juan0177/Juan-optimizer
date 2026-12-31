@@ -196,12 +196,17 @@ export interface SimulationResult {
   /**
    * What the player left out for being late (`SimulationRequest.playerSkill`), by a member's time on
    * the field: what was written for a stance that was over by then (`stance`), or a Skill back on
-   * cooldown
+   * cooldown. `hits`: a string's first ones were played, its last ones left out ("N4→N3")
    */
   leftOut?: {
     characterKey: CharacterKey
     stance?: string
-    actions: { text: string; index?: number; openerIndex?: number }[]
+    actions: {
+      text: string
+      index?: number
+      openerIndex?: number
+      hits?: number
+    }[]
     /** When the first of them was to be pressed, and in which played rotation (-1: the opener) */
     t: number
     rotation: number

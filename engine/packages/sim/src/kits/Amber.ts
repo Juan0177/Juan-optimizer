@@ -86,6 +86,7 @@ export const kit = defineKit({
   characterKey: 'Amber',
   element: 'pyro',
   source: `${GCSIM}/amber`,
+  skillLetGo: () => HOLD,
   init: (): AmberState => ({}),
   act(ctx, s: AmberState, action, previous) {
     const c = ctx.constellation('Amber')

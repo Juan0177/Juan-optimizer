@@ -426,6 +426,42 @@ describe("a team's DPS", () => {
     })
     expect(reply.page).toBeUndefined()
     expect(reply.rotation).toBe('Raiden E Q N3')
+    expect(reply.opener).toBeUndefined()
+  })
+
+  it('plays the first rotation as the player does, where it differs', async () => {
+    const { text, reply } = await call('get_team_dps', {
+      members: national.members.map(({ character }) => ({ character })),
+      rotation: 'Raiden Q N3 > Bennett E',
+      opener: 'Raiden E',
+    })
+    expect(reply).toMatchObject({
+      rotation: 'Raiden Q N3 > Bennett E',
+      opener: 'Raiden E',
+    })
+    expect(text).toContain(
+      '&rotation=Raiden+Q+N3+%3E+Bennett+E&opener=Raiden+E'
+    )
+  })
+
+  it('asks for the loop when only the first rotation is given', async () => {
+    const { isError, text } = await call('get_team_dps', {
+      members: [{ character: 'Raiden' }],
+      opener: 'Raiden E',
+    })
+    expect(isError).toBe(true)
+    expect(text).toContain('"rotation"')
+  })
+
+  it('tells chats that the first rotation can differ', async () => {
+    const { tools } = await ask('tools/list')
+    const { inputSchema } = tools.find(
+      ({ name }: { name: string }) => name === 'get_team_dps'
+    )
+    expect(inputSchema.properties.rotation.description).toContain('loop')
+    expect(inputSchema.properties.opener.description).toContain('once')
+    // (the directories keep a copy of the tools: only what is optional may be added)
+    expect(inputSchema.required ?? []).toEqual([])
   })
 
   it.each([

@@ -7,6 +7,7 @@ import {
   normalString,
   particleMarker,
   pausedBy,
+  SHORTEST_HOLD,
   shieldMarker,
   templateJump,
   triggeredHitlag,
@@ -90,6 +91,8 @@ export const kit = defineKit({
   characterKey: 'Kirara',
   element: 'dendro',
   source: `${GCSIM}/kirara`,
+  skillLetGo: (_s: KiraraState, action) =>
+    action.short ? SHORTEST_HOLD : undefined,
   init: (): KiraraState => ({ shieldUntil: -1, c4Until: -1, rollUntil: -1 }),
   act(ctx, s: KiraraState, action, previous) {
     switch (action.kind) {

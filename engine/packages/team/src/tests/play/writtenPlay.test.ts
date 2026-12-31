@@ -43,17 +43,22 @@ describe('a written rotation played once for its damage and its energy', () => {
   )('plays and counts as two plays did: %s (%s)', (_, how, template) =>
     expectOnePlayMatchesTwo(how, template))
 
-  it('plays twice when a Sacrificial weapon resets Skills the energy’s play leaves out', () => {
-    const members: CharacterKey[] = ['Xingqiu', 'Bennett', 'Xiangling']
-    const text = 'Xingqiu E Q -> Bennett E Q -> Xiangling Q E N3'
-    const gear = { Xingqiu: { weapon: 'SacrificialSword', refinement: 5 } }
-    const args = playArgs(members, text, 'kqm', gear)
-    expect(simulateWrittenWithPlay(args).play).toBeUndefined()
-    // (played without the resets, as the energy is: once)
-    const unreset = { ...args, sacrificial: false, timelineOnly: true }
-    const once = playedOnce(unreset)
-    expect(once.play).toBeDefined()
-    expect(data(once.played)).toEqual(data(simulateWritten(unreset)))
+  it('has the energy of a play with Sacrificial resets from it, but for a random kit’s: its first sample’s resets may not be the likeliest', () => {
+    const weapon = { weapon: 'SacrificialSword', refinement: 5 } as const
+    const text = 'Xingqiu E Q E -> Bennett E Q -> Xiangling Q E N3'
+    const args = playArgs(['Xingqiu', 'Bennett', 'Xiangling'], text, 'kqm', {
+      Xingqiu: weapon,
+    })
+    const once = playedOnce(args)
+    expect(once.play!.samples!.length).toBeGreaterThan(1)
+    expect(data(once.played)).toEqual(data(simulateWritten(args)))
+    const random = playArgs(
+      ['Furina', 'Bennett', 'Chasca'],
+      'Furina E Q E -> Bennett E Q -> Chasca E CA CA CA N2',
+      'kqm',
+      { Furina: weapon }
+    )
+    expect(simulateWrittenWithPlay(random).play).toBeUndefined()
   })
 
   it('tells where a Charged Attack without its Normal Attack is written, in the first rotation’s text too', () => {
@@ -95,20 +100,20 @@ describe('a written rotation played once for its damage and its energy', () => {
       ['Furina', 'Bennett', 'Xingqiu', 'Xiangling'],
       'Furina E Q -> Xingqiu E Q E -> Bennett E Q -> Xiangling Q E N3',
       'Xingqiu',
-      ['damage', 'energy'],
+      [],
     ],
     [
       ['Furina', 'Bennett', 'Chasca'],
       'Furina E Q -> Bennett E Q -> Chasca E CA CA CA N2',
       'Furina',
-      ['damage', 'again', 'energy'],
+      ['first', 'again'],
     ],
     // (a Skill that its weapon never gets to reset)
     [
       ['Furina', 'Bennett', 'Chasca'],
       'Furina Q -> Bennett E Q -> Chasca E CA CA CA N2',
       'Furina',
-      ['damage', 'again', 'energy'],
+      ['first', 'again'],
     ],
     [
       ['Furina', 'Bennett', 'Chasca'],
@@ -116,12 +121,12 @@ describe('a written rotation played once for its damage and its energy', () => {
       '',
       [],
     ],
-    // (juanlab: Team optimize's samples have no second half)
+    // (juanlab: Team optimize's samples have no second half: played whole)
     [
       ['Furina', 'Bennett', 'Chasca'],
       'Furina E Q -> Bennett E Q -> Chasca E CA CA CA N2',
       'Furina',
-      ['damage', 'energy'],
+      [],
       32,
     ],
   ])('plays in parts as whole: %s', (members, text, holder, parts, samples) => {

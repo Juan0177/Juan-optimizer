@@ -294,14 +294,13 @@ describe("a KQM run's builders", () => {
     b.close()
   })
   it('plays the parts of a play side by side, and joins them in their order', async () => {
-    const parts = ['damage', 'again', 'energy']
+    const parts = ['first', 'again']
     const play = player()!.replay({ ...input, parts } as typeof input)
     const workers = live()
     expect(workers.map((w) => w.play().input.part)).toEqual(parts)
-    workers[2].played(3)
-    workers[0].played(1)
     workers[1].played(2)
-    expect(await play).toEqual({ rotationTimes: [1, 2, 3] })
+    workers[0].played(1)
+    expect(await play).toEqual({ rotationTimes: [1, 2] })
   })
   it('cancels only its queued and running plays and ignores late replies', async () => {
     vi.stubGlobal('localStorage', { getItem: () => '2' })

@@ -58,7 +58,7 @@ const pricedAt = ({ value, miss }: Scored, price: number) =>
   miss > 0 ? value * Math.exp(-price * miss) : value
 
 /** What a member's pieces are worth to the team, by the slopes of its damage at some team */
-interface MemberWeights {
+export interface MemberWeights {
   /** The prices its pieces are weighed at: only 0 when they move no requirement */
   prices: readonly number[]
   damage: Float64Array
@@ -423,6 +423,58 @@ export function createWholeTeam(
     })
   }
 
+  /**
+   * What each piece on each member adds to each requirement (in shares of it), and two pieces of a
+   * set; `short`: what all of them together have to add
+   */
+  const needsBy = ({ team, arms }: Pick<FoundTeam, 'team' | 'arms'>) => {
+    const { needs, valuesAt } = arms
+    wear(team, arms)
+    const here = Float64Array.from(valuesAt(stats))
+    const short = needs.map(({ at, min, scale }) => (min - here[at]) / scale)
+    /** What the requirements have more with `value` of a stat than with `less` of it */
+    const between = (k: number, less: number, value: number) => {
+      const was = stats[k]
+      stats[k] = less
+      const low = Float64Array.from(valuesAt(stats))
+      stats[k] = value
+      const high = valuesAt(stats)
+      const more = needs.map(({ at, scale }) => (high[at] - low[at]) / scale)
+      stats[k] = was
+      return more
+    }
+    const members = own.map(({ gives: givesOf, setColumns, steps }, m) => {
+      const slopes = new Map(
+        steps.map(([k, step]) => [
+          k,
+          between(k, stats[k], stats[k] + step).map((x) => x / step),
+        ])
+      )
+      const gives = new Map(
+        [...givesOf].map(([i, { at, values }]) => [
+          i,
+          needs.map((_, d) =>
+            at.reduce(
+              (sum, k, j) => sum + (slopes.get(k)?.[d] ?? 0) * values[j],
+              0
+            )
+          ),
+        ])
+      )
+      const pairs = new Map<string, readonly number[]>()
+      for (const [set, k] of setColumns) {
+        const bonus = between(k, 0, 2)
+        if (!bonus.some((x) => x > 1e-9)) continue
+        pairs.set(set, bonus)
+        if (stats[k] >= 2) for (const [d, x] of bonus.entries()) short[d] += x
+      }
+      for (const i of team[m])
+        for (const [d, x] of (gives.get(i) ?? []).entries()) short[d] += x
+      return { gives, pairs }
+    })
+    return { members, short: short.map((x) => Math.max(0, x)) }
+  }
+
   const top = new Int32Array(WIDTH)
   const topWorth = new Float64Array(WIDTH)
   /** Adds the pieces of a slot worth most at `price`, of `sets` or of any, to `into` */
@@ -574,9 +626,11 @@ export function createWholeTeam(
     keepsRules,
     leans,
     minsWith,
+    needsBy,
     own,
     pieces,
     scoreOf,
+    weigh,
   }
 }
 

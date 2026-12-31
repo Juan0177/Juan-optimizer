@@ -1376,7 +1376,6 @@
         "methodCadence": "Usando a média da rotação até a rotação escrita corresponder à frequência dos Supremos.",
         "methodSkippedBurst": "Usando a média da rotação enquanto a rotação escrita inclui um Supremo marcado como não usado.",
         "methodUseRotation": "Usar valores da rotação",
-        "noSacrificialResets": "A RE supõe que Sacrifício não reinicia a Habilidade: uma rotação de {{seconds}} s (com reinícios, ela dura {{withResets}} s).",
         "withFavoniusMethod": "Com Favonius (R{{r}}) · {{method}}:",
         "source": "Baseado em ERC 7.3 · Planilha de origem",
         "intro": "Confirme os usos da Habilidade, quem pega as partículas e o tempo em campo de uma rotação. A RE é calculada para a equipe inteira e depois aplicada ao KQM. A energia extra de talentos ou efeitos vai em Energia bônus.",

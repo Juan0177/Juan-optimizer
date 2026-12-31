@@ -1240,7 +1240,6 @@
         "methodCadence": "在编写的循环与爆发安排一致之前，使用循环平均。",
         "methodSkippedBurst": "编写的循环包含标记为未使用的爆发，因此使用循环平均。",
         "methodUseRotation": "使用循环的数据",
-        "noSacrificialResets": "充能计算假定祭礼武器不刷新战技：循环为{{seconds}}秒（刷新时为{{withResets}}秒）。",
         "withFavoniusMethod": "使用西风（精{{r}}）· {{method}}：",
         "source": "基于ERC 7.3 · 来源表格",
         "intro": "请确认一个循环内的战技次数、接球和站场时间。充能会针对全队计算，再应用于KQM。技能或效果提供的额外能量填入“额外能量”。",

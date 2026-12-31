@@ -118,7 +118,7 @@ export async function rankUpgrades(
           teamOptMembers(database, teamId),
           teamOpt,
           result.played?.energy,
-          result.played?.energyRotationTime ?? seconds
+          seconds
         ),
       },
     },

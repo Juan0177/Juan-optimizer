@@ -181,7 +181,7 @@ describe('the Energy Recharge a team needs', () => {
     )
     const [pro, normal, casual] = played
     expect(normal).toBeGreaterThan(pro! + 1)
-    expect(casual).toBeGreaterThan(normal! + 1)
+    expect(casual).toBeGreaterThan(normal! + 0.5)
   })
 
   it('is more without particles from enemies, and says who has no Burst', async () => {

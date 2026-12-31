@@ -7,6 +7,7 @@ import {
   type NormalHit,
   normalString,
   pausedBy,
+  SHORTEST_HOLD,
   templateJump,
   triggeredHitlag,
 } from './common'
@@ -139,6 +140,8 @@ export const kit = defineKit({
   heldSkill: true,
   element: 'dendro',
   source: `${GCSIM}/kinich`,
+  skillLetGo: (s: KinichState) =>
+    s.blessingEnd === undefined ? undefined : SHORTEST_HOLD,
   nightsoul(ctx, state: KinichState) {
     const s = { ...state }
     settle(s, ctx.now)

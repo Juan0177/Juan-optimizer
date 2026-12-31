@@ -17,7 +17,6 @@ const play = (energy: KqmPlayed['energy']): KqmPlayed => ({
     Shenhe: [{ path: ['skill', 'press'], hits: 1, hitMode: 'avgHit' }],
   },
   rotationTime: 20,
-  energyRotationTime: 20,
   energy,
 })
 
@@ -46,7 +45,6 @@ describe('a play’s key (the work its problems are kept under)', () => {
         })),
       },
       rotationTime: 20,
-      energyRotationTime: 20,
     }
     expect(playedKey(huge, false).length).toBeLessThan(64)
   })

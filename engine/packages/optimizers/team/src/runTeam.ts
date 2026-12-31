@@ -272,7 +272,7 @@ function scoreInventoryGear(
       syncEnergyCalculator(
         keys,
         automatic,
-        played?.energyRotationTime ?? rotationTime ?? automatic.rotationTime,
+        rotationTime ?? automatic.rotationTime,
         teamOpt.onField ?? keys[0],
         own.constellations
       )
