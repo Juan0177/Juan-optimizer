@@ -79,7 +79,7 @@ describe('what a KQM family was run under', () => {
     expect(notes(stygian)).toEqual([
       'KQM Standard · Talents 10/10/10',
       'Steady DPS (rot 3–4)',
-      'Stygian Onslaught',
+      'Stygian Onslaught (Enemy particles 0)',
       'Enemy Lv. 100',
     ])
     expect(

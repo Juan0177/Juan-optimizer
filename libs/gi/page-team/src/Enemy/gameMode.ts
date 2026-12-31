@@ -18,13 +18,19 @@ import type { TFunction } from 'i18next'
 export type { GameMode }
 export { ABYSS_PARTICLES, calculatorGameMode }
 
-/** The game mode as a picture of a run names it: the Spiral Abyss, the usual one, goes unsaid */
+/**
+ * The game mode as a picture of a run names it, with what it changes (by its name alone it reads as
+ * if one of its bosses was chosen): the Spiral Abyss, the usual one, goes unsaid
+ */
 export const picturedGameMode = (
   t: TFunction,
   calculator: TeamOptEnergyCalculator | undefined
 ) =>
   calculatorGameMode(calculator) === 'stygian'
-    ? t('page_team:enemy.gameModeStygian', 'Stygian Onslaught')
+    ? `${t('page_team:enemy.gameModeStygian', 'Stygian Onslaught')} (${t(
+        'page_team:teamOpt.versions.enemyParticles',
+        { defaultValue: 'Enemy particles {{count}}', count: 0 }
+      )})`
     : undefined
 
 /**

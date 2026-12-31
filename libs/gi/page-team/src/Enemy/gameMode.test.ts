@@ -26,13 +26,22 @@ describe('the game mode: Spiral Abyss or Stygian Onslaught (a player request)', 
   })
 
   it('is named on a picture only when it is not the usual one', () => {
-    const t = ((_: string, name: string) => name) as unknown as TFunction
+    const t = ((
+      _: string,
+      says: string | { defaultValue: string; count: number }
+    ) =>
+      typeof says === 'string'
+        ? says
+        : says.defaultValue.replace(
+            '{{count}}',
+            `${says.count}`
+          )) as unknown as TFunction
     const teamOpt = initTeamOpt()
     expect(picturedGameMode(t, undefined)).toBeUndefined()
     setGameMode(teamOpt, true, keys, 'stygian')
     expect(picturedGameMode(t, teamOpt.energyCalculator)).toBeUndefined()
     expect(picturedGameMode(t, teamOpt.kqm?.energyCalculator)).toBe(
-      'Stygian Onslaught'
+      'Stygian Onslaught (Enemy particles 0)'
     )
     setGameMode(teamOpt, true, keys, 'abyss')
     expect(picturedGameMode(t, teamOpt.kqm?.energyCalculator)).toBeUndefined()
