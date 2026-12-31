@@ -4,6 +4,17 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.12.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.12.0) (2026-12-31)
+
+### Improved
+
+- **What raises team damage.** Hover over a cell, or hold it on a phone, to see your team's DPS now and with that change.
+
+### Fixed
+
+- **Team optimize.** Runs no longer end with "A minimum is out of reach" when a build meets the minimums, or when the best one is less than 1% short of Automatic ER.
+- **ChatGPT, Claude and other chats.** A first rotation that differs from the ones after it can be given on its own, and counts once.
+
 ## [v2.11.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.11.1) (2026-12-31)
 
 ### Fixed
