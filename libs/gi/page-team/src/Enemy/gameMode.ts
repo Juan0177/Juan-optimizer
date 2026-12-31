@@ -5,6 +5,10 @@ import {
   syncEnergyCalculator,
   withGameMode,
 } from '@genshin-optimizer/engine/energy'
+import {
+  appliedStygianPreset,
+  stygianDifficulties,
+} from '@genshin-optimizer/engine/fight'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type {
   ArtCharDatabase,
@@ -14,6 +18,7 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm, initTeamOpt } from '@genshin-optimizer/gi/db'
 import type { TFunction } from 'i18next'
+import { setScopedEnemy } from './enemyScope'
 
 export type { GameMode }
 export { ABYSS_PARTICLES, calculatorGameMode }
@@ -56,13 +61,15 @@ export function setGameMode(
   )
 }
 
-/** `setGameMode` of a saved team */
-export const setTeamGameMode = (
+/** `setGameMode` of a saved team; a mode it was not in yet: its enemy at that mode's level too */
+export function setTeamGameMode(
   database: ArtCharDatabase,
   teamId: string,
   kqm: boolean,
   mode: GameMode
-) =>
+) {
+  const before = database.teams.get(teamId)?.teamOpt
+  const was = calculatorGameMode((kqm ? before?.kqm : before)?.energyCalculator)
   database.teams.set(teamId, (saved) => {
     const teamOpt = saved.teamOpt ?? initTeamOpt()
     const keys = saved.loadoutData.flatMap((datum) => {
@@ -72,6 +79,27 @@ export const setTeamGameMode = (
     setGameMode(teamOpt, kqm, keys, mode)
     saved.teamOpt = teamOpt
   })
+  if (mode !== was)
+    setScopedEnemy(database, teamId, kqm ? 'kqm' : 'team', (enemy) =>
+      setGameModeLevel(enemy, mode)
+    )
+}
+
+const modeLevel = (mode: GameMode) =>
+  mode === 'stygian'
+    ? stygianDifficulties.find(({ key }) => key === 'dire')!.level
+    : 100
+
+/**
+ * The enemy at the game mode's level. A Stygian boss keeps its difficulty's (it has no HP at
+ * another level): the custom enemy kept behind it takes the mode's
+ */
+export function setGameModeLevel(enemy: TeamEnemy, mode: GameMode) {
+  const custom = appliedStygianPreset(enemy)
+    ? (enemy.customEnemy ??= { enemyOverride: {} })
+    : enemy
+  custom.enemyOverride.enemyLevel = modeLevel(mode)
+}
 
 /**
  * The enemy's starting Energy for the game mode: a Stygian fight starts empty (set here, the player

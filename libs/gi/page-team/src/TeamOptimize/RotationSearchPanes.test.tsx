@@ -8,6 +8,7 @@ import type { FoundRotation } from '@genshin-optimizer/gi/rotation-search'
 import { firstTold } from '@genshin-optimizer/gi/rotation-search'
 import { createTheme, ThemeProvider } from '@mui/material'
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -18,7 +19,7 @@ import {
 import { createInstance } from 'i18next'
 import type { ReactNode } from 'react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { EnemyScopeContext } from '../Enemy/enemyScope'
+import { EnemyScopeContext, setScopedEnemy } from '../Enemy/enemyScope'
 import { formatDamage } from './format'
 import { CandidateRow } from './RotationCandidateRow'
 import { SearchNow } from './RotationSearchNow'
@@ -94,7 +95,7 @@ describe('the search settings column', () => {
         </EnemyScopeContext.Provider>
       </DatabaseContext.Provider>
     )
-    return { ...props, team: () => database.teams.get(teamId)! }
+    return { ...props, database, team: () => database.teams.get(teamId)! }
   }
   // (its translations load first)
   beforeAll(async () => {
@@ -254,6 +255,28 @@ describe('the search settings column', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Stygian' }))
     expect(team().teamOpt?.energyCalculator?.enemyParticles).toBe(0)
     expect(team().fightSettings?.fullEnergy).toBe(false)
+  })
+  it.each([
+    'team',
+    'kqm',
+  ] as const)('the enemy is at the mode’s level; one typed in stays while the mode does (%s)', (tab) => {
+    const { team, teamId, database } = pane({}, tab)
+    const enemy = () => (tab === 'kqm' ? team().teamOpt?.kqm?.enemy : team())
+    const level = () => enemy()?.enemyOverride.enemyLevel
+    const click = (name: string) =>
+      fireEvent.click(screen.getByRole('radio', { name }))
+    click('Stygian')
+    expect(level()).toBe(110)
+    if (tab === 'kqm') expect(team().enemyOverride.enemyLevel).toBe(100)
+    act(() => {
+      setScopedEnemy(database, teamId, tab, (enemy) => {
+        enemy.enemyOverride.enemyLevel = 103
+      })
+    })
+    click('Stygian')
+    expect(level()).toBe(103)
+    click('Abyss')
+    expect(level()).toBe(100)
   })
   it('the rotations counted, whether the first one is, and the player’s skill', async () => {
     const timing = { edits: {}, rotations: 6 }
