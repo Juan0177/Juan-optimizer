@@ -79,8 +79,14 @@ CF_PROJECT=${CF_PAGES_PROJECT:-stellar-optimizer}
 COM_SITE=$HOME/.cache/stellaroptimizer-site
 COM_LIVE=
 upload_com() {
-  npx --yes wrangler@4 pages deploy $COM_SITE --project-name $CF_PROJECT \
-    --branch main --commit-hash $(git rev-parse HEAD) --commit-message "$1" --commit-dirty=true
+  local try
+  for try in 1 2 3; do
+    npx --yes wrangler@4 pages deploy $COM_SITE --project-name $CF_PROJECT \
+      --branch main --commit-hash $(git rev-parse HEAD) --commit-message "$1" --commit-dirty=true &&
+      return 0
+    [ $try = 3 ] || { echo "The upload to Cloudflare failed ($try of 3): again in 30 s"; sleep 30; }
+  done
+  return 1
 }
 cd $REPO_ROOT
 rm -rf dist/apps/frontend-released
@@ -124,3 +130,8 @@ if [ -n "$COM_LIVE" ]; then
 fi
 # the release: tag v$VERSION on the source commit and publish its notes on GitHub
 cd $REPO_ROOT && node tools/site/release.mjs publish
+if [ -z "$COM_LIVE" ]; then
+  echo "ERROR: stellaroptimizer.com still serves the previous version (the WARNING above says why)."
+  echo "Once that is solved, publish v$VERSION again: REDEPLOY=1 tools/dump-import/deploy_pages.sh"
+  exit 1
+fi
