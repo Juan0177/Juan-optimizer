@@ -10,6 +10,7 @@ import type { ChargeRule } from './chargedAttacks'
 import type { BondChange, HpChange, PendingHeal } from './healthEvents'
 import type { NormalStateStart } from './normalStates'
 import type { RotationAction } from './parse'
+import type { HeldButtons } from './playerSkill'
 import type { StaminaContext, StaminaKit } from './stamina'
 import type { InfusionSource } from './weaponInfusion'
 
@@ -578,18 +579,16 @@ export interface ActionVariant {
 export const defineKit = <S>(kit: KitModel<S>) => kit
 
 /** A character's kit: what its actions do, and what it reacts to */
-export interface KitModel<S = unknown> extends ChargeRule<S>, StaminaKit<S> {
+export interface KitModel<S = unknown>
+  extends ChargeRule<S>,
+    HeldButtons<S>,
+    StaminaKit<S> {
   characterKey: CharacterKey
   /** gcsim fields a condition reads ("bolratio", "status.x"), now (method-typed: any kit's state) */
   gcsimFields?: Record<
     string,
     { read(ctx: SimContext, s: S): number | undefined }['read']
   >
-  /**
-   * Its held Skill differs from a tap only in a state of its own (Nightsoul's Blessing): played
-   * alone, the two look alike (`holdsSkill`)
-   */
-  heldSkill?: true
   /**
    * Its timeline has random parts (ctx.random): rotations with it are averaged over seeded samples
    * (simulateRotationSamples), as the reference simulators average over trials. A number: the

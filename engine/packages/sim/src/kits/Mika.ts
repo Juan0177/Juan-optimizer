@@ -8,6 +8,7 @@ import {
   layered,
   type NormalHit,
   normalString,
+  SHORTEST_HOLD,
   templateJump,
   withHitlag,
 } from './common'
@@ -112,6 +113,7 @@ export const kit = defineKit({
   characterKey: 'Mika',
   element: 'cryo',
   source: `${GCSIM}/mika`,
+  skillLetGo: () => SHORTEST_HOLD,
   init: (): MikaState => ({
     c4Left: 0,
     healUntil: -1,

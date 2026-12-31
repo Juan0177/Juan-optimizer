@@ -93,6 +93,12 @@ export function pressFrames(hit: NormalHit, speed: number) {
   }
 }
 
+/** An aimed shot's full charge, for the kits that don't have another */
+export const AIMED_CHARGE = 86
+
+/** About how long a Skill's button is down for the least that counts as held */
+export const SHORTEST_HOLD = 15
+
 /** A context with some of its methods replaced (its own sit on its prototype: a copy has none) */
 export const layered = (
   ctx: SimContext,

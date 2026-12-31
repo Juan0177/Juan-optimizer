@@ -92,6 +92,12 @@ describe('a rotation whose player leaves some of it out each time', () => {
     )
     expect([own.text, own.leftOut]).toEqual([short, undefined])
   })
+  it('has a string that is never whole as long as it gets', async () => {
+    const own = await from((p) =>
+      p.text === text ? played(100, { cut: { 18: 'N1' } }) : played(100)
+    )
+    expect(own.text).toBe('Bennett E -> HuTao E 8[N2 CA] N1 CA -> Bennett')
+  })
   it('stays as it is where that is worse at the other swap times', async () => {
     const own = await from((p) =>
       p.text === text ? played(100, late) : played(p.swapOffset ? 98 : 100)

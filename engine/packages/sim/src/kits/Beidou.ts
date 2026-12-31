@@ -85,6 +85,8 @@ export const kit = defineKit({
   characterKey: 'Beidou',
   element: 'electro',
   source: `${GCSIM}/beidou`,
+  skillLetGo: (_s: BeidouState, { stacks = MAX_STACKS }) =>
+    stacks * POLARIS_STACK,
   init: (): BeidouState => ({
     burstEnd: -1,
     icdEnd: -1e9,

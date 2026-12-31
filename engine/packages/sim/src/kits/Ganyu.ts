@@ -118,6 +118,7 @@ export const kit = defineKit({
     { A1: 0, C1: 1, ...(betaKits && { burstRamp: 0 }) },
     { c2Discernment: 2, c6Crit: 6 }
   ),
+  chargeLetGo: (s: GanyuState, _action, at) => (s.c6Until > at ? 20 : 103),
   init: (): GanyuState => ({
     burstMarkedUntil: -1,
     collateralCredit: 0,

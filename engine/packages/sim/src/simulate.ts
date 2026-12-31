@@ -16,6 +16,7 @@ import { createSimCore } from './simCore'
 import { createSimPlay } from './simPlay'
 import { createSimSnapshots } from './simSnapshots'
 import { createSimTimeline } from './simTimeline'
+import type { OnTime, StringPresses } from './simTooLate'
 import type {
   FrameData,
   RotationReactions,
@@ -142,7 +143,7 @@ export interface SimulationRequest {
    */
   playerSkill?: PlayerSkill
   /** `playedOnTime` of this request, when several plays share it */
-  onTime?: () => SimulationResult
+  onTime?: () => OnTime
   target?: { radius: number; distance: number; maxHp?: number }
   /** The members' artifact sets (pieces), for set effects the simulation plays (Thundering Fury) */
   gear?: TeamGear | WornGear
@@ -223,28 +224,41 @@ export function simulateRotation(request: SimulationRequest): SimulationResult {
 
 /** The same rotation with each input on its earliest frame, played once and only when asked for */
 export function playedOnTime(request: SimulationRequest) {
-  let result: SimulationResult | undefined
-  return () =>
-    (result ??= simulateRotation({
-      ...request,
-      playerSkill: undefined,
-      keep: 'play',
-      reactions: undefined,
-      random: undefined,
-      sacrificialRandom: undefined,
-      pickReset: undefined,
-      normalStrings: undefined,
-      auraTrace: undefined,
-      auraTimeline: undefined,
-      recordFrames: false,
-      recordMeters: false,
-    }))
+  let result: OnTime | undefined
+  return () => {
+    if (result) return result
+    const strings: StringPresses = new Map()
+    const sim = simulateWith(
+      {
+        ...request,
+        playerSkill: undefined,
+        keep: 'play',
+        reactions: undefined,
+        random: undefined,
+        sacrificialRandom: undefined,
+        pickReset: undefined,
+        normalStrings: undefined,
+        auraTrace: undefined,
+        auraTimeline: undefined,
+        recordFrames: false,
+        recordMeters: false,
+      },
+      false,
+      strings
+    )
+    result = { sim, strings }
+    return result
+  }
 }
 
-/** `simulateRotation`, or the kit buff probe's run (`probing`: its kits' buffs are not probed) */
+/**
+ * `simulateRotation`, or the kit buff probe's run (`probing`: its kits' buffs are not probed), or
+ * the one on time (`strings`: where it notes them)
+ */
 function simulateWith(
   request: SimulationRequest,
-  probing: boolean
+  probing: boolean,
+  strings?: StringPresses
 ): SimulationResult {
   const {
     rotation,
@@ -415,6 +429,7 @@ function simulateWith(
     skipOptionalBursts: (opener) =>
       skipOptionalBursts === true ||
       (skipOptionalBursts === 'opener' && opener),
+    strings,
     swapFrames,
     playerSkill,
   })

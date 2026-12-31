@@ -6,6 +6,7 @@ import {
   joined,
   type NormalHit,
   normalString,
+  SHORTEST_HOLD,
   templateJump,
   warnHeldPress,
 } from './common'
@@ -185,6 +186,7 @@ export const kit = defineKit({
   element: 'geo',
   source:
     'in-game text and ability configs (no gcsim kit); frames estimated from Yaoyao',
+  skillLetGo: () => SHORTEST_HOLD,
   init: (): KachinaState => ({
     points: 0,
     at: 0,

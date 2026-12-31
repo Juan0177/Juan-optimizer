@@ -19,7 +19,8 @@ import type { SimCore } from './simCore'
 import { createCancels } from './simNext'
 import { createNightsoulPoll } from './simNightsoul'
 import type { SimTimeline } from './simTimeline'
-import { createTooLate } from './simTooLate'
+import type { OnTime, StringPresses } from './simTooLate'
+import { createTooLate, firstHits, noteString } from './simTooLate'
 import type { SimulationRequest } from './simulate'
 import type { SimulationResult } from './simulationTypes'
 import { actionFrameKey, patienceFrames } from './simulationTypes'
@@ -48,6 +49,7 @@ export function createSimPlay(
     repeats,
     rotation,
     skipOptionalBursts,
+    strings,
     swapFrames,
     playerSkill,
   }: {
@@ -60,7 +62,9 @@ export function createSimPlay(
     kits: NonNullable<SimulationRequest['kits']>
     members: SimulationRequest['members']
     /** The same rotation played frame by frame */
-    onTime: () => SimulationResult
+    onTime: () => OnTime
+    /** Where that play notes its strings */
+    strings: StringPresses | undefined
     repeats: number
     rotation: SimulationRequest['rotation']
     skipOptionalBursts: (opener: boolean) => boolean
@@ -87,7 +91,7 @@ export function createSimPlay(
   } = timeline
   const { actionReadyAt, ctxAt, gearFx, geoTeam, refreshGeoResonance } = core
   const grandAccord = createGrandAccord(members, kits, states)
-  const player = createPlayer(playerSkill)
+  const player = createPlayer(playerSkill, swapFrames)
   const tooLate = player && createTooLate(timeline, core, { kits, onTime })
   /** A swap done: the member out, `to` on the field, and `to`'s entry action if it has one */
   const completeSwap = (to: CharacterKey, written = false) => {
@@ -194,7 +198,8 @@ export function createSimPlay(
     /** An optional action's alternative: what comes after it (the action after the optional) */
     alternative?: { next: (typeof flat)[number] | undefined }
   ) => {
-    const { characterKey, action } = list[i]
+    const { characterKey } = list[i]
+    let { action } = list[i]
     // (a block's actions: only its part as decided, nothing of the other, not even a swap)
     if (!alternative && !cancels.passed.has(action)) blocks.enter(list, i)
     if (!blocks.plays(list, i, live.now, { opener, r })) return
@@ -328,7 +333,10 @@ export function createSimPlay(
       }
       // Swapping has a 1 s cooldown. The old member stays active until the swap completes.
       const ready = Math.max(live.now, swapReadyAt)
-      const press = player?.swap(live.onField, ready, ready > swapWaitStart)
+      const press = player?.swap(live.onField, ready, {
+        waited: live.now > swapWaitStart,
+        cooling: ready > live.now,
+      })
       const swapStart = ready + (press?.late ?? 0)
       swaps.push({
         from: live.onField,
@@ -396,6 +404,7 @@ export function createSimPlay(
       override !== undefined && Number.isFinite(override)
         ? Math.max(1, Math.round(override))
         : undefined
+    const told = edited !== undefined
     let decided = notReady || short
     let forStamina = false
     let press: LatePress | undefined
@@ -417,7 +426,7 @@ export function createSimPlay(
           states.get(characterKey),
           action,
           live.now,
-          { waited: live.now > waitStart, told: edited !== undefined }
+          { waited: live.now > waitStart, told }
         )
         if (!press) break
         runUntil((live.now += press.late), true)
@@ -429,13 +438,7 @@ export function createSimPlay(
         player?.goesOn()
         press = undefined
       }
-      if (
-        action.kind === 'skill' &&
-        !action.optional &&
-        !action.otherwise &&
-        place &&
-        tooLate?.onCooldown(place)
-      ) {
+      if (place && tooLate?.notReady(place, readyAt)) {
         animationLock = played
         return
       }
@@ -541,6 +544,8 @@ export function createSimPlay(
     for (const j of again.keys())
       play(again, j, r, opener, { next: again[j + 1] ?? list[i] })
     energy.waitFor(timeline, characterKey, action, actions, stalled)
+    const hits = place && !told && tooLate?.hits(place)
+    if (hits) action = firstHits(action, hits)
     const actCtx = ctxAt(live.now, characterKey)
     // a mode or stance's version of the action has its own frame data and edits
     const variant = kit.variant?.(actCtx, states.get(characterKey), action)
@@ -690,15 +695,9 @@ export function createSimPlay(
     })
     const { frames: defaultFrames, next } = cancel
     const frames = edited ?? defaultFrames
-    player?.pressed(
-      characterKey,
-      kit,
-      state,
-      action,
-      result,
-      live.now,
-      edited !== undefined
-    )
+    player?.pressed(characterKey, action, result, live.now, told)
+    if (strings && place && action.kind === 'normal')
+      noteString(strings, place, result)
     tooLate?.plays(characterKey, variant?.mode)
     played = { start: live.now, result, actor: characterKey }
     animationLock = cancel.waits ? played : undefined

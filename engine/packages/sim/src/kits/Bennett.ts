@@ -75,6 +75,7 @@ export const kit = defineKit({
   characterKey: 'Bennett',
   element: 'pyro',
   source: `${GCSIM}/bennett`,
+  skillLetGo: () => 29,
   init: (): BennettState => ({ a4Until: Number.NEGATIVE_INFINITY }),
   // C2: +30% Energy Recharge while his HP is below 70% (untracked HP is full)
   onHpChange(ctx, _s: BennettState, change) {

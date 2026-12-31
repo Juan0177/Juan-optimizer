@@ -123,6 +123,7 @@ export const kit = defineKit({
   characterKey: 'Candace',
   element: 'hydro',
   source: `${GCSIM}/candace`,
+  skillLetGo: () => 75,
   init: (): CandaceState => ({
     burstOn: false,
     burstEnd: -1,
