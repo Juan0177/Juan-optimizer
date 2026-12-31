@@ -2970,6 +2970,7 @@
       "settings": "Ayarlar",
       "shorter": "{{seconds}} sn daha kısa",
       "staleBuilds": "Son aramandan, dizilimler değişmeden önce: kazançları önceki dizilimlere göredir. Yenilemek için yeniden ara.",
+      "staleMain": "Son aramandan, ana DPS {{before}} iken. {{now}} alandayken oynanan rotasyonlar için yeniden ara.",
       "staleRotation": "Son aramandan, rotasyonun değişmeden önce. Şimdikinden aramak için yeniden ara.",
       "staleTab": "Son aramandan, bu sekmenin ayarları değişmeden önce: dizilimleri ve DPS’i öncekiler içindir. Yenilemek için yeniden ara.",
       "staleUsed": "Son aramandan: o zamandan beri rotasyonlarından birini kullandın. Ondan aramak için yeniden ara.",

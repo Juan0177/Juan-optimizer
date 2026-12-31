@@ -2852,6 +2852,7 @@
       "settings": "Thiết lập",
       "shorter": "ngắn hơn {{seconds}} s",
       "staleBuilds": "Từ lần tìm trước, khi build chưa đổi: mức tăng được so với các build cũ. Tìm lại để làm mới.",
+      "staleMain": "Từ lần tìm trước, với {{before}} là DPS chính. Tìm lại để tìm rotation có {{now}} trên sân.",
       "staleRotation": "Từ lần tìm trước, khi rotation của bạn chưa đổi. Tìm lại để tìm từ rotation bạn đang có.",
       "staleTab": "Từ lần tìm trước, khi thiết lập của tab này chưa đổi: build và DPS là theo thiết lập cũ. Tìm lại để làm mới.",
       "staleUsed": "Từ lần tìm trước: sau đó bạn đã dùng một rotation của nó. Tìm lại để tìm từ rotation đó.",

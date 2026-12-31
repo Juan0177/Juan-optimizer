@@ -2970,6 +2970,7 @@
       "settings": "Einstellungen",
       "shorter": "{{seconds}} s kürzer",
       "staleBuilds": "Aus deiner letzten Suche, vor der Änderung der Builds: Die Gewinne gelten gegenüber den früheren Builds. Such erneut, um sie zu aktualisieren.",
+      "staleMain": "Aus deiner letzten Suche, mit {{before}} als Haupt-DPS. Such erneut, um Rotationen mit {{now}} auf dem Feld zu finden.",
       "staleRotation": "Aus deiner letzten Suche, vor der Änderung deiner Rotation. Such erneut, um von der jetzigen auszugehen.",
       "staleTab": "Aus deiner letzten Suche, vor der Änderung der Einstellungen dieses Tabs: Builds und DPS gelten für die früheren. Such erneut, um sie zu aktualisieren.",
       "staleUsed": "Aus deiner letzten Suche: Seitdem nutzt du eine ihrer Rotationen. Such erneut, um von dieser auszugehen.",

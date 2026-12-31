@@ -3088,6 +3088,7 @@
       "settings": "Impostazioni",
       "shorter": "{{seconds}} s in meno",
       "staleBuilds": "Dalla tua ultima ricerca, prima che le build cambiassero: i guadagni sono rispetto a quelle precedenti. Cerca di nuovo per aggiornarla.",
+      "staleMain": "Dalla tua ultima ricerca, con {{before}} come DPS principale. Cerca di nuovo per trovare rotazioni con {{now}} in campo.",
       "staleRotation": "Dalla tua ultima ricerca, prima che la tua rotazione cambiasse. Cerca di nuovo per partire da quella attuale.",
       "staleTab": "Dalla tua ultima ricerca, prima che le impostazioni di questa scheda cambiassero: build e DPS sono per quelle precedenti. Cerca di nuovo per aggiornarla.",
       "staleUsed": "Dalla tua ultima ricerca: da allora hai usato una delle sue rotazioni. Cerca di nuovo per partire da quella.",

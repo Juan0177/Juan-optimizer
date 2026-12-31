@@ -3090,6 +3090,7 @@
       "settings": "Réglages",
       "shorter": "{{seconds}} s de moins",
       "staleBuilds": "De votre dernière recherche, avant que les builds changent : ses gains sont par rapport aux builds précédents. Relancez la recherche pour l’actualiser.",
+      "staleMain": "De votre dernière recherche, avec {{before}} comme DPS principal. Relancez la recherche pour des rotations où {{now}} attaque en étant déployé.",
       "staleRotation": "De votre dernière recherche, avant que votre rotation change. Relancez la recherche pour partir de l’actuelle.",
       "staleTab": "De votre dernière recherche, avant que les réglages de cet onglet changent : ses builds et son DPS correspondent aux précédents. Relancez la recherche pour l’actualiser.",
       "staleUsed": "De votre dernière recherche : vous avez utilisé depuis l’une de ses rotations. Relancez la recherche pour partir de celle-ci.",

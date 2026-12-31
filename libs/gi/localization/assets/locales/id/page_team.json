@@ -2852,6 +2852,7 @@
       "settings": "Pengaturan",
       "shorter": "{{seconds}} s lebih singkat",
       "staleBuilds": "Dari pencarian terakhirmu, sebelum build berubah: keuntungannya dibanding build sebelumnya. Cari lagi untuk memperbaruinya.",
+      "staleMain": "Dari pencarian terakhirmu, dengan {{before}} sebagai DPS utama. Cari lagi untuk rotasi dengan {{now}} di medan.",
       "staleRotation": "Dari pencarian terakhirmu, sebelum rotasimu berubah. Cari lagi untuk memulai dari rotasi yang sekarang.",
       "staleTab": "Dari pencarian terakhirmu, sebelum pengaturan tab ini berubah: build dan DPS-nya untuk pengaturan lama. Cari lagi untuk memperbaruinya.",
       "staleUsed": "Dari pencarian terakhirmu: kamu sudah memakai salah satu rotasinya. Cari lagi untuk memulai dari situ.",
