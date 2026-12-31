@@ -1,6 +1,8 @@
 import { Fold } from '@genshin-optimizer/common/ui'
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
 import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
+import type { FoundRotation } from '@genshin-optimizer/gi/rotation-search'
+import { gainOver } from '@genshin-optimizer/gi/rotation-search'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
 import EditRoundedIcon from '@mui/icons-material/EditRounded'
@@ -27,8 +29,6 @@ import {
 } from './RotationSearchRows'
 import { laneColor } from './RotationTimeline'
 import { shownLength } from './rotationLength'
-import type { FoundRotation } from './rotationSearchView'
-import { gainOver } from './rotationSearchView'
 import { focusSx, numSx, tokens, type } from './ui'
 
 /** What a rotation changes of yours is only told of up to this many things */
@@ -72,7 +72,7 @@ function UseButton({
   const { t } = useTranslation('page_team')
   const isBusy = using === 'this'
   return (
-    <Tooltip arrow title={tip} placement="top" enterDelay={400}>
+    <Tooltip arrow describeChild title={tip} placement="top" enterDelay={400}>
       <Box
         component="span"
         sx={{ display: 'inline-flex', mr: { xs: 0.75, sm: 1.25 } }}
@@ -587,6 +587,7 @@ export const CandidateRow = memo(function CandidateRow({
             )}
             <Tooltip
               arrow
+              describeChild
               title={t(
                 'teamOpt.search.openWriterTip',
                 'See how it plays, or change it, before you use it'

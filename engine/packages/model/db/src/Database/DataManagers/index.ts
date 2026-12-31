@@ -15,6 +15,7 @@ export {
   buildTcPieces,
   directStatKeys,
   directStatsSchema,
+  wornSlots,
 } from './BuildTcDataManager'
 export { restorePreviousBuild } from './teamLoadouts'
 
@@ -129,6 +130,7 @@ import type {
   TeamOptEnergyMember,
   TeamOptEnergyRotationField,
   TeamOptKqm,
+  TeamOptLockedMains,
   TeamOptLockedWeapon,
   TeamOptOpeningEnergy,
 } from './TeamOpt'
@@ -216,6 +218,7 @@ export type {
   TeamOptEnergyMember,
   TeamOptEnergyRotationField,
   TeamOptKqm,
+  TeamOptLockedMains,
   TeamOptLockedWeapon,
   TeamOptOpeningEnergy,
   TeamRotation,

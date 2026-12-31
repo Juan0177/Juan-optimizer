@@ -4,7 +4,7 @@ import Backend from 'i18next-http-backend'
 import { initReactI18next } from 'react-i18next'
 import { bootEnLocales } from './bootLocales'
 import { addEnglishFallback } from './englishFallback'
-import { localeLoadPath } from './localeLoadPath'
+import { LOCALE_LOAD_PATH, localeLoadPath } from './localeLoadPath'
 import { htmlLang, siteLanguage } from './siteLanguage'
 
 // Probably a way to auto-populate this.
@@ -43,6 +43,11 @@ const localesVersion =
 declare const __GO_LOCALES_MISSING__: Record<string, string[]> | undefined
 const localesMissing =
   typeof __GO_LOCALES_MISSING__ === 'object' ? __GO_LOCALES_MISSING__ : {}
+
+/** Where a namespace's English texts are, for a worker: it has no i18next */
+export const englishTextUrl = (ns: string) =>
+  `${LOCALE_LOAD_PATH.replace('{{lng}}', 'en').replace('{{ns}}', ns)}${localesVersion && `?v=${localesVersion}`}`
+
 const isHomeRoute =
   typeof location === 'undefined' ||
   !location.hash ||

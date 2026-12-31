@@ -21,7 +21,7 @@ import { constant, data, input } from '@genshin-optimizer/gi/wr'
 import { attackSegments } from './attackSegments'
 import type { BuffContext, TeamDataOverrides } from './data'
 import { buffContextKey } from './data'
-import { teamOptMembers } from './members'
+import { memberWeapon, teamOptMembers } from './members'
 import {
   attackLayer,
   contextSource,
@@ -343,8 +343,7 @@ export function teamFavoniusCrit(
   const chances: Record<string, number> = {}
   for (const member of teamOptMembers(database, teamId)) {
     const key = member.characterKey
-    const held =
-      overrides.weapons?.[key] ?? database.weapons.get(member.weaponId)
+    const held = overrides.weapons?.[key] ?? memberWeapon(database, member)
     const type = getCharStat(key).weaponType as WeaponTypeKey
     const favonius: ICachedWeapon | undefined = isFavonius(held?.key)
       ? undefined

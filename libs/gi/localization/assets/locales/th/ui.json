@@ -3,6 +3,8 @@
   "homeTitle": "Juan-optimizer: ตัวปรับบิลด์และอาร์ติแฟกต์ Genshin Impact",
   "characterOptimizers": "ปรับบิลด์รายตัวละคร",
   "faq": "คำถามที่พบบ่อย",
+  "teamDps": "DPS ทีม",
+  "mcp": "MCP",
   "github": "GitHub",
   "buyMeACoffee": "เลี้ยงกาแฟ",
   "tabs": {
@@ -375,5 +377,12 @@
     "electroFrom": "ท่าไม้ตายของ Somnia"
   },
   "scrollTop": "เลื่อนกลับขึ้นบนสุด",
-  "privacy": "ความเป็นส่วนตัว"
+  "privacy": "ความเป็นส่วนตัว",
+  "agent": {
+    "atWork": "AI กำลังคำนวณ… {{percent}}%",
+    "stop": "หยุด",
+    "saved": "AI บันทึกทีม “{{name}}” แล้ว",
+    "equipped": "AI เปลี่ยนอุปกรณ์ของ: {{names}}",
+    "buildName": "จาก AI"
+  }
 }

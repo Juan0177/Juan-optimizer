@@ -6,12 +6,15 @@ import type { ReactNode } from 'react'
 export function CardHeaderCustom({
   avatar,
   title,
+  titleId,
   action,
   compact = false,
   className,
 }: {
   avatar?: ReactNode
   title: ReactNode
+  /** Of a part of the page or a window that is named by this title */
+  titleId?: string
   action?: ReactNode
   compact?: boolean
   className?: string
@@ -26,6 +29,8 @@ export function CardHeaderCustom({
     >
       {avatar}
       <Typography
+        id={titleId}
+        component={titleId ? 'h2' : 'h4'}
         variant={compact ? 'subtitle2' : 'subtitle1'}
         sx={{ flexGrow: 1 }}
       >

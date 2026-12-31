@@ -7,9 +7,13 @@ import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
 import {
   kqmArtifactStats,
   kqmBuildRarity,
+  kqmBuildTc,
   kqmChosenRolls,
+  kqmPieceIsFour,
   kqmRollCounts,
+  kqmTcSlots,
   kqmWeaponData,
+  sameTcGear,
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import { artifactAsset } from '@genshin-optimizer/gi/assets'
 import type {
@@ -43,12 +47,6 @@ import { Fragment, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { uniqueName } from '../buildNames'
 import { mainStatLabel } from './format'
-import {
-  kqmBuildTc,
-  kqmPieceIsFour,
-  kqmTcSlots,
-  sameTcGear,
-} from './kqmBuildTc'
 import { TcBuildGear } from './TcBuildGear'
 import { WeaponDetails, WeaponThumb } from './TeamOptResults'
 import { hairline, numSx, type } from './ui'
@@ -417,6 +415,7 @@ function SaveAsTcButton({
   return (
     <Tooltip
       arrow
+      describeChild
       title={t(
         'kqmSave.tip',
         'Keeps this KQM build (level 90, its constellation and KQM talents) in the character’s saved builds: compare your own build with it, or tweak its rolls on the Theorycraft tab.'

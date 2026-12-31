@@ -1,0 +1,27 @@
+{
+  "title": "Stellar Optimizer zu deinem KI-Agenten hinzufügen",
+  "app": "Deine App",
+  "others": "Andere",
+  "desktop": "In der App für Mac oder Windows",
+  "web": "Im Web oder auf dem Handy",
+  "chat": "Schick das in einem Chat:",
+  "say": "Installiere das npm-Paket {{npm}} und berechne damit die Team-DPS von {{team}}.",
+  "terminal": "Führe das in einem Terminal aus:",
+  "settings": "Füge das in den MCP-Einstellungen deiner App ein:",
+  "addTo": "Zu {{app}} hinzufügen",
+  "node": "Benötigt <node>Node.js</node> 18 oder neuer.",
+  "claude": {
+    "download": "Für Claude herunterladen",
+    "open": "Öffne die Datei, dann fragt Claude, ob es installiert werden soll."
+  },
+  "chatgpt": {
+    "open": "Öffne in den Einstellungen „MCP servers“, wähle „Add server“ und gib Folgendes ein:",
+    "save": "Speichere und starte ChatGPT neu."
+  },
+  "demo": {
+    "question": "Wie viel DPS macht ein Team mit {{team}}?",
+    "calculated": "Berechnet mit Stellar Optimizer",
+    "rotation": "Rotation: {{seconds}} s",
+    "again": "Noch einmal abspielen"
+  }
+}

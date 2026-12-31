@@ -92,18 +92,17 @@ export function QuestionsDialog({ onClose }: { onClose: () => void }) {
         }}
       >
         <CardHeaderCustom
+          titleId={titleId}
           title={
-            <Box component="h2" id={titleId} sx={{ m: 0, font: 'inherit' }}>
-              {isOne
-                ? t(
-                    'driveSync.question.title',
-                    'Which database do you want to keep?'
-                  )
-                : t(
-                    'driveSync.question.titleAll',
-                    'Which databases do you want to keep?'
-                  )}
-            </Box>
+            isOne
+              ? t(
+                  'driveSync.question.title',
+                  'Which database do you want to keep?'
+                )
+              : t(
+                  'driveSync.question.titleAll',
+                  'Which databases do you want to keep?'
+                )
           }
         />
         <Divider />

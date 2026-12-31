@@ -297,6 +297,7 @@ export function kqmRunner(
     rotation,
     fixed,
     isCancelled,
+    onStep,
   }: TriedArgs) => {
     if (!worker || worker.closed) {
       endIdleWorkers()
@@ -324,6 +325,7 @@ export function kqmRunner(
       {
         isRun: false,
         isCancelled,
+        onStep,
         onMeasured: (own) => {
           measured = own
         },

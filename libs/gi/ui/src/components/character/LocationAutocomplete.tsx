@@ -125,7 +125,10 @@ export function LocationAutocomplete({
         valueKey={location}
         onChange={(k) => setLocation(k ?? '')}
         toImg={toImg}
-        textFieldProps={textFieldProps}
+        textFieldProps={{
+          ...textFieldProps,
+          inputProps: { 'aria-label': t('artifact:editor.wornBy', 'Worn by') },
+        }}
         {...autoCompleteProps}
       />
     </Suspense>

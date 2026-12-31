@@ -181,7 +181,8 @@ describe('the build card of a theorycraft build', () => {
 describe('which set each piece of a theorycraft build is shown with', () => {
   const setsOf = (
     sets: Partial<Record<ArtifactSetKey, 1 | 2 | 4>>,
-    rarity: Partial<Record<ArtifactSlotKey, ArtifactRarity>> = {}
+    rarity: Partial<Record<ArtifactSlotKey, ArtifactRarity>> = {},
+    empty?: ArtifactSlotKey
   ) => {
     const { slots, substats } = IMPORTED.artifact as BuildTc['artifact']
     const pieces = tcPieces({
@@ -190,11 +191,15 @@ describe('which set each piece of a theorycraft build is shown with', () => {
       slots: Object.fromEntries(
         allArtifactSlotKeys.map((slotKey) => [
           slotKey,
-          { ...slots[slotKey], rarity: rarity[slotKey] ?? 5 },
+          {
+            ...slots[slotKey],
+            rarity: rarity[slotKey] ?? 5,
+            ...(slotKey === empty && { isEmpty: true }),
+          },
         ])
       ) as BuildTc['artifact']['slots'],
     })
-    return allArtifactSlotKeys.map((slotKey) => pieces[slotKey].setKey)
+    return allArtifactSlotKeys.map((slotKey) => pieces[slotKey]?.setKey)
   }
   const four = { flower: 4, plume: 4, sands: 4, goblet: 4, circlet: 4 } as const
 
@@ -229,6 +234,11 @@ describe('which set each piece of a theorycraft build is shown with', () => {
     const I = 'Instructor'
     expect(setsOf({ [I]: 4 })).toEqual([I, I, I, I, undefined])
     expect(setsOf({ [I]: 4 }, four)).toEqual([I, I, I, I, I])
+  })
+
+  it('shows no piece in an empty slot', () => {
+    const G = 'GladiatorsFinale'
+    expect(setsOf({ [G]: 4 }, {}, 'plume')).toEqual([G, undefined, G, G, G])
   })
 
   it('gives a set of circlets alone the circlet', () => {

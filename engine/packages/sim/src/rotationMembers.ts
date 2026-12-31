@@ -20,6 +20,9 @@ const NICKNAMES: Partial<Record<CharacterKey, string[]>> = {
   YaeMiko: ['yae', 'miko'],
   YumemizukiMizuki: ['mizuki'],
   Alhaitham: ['haitham'],
+  Bennett: ['benny'],
+  Xiangling: ['xl'],
+  Xingqiu: ['xq'],
   Furina: ['furina'],
   Neuvillette: ['neuv', 'neuvi'],
   Wriothesley: ['wrio'],
@@ -67,7 +70,7 @@ type Spelling = { joined: string; words: string[]; byWord: boolean }
 const spelled = new Map<string, Spelling[]>()
 
 /**
- * Every way a member is named: its key, displayed name and nicknames (Traveler: "traveler");
+ * Every way a member is named: its key, displayed name and nicknames (Traveler: "traveler", "PMC");
  * `byWord`: one word of it names the member too (the displayed name's: "Tao", "Lumine" of "Lumine
  * (Pyro)"; not a key's, "pyro" of TravelerPyro, nor a nickname's, "cloud" of "cloud retainer")
  */
@@ -78,7 +81,9 @@ function spellings(m: RotationMember) {
     if (spelled.size >= NAMES_KEPT) spelled.clear()
     const nicknames = [
       ...(NICKNAMES[m.characterKey] ?? []),
-      ...(m.characterKey.startsWith('Traveler') ? ['traveler'] : []),
+      ...(m.characterKey.startsWith('Traveler')
+        ? ['traveler', 'mc', `${m.characterKey.at('Traveler'.length)}mc`]
+        : []),
     ]
     found = [m.characterKey, m.name, ...nicknames].map((name, i) => ({
       joined: norm(name),

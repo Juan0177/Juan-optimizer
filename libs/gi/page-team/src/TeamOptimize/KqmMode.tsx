@@ -61,6 +61,7 @@ import {
   useTeam,
 } from '@genshin-optimizer/gi/db-ui'
 import { useSimText } from '@genshin-optimizer/gi/i18n'
+import { handSetCadences } from '@genshin-optimizer/gi/rotation-search'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import type { RunEnemy, TeamData } from '@genshin-optimizer/gi/ui'
@@ -128,7 +129,6 @@ import {
 } from './bento'
 import { BestTeamsButton } from './bestTeams/BestTeamsButton'
 import { DamageShare } from './DamageShare'
-import { handSetCadences } from './draftEnergy'
 import { kqmEnergyEstimate } from './energyEstimate'
 import { fightTeamOf, useCocoonEvaluations } from './fightTeam'
 import {
@@ -2783,6 +2783,7 @@ function KqmResultsView({
           {!readOnly && onCompareInvestments && (
             <Tooltip
               arrow
+              describeChild
               title={t(
                 'teamOpt.invest.jumpTip',
                 'Compare pull budgets across constellations, signature refinements, and conditional rotations'

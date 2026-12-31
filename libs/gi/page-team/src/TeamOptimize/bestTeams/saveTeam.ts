@@ -2,6 +2,7 @@
 import { deepClone } from '@genshin-optimizer/common/util'
 import { automaticEnergyCalculator } from '@genshin-optimizer/engine/energy'
 import {
+  kqmBuildTc,
   kqmMemberConstellation,
   kqmTalentLevel,
 } from '@genshin-optimizer/engine/optimizers/kqm'
@@ -23,7 +24,6 @@ import { nextPaint } from '@genshin-optimizer/gi/solver'
 import type { i18n } from 'i18next'
 import { uniqueName } from '../../buildNames'
 import type { GameMode } from '../../Enemy/gameMode'
-import { kqmBuildTc } from '../kqmBuildTc'
 import { applySavedRotationAsync } from '../rotationReplay'
 import {
   frameDataKey,

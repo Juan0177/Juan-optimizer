@@ -27,6 +27,7 @@ import {
   teamEnergyAuto,
   teamOptExtraBuffs,
   teamOptMembers,
+  withAttackStates,
 } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type {
@@ -41,6 +42,12 @@ import {
   onFieldByHand,
 } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
+import type { RotationSearchBase } from '@genshin-optimizer/gi/rotation-search'
+import {
+  teamLinkOwnGear,
+  teamLinkUseImported,
+  teamLinkUseOwnGear,
+} from '@genshin-optimizer/gi/team-link'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import type { RunEnemy, TeamData } from '@genshin-optimizer/gi/ui'
 import {
@@ -49,9 +56,6 @@ import {
   runEnemyOf,
   sameRunEnemy,
   showUndoToast,
-  teamLinkOwnGear,
-  teamLinkUseImported,
-  teamLinkUseOwnGear,
   useBusySignal,
   useMemberDrag,
   useMoveMembers,
@@ -100,6 +104,7 @@ import {
   useTeamOptBuffs,
   useTeamOptResultBuffs,
 } from './buffs'
+import { useCalculateOnOpen } from './calculateOnOpen'
 import { DirectStatsButton } from './DirectStatsButton'
 import { ExtraBuffs } from './ExtraBuffs'
 import { expandStore } from './expandStore'
@@ -110,6 +115,7 @@ import {
   formatGain,
   formatRateFull,
 } from './format'
+import { showFoundBuilds } from './foundBuilds'
 import { applyFoundRotation } from './foundRotation'
 import { ImportStrip } from './ImportStrip'
 import { KqmInterrupted, KqmSettings } from './KqmMode'
@@ -156,7 +162,6 @@ import {
   useSimTeam,
   useTimedSetsAhead,
 } from './rotationReplay'
-import type { RotationSearchBase } from './rotationSearchSource'
 import {
   changedMembers,
   copyRotationFromKqm,
@@ -816,6 +821,21 @@ export default memo(function TeamBuildWorkspace({
       ? shown
       : undefined
   const teamShownTime = teamShown ? shownResultTime : rotationTime
+  // (what the team's short link takes from here: not with other gear put on since)
+  const isFoundShown = mode === 'inventory' && !!shown && !gearChanged
+  useEffect(
+    () =>
+      isFoundShown
+        ? showFoundBuilds(database, teamId, {
+            result: shown,
+            damage: teamShown && {
+              total: teamShown.after.total,
+              seconds: teamShownTime,
+            },
+          })
+        : undefined,
+    [database, teamId, isFoundShown, shown, teamShown, teamShownTime]
+  )
   const shownTotal = teamShown ? teamShown.after.total : evaluation?.total
   // the DPS the Team page shows, beside a result's that differs from it: "Team DPS" is always the
   // gear the team has now
@@ -1337,6 +1357,14 @@ export default memo(function TeamBuildWorkspace({
     if (calculateSelected) startInventoryRun()
     else setRunDialog(true)
   }
+  useCalculateOnOpen(teamId, {
+    isIdle: state.type === 'idle' && !running,
+    can: mode === 'inventory' && calculateSelected && !!evaluation?.total,
+    isSettled: () =>
+      JSON.stringify(evaluationSettings?.attacks) ===
+      JSON.stringify(withAttackStates(teamOpt.attacks, enemyStates)),
+    start: startInventoryRun,
+  })
 
   const memberActions = useMemo(
     () => (
@@ -1482,6 +1510,7 @@ export default memo(function TeamBuildWorkspace({
           {!showStart && canCopyInventoryRotation && (
             <Tooltip
               arrow
+              describeChild
               title={t(
                 'teamOpt.kqm.copyRotationTip',
                 'Replace the KQM rotation with the Team optimize rotation'
@@ -1505,6 +1534,7 @@ export default memo(function TeamBuildWorkspace({
           {!showStart && canCopyKqmRotation && (
             <Tooltip
               arrow
+              describeChild
               title={t(
                 'teamOpt.copyKqmRotationTip',
                 'Replace the Team optimize rotation with the KQM Theorycrafting rotation'

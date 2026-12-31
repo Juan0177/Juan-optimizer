@@ -1,15 +1,21 @@
 import type {
   ArtifactSetKey,
   CharacterKey,
+  MainStatKey,
   WeaponKey,
 } from '@genshin-optimizer/gi/consts'
 import {
   allArtifactSetKeys,
   allCharacterKeys,
   allWeaponKeys,
+  artSlotMainKeys,
 } from '@genshin-optimizer/gi/consts'
 import { z } from 'zod'
-import type { TeamOptKqm, TeamOptLockedWeapon } from './TeamOpt'
+import type {
+  TeamOptKqm,
+  TeamOptLockedMains,
+  TeamOptLockedWeapon,
+} from './TeamOpt'
 
 /** KQM's locked weapons per member (before v1.73, one weapon per member: a list of it) */
 export const lockedWeaponsSchema = z
@@ -64,6 +70,26 @@ export const lockedSetsSchema = z
         ),
       ]
       if (sets.length) result[ck as CharacterKey] = sets
+    }
+    return Object.keys(result).length ? result : undefined
+  })
+
+/** KQM's locked main stats per member */
+export const lockedMainsSchema = z
+  .unknown()
+  .optional()
+  .transform((record) => {
+    if (typeof record !== 'object' || record === null) return undefined
+    const result: NonNullable<TeamOptKqm['lockedMains']> = {}
+    for (const [ck, value] of Object.entries(record)) {
+      if (!allCharacterKeys.includes(ck as CharacterKey)) continue
+      const mains: TeamOptLockedMains = {}
+      for (const slot of ['sands', 'goblet', 'circlet'] as const) {
+        const key = (value as TeamOptLockedMains | null)?.[slot]
+        if (artSlotMainKeys[slot].includes(key as MainStatKey))
+          mains[slot] = key
+      }
+      if (Object.keys(mains).length) result[ck as CharacterKey] = mains
     }
     return Object.keys(result).length ? result : undefined
   })

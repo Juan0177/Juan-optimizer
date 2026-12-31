@@ -39,6 +39,7 @@ export {
   dbVersionKeys,
   slotOfCopy,
 } from './lib/DBStorage'
+export { withIndexedDb } from './lib/indexedDb'
 export { SandboxStorage } from './lib/SandboxStorage'
 export { createMockStorage, createTestDBStorage } from './lib/test-utils'
 export { loadJsonOrB64GzipFromStorage } from './lib/util'

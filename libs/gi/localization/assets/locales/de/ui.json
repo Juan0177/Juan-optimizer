@@ -3,6 +3,8 @@
   "homeTitle": "Juan-optimizer: Artefakt- und Build-Optimizer für Genshin Impact",
   "characterOptimizers": "Figuren-Optimizer",
   "faq": "FAQ",
+  "teamDps": "Team-DPS",
+  "mcp": "MCP",
   "github": "GitHub",
   "buyMeACoffee": "Spendier mir einen Kaffee",
   "tabs": {
@@ -386,5 +388,12 @@
     "electroFrom": "Burst von Somnia"
   },
   "scrollTop": "Nach oben scrollen",
-  "privacy": "Datenschutz"
+  "privacy": "Datenschutz",
+  "agent": {
+    "atWork": "Eine KI rechnet gerade… {{percent}}%",
+    "stop": "Stopp",
+    "saved": "Eine KI hat das Team „{{name}}“ gespeichert.",
+    "equipped": "Ausrüstung von einer KI geändert: {{names}}",
+    "buildName": "Von einer KI"
+  }
 }

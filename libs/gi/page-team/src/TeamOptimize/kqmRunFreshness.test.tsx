@@ -7,9 +7,9 @@ import type {
   TeamOptEnergyCalculator,
 } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
+import { handSetCadences } from '@genshin-optimizer/gi/rotation-search'
 import type { i18n } from 'i18next'
 import { describe, expect, it, vi } from 'vitest'
-import { handSetCadences } from './draftEnergy'
 import {
   kqmEnergyRotationKey,
   kqmEnergyUpdate,

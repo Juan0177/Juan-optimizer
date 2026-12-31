@@ -38,6 +38,10 @@ it('lists a search’s options under their headings, and picks one', () => {
     ['From the tree', ['Apple', 'Pear']],
     ['From the field', ['Melon']],
   ])
+  expect(screen.getAllByRole('group')).toEqual([
+    screen.getByRole('group', { name: 'From the tree' }),
+    screen.getByRole('group', { name: 'From the field' }),
+  ])
   // (a heading without a match goes)
   fireEvent.change(search, { target: { value: 'mel' } })
   expect(listed()).toEqual([['From the field', ['Melon']]])

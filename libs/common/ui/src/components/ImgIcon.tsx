@@ -1,4 +1,5 @@
 import { styled } from '@mui/material'
+import { type ComponentPropsWithoutRef, forwardRef } from 'react'
 
 interface ImgIconProps {
   size?: number
@@ -15,10 +16,7 @@ const blockedForwardProps = [
   'theme',
 ] as readonly PropertyKey[]
 
-/**
- * An `img` wrapper that automates margin to make sure that the icon is always `1em` tall, no matter what `size` it is.
- */
-export const ImgIcon = styled('img', {
+const ImgIconRoot = styled('img', {
   name: 'ImgIcon',
   slot: 'Root',
   shouldForwardProp: (prop) => !blockedForwardProps.includes(prop),
@@ -32,3 +30,12 @@ export const ImgIcon = styled('img', {
   marginRight: sideMargin ? `${0.5 * (1 - size)}em` : undefined,
   verticalAlign: 'text-bottom',
 }))
+
+/**
+ * An `img` wrapper that automates margin to make sure that the icon is always `1em` tall, no matter what `size` it is.
+ * It stands beside its text; one that stands alone needs an `alt`.
+ */
+export const ImgIcon = forwardRef<
+  HTMLImageElement,
+  ComponentPropsWithoutRef<typeof ImgIconRoot>
+>((props, ref) => <ImgIconRoot ref={ref} alt="" {...props} />)

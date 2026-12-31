@@ -49,11 +49,8 @@ export function DriveSyncCard() {
         avatar={
           <CloudOutlinedIcon sx={{ fontSize: 20, color: 'text.secondary' }} />
         }
-        title={
-          <Box component="h2" id={titleId} sx={{ m: 0, font: 'inherit' }}>
-            {t('driveSync.title', 'Google Drive sync')}
-          </Box>
-        }
+        titleId={titleId}
+        title={t('driveSync.title', 'Google Drive sync')}
       />
       <Divider />
       {account ? <On email={account.email} /> : <Off />}

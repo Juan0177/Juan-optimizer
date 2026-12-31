@@ -1,6 +1,7 @@
 import { DBLocalStorage } from '@genshin-optimizer/common/database'
+import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import { ArtCharDatabase } from '../ArtCharDatabase'
-import { initCharTC } from './BuildTcDataManager'
+import { initCharTC, wornSlots } from './BuildTcDataManager'
 import type { LoadoutDatum } from './Team'
 import { defLoadoutExportSetting } from './Team'
 import { restorePreviousBuild } from './teamLoadouts'
@@ -219,6 +220,42 @@ describe('a team export and import', () => {
     expect(brought[1]).toEqual(levels)
     expect(brought[2]).toEqual(own)
     expect(theirs.chars.get('Bennett')?.constellation).toBe(0)
+  })
+
+  it('has an empty slot of a worn or saved build as empty, wherever it goes next', () => {
+    const { teamId } = setup()
+    const flower = database.arts.new({
+      setKey: 'NoblesseOblige',
+      slotKey: 'flower',
+      rarity: 5,
+      level: 20,
+      mainStatKey: 'hp',
+      substats: [],
+      location: '',
+      lock: false,
+    })
+    const { buildId } = datum(teamId, 1)
+    database.builds.set(buildId, { artifactIds: { flower } as never })
+    const emptyIn = (of: ArtCharDatabase, id: string) =>
+      of.teams.get(id)!.loadoutData.map((member) => {
+        const build = member && of.buildTcs.get(member.buildTcId)
+        return (
+          build &&
+          allArtifactSlotKeys.filter((key) => build.artifact.slots[key].isEmpty)
+        )
+      })
+    const copyOf = (id: string) =>
+      database.teams.import(
+        JSON.parse(JSON.stringify(database.teams.export(id, activeOnly(id))))
+      )
+    const [, ...others] = allArtifactSlotKeys
+    // (a theorycraft build’s slots are as they were typed in)
+    const expected = [[...allArtifactSlotKeys], others, [], undefined]
+    const first = copyOf(teamId)
+    expect(emptyIn(database, first)).toEqual(expected)
+    expect(emptyIn(database, copyOf(first))).toEqual(expected)
+    const { slots } = database.buildTcs.get(datum(first, 1).buildTcId)!.artifact
+    expect(wornSlots(slots)).toEqual([slots.flower])
   })
 
   it('marks the build in place when every build is exported', () => {

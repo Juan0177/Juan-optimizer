@@ -1,0 +1,15 @@
+{
+  "name": "mcp",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/mcp/src",
+  "projectType": "application",
+  "tags": [],
+  "// targets": "build: the released-only package in dist/apps/mcp, bundled from source (the site's build runs it first, for the skill it offers)",
+  "targets": {
+    "build": {
+      "cache": false,
+      "dependsOn": []
+    }
+  },
+  "implicitDependencies": ["gi-dm-localization"]
+}

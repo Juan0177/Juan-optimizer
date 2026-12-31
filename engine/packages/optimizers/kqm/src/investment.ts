@@ -27,6 +27,8 @@ import {
   type CharacterOverride,
   favoniusHolders,
   type KqmPlayed,
+  keptTeamWeapons,
+  memberWeapon,
   type RotationPace,
   type RunAttackState,
   rotationCalculation,
@@ -582,15 +584,14 @@ function runInventoryInvestJob(
   ) as Partial<Record<CharacterKey, ICachedArtifact[]>>
 
   const weapons: Partial<Record<CharacterKey, ICachedWeapon>> = {}
+  const keptWeapons = keptTeamWeapons(database, members)
   let weaponSimChanged = false
   for (const m of members) {
     const ck = m.characterKey
     const dbWeapon = m.isTc
       ? undefined
       : database.weapons.get(result.weapons?.[ck] ?? m.weaponId)
-    const baseWeapon = m.isTc
-      ? database.buildTcs.get(m.loadoutDatum.buildTcId)?.weapon
-      : dbWeapon
+    const baseWeapon = m.isTc ? memberWeapon(database, m) : dbWeapon
     const baseWeaponKey = baseWeapon?.key as WeaponKey | undefined
     const sigRef = signatures?.[ck]
     const sigKey = sigRef ? investmentWeapon(ck, job.pullWeapons) : undefined
@@ -749,7 +750,7 @@ function runInventoryInvestJob(
   }
   const statFilters = teamStatFilters(
     baseStatFilters,
-    weapons,
+    { ...keptWeapons, ...weapons },
     effectiveTeamOpt
   )
 

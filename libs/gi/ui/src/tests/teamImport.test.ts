@@ -1,13 +1,13 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, randomDevArtifact } from '@genshin-optimizer/gi/db'
-import { describe, expect, it } from 'vitest'
 import {
   importedBuildOf,
   teamLinkOwnGear,
   teamLinkUseImported,
   teamLinkUseOwnGear,
-} from '../'
+} from '@genshin-optimizer/gi/team-link'
+import { describe, expect, it } from 'vitest'
 
 function exporter() {
   const database = new ArtCharDatabase(1, new SandboxStorage({}))

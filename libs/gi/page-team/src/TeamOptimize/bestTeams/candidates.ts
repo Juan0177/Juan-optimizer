@@ -1,9 +1,9 @@
 // juanlab: find the best teams, the candidate teams and their first screening
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocCharKey } from '@genshin-optimizer/gi/consts'
+import { yieldToPage } from '@genshin-optimizer/gi/rotation-search'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { generatePoolCombinations } from '../kqmVersionCombos'
-import { yieldToPage } from '../yieldToPage'
 import type { ChosenConstellations, SourceMode } from './memberSource'
 import { memberConstellation, teamSources } from './memberSource'
 import { playProblems } from './playCheck'

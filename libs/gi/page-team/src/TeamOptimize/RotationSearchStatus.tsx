@@ -1,4 +1,9 @@
 import type { RotationWordStep } from '@genshin-optimizer/engine/sim'
+import type {
+  RotationSearchBase,
+  SearchOutcome,
+  SearchStage,
+} from '@genshin-optimizer/gi/rotation-search'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded'
 import HistoryRoundedIcon from '@mui/icons-material/HistoryRounded'
@@ -7,8 +12,6 @@ import type { TFunction } from 'i18next'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RotationView, reducedMotion } from './RotationSearchRows'
-import type { RotationSearchBase } from './rotationSearchSource'
-import type { SearchOutcome, SearchStage } from './rotationSearchView'
 import { insetSx, numSx, tokens, type } from './ui'
 
 /** A search: when its time began, its limit (s; none while it finds first builds) and its end */

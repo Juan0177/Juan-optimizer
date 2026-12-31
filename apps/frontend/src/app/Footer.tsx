@@ -107,6 +107,11 @@ function FooterContent() {
               {t('characterOptimizers')}
             </Link>
             {' · '}
+            <Link href="teams/" color="inherit" underline="hover">
+              {t('teamDps')}
+            </Link>
+            {' · '}
+            {/* juanlab: niente pagina /mcp/ (agentsPage: false in vite.config.mts) */}
             <Link href="faq/" color="inherit" underline="hover">
               {t('faq')}
             </Link>

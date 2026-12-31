@@ -4,6 +4,7 @@ import { allRotationEdits } from '@genshin-optimizer/engine/optimizers/rotation'
 import { rotationWords } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
+import type { FoundRotation } from '@genshin-optimizer/gi/rotation-search'
 import { createTheme, ThemeProvider } from '@mui/material'
 import {
   cleanup,
@@ -23,7 +24,6 @@ import { SearchNow } from './RotationSearchNow'
 import { SearchSettingsPane, SearchSetup } from './RotationSearchPanes'
 import { firstTold } from './RotationSearchRows'
 import { searchStatusText } from './RotationSearchStatus'
-import type { FoundRotation } from './rotationSearchView'
 import { kqmRotationId } from './rotationStore'
 import { readChoicesAgain } from './searchChoices'
 import { replayTeam } from './tests/replayTeam'
@@ -670,14 +670,14 @@ describe('a found rotation’s row', () => {
   it('Use says whether its builds come with it, and that a search ends', () => {
     row()
     expect(
-      screen.getByLabelText(
+      screen.getByTitle(
         'Use this rotation with its builds: the tab shows this DPS.'
       )
     ).toBeTruthy()
     cleanup()
     row({ withBuilds: false, running: true })
     expect(
-      screen.getByLabelText(
+      screen.getByTitle(
         'Its builds were found with other settings: only the rotation is used. The search ends.'
       )
     ).toBeTruthy()

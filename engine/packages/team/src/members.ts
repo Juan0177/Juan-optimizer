@@ -10,11 +10,13 @@ import {
 } from '@genshin-optimizer/gi/consts'
 import type {
   ArtCharDatabase,
+  ICachedWeapon,
   LoadoutDatum,
   TeamCharacter,
   TeamOpt,
   TeamOptBuffOwner,
 } from '@genshin-optimizer/gi/db'
+import { getBuildTcWeaponData } from '@genshin-optimizer/gi/wr'
 import type { InputPremodKey } from '@genshin-optimizer/gi/wr-types'
 
 /** Bonus stats (percent points for `_` stats), as a character's own */
@@ -156,6 +158,20 @@ export function memberCharacter(
       ? database.buildTcs.get(loadoutDatum.buildTcId)?.character
       : undefined) ?? database.chars.get(characterKey)
   )
+}
+
+/** The weapon a member holds: its theorycraft build's own, else the one of its build */
+export function memberWeapon(
+  database: ArtCharDatabase,
+  {
+    isTc,
+    loadoutDatum,
+    weaponId,
+  }: Pick<TeamOptMember, 'isTc' | 'loadoutDatum' | 'weaponId'>
+): ICachedWeapon | undefined {
+  if (!isTc) return database.weapons.get(weaponId)
+  const build = database.buildTcs.get(loadoutDatum.buildTcId)
+  return build && getBuildTcWeaponData(build)
 }
 
 /** The team's members, in team order (the first one is the active character, by default) */

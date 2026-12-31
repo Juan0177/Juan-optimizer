@@ -51,6 +51,7 @@ import {
   getAppStorage,
 } from '@genshin-optimizer/common/database'
 import { useDatabases, withSlot } from '@genshin-optimizer/common/database-ui'
+import { AgentAccess } from './agent/AgentAccess'
 import ErrorBoundary from './ErrorBoundary'
 import { FeedbackButton } from './Feedback'
 import Footer from './Footer'
@@ -102,7 +103,7 @@ export function preloadInitialRoute() {
   if (path.startsWith('/teams/import')) {
     void PageTeamImport.preload()
     preloadNamespaces(['page_team', 'charNames_gen', 'keymap'])
-  } else if (/^\/teams\/[^/]+/.test(path)) {
+  } else if (/^\/(teams|t)\/[^/]+/.test(path)) {
     void PageTeam.preload()
     preloadNamespaces(teamPageNamespaces)
   } else if (path.startsWith('/teams')) {
@@ -167,7 +168,7 @@ export function preloadInitialRoute() {
   } else if (path.startsWith('/scanner')) {
     void PageScanner.preload()
   }
-  // juanlab: la nostra home non ha i team recenti di Stellar, niente da caricare prima
+  // juanlab: la nostra home non ha i team recenti di Stellar, niente da caricare prima; niente pagina /mcp
 }
 
 // Most visited first. Prefetched one at a time while the browser is idle, then what else the pages
@@ -353,6 +354,7 @@ function App() {
               </HashRouter>
               <SaveErrorNotice />
               <StorageBlockedNotice />
+              <AgentAccess />
               <UndoToastHost />
               <ConfirmHost />
             </ErrorBoundary>
@@ -449,6 +451,14 @@ const routes = (
       element={
         <WithGameNamespaces>
           <PageStygian />
+        </WithGameNamespaces>
+      }
+    />
+    <Route
+      path="/t/:shareId"
+      element={
+        <WithGameNamespaces>
+          <PageTeam />
         </WithGameNamespaces>
       }
     />
@@ -566,7 +576,12 @@ function Content() {
       <Header anchor="back-to-top-anchor" />
       <UpdateBanner />
       {/* Main content */}
-      <Box display="flex" justifyContent="center" alignItems="flex-start">
+      <Box
+        component="main"
+        display="flex"
+        justifyContent="center"
+        alignItems="flex-start"
+      >
         <Pages />
       </Box>
 

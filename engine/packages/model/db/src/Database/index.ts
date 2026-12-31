@@ -87,6 +87,7 @@ export type {
   TeamOptEnergyMember,
   TeamOptEnergyRotationField,
   TeamOptKqm,
+  TeamOptLockedMains,
   TeamOptLockedWeapon,
   TeamOptOpeningEnergy,
   TeamRotation,
@@ -97,8 +98,8 @@ export {
   applyTeamRotation,
   artSetRuleKeys,
   buildTcKind,
-  buildTcPieces,
   buildTcOrigins,
+  buildTcPieces,
   cachedArtifact,
   defaultInitialWeapon,
   defaultInitialWeaponKey,
@@ -152,6 +153,7 @@ export {
   validateTeamEnemy,
   validateTeamOpt,
   withForcedSet,
+  wornSlots,
 } from './DataManagers'
 
 import { ArtCharDatabase } from './ArtCharDatabase'
@@ -164,6 +166,10 @@ import type {
   MergeResultCounter,
 } from './exim'
 
+export { packKqmRun, unpackKqmRun } from './DataEntries/packKqmRun'
+export { packTeamAttacks } from './DataManagers/teamExportPack'
+export { migrate } from './migrate'
+export { packRefLists } from './refLists'
 export type {
   ImportGOODOptions,
   ImportProgress,
@@ -173,5 +179,3 @@ export type {
   MergeResultCounter,
 }
 export { ArtCharDatabase }
-export { migrate } from './migrate'
-export { packRefLists } from './refLists'

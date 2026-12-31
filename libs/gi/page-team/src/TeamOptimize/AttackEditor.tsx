@@ -2146,6 +2146,7 @@ function BuffRow({
         {buff.overridesAuto && !readOnly && (
           <Tooltip
             arrow
+            describeChild
             title={t(
               'teamOpt.editor.useAutoTip',
               'Set by hand. Let Team optimize decide it for this rotation and team instead.'

@@ -5,9 +5,12 @@
  * URL. At build time this emits plain HTML pages at real paths instead:
  * - `/<name>-optimizer/` for every playable character. Characters with a computed build
  *   (apps/frontend/seo-builds.json, made by tools/seo-builds) get its set, main stat, substat and
- *   weapon rankings and are indexed. The others are useful entry points into the app but too
- *   similar to each other to index (Google's doorway/scaled-content policies), so they are
- *   `noindex, follow` and left out of the sitemap until they get a computed build.
+ *   weapon rankings, those in a computed team (seo-teams.json) what they do and wear in it, and are
+ *   indexed. The others are useful entry points into the app but too similar to each other to index
+ *   (Google's doorway/scaled-content policies), so they are `noindex, follow` and left out of the
+ *   sitemap until they get computed numbers.
+ * - `/teams/` and `/teams/<members>/`: known teams with their DPS (seo/teams.mts)
+ * - `/mcp/`: how AI agents calculate with the engine, and files for them (seo/agents.mts)
  * - `/optimizers/`, a hub linking all of them, `/faq/` and `/privacy/`
  * - `/fr/`, `/es/`…: the app's home page in other languages (hreflang-linked with `/`)
  * - `sitemap.xml` (indexed pages only), `robots.txt` and `llms.txt`
@@ -19,59 +22,44 @@ import { resolve } from 'node:path'
 import type { Plugin } from 'vite'
 // biome-ignore lint/style/noRestrictedImports: build-time Node code reads the same character list the app uses
 import * as charConsts from '../../engine/packages/data/consts/src/character'
+import {
+  agentsPage,
+  COMMANDS,
+  downloadFiles,
+  readDownloads,
+} from './seo/agents.mts'
+import {
+  cap,
+  ELEMENT_LABEL,
+  ELEMENTS,
+  type Element,
+  esc,
+  fitDescription,
+  fmtInt,
+  isPublic,
+  LOC,
+  list,
+  type Options,
+  page,
+  pct,
+  publicUrl,
+  ROOT,
+  readJson,
+  readLoc,
+  relCell,
+  slugify,
+  stat,
+} from './seo/shell.mts'
+import {
+  type Teams,
+  teamName,
+  teamPage,
+  teamPath,
+  teamsPage,
+  teamsWith,
+  withPlayersNames,
+} from './seo/teams.mts'
 
-type Options = {
-  /** This build's absolute site URL with a trailing slash, e.g. `https://example.github.io/` */
-  siteUrl: string
-  /**
-   * The copy of the site search engines show, when it is not this build's (the beta site): the
-   * app pages, the same on both, name that copy's as canonical; the other pages differ from that
-   * copy's, so they are `noindex` and the sitemap is empty
-   */
-  publicSiteUrl?: string
-  siteName: string
-  /** HTML injected at the end of every page's <body> (e.g. the analytics snippet) */
-  bodyEndHtml?: string
-  /**
-   * juanlab: false for no home pages in other languages (/fr/, /it/…): Juan-optimizer's home page
-   * is already in Italian, and it is served under /Juan-optimizer/, not from the root
-   */
-  languagePages?: boolean
-  /**
-   * juanlab: false for no `/privacy/` page and no Google Drive sync in the FAQ: Stellar's page tells of
-   * its Drive sync, its counting and its Feedback, which Juan-optimizer has not or has otherwise
-   */
-  privacyPage?: boolean
-  /** characters not released yet (their pages say the kit follows beta data) */
-  upcoming?: Set<string>
-  /**
-   * keys left out entirely: characters get no page, weapons and artifact sets leave the rankings
-   * (the released-only build, without beta content)
-   */
-  exclude?: Set<string>
-}
-
-const ROOT = resolve(__dirname, '../..')
-const LOC = 'libs/gi/dm-localization/assets/locales/en/'
-const ELEMENTS = [
-  'pyro',
-  'hydro',
-  'anemo',
-  'electro',
-  'dendro',
-  'cryo',
-  'geo',
-] as const
-type Element = (typeof ELEMENTS)[number]
-const ELEMENT_LABEL: Record<Element, string> = {
-  pyro: 'Pyro',
-  hydro: 'Hydro',
-  anemo: 'Anemo',
-  electro: 'Electro',
-  dendro: 'Dendro',
-  cryo: 'Cryo',
-  geo: 'Geo',
-}
 const WEAPON_LABEL: Record<string, string> = {
   sword: 'sword',
   claymore: 'claymore',
@@ -79,24 +67,6 @@ const WEAPON_LABEL: Record<string, string> = {
   bow: 'bow',
   catalyst: 'catalyst',
 }
-const STAT_LABEL: Record<string, string> = {
-  hp: 'HP',
-  hp_: 'HP%',
-  atk: 'ATK',
-  atk_: 'ATK%',
-  def: 'DEF',
-  def_: 'DEF%',
-  eleMas: 'Elemental Mastery',
-  enerRech_: 'Energy Recharge',
-  critRate_: 'CRIT Rate',
-  critDMG_: 'CRIT DMG',
-  heal_: 'Healing Bonus',
-  physical_dmg_: 'Physical DMG Bonus',
-  ...Object.fromEntries(
-    ELEMENTS.map((e) => [`${e}_dmg_`, `${ELEMENT_LABEL[e]} DMG Bonus`])
-  ),
-}
-const stat = (k: string) => STAT_LABEL[k] ?? k
 /** Player shorthand for short texts like meta descriptions: "ATK%/EM/CRIT Rate" */
 const statShort = (k: string) =>
   ({ eleMas: 'EM', enerRech_: 'ER' })[k] ?? stat(k).replace(/ Bonus$/, '')
@@ -134,7 +104,6 @@ const KIT_NOTES: Record<string, string[]> = {
 }
 /** A character's `allStat_gen.json` skillParam entry: talent → parameter → values per level */
 type SkillParams = Record<string, number[][]>
-const fmtInt = (n: number) => n.toLocaleString('en-US')
 /**
  * Characters also played as supports: what they give the party, from their kit data (talent level 9
  * where it scales). Shown first on their page; the computed rankings there are for their DPS build.
@@ -226,6 +195,14 @@ type Character = {
   /** SUPPORT_NOTES section, for characters who are (also) played as supports */
   support?: string
 }
+/** "Tsaritsa" for "Tsaritsa (Anastasya)" */
+const plainName = (c: Character) => c.name.replace(/ \(.*\)$/, '')
+const optimizerPath = (c: Character) => `${c.slug}-optimizer/`
+const siteCharacter = (c: Character) => ({
+  name: plainName(c),
+  path: optimizerPath(c),
+  rarity: c.rarity,
+})
 
 /** One character's entry in seo-builds.json (see tools/seo-builds/generate.tool.test.ts) */
 type ComputedBuild = {
@@ -259,30 +236,6 @@ type Builds = {
   generated: string
   characters: Record<string, ComputedBuild[]>
 }
-
-const esc = (s: string) =>
-  s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-const slugify = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize('NFKD')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
-const readJson = (p: string) =>
-  JSON.parse(readFileSync(resolve(ROOT, p), 'utf8'))
-const readLoc = (file: string) =>
-  existsSync(resolve(ROOT, LOC + file)) ? readJson(LOC + file) : {}
-/** "A, B and C" */
-const list = (items: string[]) =>
-  items.length < 2
-    ? (items[0] ?? '')
-    : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`
-const pct = (n: number) => `${n.toFixed(1).replace(/\.0$/, '')}%`
 
 const setName = (k: string): string =>
   readLoc(`artifact_${k}_gen.json`).setName ?? k
@@ -405,156 +358,24 @@ function loadCharacters(builds: Builds, opts: Options): Character[] {
   return chars.sort((a, b) => a.name.localeCompare(b.name))
 }
 
-const CSS = `
-*{box-sizing:border-box}
-body{margin:0;background:#08080a;color:#ece5d8;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-a{color:#ece5d8;text-decoration-color:rgba(236,229,216,.35);text-underline-offset:3px}
-header,main,footer{max-width:780px;margin:0 auto;padding:0 20px}
-header{display:flex;align-items:center;gap:10px;height:64px;border-bottom:1px solid #22222a}
-header a{display:flex;align-items:center;gap:10px;color:#ece5d8;text-decoration:none;font-weight:700}
-header img{width:26px;height:26px}
-h1{font-size:2rem;line-height:1.2;margin:32px 0 8px}
-h2{font-size:1.15rem;margin:32px 0 8px}
-.lead{color:#b8b2a7;font-size:1.05rem}
-.note{color:#8f8a80;font-size:.9rem}
-.badge{display:inline-block;padding:2px 10px;border-radius:999px;background:rgba(236,229,216,.1);color:#ece5d8;font-size:.8rem;font-weight:600}
-.cta{display:inline-block;margin:16px 0;padding:12px 22px;border-radius:10px;background:#ece5d8;color:#121214;font-weight:700;text-decoration:none}
-ul{padding-left:20px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}
-.chips a{display:inline-block;padding:4px 12px;border:1px solid #2c2c36;border-radius:999px;text-decoration:none;color:#ece5d8}
-.summary{margin:20px 0 4px;padding:6px 20px 10px;border:1px solid #2c2c36;border-radius:12px;background:#101014}
-.summary h2{margin:12px 0 4px}
-.summary dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:10px 0}
-.summary dt{color:#8f8a80}
-.summary dd{margin:0}
-table{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:.95rem}
-th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #1d1d24;vertical-align:top}
-th{color:#8f8a80;font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
-td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-td.r{width:2.2em;color:#8f8a80}
-td small{display:block;color:#8f8a80}
-.bar{display:inline-block;height:6px;margin-right:8px;border-radius:3px;background:#ece5d8;vertical-align:middle;opacity:.6}
-dl.faq dt{margin-top:22px;font-weight:700}
-dl.faq dd{margin:6px 0 0;color:#cfc8bb}
-footer{margin-top:48px;padding:24px 20px 40px;border-top:1px solid #22222a;color:#8f8a80;font-size:.85rem}
-`
-
-/** Search engines show (and Bing checks) up to 160 characters of a meta description */
-const MAX_DESCRIPTION = 160
-/** `text` as a meta description: whole, or cut at a word with "…" (and a build warning) */
-function fitDescription(text: string, path: string) {
-  if (text.length <= MAX_DESCRIPTION) return text
-  const cut = text.slice(0, MAX_DESCRIPTION - 1)
-  const fitted = `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s,;:.]+$/, '')}…`
-  console.warn(
-    `[seo-pages] ${path || '/'}: description cut to ${fitted.length} characters (was ${text.length}): shorten its template`
+/** The computed teams of the characters on this site */
+function loadTeams(chars: Character[]): Teams {
+  const names: Record<string, string> = readJson(`${LOC}charNames_gen.json`)
+  const byGameName = new Map(
+    chars.map((c) => [names[c.key] ?? c.name, siteCharacter(c)])
   )
-  return fitted
+  const data: Teams = readJson('apps/frontend/seo-teams.json')
+  return withPlayersNames(
+    {
+      ...data,
+      teams: data.teams.filter((team) =>
+        team.members.every((m) => byGameName.has(m.character))
+      ),
+    },
+    byGameName
+  )
 }
 
-function page({
-  opts,
-  path,
-  title,
-  description: fullDescription,
-  body,
-  breadcrumb,
-  index = true,
-  dateModified,
-  extraLd = [],
-}: {
-  opts: Options
-  path: string
-  title: string
-  description: string
-  body: string
-  breadcrumb: { name: string; path: string }[]
-  /** false: `noindex, follow` (still crawlable for its links) */
-  index?: boolean
-  dateModified?: string
-  extraLd?: object[]
-}) {
-  const url = opts.siteUrl + path
-  if (!isPublic(opts)) index = false
-  const description = fitDescription(fullDescription, path)
-  const depth = path.split('/').filter(Boolean).length
-  const up = '../'.repeat(depth)
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'WebPage',
-        '@id': url,
-        url,
-        name: title,
-        description,
-        ...(dateModified ? { dateModified } : {}),
-        isPartOf: { '@id': `${opts.siteUrl}#website` },
-        breadcrumb: { '@id': `${url}#breadcrumb` },
-      },
-      {
-        '@type': 'BreadcrumbList',
-        '@id': `${url}#breadcrumb`,
-        itemListElement: breadcrumb.map((b, i) => ({
-          '@type': 'ListItem',
-          position: i + 1,
-          name: b.name,
-          item: opts.siteUrl + b.path,
-        })),
-      },
-      {
-        '@type': 'WebSite',
-        '@id': `${opts.siteUrl}#website`,
-        url: opts.siteUrl,
-        name: opts.siteName,
-      },
-      ...extraLd,
-    ],
-  }
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>${esc(title)}</title>
-<meta name="description" content="${esc(description)}" />
-${index ? '' : '<meta name="robots" content="noindex, follow" />\n'}<link rel="canonical" href="${url}" />
-<meta name="theme-color" content="#08080a" />
-<link rel="icon" type="image/svg+xml" href="${up}favicon.svg" />
-<meta property="og:type" content="website" />
-<meta property="og:site_name" content="${esc(opts.siteName)}" />
-<meta property="og:title" content="${esc(title)}" />
-<meta property="og:description" content="${esc(description)}" />
-<meta property="og:url" content="${url}" />
-<meta property="og:image" content="${opts.siteUrl}og-image.png?v=2" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="${esc(title)}" />
-<meta name="twitter:description" content="${esc(description)}" />
-<meta name="twitter:image" content="${opts.siteUrl}og-image.png?v=2" />
-<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
-<style>${CSS.trim()}</style>
-</head>
-<body>
-<header><a href="${up}"><img src="${up}favicon.svg" alt="Logo" />${esc(opts.siteName)}</a></header>
-<main>
-${body}
-</main>
-<footer>
-<p><a href="${up}optimizers/">All character optimizers</a> · <a href="${up}faq/">FAQ</a> · ${opts.privacyPage === false ? '' : `<a href="${up}privacy/">Privacy</a> · `}<a href="${up}">Open ${esc(opts.siteName)}</a></p>
-<p>${esc(opts.siteName)} is not affiliated with or endorsed by HoYoverse. Genshin Impact and its characters are trademarks of their owners.</p>
-</footer>
-${opts.bodyEndHtml ?? ''}
-</body>
-</html>
-`
-}
-
-const bar = (rel: number) =>
-  `<span class="bar" style="width:${Math.max(4, Math.round((rel - 60) * 1.6))}px"></span>`
-const relCell = (rel: number | undefined) =>
-  rel === undefined
-    ? '<td class="n">–</td>'
-    : `<td class="n">${bar(rel)}${pct(rel)}</td>`
 const substatOrder = (b: ComputedBuild) =>
   b.rolls.map((r) => esc(stat(r.key))).join(' &gt; ')
 const rollsText = (b: ComputedBuild) =>
@@ -820,6 +641,10 @@ function variantsText(builds: ComputedBuild[]) {
 }
 
 /** The computed builds of a character: one, or several side by side */
+/** Whether its page has numbers of its own */
+const isWorthIndexing = (c: Character, teams: Teams) =>
+  c.builds.length > 0 || !!teamsWith(plainName(c), teams)
+
 function buildSections(
   opts: Options,
   c: Character,
@@ -835,7 +660,8 @@ function characterPage(
   opts: Options,
   c: Character,
   all: Character[],
-  generated: string
+  generated: string,
+  teams: Teams
 ) {
   const element = ELEMENT_LABEL[c.element]
   const weapon = WEAPON_LABEL[c.weapon] ?? c.weapon
@@ -843,8 +669,11 @@ function characterPage(
   const named = c.short === c.name ? c.name : `${c.short} (${c.key})`
   const builds = c.builds
   const b = builds[0]
+  const own = teamsWith(plainName(c), teams)
   const title = !b
-    ? `${c.name} Optimizer: Build Calculator for Your Own Artifacts`
+    ? own
+      ? `${c.name} Optimizer: Team DPS, Builds & Rotations`
+      : `${c.name} Optimizer: Build Calculator for Your Own Artifacts`
     : c.support
       ? `${c.name} Optimizer: Support & DPS Builds, Artifacts & Weapons`
       : `${c.name} Optimizer: Best DPS Build, Artifacts & Weapons`
@@ -852,7 +681,9 @@ function characterPage(
     ? builds.length > 1
       ? `${cap(c.short)}${c.support ? ' as a support, plus' : ':'} computed DPS builds for ${variantsText(builds)}: best sets, main stats and weapons. Optimize yours, free.`
       : `${c.support ? `${cap(c.short)} as a support, plus the computed DPS build: ` : `${cap(c.short)}'s best DPS build: `}${setLabel(b.sets[0].sets)}, ${statShort(b.mains[0].sands)}/${statShort(b.mains[0].goblet)}/${statShort(b.mains[0].circlet)}, ${weaponName(b.weapons[0].key)}. Optimize yours, free.`
-    : `Optimize ${named}'s Genshin Impact build from your own artifacts: it tries the combinations you own and calculates the damage. Free, in your browser.`
+    : own
+      ? `${cap(c.short)}'s Genshin Impact teams with their DPS, builds, Energy Recharge needs and rotations, calculated hit by hit. Optimize your own, free.`
+      : `Optimize ${named}'s Genshin Impact build from your own artifacts: it tries the combinations you own and calculates the damage. Free, in your browser.`
   const related = all.filter((o) => o.element === c.element && o.key !== c.key)
   const kit = KIT_NOTES[c.key] ?? []
   const appLink = `../#/characters/${c.key}`
@@ -863,7 +694,7 @@ ${c.upcoming ? '<p><span class="badge">Upcoming character</span></p>\n' : ''}<p 
       : ''
   }</p>
 ${c.support ?? ''}${b ? buildSections(opts, c, builds, generated) : `<a class="cta" href="${appLink}">Optimize ${esc(c.short)}</a>`}
-<h2>What you can do for ${esc(c.short)}</h2>
+${own}<h2>What you can do for ${esc(c.short)}</h2>
 <ul>
 <li>Find the best artifact set and main stats for ${esc(c.short)} from the artifacts you own.</li>
 <li>Try other weapons and compare how each build changes ${esc(c.short)}'s damage, healing or shields.</li>
@@ -901,8 +732,12 @@ ${
     title: `${title} | ${opts.siteName}`,
     description,
     body,
-    index: builds.length > 0,
-    dateModified: b ? generated : undefined,
+    index: isWorthIndexing(c, teams),
+    dateModified:
+      [b && generated, own && teams.generated]
+        .filter((date) => !!date)
+        .sort()
+        .pop() || undefined,
     breadcrumb: [
       { name: opts.siteName, path: '' },
       { name: 'Character optimizers', path: 'optimizers/' },
@@ -911,7 +746,7 @@ ${
   })
 }
 
-function hubPage(opts: Options, all: Character[]) {
+function hubPage(opts: Options, all: Character[], { teams }: Teams) {
   const upcoming = all.filter((c) => c.upcoming)
   const computed = all.filter((c) => c.builds.length)
   const chip = (c: Character) =>
@@ -924,6 +759,8 @@ ${
     ? `<h2>Computed DPS builds</h2>\n<p>Set, main stat, substat and weapon rankings worked out by the optimizer.</p>\n<ul class="chips">${computed.map(chip).join('')}</ul>`
     : ''
 }
+<h2>Teams</h2>
+<p><a href="../teams/">${teams.length} teams with their DPS</a>, builds, Energy Recharge needs and rotations.</p>
 ${upcoming.length ? `<h2>New and upcoming</h2>\n<ul class="chips">${upcoming.map(chip).join('')}</ul>` : ''}
 ${ELEMENTS.map((e) => {
   const chars = all.filter((c) => c.element === e)
@@ -951,7 +788,7 @@ function faqPage(opts: Options, all: Character[]) {
   const computed = all.filter((c) => c.builds.length)
   const upcoming = all.filter((c) => c.upcoming)
   const link = (c: Character) =>
-    `<a href="../${c.slug}-optimizer/">${esc(c.name.replace(/ \(.*\)$/, ''))}</a>`
+    `<a href="../${optimizerPath(c)}">${esc(plainName(c))}</a>`
   const qa: { q: string; a: string }[] = [
     {
       q: `What is ${opts.siteName}?`,
@@ -967,7 +804,7 @@ function faqPage(opts: Options, all: Character[]) {
       a:
         opts.privacyPage === false
           ? `In your browser's storage on your own device. Your artifacts, weapons and characters are never uploaded, and you can export a backup file at any time. The site counts visits, and which pages and features are used, without cookies or an ID for you, and sends itself the errors it runs into. You can turn this off in Settings.`
-          : `In your browser's storage on your own device, and you can export a backup file at any time. Your artifacts, weapons and characters leave it only when you ask for that: with Google Drive sync, or with a message you send us. The site counts visits, and which pages and features are used, without cookies or an ID for you, and sends itself the errors it runs into. You can turn this off in Settings. More on the <a href="../privacy/">privacy page</a>.`,
+          : `In your browser's storage on your own device, and you can export a backup file at any time. Your artifacts, weapons and characters leave it only when you ask for that: with Google Drive sync, with a link to a team, or with a message you send us. The site counts visits, and which pages and features are used, without cookies or an ID for you, and sends itself the errors it runs into. You can turn this off in Settings. More on the <a href="../privacy/">privacy page</a>.`,
     },
     ...(opts.privacyPage === false
       ? []
@@ -1001,8 +838,17 @@ function faqPage(opts: Options, all: Character[]) {
     },
     {
       q: 'Does it include teams and buffs?',
-      a: 'Yes. Add up to four characters to a team and their buffs, elemental resonance and reactions are included in the damage.',
+      a: 'Yes. Add up to four characters to a team and their buffs, elemental resonance and reactions are included in the damage. The <a href="../teams/">team DPS page</a> has known teams with their rotations and builds.',
     },
+    // juanlab: without the page for AI agents, no answer about them
+    ...(opts.agentsPage === false
+      ? []
+      : [
+          {
+            q: 'Can ChatGPT, Claude or another AI agent use it?',
+            a: `Yes. ${esc(opts.siteName)} has a free program for AI agents that calculates on your own computer: a team's DPS, the best weapons and artifact sets, Energy Recharge needs, and builds from your own artifacts. The <a href="../mcp/">page for AI agents</a> has the setup.`,
+          },
+        ]),
     {
       q: 'Where does the rotation timing come from?',
       a: 'The rotation simulator uses frame data, hitmarks and ICDs adapted from <a href="https://github.com/genshinsim/gcsim">gcsim</a> and <a href="https://github.com/KQM-git/kqmsim">kqmsim</a>, the open-source Genshin Impact combat simulators, and its results are checked against their simulations. Thanks to their maintainers and contributors.',
@@ -1043,9 +889,9 @@ function privacyPage(opts: Options) {
   const name = esc(opts.siteName)
   const body = `<h1>Privacy</h1>
 <p class="lead">What you enter in ${name} stays in your browser. With Google Drive sync, a copy is in your own Google Drive as well.</p>
-<p class="note">Last changed on December 30, 2026</p>
+<p class="note">Last changed on December 31, 2026</p>
 <h2>Your characters, gear and teams</h2>
-<p>They are kept in your browser's storage on your own device. There is no account, and nobody else can see them. You can download them as a file or delete them in Settings at any time.</p>
+<p>They are kept in your browser's storage on your own device. There is no account, and nobody else can see them unless you share a team. You can download them as a file or delete them in Settings at any time.</p>
 <h2>Google Drive sync</h2>
 <p>It is off until you connect Google Drive in Settings.</p>
 <ul>
@@ -1056,12 +902,15 @@ function privacyPage(opts: Options) {
 <li><strong>Ending it.</strong> <em>Disconnect</em> in Settings ends the sync on that device. <em>Delete the copy</em> removes all that the site has in your Google Drive. You can also remove the site from <a href="https://myaccount.google.com/connections">your Google account's connections</a>.</li>
 </ul>
 <p>What the site gets from Google is used for the sync only. It is not sold, used for ads, given to anyone or read by people. Its use follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+<h2>Links to a team</h2>
+<p><em>Share link</em> on a team's page saves a copy of that team on our server, at Cloudflare: its name and description, its members with their levels, talents, weapons and artifacts, its rotation and settings, and its results where these are shown. Whoever has the link can open it. Nothing about you is saved with it. A link that nobody opens for a year is deleted; to have one deleted sooner, send it with the Feedback button.</p>
+<p>A team opened from such a link is a copy in your browser. What you change there is not sent anywhere unless you share it again.</p>
 <h2>What the site counts</h2>
 <p>When a visit is and which pages and features it uses, how long runs take, which site it came from, the browser, system, kind of device, language and country, and the errors the site runs into. There are no cookies and no ID for you, and your IP address is not kept. A visit's own record is deleted after 90 days; the totals of each day stay. Page views are also counted with Cloudflare Web Analytics, which uses no cookies either. You can turn all of it off in Settings.</p>
 <h2>Messages you send</h2>
 <p>The Feedback button sends what you write, your screenshots and, unless you untick it, a copy of your data with details of the page and your device, so that a problem can be found. Only the site's owner can read them. The copy of your data is deleted after 180 days.</p>
 <h2>Imports</h2>
-<p>Import from Enka.Network sends the UID you enter to <a href="https://enka.network/">Enka.Network</a>, and importing a shared simulation sends its link to the site it is from, through our server. Neither is logged.</p>
+<p>Import from Enka.Network sends the UID you enter to <a href="https://enka.network/">Enka.Network</a>, and importing a shared simulation sends its link to the site it is from, through our server. Neither is logged. The <a href="../mcp/">program for AI agents</a> imports a UID the same way. All else it does stays on the computer it runs on.</p>
 <h2>Questions</h2>
 <p>Use the Feedback button in the app, or <a href="https://github.com/s-naveen/stellar-optimizer/issues">open an issue on GitHub</a>.</p>
 <a class="cta" href="../">Open ${name}</a>`
@@ -1079,7 +928,7 @@ function privacyPage(opts: Options) {
 }
 
 /** https://llmstxt.org: a short Markdown map of the site for AI tools */
-function llmsTxt(opts: Options, all: Character[]) {
+function llmsTxt(opts: Options, all: Character[], { teams }: Teams) {
   const computed = all.filter((c) => c.builds.length)
   const upcoming = all.filter((c) => c.upcoming)
   const upcomingNote = upcoming.length
@@ -1092,6 +941,29 @@ function llmsTxt(opts: Options, all: Character[]) {
 > Free Genshin Impact artifact and build optimizer that runs in the browser, with no account. It finds the best artifacts, main stats and weapons for each character from the player's own inventory, using full damage calculations${upcomingNote}.
 
 The app itself needs JavaScript. The pages below are plain HTML.
+
+${
+  opts.agentsPage === false
+    ? ''
+    : `## For AI agents
+
+Calculate a team's DPS, a build or an Energy Recharge need instead of guessing it. This runs the engine of ${opts.siteName} (Node.js 18 or newer, no account, no key):
+
+${COMMANDS.map((command) => `    ${command}`).join('\n')}
+
+- [MCP server and more](${opts.siteUrl}mcp/): setup as an MCP server or a skill for ChatGPT, Claude, Codex, Cursor and others, and the tools for agents in the browser
+
+`
+}## Team DPS
+
+Each team played hit by hit against one level 100 enemy with 10% RES, with KQM-standard builds and no weapons from limited banners. The pages have the rotation, everyone's build, Energy Recharge needs, and the best weapons and artifact sets for each member.
+
+${teams
+  .map(
+    (team) =>
+      `- [${teamName(team)}](${opts.siteUrl}${teamPath(team)}): ${fmtInt(team.dps)} DPS`
+  )
+  .join('\n')}
 
 ## Computed DPS builds
 
@@ -1110,7 +982,8 @@ ${computed
 ## Site
 
 - [FAQ](${opts.siteUrl}faq/): what the optimizer does, data privacy, importing artifacts
-${opts.privacyPage === false ? '' : `- [Privacy](${opts.siteUrl}privacy/): what is stored where, Google Drive sync, what the site counts\n`}- [Character optimizers](${opts.siteUrl}optimizers/): links to every character
+${opts.privacyPage === false ? '' : `- [Privacy](${opts.siteUrl}privacy/): what is stored where, Google Drive sync, links to a team, what the site counts\n`}- [Character optimizers](${opts.siteUrl}optimizers/): links to every character
+- [Team DPS](${opts.siteUrl}teams/): the teams above, compared
 - [${opts.siteName}](${opts.siteUrl}): the optimizer app
 `
 }
@@ -1156,10 +1029,6 @@ ${opts.bodyEndHtml ?? ''}
 </html>
 `
 }
-
-const isPublic = (opts: Options) =>
-  !opts.publicSiteUrl || opts.publicSiteUrl === opts.siteUrl
-const publicUrl = (opts: Options) => opts.publicSiteUrl ?? opts.siteUrl
 
 type Landing = {
   lang: string
@@ -1255,10 +1124,6 @@ const LANDINGS: Landing[] = [
   },
 ]
 
-/** The home pages in other languages this build makes (juanlab: none when turned off) */
-const landingsOf = (opts: Options) =>
-  opts.languagePages === false ? [] : LANDINGS
-
 /** `html` with its one match of `re` replaced (a build error once index.html no longer has it) */
 function swap(
   html: string,
@@ -1278,6 +1143,10 @@ const setMeta = (html: string, key: string, value: string) =>
     (m) => m.replace(/content="[^"]*"/, `content="${esc(value)}"`),
     key
   )
+
+/** The home pages in other languages this build makes (juanlab: none when turned off) */
+const landingsOf = (opts: Options) =>
+  opts.languagePages === false ? [] : LANDINGS
 
 /** The home page's canonical address and its versions in every language (hreflang) */
 function linkLanguages(html: string, opts: Options, url: string) {
@@ -1414,12 +1283,13 @@ export function seoPagesPlugin(opts: Options): Plugin {
           ? JSON.parse(readFileSync(buildsFile, 'utf8'))
           : { generated: '', characters: {} }
         const chars = loadCharacters(builds, opts)
-        const emit = (fileName: string, source: string) =>
+        const teams = loadTeams(chars)
+        const emit = (fileName: string, source: string | Uint8Array) =>
           this.emitFile({ type: 'asset', fileName, source })
         for (const c of chars)
           emit(
-            `${c.slug}-optimizer/index.html`,
-            characterPage(opts, c, chars, builds.generated)
+            `${optimizerPath(c)}index.html`,
+            characterPage(opts, c, chars, builds.generated, teams)
           )
         for (const [key, alias] of Object.entries(ALIASES)) {
           const c = chars.find((x) => x.key === key)
@@ -1427,11 +1297,26 @@ export function seoPagesPlugin(opts: Options): Plugin {
           if (c && other !== alias.slug)
             emit(`${other}-optimizer/index.html`, aliasPage(opts, key, c))
         }
-        emit('optimizers/index.html', hubPage(opts, chars))
+        const siteCharacters = chars.map(siteCharacter)
+        emit('teams/index.html', teamsPage(opts, teams, siteCharacters))
+        for (const team of teams.teams)
+          emit(
+            `${teamPath(team)}index.html`,
+            teamPage(opts, teams, team, siteCharacters)
+          )
+        const downloads = readDownloads()
+        if (opts.agentsPage !== false)
+          emit('mcp/index.html', agentsPage(opts, downloads))
+        if (downloads && opts.agentsPage !== false)
+          for (const [file, source] of Object.entries(
+            downloadFiles(opts, downloads)
+          ))
+            emit(file, source)
+        emit('optimizers/index.html', hubPage(opts, chars, teams))
         emit('faq/index.html', faqPage(opts, chars))
         if (opts.privacyPage !== false)
           emit('privacy/index.html', privacyPage(opts))
-        emit('llms.txt', llmsTxt(opts, chars))
+        emit('llms.txt', llmsTxt(opts, chars, teams))
         emit('404.html', notFoundPage(opts))
         const home = bundle['index.html']
         if (home?.type !== 'asset')
@@ -1451,11 +1336,14 @@ export function seoPagesPlugin(opts: Options): Plugin {
               '',
               ...landingsOf(opts).map((l) => `${l.lang}/`),
               'optimizers/',
+              'teams/',
+              ...(opts.agentsPage === false ? [] : ['mcp/']),
               'faq/',
               ...(opts.privacyPage === false ? [] : ['privacy/']),
               ...chars
-                .filter((c) => c.builds.length)
-                .map((c) => `${c.slug}-optimizer/`),
+                .filter((c) => isWorthIndexing(c, teams))
+                .map(optimizerPath),
+              ...teams.teams.map(teamPath),
             ]
           : []
         emit(

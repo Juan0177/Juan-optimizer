@@ -3,6 +3,7 @@
 import { allRotationEdits } from '@genshin-optimizer/engine/optimizers/rotation'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
+import type { FoundRotation } from '@genshin-optimizer/gi/rotation-search'
 import { createTheme, ThemeProvider } from '@mui/material'
 import {
   act,
@@ -14,7 +15,6 @@ import {
 } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { RotationSearchDialog } from './RotationSearchDialog'
-import type { FoundRotation } from './rotationSearchView'
 import { replayTeam } from './tests/replayTeam'
 import type { UsedRotation, useRotationSearch } from './useRotationSearch'
 import { useTeamOpt } from './useTeamOpt'

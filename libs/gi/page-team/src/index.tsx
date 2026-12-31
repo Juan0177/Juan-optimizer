@@ -22,17 +22,7 @@ import {
   preloadNamespaces,
   teamPageNamespaces,
 } from '@genshin-optimizer/gi/i18n'
-import {
-  type ChartData,
-  DataContext,
-  type dataContextObj,
-  FormulaDataWrapper,
-  GraphContext,
-  type GraphContextObj,
-  OptTargetWrapper,
-  provideMemberPages,
-  useTeamDataNoContext,
-} from '@genshin-optimizer/gi/ui'
+import { type ChartData, DataContext, type dataContextObj, FormulaDataWrapper, GraphContext, type GraphContextObj, OptTargetWrapper, provideMemberPages, useTeamDataNoContext } from '@genshin-optimizer/gi/ui'
 import { Box, Skeleton } from '@mui/material'
 import {
   Suspense,
@@ -59,6 +49,8 @@ import { BuildStudioHost } from './CharacterDisplay/BuildStudio'
 import Content from './CharacterDisplay/Content'
 import { RotationTargetProvider } from './CharacterDisplay/RotationTarget'
 import { kqmTheorycraftingEnabled } from './featureFlags'
+import { shareIdOfTeam } from './share/guest'
+import { SharedTeam } from './share/SharedTeam'
 import TeamCharacterSelector from './TeamCharacterSelector'
 import TeamBuildWorkspace from './TeamOptimize'
 import { useAssumedRotation } from './TeamOptimize/useAssumedRotation'
@@ -75,7 +67,22 @@ const KQM_PATH = 'kqm'
  */
 const KQM_COMPARE_PATH = 'kqm-compare'
 
+/** `/teams/:teamId/…`, and `/t/:shareId`: a shared team, opened in a database of its own */
 export default function PageTeam() {
+  const { teamId, shareId = shareIdOfTeam(teamId) } = useParams<{
+    teamId?: string
+    shareId?: string
+  }>()
+  return shareId ? (
+    <SharedTeam key={shareId} shareId={shareId} teamId={teamId}>
+      <OpenTeam />
+    </SharedTeam>
+  ) : (
+    <OpenTeam />
+  )
+}
+
+function OpenTeam() {
   const { teamId } = useParams<{ teamId?: string }>()
   const kqmRoute = useMatch({ path: '/teams/:teamId/kqm', end: false })
   const kqmCompareRoute = useMatch({

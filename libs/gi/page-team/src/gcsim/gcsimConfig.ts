@@ -25,6 +25,7 @@ import type {
   ICachedWeapon,
   LoadoutDatum,
 } from '@genshin-optimizer/gi/db'
+import { wornSlots } from '@genshin-optimizer/gi/db'
 import { getMainStatValue } from '@genshin-optimizer/gi/util'
 
 // From https://github.com/genshinsim/gcsim/blob/68874fb693c4e959b336d106f201c29d100fc2c8/pkg/core/attributes/stats.go#L72
@@ -97,7 +98,7 @@ export function gcsimBuildFromTc(
     character: { ...character, ...buildTc.character },
     weapon: buildTc.weapon,
     sets: buildTc.artifact.sets,
-    mains: mainStats(Object.values(buildTc.artifact.slots)),
+    mains: mainStats(wornSlots(buildTc.artifact.slots)),
     substats: asFractions(buildTc.artifact.substats.stats),
   }
 }

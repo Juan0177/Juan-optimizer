@@ -23,6 +23,7 @@ it('names the kind of page an address is, never whose or which team', () => {
         '/teams/team_3/Danica/upopt',
         '/artifacts',
         '/setting',
+        '/mcp',
         '/doc/Weights',
         '/my own words',
       ].map((path) => [path, pageName(path)])
@@ -46,6 +47,7 @@ it('names the kind of page an address is, never whose or which team', () => {
     '/teams/team_3/Danica/upopt': 'member-upopt',
     '/artifacts': 'artifacts',
     '/setting': 'setting',
+    '/mcp': 'mcp',
     '/doc/Weights': 'doc',
     '/my own words': 'other',
   })

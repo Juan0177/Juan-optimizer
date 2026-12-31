@@ -92,10 +92,8 @@ export function climbThread(): ClimbThread {
         asked?.resolve(data.answer)
       } else asked?.reject(errorFrom(data))
     }
-    worker.onerror = (e) => {
-      e.preventDefault?.()
+    const fail = (failure: Error) => {
       stop()
-      const failure = errorFrom(workerFailure(e, 'The search stopped working.'))
       if (!answered) console.warn('A search goes on on the page:', failure)
       for (const own of climbs.values()) {
         const { asked } = own
@@ -106,6 +104,12 @@ export function climbThread(): ClimbThread {
         else asked.resolve(playHere(own, asked.turn))
       }
     }
+    worker.onerror = (e) => {
+      e.preventDefault?.()
+      fail(errorFrom(workerFailure(e, 'The search stopped working.')))
+    }
+    worker.onmessageerror = () =>
+      fail(new Error('Could not read what to play next'))
   }
   return {
     start: (job, line) => {

@@ -140,6 +140,46 @@
     },
     "entries": [
       {
+        "date": "2026-12-31",
+        "title": "Aggiornamento a Stellar Optimizer 2.5.2",
+        "summary": "Nuove pagine con il DPS di squadre note, una ricerca di rotazioni che non si ferma quando il browser resta senza memoria, l'Energia che conta l'arma delle build teoriche, i Fari di Mitya con i tempi del gioco, e alcune correzioni (salvataggio su Safari, squadre esportate, pagina Squadre).",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**DPS delle squadre**: le pagine statiche del sito (/teams/) mostrano squadre note con il loro DPS, la rotazione, le build di tutti, quanta Ricarica di energia serve e le armi e i set migliori per ogni membro; ogni squadra si apre nel sito per provarla con le proprie build.",
+              "**Rotazioni scritte**: il simulatore legge i nomi brevi che scrivono i giocatori e dice quale parte di una rotazione non viene giocata."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Ricerca di rotazioni**: quando il browser resta senza memoria la ricerca va avanti con meno processi invece di fermarsi, e le successive partono già così; una ricerca può durare quanto la rotazione da cui parte.",
+              "**KQM**: le build KQM a cui manca meno di un tiro della Ricarica di energia che serve a una rotazione contano come sufficienti.",
+              "**Accessibilità**: pulsanti, immagini e pagine hanno un nome che leggono gli screen reader."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Energia**: l'arma di un membro con una build teorica conta nell'Energia della squadra (per esempio un'arma Favonius) nei calcoli, nelle ricerche e nel requisito di Ricarica di energia di un risultato.",
+              "**Mitya**: i Fari di Gradiente arrivano con un timer che parte dalla reazione Stellar-Conduct, uno ogni 1,5 s, come nel gioco.",
+              "**Salvataggio**: su Safari le modifiche continuano a essere salvate anche quando il browser perde il collegamento al database, senza ricaricare la pagina.",
+              "**Esporta squadra**: uno slot di manufatto vuoto resta vuoto nella squadra esportata.",
+              "**Squadre**: raggruppando per DPS in campo, una squadra va sotto il membro che resta in campo più a lungo, non sotto chi aspetta solo un tempo di ricarica."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Le pagine delle squadre aprono il team su Juan-optimizer, non su stellaroptimizer.com.",
+              "Per ora niente link brevi \"Condividi link\" e niente pagina MCP per gli agenti AI: entrambi usano servizi e indirizzi di Stellar. Lo decidiamo a parte.",
+              "I nuovi testi in italiano (46) arrivano da Stellar."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-30",
         "title": "Aggiornamento a Stellar Optimizer 2.3.1",
         "summary": "Scrivi rotazione mostra il DPS della rotazione mentre la scrivi e lo confronta con quella salvata, azioni facoltative che aspettano un momento prima di saltare, l'attacco caricato di Mitya interrotto dopo un numero di Fari, risultati salvati molto più leggeri, e alcune correzioni (risultati, KQM, editor dei manufatti).",

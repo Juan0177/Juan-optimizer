@@ -25,6 +25,28 @@ describe('rotation text warnings', () => {
     ])
   })
 
+  it('tells what is left out of play from what is only read otherwise', () => {
+    const members = team([
+      ['Bennett', 'Bennett'],
+      ['Xiangling', 'Xiangling'],
+    ])
+    const { warnings, skipped } = parseRotation(
+      'Bennett E Z W999 -> Furina E -> {Xiangling Q? E | Columbina E}',
+      members
+    )
+    expect(skipped).toEqual([
+      '"Furina": no team member with that name (step skipped)',
+      '"Columbina": no team member with that name (step skipped)',
+      'Bennett: "Z" is not an action (skipped)',
+    ])
+    expect(warnings.filter((w) => !skipped!.includes(w))).toEqual([
+      expect.stringContaining('at most 60 s'),
+    ])
+    expect(parseRotation('Bennett E W999', members)).not.toHaveProperty(
+      'skipped'
+    )
+  })
+
   it('reads full-width commas and semicolons as step breaks', () => {
     const members = team([
       ['Bennett', 'Bennett'],

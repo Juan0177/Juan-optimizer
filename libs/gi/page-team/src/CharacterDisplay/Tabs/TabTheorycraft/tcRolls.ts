@@ -1,10 +1,11 @@
 import { artSubstatRollData } from '@genshin-optimizer/gi/consts'
 import type { BuildTc } from '@genshin-optimizer/gi/db'
+import { wornSlots } from '@genshin-optimizer/gi/db'
 import { getSubstatValue } from '@genshin-optimizer/gi/util'
 
 /** How many substat rolls the theorycraft build's artifacts hold at their levels */
 export function tcRollCapacity({ artifact: { slots } }: BuildTc) {
-  return Object.values(slots).reduce(
+  return wornSlots(slots).reduce(
     (total, { level, rarity }) =>
       total + artSubstatRollData[rarity].high + Math.floor(level / 4),
     0

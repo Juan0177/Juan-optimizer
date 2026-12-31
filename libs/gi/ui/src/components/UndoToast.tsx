@@ -23,11 +23,14 @@ const emit = () => listeners.forEach((listener) => listener())
 
 /**
  * A toast with Undo at the foot of the page, wherever it was asked for (one at a time). In a
- * transition it shows once what it changes does
+ * transition it shows once what it changes does. What comes back closes it, for a change undone
+ * elsewhere.
  */
 export function showUndoToast(value: Omit<UndoNotice, 'id'>) {
-  notice = { ...value, id: nextId++ }
+  const id = nextId++
+  notice = { ...value, id }
   emit()
+  return () => close(id)
 }
 
 function undo(from: UndoNotice) {

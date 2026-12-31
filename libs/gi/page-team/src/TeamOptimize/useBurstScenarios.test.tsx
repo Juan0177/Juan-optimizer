@@ -6,11 +6,11 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { initTeamOpt } from '@genshin-optimizer/gi/db'
 import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
+import type { RotationSearchBase } from '@genshin-optimizer/gi/rotation-search'
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { forgetBursts } from './burstMemory'
-import type { RotationSearchBase } from './rotationSearchSource'
 import { playedRotationKey } from './rotationStore'
 import { replayTeam, withMemoryLocalStorage } from './tests/replayTeam'
 import { useBurstScenarios } from './useBurstScenarios'
@@ -50,7 +50,7 @@ vi.mock('@genshin-optimizer/engine/optimizers/rotation', async (original) => ({
     release: () => undefined,
   }),
 }))
-vi.mock('./rotationSearchSource', async (original) => ({
+vi.mock('@genshin-optimizer/gi/rotation-search', async (original) => ({
   ...(await original<object>()),
   teamSearchSource: ({ result }: { result: object }) => world.source(result),
   teamBuilds:

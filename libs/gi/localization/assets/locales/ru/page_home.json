@@ -96,5 +96,9 @@
   },
   "recent": {
     "edited": "Изменён {{ago}}"
+  },
+  "agents": {
+    "title": "Спросите ChatGPT или Claude о своём отряде",
+    "setUp": "Настроить"
   }
 }

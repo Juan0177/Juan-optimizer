@@ -8,9 +8,10 @@ and rules: [engine/AGENTS.md](../engine/AGENTS.md).
 
 ```
 apps/frontend      the site
+apps/mcp           the tools for AI agents, on the player's computer (uses gi/agent, no UI)
   libs/gi/page-*   one library per route, loaded when the route opens
     libs/gi/ui, sheets, db-ui, theme, i18n, assets, svgicons, char-cards, art-scanner, upopt,
-            usage
+            usage, team-link, rotation-search, agent
       libs/common/*   generic React and UI code (no game knowledge)
       engine/         the calculation engine (`@genshin-optimizer/engine/*`, and the older
                       `gi/consts`, `gi/db`, `gi/wr`… aliases of its packages)
@@ -23,7 +24,8 @@ A library uses only libraries below it. Nothing imports a page (the app loads th
 
 | Folder | What |
 |---|---|
-| `apps/frontend` | The site: routes, header, footer, banners, error pages, the service worker; its Vite plugins make the released build (no beta content), the SEO pages and the WebP images |
+| `apps/frontend` | The site: routes, header, footer, banners, error pages, the service worker, the tools it offers to AI agents in the browser (`agent`); its Vite plugins make the released build (no beta content), the SEO pages and the WebP images |
+| `apps/mcp` | The MCP server and command line AI agents run on the player's computer (`npx stellar-optimizer`): `libs/gi/agent`'s tools, each call on a thread of its own; a rotation search starts more, as in a browser (`src/workers.ts`, `vite-plugin-workers.mts`). `nx build mcp` makes the npm package (no beta content), `tools/smoke.mjs` tries it as an agent would, and `.github/workflows/publish-agents.yml` puts each release on npm and in the MCP Registry once that is set up |
 
 ## Pages (`libs/gi/page-*`)
 
@@ -39,6 +41,7 @@ A library uses only libraries below it. Nothing imports a page (the app loads th
 | `libs/gi/page-doc` | Documentation |
 | `libs/gi/page-scanner` | Artifact scanner |
 | `libs/gi/page-tools` | Tools |
+| `libs/gi/page-mcp` | MCP: how to use the site's calculations from ChatGPT, Claude and others (`apps/mcp`); its commands (`src/install.ts`) are the static page's too |
 | `libs/gi/page-settings` | Settings, import and export |
 
 ## Shared site libraries (`libs/gi/*`)
@@ -57,6 +60,9 @@ A library uses only libraries below it. Nothing imports a page (the app loads th
 | `libs/gi/svgicons` | Game icons |
 | `libs/gi/art-scanner` | Reads artifacts from screenshots |
 | `libs/gi/upopt` | Artifact upgrade optimizer (the odds of what an upgrade rolls) |
+| `libs/gi/team-link` | The public team format (`docs/import-spec.html`): a team as JSON or as a link, read, checked and made a team of a database; no UI |
+| `libs/gi/rotation-search` | A team's rotation search from its first builds to the list of rotations: which one gets builds next, how the threads are shared, what is listed; no UI (its window is page-team's) |
+| `libs/gi/agent` | What an AI agent can do here: the tools' names, descriptions and inputs (`catalog`), and each tool over a database it is given: a team played as its page plays it, rankings, rotation searches, known teams, game data, a player's own gear; no UI |
 | `libs/gi/usage` | Counts what a visit uses (pages, parts, runs, languages: only the names in `names.json`) and sends its errors, to `tools/usage-worker` |
 | `libs/gi/drive-sync` | Keeps the databases the same on all of a player's devices, through their own Google Drive: the versions there, how two devices' changes are put together, the results of runs, when a round runs, and its card, dialogs and icon (`ui`) |
 
@@ -95,6 +101,7 @@ A library uses only libraries below it. Nothing imports a page (the app loads th
 | `tools/feedback-worker` | Cloudflare worker: the feedback button's store |
 | `tools/gcsim-worker` | Cloudflare worker: the Import from gcsim share-link proxy |
 | `tools/rotation-library` | Downloads KQM's database for the generated rotation library (juanlab) |
+| `tools/share-worker` | Cloudflare worker: short links to teams (`/t/<id>`): it keeps a team link’s data. The site’s half is `libs/gi/ui/src/util/teamShare.ts` and `libs/gi/page-team/src/share`, where a link opens the team’s pages on a database of its own (`guest.ts`) |
 | `tools/usage-worker` | Cloudflare worker: the usage counts' and errors' store, and what reads it for the viewer and the terminal (`viewer/`) |
 | `tools/enka` | Generates the Enka id tables |
 | `tools/dump-import` | Imports a game data dump, deploy script for the beta site |

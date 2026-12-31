@@ -19,6 +19,7 @@
     "tools": "Tools",
     "doc": "Docs",
     "setting": "Settings",
+    "mcp": "MCP",
     "other": "Any other address"
   },
   "uses": {
@@ -31,6 +32,9 @@
       "add-character": "Add a character",
       "export-data": "Download or copy the database",
       "switch-database": "Switch to another database"
+    },
+    "MCP": {
+      "mcp-setup": "Copy, download or open a set-up step"
     },
     "Google Drive sync": {
       "drive-on": "Visit with the sync on",
@@ -60,6 +64,8 @@
       "team-new": "Make a team",
       "team-copy": "Copy a team",
       "team-link-add": "Add a team from a link",
+      "team-share": "Make a short link to a team",
+      "team-share-add": "Add a team opened by a short link",
       "team-import": "Import a team",
       "team-export": "Export a team",
       "team-sort": "Sort the teams, or order them by hand",

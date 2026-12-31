@@ -139,8 +139,8 @@ export function GeneralAutocomplete<T extends string>({
         return (
           <TextField
             {...restParams}
-            {...(textFieldProps as TextFieldProps)}
             label={label}
+            {...(textFieldProps as TextFieldProps)}
             InputProps={{
               ...InputProps,
               startAdornment:
@@ -148,6 +148,7 @@ export function GeneralAutocomplete<T extends string>({
             }}
             inputProps={{
               ...inputProps,
+              ...textFieldProps?.inputProps,
               autoComplete: 'new-password', // disable autocomplete and autofill
               style: { color },
             }}

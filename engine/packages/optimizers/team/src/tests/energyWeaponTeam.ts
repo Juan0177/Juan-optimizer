@@ -141,7 +141,7 @@ export function energyWeaponTeam(
     expect(Object.values(result!.after.unmet).flat()).toEqual([])
     return result!
   }
-  return { homa, favonius, run }
+  return { database, teamId, teamOpt, homa, favonius, run }
 }
 
 /** The ways to leave a weapon to one of the two, or to neither */

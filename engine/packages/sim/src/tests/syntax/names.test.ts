@@ -152,6 +152,30 @@ describe('rotation names in any language', () => {
       'Bennett',
     ])
   })
+  it('knows what players shorten names to, with and without arrows', () => {
+    const vaporize = team({
+      TravelerPyro: 'Lumine (Pyro)',
+      Xiangling: 'Xiangling',
+      Xingqiu: 'Xingqiu',
+      Bennett: 'Bennett',
+    })
+    for (const text of [
+      'PMC E Q -> XQ E Q N1 -> Benny Q E -> XL Q E -> MC',
+      'pmc E Q xq E Q N1 benny Q E xl Q E mc',
+    ]) {
+      const read = parseRotation(text, vaporize)
+      expect(read.warnings).toEqual([])
+      expect(read.steps.map((s) => s.characterKey)).toEqual([
+        'TravelerPyro',
+        'Xingqiu',
+        'Bennett',
+        'Xiangling',
+      ])
+      expect(read.loopsTo).toBe('TravelerPyro')
+    }
+    // (another element's is somebody else)
+    expect(steps('HMC E', vaporize).steps).toEqual([])
+  })
   it('leaves ambiguous name prefixes unassigned', () => {
     const siblings = team({
       KamisatoAyaka: 'Kamisato Ayaka',

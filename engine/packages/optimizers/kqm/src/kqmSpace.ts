@@ -100,7 +100,7 @@ export interface MemberSpace {
 
 /**
  * What KQM may give a member: KQM's weapons, KQM's artifact sets (its "artifact sets" chooser) and
- * every main stat KQM builds use. The member's own Optimize tab (its main stats, set exclusions and
+ * every main stat KQM builds use, or those it is locked to. The member's own Optimize tab (its main stats, set exclusions and
  * stat filters) plays no part: none of it is on the KQM tab.
  */
 export function memberSpace(
@@ -111,7 +111,12 @@ export function memberSpace(
   const sets =
     kqmLockedSets(characterKey, kqm) ??
     kqmSets().filter((k) => !kqm.excludedSets?.includes(k))
-  const goblet = kqmGobletKeys(getCharEle(characterKey))
+  const locked = kqm.lockedMains?.[characterKey]
+  const sands = locked?.sands ? [locked.sands] : kqmSandsKeys
+  const goblet = locked?.goblet
+    ? [locked.goblet]
+    : kqmGobletKeys(getCharEle(characterKey))
+  const circlet = locked?.circlet ? [locked.circlet] : kqmCircletKeys
   return {
     member,
     weapons: kqmWeapons(characterKey, kqm),
@@ -119,9 +124,9 @@ export function memberSpace(
     two: sets,
     // every order of the slots' main stats: a tier whose rolls do not split evenly over the pieces
     // gives them different rolls (distinctMains drops the orders that score the same)
-    mains: kqmSandsKeys.flatMap((s) =>
+    mains: sands.flatMap((s) =>
       goblet.flatMap((g) =>
-        kqmCircletKeys.map((c) => ({ sands: s, goblet: g, circlet: c }))
+        circlet.map((c) => ({ sands: s, goblet: g, circlet: c }))
       )
     ),
   }

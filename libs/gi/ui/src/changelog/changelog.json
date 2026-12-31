@@ -1,5 +1,60 @@
 [
   {
+    "version": "2.5.2",
+    "date": "2026-12-31",
+    "fixed": [
+      "**Teams page.** Group by on-field DPS puts a team under the member who plays longest. A support who only waited on the field for a cooldown no longer counts as the on-field DPS."
+    ]
+  },
+  {
+    "version": "2.5.1",
+    "date": "2026-12-31",
+    "fixed": [
+      "**Rotation search.** When your browser runs out of memory, a search goes on with less of it instead of stopping, and the next ones start that way."
+    ]
+  },
+  {
+    "version": "2.5.0",
+    "date": "2026-12-31",
+    "title": "Your AI agent can calculate with Stellar Optimizer.",
+    "new": [
+      "**MCP.** Add Stellar Optimizer to ChatGPT, Claude or another AI agent, and ask it for a team's DPS, the best weapons and artifacts, or a better rotation. See MCP in the menu."
+    ],
+    "improved": [],
+    "fixed": []
+  },
+  {
+    "version": "2.4.2",
+    "date": "2026-12-31",
+    "fixed": [
+      "**Team links.** A shared team opens with its result, on the builds its sharer was looking at.",
+      "**Team links.** Importing from Enka.Network while a shared team is open adds to your own characters.",
+      "**Energy Recharge.** A Favonius weapon on a theorycraft build counts for the whole team."
+    ]
+  },
+  {
+    "version": "2.4.1",
+    "date": "2026-12-31"
+  },
+  {
+    "version": "2.4.0",
+    "date": "2026-12-31",
+    "new": [
+      "**Share link.** Every team has a short link to share. Whoever opens it can look at the team, change it and run everything on it without importing it, and share their version as a new link. \"Add to my teams\" keeps it."
+    ],
+    "fixed": [
+      "**Export team.** An artifact slot that is empty stays empty in the exported team.",
+      "**Rotation search.** KQM builds that miss the Energy Recharge a rotation needs by less than one roll count as enough."
+    ]
+  },
+  {
+    "version": "2.3.2",
+    "date": "2026-12-30",
+    "fixed": [
+      "**Saving.** When Safari loses the connection to its database, your changes go on being saved without reloading the page."
+    ]
+  },
+  {
     "version": "2.3.1",
     "date": "2026-12-30",
     "fixed": [

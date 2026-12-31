@@ -88,6 +88,7 @@ export function getDisplayHeader(
         <Box
           component="img"
           src={characterAsset('Nicole', 'burst')}
+          alt=""
           width="2em"
           height="auto"
         />
@@ -101,12 +102,14 @@ export function getDisplayHeader(
           <Box
             component="img"
             src={imgAssets.resonance.moonsign}
+            alt=""
             width="2em"
             height="auto"
           />
           <Box
             component="img"
             src={imgAssets.resonance.moonsign}
+            alt=""
             width="2em"
             height="auto"
           />

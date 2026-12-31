@@ -1,3 +1,4 @@
+import { likelyMain } from '@genshin-optimizer/engine/optimizers/rotation'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
@@ -19,7 +20,6 @@ import {
 import type { VersionJob } from './kqmVersionQueue'
 import { searchesSeconds } from './kqmVersionQueue'
 import { createVersion, versionName } from './kqmVersions'
-import { likelyMain } from './likelyMain'
 import { memberNamesOf } from './memberNames'
 import { ProgressBeam } from './motion'
 import { kqmRotationId, writtenRotationOf } from './rotationStore'

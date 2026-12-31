@@ -466,6 +466,8 @@ export default defineConfig(({ command }) => ({
       languagePages: false,
       // juanlab: niente pagina Privacy di Stellar (Google Drive spento, niente conteggi, Feedback come issue)
       privacyPage: false,
+      // juanlab: niente pagina /mcp/ di Stellar: il suo programma per gli agenti AI apre i team su stellaroptimizer.com
+      agentsPage: false,
       upcoming: new Set(beta.characters),
       // the released-only build: no beta characters' pages, no beta weapons or sets in rankings
       exclude: released

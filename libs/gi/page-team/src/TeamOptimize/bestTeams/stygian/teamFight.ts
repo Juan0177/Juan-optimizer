@@ -25,6 +25,7 @@ import {
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
 import type { TeamEnemy } from '@genshin-optimizer/gi/db'
+import { yieldToPage } from '@genshin-optimizer/gi/rotation-search'
 import {
   fightEvaluationSteps,
   fightTeamOf,
@@ -33,7 +34,6 @@ import {
 import { memberNamesOf } from '../../memberNames'
 import { simTeamFor } from '../../rotationReplay'
 import { frameDataKey, readStored } from '../../rotationStore'
-import { yieldToPage } from '../../yieldToPage'
 import type { CandidateTeam, SearchSetting } from '../candidateTeam'
 import type { BestTeamRow } from '../searchRows'
 import { bossEnemy } from './season'

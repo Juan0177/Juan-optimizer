@@ -5,6 +5,9 @@ import { alpha, Box, IconButton, Snackbar } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+/** The height of the site's header */
+const HEADER = 56
+
 export interface ToastProps {
   open: boolean
   onClose: () => void
@@ -19,6 +22,8 @@ export interface ToastProps {
   detail?: ReactNode
   /** Its buttons, before the close button */
   actions?: ReactNode
+  /** Under the header instead: for one that stays while others come and go at the foot */
+  isAtTop?: boolean
 }
 
 /**
@@ -35,6 +40,7 @@ export function Toast({
   message,
   detail,
   actions,
+  isAtTop = false,
 }: ToastProps) {
   const { t } = useTranslation('ui')
   return (
@@ -42,8 +48,15 @@ export function Toast({
       open={open}
       autoHideDuration={duration ?? null}
       onClose={(_, reason) => reason !== 'clickaway' && onClose()}
-      anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-      sx={{ bottom: { xs: aboveBottomBar(8), sm: aboveBottomBar(24) } }}
+      anchorOrigin={{
+        vertical: isAtTop ? 'top' : 'bottom',
+        horizontal: 'center',
+      }}
+      sx={
+        isAtTop
+          ? { top: { xs: HEADER + 8, sm: HEADER + 12 } }
+          : { bottom: { xs: aboveBottomBar(8), sm: aboveBottomBar(24) } }
+      }
     >
       <Box
         role={tone === 'error' ? 'alert' : 'status'}

@@ -140,6 +140,46 @@
     },
     "entries": [
       {
+        "date": "2026-12-31",
+        "title": "Update to Stellar Optimizer 2.5.2",
+        "summary": "New pages with the DPS of known teams, a rotation search that goes on when the browser runs out of memory, Energy that counts the weapon of theorycraft builds, Mitya's Beacons with the game's timing, plus a few fixes (saving on Safari, exported teams, Teams page).",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Team DPS**: the site's static pages (/teams/) show known teams with their DPS, rotation, everyone's build, the Energy Recharge they need and the best weapons and sets for each member; each team opens in the site to try it with your own builds.",
+              "**Written rotations**: the simulator reads the short names players write, and says what part of a rotation is not played."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Rotation search**: when the browser runs out of memory a search goes on with fewer workers instead of stopping, and the next ones start that way; a search may go as long as the rotation it starts from.",
+              "**KQM**: KQM builds that miss the Energy Recharge a rotation needs by less than one roll count as enough.",
+              "**Accessibility**: buttons, pictures and pages have names that screen readers can read."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Energy**: the weapon of a member on a theorycraft build counts in the team's Energy (a Favonius weapon, for example) in calculations, searches and a result's Energy Recharge requirement.",
+              "**Mitya**: Gradient Beacons come from a timer that a Stellar-Conduct reaction starts, one every 1.5 s, as in the game.",
+              "**Saving**: on Safari your changes go on being saved when the browser loses its database connection, without reloading the page.",
+              "**Export team**: an empty artifact slot stays empty in the exported team.",
+              "**Teams**: grouped by on-field DPS, a team goes under the member who stays on the field longest, not under one who only waits for a cooldown."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The team pages open the team in Juan-optimizer, not on stellaroptimizer.com.",
+              "For now no \"Share link\" short links and no MCP page for AI agents: both use Stellar's services and addresses. We are deciding that separately.",
+              "The new Italian texts (46) come from Stellar."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-30",
         "title": "Update to Stellar Optimizer 2.3.1",
         "summary": "Write rotation shows the rotation's DPS while you write it and compares it with the saved one, optional actions that wait a moment before they are skipped, Mitya's Charged Attack cut short after a number of Beacons, far lighter saved results, plus a few fixes (results, KQM, artifact editor).",

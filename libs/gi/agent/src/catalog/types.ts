@@ -1,0 +1,51 @@
+import type { z } from 'zod'
+
+/** A tool as an agent sees it: no engine in here, so a list of them costs nothing to load */
+export interface AgentToolDef<
+  Name extends string = string,
+  Input extends z.ZodObject = z.ZodObject,
+> {
+  name: Name
+  title: string
+  description: string
+  /** What the description ends with where the player's data has to be loaded first */
+  needs?: string
+  input: Input
+  /** It calculates for seconds, sometimes a minute: progress is worth showing */
+  isHeavy?: boolean
+  /** It shares its work between threads of its own: one such call runs at a time */
+  sharesWork?: boolean
+  /** It changes what the player has loaded or saved (absent: it only reads) */
+  changesData?: boolean
+  /** It reads the player's saved teams (absent: at most their characters and gear) */
+  readsTeams?: boolean
+  /** It asks a service on the internet (absent: everything stays on this device) */
+  isOnline?: boolean
+}
+
+/** Which of the player's pieces each member is to wear, by their ids in the player's database */
+export type AgentGear = Record<
+  string,
+  { artifacts: Partial<Record<string, string>>; weapon?: string }
+>
+
+/** What a tool answers: `data` for programs, `text` the same for a reader, short */
+export interface AgentAnswer {
+  data: Record<string, unknown>
+  text: string
+  /** The team it is about, opened in Stellar Optimizer (long: a host shortens it for its agents) */
+  link?: string
+  /** What was found for the members to wear: for a host that can put it on them */
+  gear?: AgentGear
+}
+
+export interface AgentProgress {
+  /** 0 to 1; never goes back */
+  progress: number
+  message: string
+}
+
+/** Something the caller can put right: said to the agent as it is */
+export class AgentError extends Error {
+  override name = 'AgentError'
+}

@@ -4,6 +4,51 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.5.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.5.2) (2026-12-31)
+
+### Fixed
+
+- **Teams page.** Group by on-field DPS puts a team under the member who plays longest. A support who only waited on the field for a cooldown no longer counts as the on-field DPS.
+
+## [v2.5.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.5.1) (2026-12-31)
+
+### Fixed
+
+- **Rotation search.** When your browser runs out of memory, a search goes on with less of it instead of stopping, and the next ones start that way.
+
+## [v2.5.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.5.0) (2026-12-31)
+
+_Your AI agent can calculate with Stellar Optimizer._
+
+### New
+
+- **MCP.** Add Stellar Optimizer to ChatGPT, Claude or another AI agent, and ask it for a team's DPS, the best weapons and artifacts, or a better rotation. See MCP in the menu.
+
+## [v2.4.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.4.2) (2026-12-31)
+
+### Fixed
+
+- **Team links.** A shared team opens with its result, on the builds its sharer was looking at.
+- **Team links.** Importing from Enka.Network while a shared team is open adds to your own characters.
+- **Energy Recharge.** A Favonius weapon on a theorycraft build counts for the whole team.
+
+## [v2.4.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.4.0) (2026-12-31)
+
+### New
+
+- **Share link.** Every team has a short link to share. Whoever opens it can look at the team, change it and run everything on it without importing it, and share their version as a new link. "Add to my teams" keeps it.
+
+### Fixed
+
+- **Export team.** An artifact slot that is empty stays empty in the exported team.
+- **Rotation search.** KQM builds that miss the Energy Recharge a rotation needs by less than one roll count as enough.
+
+## [v2.3.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.3.2) (2026-12-30)
+
+### Fixed
+
+- **Saving.** When Safari loses the connection to its database, your changes go on being saved without reloading the page.
+
 ## [v2.3.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.3.1) (2026-12-30)
 
 ### Fixed

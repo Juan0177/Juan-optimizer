@@ -21,6 +21,7 @@
       "!!engine",
       "!**/*_gen.json",
       "!apps/frontend/seo-builds.json",
+      "!apps/frontend/seo-teams.json",
       "!libs/gi/ui/src/changelog/changelog.json",
       "!libs/gi/page-team/src/TeamOptimize/bestTeams/rotationLibrary.json",
       "!libs/gi/page-team/src/TeamOptimize/bestTeams/prydwenRotations.json",

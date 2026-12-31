@@ -163,6 +163,7 @@ const STEP_OF: Partial<Record<UseName, StepName>> = {
   'add-character': 'data',
   'team-new': 'team',
   'team-link-add': 'team',
+  'team-share-add': 'team',
   'team-import': 'team',
 }
 

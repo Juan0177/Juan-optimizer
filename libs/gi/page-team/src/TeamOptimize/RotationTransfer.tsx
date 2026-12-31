@@ -163,6 +163,7 @@ export function RotationTransfer({
         }}
       >
         <Tooltip
+          describeChild
           open={!!note}
           title={note ?? ''}
           placement="top"

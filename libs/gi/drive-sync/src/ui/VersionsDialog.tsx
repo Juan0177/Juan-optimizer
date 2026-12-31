@@ -73,11 +73,8 @@ export function VersionsDialog({ onClose }: { onClose: () => void }) {
     >
       <CardThemed>
         <CardHeaderCustom
-          title={
-            <Box component="h2" id={titleId} sx={{ m: 0, font: 'inherit' }}>
-              {t('driveSync.versions.title', 'Earlier versions')}
-            </Box>
-          }
+          titleId={titleId}
+          title={t('driveSync.versions.title', 'Earlier versions')}
           action={
             <IconButton
               aria-label={t('ui:close', 'Close')}

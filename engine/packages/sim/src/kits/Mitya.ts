@@ -30,6 +30,12 @@ const overloadNormals: NormalHit[] = normals.map((n) => ({
   toCharged: n.hitmarks[0],
 }))
 const PULSE_EVERY = 88
+/** A Beacon for every 1.5 s of the timer a Stellar-Conduct reaction starts, 0.1 s after it */
+const BEACON_EVERY = 90
+const BEACON_TIMER_DELAY = 6
+/** A Beacon too many to the Steady core's use of it, and to its strike (the dump's 0.45 s, 2 × 0.15 s) */
+const SURGE_USE = 27
+const SURGE_STRIKE = 18
 /** The recast window: 283 + 90 frames from the core (kqmsim skillRecastKey) */
 const RECAST_WINDOW = 373
 /** Gradient Detonation's endlag into the next action (kqmsim specialChargeEndlag; 14 otherwise) */
@@ -50,8 +56,9 @@ interface State {
   recastReady: number
   prisms: number
   prismExpiry: number
+  /** The Beacons' timer runs until then; it started (what it had counted included) at `gainFrom` */
   gainUntil: number
-  gaining: boolean
+  gainFrom: number
   a4: number
   a4End: number
   c4: number
@@ -116,8 +123,16 @@ function addPrism(c: SimContext, s: State) {
   const max = c.constellation('Mitya') >= 1 ? 5 : 4
   if (s.prisms > max && s.mode === 'steady' && c.now < s.end) {
     s.prisms--
-    hit(c, 0, ['skill', 'steadyConsumeDmg'], 'Prism Surge (Stellar-Conduct)')
-    consumed(c, s, 1)
+    c.at(SURGE_USE, (c2) => {
+      if (s.mode !== 'steady' || c2.now >= s.end) return
+      hit(
+        c2,
+        SURGE_STRIKE,
+        ['skill', 'steadyConsumeDmg'],
+        'Prism Surge (Stellar-Conduct)'
+      )
+      consumed(c2, s, 1)
+    })
   } else s.prisms = Math.min(max, s.prisms)
   s.prismExpiry = c.now + 600 // 6 s base + 4 s A4
   // A Beacon creates his Polestar Field, there until the Beacons' timer ends (dump
@@ -183,13 +198,26 @@ function core(c: SimContext, s: State, mode: State['mode']) {
     sync(c2, s)
   })
 }
-function gainTick(c: SimContext, s: State) {
-  if (c.now >= s.gainUntil) {
-    s.gaining = false
-    return
+/**
+ * The Beacons' timer (dump Avatar_Mitya_Shard_CreateManager): a reaction gives it 3 s, 6 s with an
+ * Overload core (A1), and it makes one at every 1.5 s counted. What it has counted stays when it stops.
+ */
+function gain(c: SimContext, s: State) {
+  if (c.now > s.gainUntil) {
+    s.gainFrom += c.now - s.gainUntil
+    nextBeacon(c, s)
   }
-  addPrism(c, s)
-  c.at(90, (c2) => gainTick(c2, s))
+  s.gainUntil =
+    c.now + 180 + (s.mode === 'overloaded' && c.now < s.end ? 180 : 0)
+}
+function nextBeacon(c: SimContext, s: State) {
+  const at = s.gainFrom + BEACON_EVERY
+  c.at(at - c.now, (c2) => {
+    if (at !== s.gainFrom + BEACON_EVERY || at > s.gainUntil) return
+    s.gainFrom = at
+    addPrism(c2, s)
+    nextBeacon(c2, s)
+  })
 }
 export const kit = defineKit({
   sampled: (constellation) => constellation >= 6,
@@ -205,7 +233,7 @@ export const kit = defineKit({
     prisms: 0,
     prismExpiry: -1,
     gainUntil: -1,
-    gaining: false,
+    gainFrom: -1,
     a4: 0,
     a4End: -1,
     c4: 0,
@@ -288,13 +316,7 @@ export const kit = defineKit({
         : undefined,
   onHit(ctx, s: State, h) {
     if (h.path[0] !== '_reaction' || h.path[1] !== 'stellarConduct') return
-    s.gainUntil =
-      ctx.now + 179 + (s.mode === 'overloaded' && ctx.now < s.end ? 180 : 0)
-    if (!s.gaining) {
-      s.gaining = true
-      gainTick(ctx, s)
-    }
-    sync(ctx, s)
+    ctx.at(BEACON_TIMER_DELAY, (c) => gain(c, s))
   },
 })
 

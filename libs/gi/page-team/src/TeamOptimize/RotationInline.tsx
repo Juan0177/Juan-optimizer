@@ -21,6 +21,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptKqm } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { useSimText } from '@genshin-optimizer/gi/i18n'
+import { handSetCadences } from '@genshin-optimizer/gi/rotation-search'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import EditRoundedIcon from '@mui/icons-material/EditRounded'
 import ReplayRoundedIcon from '@mui/icons-material/ReplayRounded'
@@ -43,7 +44,6 @@ import {
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { handSetCadences } from './draftEnergy'
 import { localizeDecimal } from './format'
 import { MemberAvatar } from './MemberAvatar'
 import { type PlayAtSkill, playAtSkill } from './playerSkillPlay'
@@ -494,7 +494,7 @@ export function RotationInline({
               {t('teamOpt.writer.revertShort', 'Revert')}
             </Button>
           )}
-          <Tooltip arrow title={canUse ? shortcut : ''}>
+          <Tooltip arrow describeChild title={canUse ? shortcut : ''}>
             <span>
               <Button
                 size="small"

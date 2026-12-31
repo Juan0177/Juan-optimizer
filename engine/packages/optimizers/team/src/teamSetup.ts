@@ -9,6 +9,7 @@ import {
   canWield,
   energyNeedsFromFilters,
   isWeaponExcludedFor,
+  keptTeamWeapons,
   tabStartsWithoutEnergy,
   teamOptBonusStats,
   teamOptMembers,
@@ -99,13 +100,13 @@ export function createTeamSetup({
   // only on those that give Energy).
   const givesEnergy = ({ id, key }: ICachedWeapon) =>
     isFavonius(key) || isCalcEnergyWeapon(key) || !!teamOpt.weaponEnergy[id]
-  const requirements = new Map<
-    string,
-    {
-      filters: ReturnType<typeof teamStatFilters>
-      needs: ReturnType<typeof energyNeedsFromFilters>
-    }
-  >()
+  const keptWeapons = keptTeamWeapons(database, members)
+  const requirementsOf = (weapons: Parameters<typeof teamStatFilters>[1]) => {
+    const held = { ...keptWeapons, ...weapons }
+    const filters = teamStatFilters(statFilters, held, teamOpt)
+    return { filters, needs: energyNeedsFromFilters(filters) }
+  }
+  const requirements = new Map<string, ReturnType<typeof requirementsOf>>()
   const requirementsFor = (
     weapons: Partial<Record<CharacterKey, ICachedWeapon>>
   ) => {
@@ -119,8 +120,7 @@ export function createTeamSetup({
       .join('|')
     let value = requirements.get(key)
     if (!value) {
-      const filters = teamStatFilters(statFilters, weapons, teamOpt)
-      value = { filters, needs: energyNeedsFromFilters(filters) }
+      value = requirementsOf(weapons)
       requirements.set(key, value)
       if (requirements.size > 128)
         requirements.delete(requirements.keys().next().value!)

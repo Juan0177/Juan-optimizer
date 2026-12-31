@@ -35,5 +35,7 @@ export function CharIconSide({
 }) {
   const { gender } = useDBMeta()
   const genshinAsset = characterAsset(characterKey, 'iconSide', gender)
-  return <CharIconSideWrapper src={genshinAsset} sideMargin={sideMargin} />
+  return (
+    <CharIconSideWrapper src={genshinAsset} alt="" sideMargin={sideMargin} />
+  )
 }

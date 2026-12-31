@@ -33,7 +33,9 @@ const STAYS = 10_000
 const isError = (value: unknown): value is Error =>
   value instanceof Error ||
   value instanceof DOMException ||
-  Object.prototype.toString.call(value) === '[object Error]'
+  ['[object Error]', '[object DOMException]'].includes(
+    Object.prototype.toString.call(value)
+  )
 
 /** Counts an error the app caught, and sends it: its words, where it came from and the page */
 export function reportProblem(

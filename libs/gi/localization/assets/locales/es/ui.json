@@ -3,6 +3,8 @@
   "homeTitle": "Juan-optimizer: optimizador de artefactos y builds de Genshin Impact",
   "characterOptimizers": "Optimizadores de personajes",
   "faq": "Preguntas frecuentes",
+  "teamDps": "DPS de equipo",
+  "mcp": "MCP",
   "github": "GitHub",
   "buyMeACoffee": "Invítame a un café",
   "tabs": {
@@ -397,5 +399,12 @@
     "electroFrom": "Definitiva de Somnia"
   },
   "scrollTop": "Volver arriba",
-  "privacy": "Privacidad"
+  "privacy": "Privacidad",
+  "agent": {
+    "atWork": "Una IA está calculando… {{percent}}%",
+    "stop": "Detener",
+    "saved": "Una IA guardó el equipo «{{name}}».",
+    "equipped": "Equipamiento cambiado por una IA: {{names}}",
+    "buildName": "De una IA"
+  }
 }

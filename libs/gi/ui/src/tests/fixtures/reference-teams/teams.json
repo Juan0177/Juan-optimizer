@@ -1282,8 +1282,8 @@
       "notes": "Beidou replaces Valeriy. E N3 Q occupies her cooldown, and Mitya uses normal strings to trigger Stormbreaker between Charged Attacks.",
       "reaction": "stellarConduct",
       "replay": {
-        "dps": 125609,
-        "seconds": 20.76,
+        "dps": 125547,
+        "seconds": 21.3,
         "checkDps": false
       }
     },

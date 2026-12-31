@@ -117,11 +117,8 @@ export function LocalStorageUsageCard() {
     <CardThemed bgt="light" component="section" aria-labelledby={titleId}>
       <CardHeaderCustom
         avatar={<SdStorage sx={{ fontSize: 20, color: 'text.secondary' }} />}
-        title={
-          <Box component="h2" id={titleId} sx={{ m: 0, font: 'inherit' }}>
-            {t('storage.title')}
-          </Box>
-        }
+        titleId={titleId}
+        title={t('storage.title')}
       />
       <Divider />
       <Box
@@ -214,7 +211,7 @@ export function LocalStorageUsageCard() {
             <tr>
               <th>{t('storage.category')}</th>
               <th>{t('storage.size')}</th>
-              <Box component="th" sx={{ width: 64 }} />
+              <Box component="td" sx={{ width: 64 }} />
             </tr>
           </thead>
           <tbody>

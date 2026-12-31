@@ -12,21 +12,31 @@ const PHONE_GB = 2
 const LARGE_PAGE = 1e9
 const LARGE_PAGE_GB = 4
 
-/** In localStorage: when a tab last died during a run on this device */
-const DIED_KEY = 'go_tab_died'
-const DIED_MS = 7 * 24 * 60 * 60 * 1000
+const NO_MEMORY =
+  /out of memory|could not allocate|allocation failed|allocation size overflow|invalid array buffer length|memory access out of bounds/i
 
-/** A tab died during a run: for a week the runs here take less memory (`deviceMemoryGb`) */
-export function noteTabDied() {
+/** Whether the browser had no memory left for something (Firefox throws a plain text then) */
+export const isOutOfMemory = (error: unknown) =>
+  NO_MEMORY.test(String(Object(error).message ?? error))
+
+/** In localStorage: when a run here last took more memory than there was */
+const RAN_OUT_KEY = 'go_tab_died'
+const RAN_OUT_MS = 7 * 24 * 60 * 60 * 1000
+
+/**
+ * A run ran out of memory, or the tab died during one: for a week the runs here take less
+ * (`deviceMemoryGb`)
+ */
+export function noteOutOfMemory() {
   try {
-    localStorage.setItem(DIED_KEY, String(Date.now()))
+    localStorage.setItem(RAN_OUT_KEY, String(Date.now()))
   } catch {
     // (no storage: the next one starts as this one did)
   }
 }
-const hasTabDied = () => {
+const hasRunOut = () => {
   try {
-    return Date.now() - Number(localStorage.getItem(DIED_KEY)) < DIED_MS
+    return Date.now() - Number(localStorage.getItem(RAN_OUT_KEY)) < RAN_OUT_MS
   } catch {
     return false
   }
@@ -43,11 +53,12 @@ const pageHolds = () =>
 /**
  * The device's memory in GB, as the browser rounds it, on the page and in its workers; less where
  * the browser gives a page less. Undefined where it doesn't say and lets a page take what there is
- * (Firefox). A step less where a tab died (`noteTabDied`; the page knows, its workers don't).
+ * (Firefox). A step less where that was too much (`noteOutOfMemory`; the page knows, its workers
+ * don't).
  */
 export function deviceMemoryGb(): number | undefined {
   const gb = memoryGb()
-  if (!hasTabDied()) return gb
+  if (!hasRunOut()) return gb
   return gb === undefined || gb > LARGE_PAGE_GB ? LARGE_PAGE_GB : PHONE_GB
 }
 

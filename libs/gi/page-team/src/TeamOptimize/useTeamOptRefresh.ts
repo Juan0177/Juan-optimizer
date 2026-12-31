@@ -7,10 +7,13 @@ import {
   startTeamOptWorker,
 } from '@genshin-optimizer/engine/optimizers/team'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import type { RunFailure } from '@genshin-optimizer/gi/rotation-search'
+import {
+  loggedFailure,
+  needsWorker,
+} from '@genshin-optimizer/gi/rotation-search'
 import { nextPaint } from '@genshin-optimizer/gi/solver'
 import { useEffect, useRef, useState } from 'react'
-import type { RunFailure } from './runFailure'
-import { loggedFailure, needsWorker } from './runFailure'
 
 type RefreshJob = TeamOptRunJob & {
   refreshFrom: NonNullable<TeamOptRunJob['refreshFrom']>

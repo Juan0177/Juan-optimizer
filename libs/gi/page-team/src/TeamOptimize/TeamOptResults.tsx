@@ -3,6 +3,7 @@ import {
   useDataManagerValues,
 } from '@genshin-optimizer/common/database-ui'
 import { BootstrapTooltip } from '@genshin-optimizer/common/ui'
+import { notEmpty } from '@genshin-optimizer/common/util'
 import {
   calculateEnergyRecharge,
   isCalcEnergyWeapon,
@@ -19,10 +20,15 @@ import type {
 } from '@genshin-optimizer/engine/team'
 import {
   memberCharacter,
+  memberWeapon,
   teamEnergyNeeds,
 } from '@genshin-optimizer/engine/team'
 import { artifactAsset } from '@genshin-optimizer/gi/assets'
-import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
+import type {
+  ArtifactSetKey,
+  CharacterKey,
+  WeaponKey,
+} from '@genshin-optimizer/gi/consts'
 import { allArtifactSlotKeys, maxLevel } from '@genshin-optimizer/gi/consts'
 import type {
   ICachedWeapon,
@@ -443,8 +449,8 @@ export function TeamOptResults({
       baseFilters[m.characterKey] = m.isTc
         ? {}
         : (configMap.get(m.teamChar.optConfigId)?.statFilters ?? {})
-      const wid = result.weapons?.[m.characterKey] ?? m.weaponId
-      const w = wid ? database.weapons.get(wid) : undefined
+      const found = result.weapons?.[m.characterKey]
+      const w = found ? database.weapons.get(found) : memberWeapon(database, m)
       if (w) resultWeapons[m.characterKey] = w
     }
     const needs = teamEnergyNeeds(baseFilters, resultWeapons, runTeamOpt)
@@ -454,17 +460,10 @@ export function TeamOptResults({
       fromCalc && runTeamOpt.energyCalculator
         ? calculateEnergyRecharge(keys, runTeamOpt.energyCalculator, {}, {})
         : undefined
-    const calcEnergyWeaponIds = fromCalc
-      ? [
-          ...new Set(
-            Object.values(resultWeapons)
-              .filter(
-                (w): w is ICachedWeapon =>
-                  !!w && (isFavonius(w.key) || isCalcEnergyWeapon(w.key))
-              )
-              .map((w) => w.id)
-          ),
-        ]
+    const calcEnergyWeapons = fromCalc
+      ? Object.values(resultWeapons)
+          .map(({ key }) => key)
+          .filter((key) => isFavonius(key) || isCalcEnergyWeapon(key))
       : []
     const liveNeeds =
       stale && !refreshDps?.applied
@@ -495,13 +494,15 @@ export function TeamOptResults({
           ? {
               base: calcBase,
               relief: Math.round((calcBase - need) * 10) / 10,
-              energyWeaponIds: calcEnergyWeaponIds,
+              energyWeapons: calcEnergyWeapons,
             }
           : manualEnergy && need !== undefined
             ? {
                 base: Math.round((need + manualEnergy.relief) * 10) / 10,
                 relief: manualEnergy.relief,
-                energyWeaponIds: manualEnergy.weaponIds,
+                energyWeapons: manualEnergy.weaponIds
+                  .map((id) => database.weapons.get(id)?.key)
+                  .filter(notEmpty),
               }
             : {}),
         ...(liveNeed !== undefined &&
@@ -1139,7 +1140,7 @@ export function TeamOptResults({
                     </AppliedStatus>
                   ) : (
                     <>
-                      <Tooltip arrow title={equipBlocked}>
+                      <Tooltip arrow describeChild title={equipBlocked}>
                         <span>
                           <Button
                             variant="outlined"
@@ -2584,7 +2585,7 @@ interface MemberErMeta {
   /** Calculator mode: Burst set to Unused */
   burstUnused?: boolean
   /** Team energy weapons that lowered the requirement */
-  energyWeaponIds?: string[]
+  energyWeapons?: WeaponKey[]
   /** Current ER requirement (%) from live settings, when different from this result's */
   liveNeed?: number
 }
@@ -2607,12 +2608,9 @@ function MemberErPill({
   actualEr?: number
 }) {
   const { t } = useTranslation('page_team')
-  const database = useDatabase()
   const need = shortfall ? shortfall.min * 100 : meta?.need
   const isShort = !!shortfall
-  const reliefWeapons = (meta?.energyWeaponIds ?? [])
-    .map((id) => database.weapons.get(id))
-    .filter((w): w is ICachedWeapon => !!w)
+  const reliefWeapons = [...new Set(meta?.energyWeapons)]
 
   const tip = (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.375 }}>
@@ -2657,10 +2655,10 @@ function MemberErPill({
             {reliefWeapons.length > 0 && (
               <>
                 {' ('}
-                {reliefWeapons.map((w, i) => (
-                  <Fragment key={w.id}>
+                {reliefWeapons.map((key, i) => (
+                  <Fragment key={key}>
                     {i > 0 && ', '}
-                    <WeaponName weaponKey={w.key} />
+                    <WeaponName weaponKey={key} />
                   </Fragment>
                 ))}
                 {')'}

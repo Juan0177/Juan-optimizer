@@ -211,7 +211,10 @@ function setOfSlots({
   const best = (setKey: ArtifactSetKey) =>
     Math.max(...getArtSetStat(setKey).rarities)
   const shown: Partial<Record<ArtifactSlotKey, ArtifactSetKey>> = {}
-  const free = () => allArtifactSlotKeys.filter((slotKey) => !shown[slotKey])
+  const free = () =>
+    allArtifactSlotKeys.filter(
+      (slotKey) => !shown[slotKey] && !slots[slotKey].isEmpty
+    )
   const left = [...counts]
     .sort(([a], [b]) => best(a) - best(b))
     .map(([setKey, n]) => {
@@ -230,36 +233,35 @@ function setOfSlots({
 
 /**
  * A theorycraft build's pieces as artifacts to show: each slot's rarity, level and main stat, with
- * its own substats and set where the build kept them (`buildTcPieces`). Else none, and its set from
+ * its own substats and set where the build kept them (`buildTcPieces`), and none for an empty slot. Else none, and its set from
  * the build's sets (`setOfSlots`): a piece can be without one, and is then drawn as its slot
  */
 export function tcPieces(
   artifact: BuildTc['artifact']
-): Record<ArtifactSlotKey, ICachedArtifact> {
+): Partial<Record<ArtifactSlotKey, ICachedArtifact>> {
   const sets = setOfSlots(artifact)
   const own = buildTcPieces(artifact)
   return Object.fromEntries(
-    allArtifactSlotKeys.map((slotKey) => {
-      const { rarity, level, statKey } = artifact.slots[slotKey]
+    allArtifactSlotKeys.flatMap((slotKey) => {
+      const { rarity, level, statKey, isEmpty } = artifact.slots[slotKey]
+      if (isEmpty) return []
       const piece = own?.[slotKey]
-      return [
-        slotKey,
-        cachedArtifact(
-          {
-            setKey: (piece?.setKey ?? sets[slotKey]) as ArtifactSetKey,
-            slotKey,
-            rarity,
-            level,
-            mainStatKey: statKey,
-            substats: piece?.substats ?? [],
-            location: '',
-            lock: false,
-          },
-          `${madePieceId}${slotKey}`
-        ).artifact,
-      ]
+      const { artifact: made } = cachedArtifact(
+        {
+          setKey: (piece?.setKey ?? sets[slotKey]) as ArtifactSetKey,
+          slotKey,
+          rarity,
+          level,
+          mainStatKey: statKey,
+          substats: piece?.substats ?? [],
+          location: '',
+          lock: false,
+        },
+        `${madePieceId}${slotKey}`
+      )
+      return [[slotKey, made]]
     })
-  ) as Record<ArtifactSlotKey, ICachedArtifact>
+  )
 }
 const madePieceId = 'tc:'
 /** Whether a piece is a theorycraft build's (`tcPieces`), not one of the inventory */
