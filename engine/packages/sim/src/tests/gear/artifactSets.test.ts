@@ -1,4 +1,4 @@
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { describe, expect, it } from 'vitest'
 import { parseRotation } from '../../parse'
@@ -292,7 +292,7 @@ describe('effects after the wearer’s Skill, on the wearer’s own clock (gcsim
           characterKey: 'HuTao',
           element: 'pyro',
           source: 'test',
-          act: ({}) => ({ frames: 10 }),
+          act: () => ({ frames: 10 }),
         },
       },
       gear: { HuTao: { sets: { CrimsonWitchOfFlames: 4 } } },
