@@ -4,6 +4,24 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.13.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.13.0) (2027-01-01)
+
+### New
+
+- **Search rotations: Bursts.** Choose who uses their Burst every rotation and who every other one. The rotations it finds keep to that.
+- **Export team: team variants.** An exported team takes its team variants along, and importing it brings them back.
+
+### Improved
+
+- **Auto-rank.** Turning it on also ranks the equipment of the result on screen, not only the next one's.
+- **Share pictures.** The note for Stygian Onslaught says what the mode changes.
+- **AI agents.** A rotation search can be told how often each member uses their Burst.
+
+### Fixed
+
+- **Bursts used when ready ("Q?").** With Automatic ER they are used as often as the Energy Recharge is worked out for: no more long waits, Bursts that are never used, or Bursts for free. The ER and DPS of such teams change: optimize again for builds that fit.
+- **Rotations.** Two artifact sets' bonuses and one Skill's timing follow the game more closely, so the DPS of some teams changes slightly.
+
 ## [v2.12.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.12.1) (2027-01-01)
 
 ### Fixed
