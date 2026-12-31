@@ -14,6 +14,15 @@ export {
   planInvestments,
 } from './investmentPlan'
 export type { InvestResult } from './investmentResult'
+export type { InvestmentCap, MemberPoints } from './investmentRun'
+export {
+  comparisonScorer,
+  dpsOf,
+  FREE_FIVE_STARS,
+  investmentScope,
+  MAX_CONS,
+  startInvestment,
+} from './investmentRun'
 export { investmentWeapon } from './investmentWeapon'
 export { optimizeTeamKqm } from './kqm'
 export {

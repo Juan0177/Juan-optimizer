@@ -104,6 +104,7 @@ import type {
   TeamFightSettings,
 } from './TeamEnemy'
 import {
+  blastShieldKeys,
   innateAuraKeys,
   isInnateAura,
   keepCustomEnemy,
@@ -228,6 +229,7 @@ export {
   allArtifactSetExclusionKeys,
   applyTeamRotation,
   artSetRuleKeys,
+  blastShieldKeys,
   cachedArtifact,
   defaultInitialWeapon,
   defaultInitialWeaponKey,

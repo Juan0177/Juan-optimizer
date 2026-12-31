@@ -27,6 +27,13 @@ export {
   isFavonius,
 } from './energyWeapons'
 export type { CritContextReader } from './favoniusCrit'
+export type { GameMode } from './gameMode'
+export {
+  ABYSS_PARTICLES,
+  calculatorGameMode,
+  GAME_MODES,
+  withGameMode,
+} from './gameMode'
 export type { EnergyItem } from './gaugeEvents'
 export { shortBurstOf } from './kitEnergy'
 export type { RotationEnergy } from './rotationEnergy'

@@ -93,6 +93,7 @@ export {
   allArtifactSetExclusionKeys,
   applyTeamRotation,
   artSetRuleKeys,
+  blastShieldKeys,
   buildTcKind,
   buildTcOrigins,
   buildTcPieces,

@@ -3,6 +3,8 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
+- 2026-12-31 11:41 +05:30 · pending · optimizers/kqm: the comparison of constellations and weapons (`startInvestment`, `investmentScope`, `comparisonScorer`) is here, from the team page, so that others can run it
+- 2026-12-31 11:15 +05:30 · pending · energy, model/db: what a game mode sets in the Energy calculator is here, not in the site (`GAME_MODES`, `calculatorGameMode`, `withGameMode`), and `blastShieldKeys` is exported: a team link and an AI agent choose the mode as the team’s page does
 - 2026-12-31 10:09 +05:30 · dad7dbcd · common/database: a database is not given up on, or told as slow, because the device slept while it opened (`openAppStorage`): its limit is an `awakeTimeout`, over only after most of its time was spent awake
 - 2026-12-31 09:05 +05:30 · c5b6aa1a · optimizers/team: `teamOptCurrentSettings` counts the team’s own artifacts at the levels they have. A run that counts lower ones as leveled (`assumeMaxMain`) does it for the builds it finds: the team’s own DPS, on its pages and in the list, was the one after leveling too. memberTarget.test.ts
 - 2026-12-31 08:39 +05:30 · 4de60509 · optimizers/rotation: `mainMember` takes the one with the most hits of members with as many field attacks, not the first of them: in Raiden National’s known rotation that was Bennett, four short strings beside the Shogun’s four N4. rotationEdits.test.ts
