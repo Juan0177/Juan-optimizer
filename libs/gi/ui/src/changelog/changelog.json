@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.13.3",
+    "date": "2027-01-01",
+    "improved": [
+      "**7.4 beta: Qingping.** Her Burst, Normal Attacks and Charged Attacks now take as long as in recordings from the game, so the rotation length and DPS of her teams change."
+    ]
+  },
+  {
     "version": "2.13.2",
     "date": "2027-01-01",
     "improved": [

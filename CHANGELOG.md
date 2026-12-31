@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.13.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.13.3) (2027-01-01)
+
+### Improved
+
+- **7.4 beta: Qingping.** Her Burst, Normal Attacks and Charged Attacks now take as long as in recordings from the game, so the rotation length and DPS of her teams change.
+
 ## [v2.13.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.13.2) (2027-01-01)
 
 ### Improved
