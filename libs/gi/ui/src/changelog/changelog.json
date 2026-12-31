@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.11.1",
+    "date": "2026-12-31",
+    "fixed": [
+      "**Energy Recharge with Sacrificial weapons.** Automatic ER is worked out for the rotation as it is played, with the weapon's Skill resets, so Bursts have their Energy in time. Teams get their new ER when you open them: optimize again for builds that reach it."
+    ]
+  },
+  {
     "version": "2.11.0",
     "date": "2026-12-31",
     "improved": [

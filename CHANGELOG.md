@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.11.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.11.1) (2026-12-31)
+
+### Fixed
+
+- **Energy Recharge with Sacrificial weapons.** Automatic ER is worked out for the rotation as it is played, with the weapon's Skill resets, so Bursts have their Energy in time. Teams get their new ER when you open them: optimize again for builds that reach it.
+
 ## [v2.11.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.11.0) (2026-12-31)
 
 ### Improved
