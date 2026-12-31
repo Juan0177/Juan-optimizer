@@ -2184,6 +2184,7 @@ export default memo(function TeamBuildWorkspace({
           // (the result's: its rotation and settings, as it was found)
           teamOpt={shownTeamOpt}
           result={shown}
+          rotationTime={shownResultTime}
           savedAt={refreshed ? undefined : result.savedAt}
           index={0}
         />
@@ -2198,6 +2199,7 @@ export default memo(function TeamBuildWorkspace({
           teamData={teamData}
           teamOpt={kqmRotation.runTeamOpt}
           result={kqmSensitivity}
+          rotationTime={kqmRotationTime}
           savedAt={
             kqmShown === kqmRotation.result ? kqmRotation.savedAt : undefined
           }
