@@ -283,7 +283,7 @@ export const agentTools = {
     name: 'search_rotations',
     title: 'Search for a better rotation',
     description:
-      "Use this when someone asks for the best or a better rotation for a Genshin Impact team, or how much another way to play it would add. Plays thousands of rotations as a pro, normal or casual player would (fight.playerSkill), finds the good ones builds of their own that meet everyone's Energy needs, and returns the best beside the one it started from. It searches for a set time: tell the player it is running. For the DPS of one rotation use simulate_team.",
+      "Use this when someone asks for the best or a better rotation for a Genshin Impact team, or how much another way to play it would add. Plays thousands at the given fight.playerSkill, finds the good ones builds that meet everyone's Energy needs, and returns the best beside the one it started from. Tell the player it is running. For the DPS of one: simulate_team.",
     input: sameTeamInput.extend({
       mainDps: z
         .string()
@@ -295,26 +295,26 @@ export const agentTools = {
         .max(MOST_SEARCH_SECONDS)
         .optional()
         .describe(
-          'How long to search. Default 30: the answer comes in under a minute. Longer may find a little more'
+          'How long to search. Default 30. Longer may find a little more'
         ),
       longest: z
         .union([z.int().min(10).max(90), z.literal('any')])
         .optional()
         .describe(
-          'The longest a rotation may be, in seconds. Default 25, or as long as the one it starts from'
+          'The longest rotation, in seconds. Default 25, or as long as the one it starts from'
         ),
       onlyChange: z
         .array(z.enum(['order', 'visits', 'attacks', 'actions', 'cadence']))
         .min(1)
         .optional()
         .describe(
-          "Keeps the given rotation's plan but for these: visits is who comes back to the field, cadence how often Bursts are used"
+          'Keeps the given rotation but for these: visits is who comes back to the field, cadence how often Bursts are used'
         ),
       bursts: z
         .record(z.string(), z.enum(['every', 'other']))
         .optional()
         .describe(
-          'How often members use their Bursts in what it finds: every rotation, or every other one. By name; the others as often as deals the most'
+          'By name, how often their Burst is used: every or every other rotation. Default: what deals the most'
         ),
     }),
     isHeavy: true,
