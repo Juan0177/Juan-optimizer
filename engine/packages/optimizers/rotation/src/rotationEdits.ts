@@ -244,17 +244,20 @@ export const memberWords = (
   key: CharacterKey
 ) => steps.flatMap((s) => (s.characterKey === key ? s.words : []))
 
-/** Who plays the rotation on the field: the member with the most field attacks */
+/** Who plays the rotation on the field: the member with the most field attacks, of several the one with the most hits */
 export function mainMember(
   steps: readonly RotationWordStep[]
 ): CharacterKey | undefined {
   let main: CharacterKey | undefined
   let most = 0
+  let mostHits = 0
   for (const key of new Set(steps.map((s) => s.characterKey))) {
     const n = fieldAttacks(memberWords(steps, key), key)
-    if (n > most) {
+    const hits = memberHits(steps, key)
+    if (n > most || (n === most && hits > mostHits)) {
       main = key
       most = n
+      mostHits = hits
     }
   }
   return main
