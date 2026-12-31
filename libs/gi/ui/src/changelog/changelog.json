@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.7.2",
+    "date": "2026-12-31",
+    "fixed": [
+      "**Rotation search.** When you pick another main DPS after a search, it says whose rotations are still listed, so you know to search again."
+    ]
+  },
+  {
     "version": "2.7.1",
     "date": "2026-12-31",
     "fixed": [

@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.7.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.7.2) (2026-12-31)
+
+### Fixed
+
+- **Rotation search.** When you pick another main DPS after a search, it says whose rotations are still listed, so you know to search again.
+
 ## [v2.7.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.7.1) (2026-12-31)
 
 ### Fixed
