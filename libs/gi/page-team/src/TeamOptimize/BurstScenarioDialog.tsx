@@ -3,8 +3,14 @@ import type { BurstPlan } from '@genshin-optimizer/engine/optimizers/rotation'
 import { burstSchedule } from '@genshin-optimizer/engine/optimizers/rotation'
 import { rotationWords } from '@genshin-optimizer/engine/sim'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
-import type { RunFailure } from '@genshin-optimizer/gi/rotation-search'
-import { loggedFailure } from '@genshin-optimizer/gi/rotation-search'
+import type {
+  PlanBuilds,
+  RunFailure,
+} from '@genshin-optimizer/gi/rotation-search'
+import {
+  isReadyPlan,
+  loggedFailure,
+} from '@genshin-optimizer/gi/rotation-search'
 import { useCounted } from '@genshin-optimizer/gi/usage'
 import { Alert, Box, Typography, useMediaQuery, useTheme } from '@mui/material'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -24,9 +30,7 @@ import { BurstPlanList } from './BurstPlanList'
 import { SHOWN_ROTATIONS } from './BurstSchedule'
 import { BurstStatus, selectedText } from './BurstStatus'
 import { BurstTable } from './BurstTable'
-import { isReadyPlan } from './burstBoard'
 import { everyOf, gainOf, gearRows, planBursts } from './burstPlanView'
-import type { PlanBuilds } from './burstScenarioRun'
 import { useFailureText } from './failureText'
 import { formatGain, formatRateFull } from './format'
 import { useRunFinish, useTitlePrefix } from './motion'

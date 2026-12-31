@@ -5,8 +5,8 @@ import type {
 } from '@genshin-optimizer/engine/optimizers/rotation'
 import { singleKeys } from '@genshin-optimizer/engine/optimizers/rotation'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { BurstBoard } from './burstBoard'
-import { isOther, otherPlan } from './burstBoard'
+import type { BurstBoard } from '@genshin-optimizer/gi/rotation-search'
+import { isOther, otherPlan } from '@genshin-optimizer/gi/rotation-search'
 
 /**
  * A plan as it was asked for: by how often Bursts are used in it (its plan changes with what is

@@ -22,6 +22,7 @@ export type { BurstCadence, BurstChoice, BurstChoices } from './burstRewrite'
 export {
   BURST_CADENCES,
   cleanAlternative,
+  rewriteBursts,
   validateInsteadAction,
 } from './burstRewrite'
 export type { BurstSchedule } from './burstSchedule'

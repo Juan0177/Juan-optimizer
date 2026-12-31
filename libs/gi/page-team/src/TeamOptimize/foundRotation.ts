@@ -19,13 +19,16 @@ import type {
   RotationPlayed,
   TabRotation,
 } from '@genshin-optimizer/gi/rotation-search'
-import { usedSettings } from '@genshin-optimizer/gi/rotation-search'
+import {
+  keepBursts,
+  usedSettings,
+  withBurstEvery,
+  withoutBursts,
+} from '@genshin-optimizer/gi/rotation-search'
 import { runEnemyKey } from '@genshin-optimizer/gi/ui'
 import type { i18n } from 'i18next'
 import { startTransition } from 'react'
 import { kqmEnemyTeam } from '../Enemy/enemyScope'
-import { keepBursts } from './burstMemory'
-import { withBurstEvery, withoutBursts } from './burstSettings'
 import { kqmEnergyRotationKey, kqmEnergyUpdate } from './kqmEnergy'
 import { playGivenRotation } from './rotationReplay'
 import { keepSearch } from './rotationSearchMemory'

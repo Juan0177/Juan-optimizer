@@ -9,16 +9,16 @@ import {
   singleKeys,
 } from '@genshin-optimizer/engine/optimizers/rotation'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { playedBurstsOf } from './burstSettings'
 import type {
   ErShort,
   FindBuilds,
   FoundRun,
   RotationSearchBase,
   RotationSearchSource,
-  RunFailure,
-} from '@genshin-optimizer/gi/rotation-search'
-import { loggedFailure } from '@genshin-optimizer/gi/rotation-search'
-import { playedBurstsOf } from './burstSettings'
+} from './rotationSearchSource'
+import type { RunFailure } from './runFailure'
+import { loggedFailure } from './runFailure'
 
 /** A rotation's Burst plan with builds of its own, or why it has none */
 export type PlanBuilds = {

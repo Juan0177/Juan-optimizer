@@ -48,7 +48,8 @@ const empty: BurstMemory = {
   others: [],
 }
 
-function newStore(): BurstStore {
+/** A comparison's memory of its own */
+export function newBurstStore(): BurstStore {
   let memory = empty
   const listeners = new Set<() => void>()
   const set: BurstStore['set'] = (change) => {
@@ -92,7 +93,7 @@ export function burstStore(tab: 'kqm' | 'team', teamId: string): BurstStore {
   const key = `${tab}:${teamId}`
   let store = stores.get(key)
   if (!store) {
-    store = newStore()
+    store = newBurstStore()
     stores.set(key, store)
   }
   return store

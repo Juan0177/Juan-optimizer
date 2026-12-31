@@ -1,8 +1,8 @@
 import type { BurstPlan } from '@genshin-optimizer/engine/optimizers/rotation'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { BurstMemory } from '@genshin-optimizer/gi/rotation-search'
+import { burstBoards } from '@genshin-optimizer/gi/rotation-search'
 import { describe, expect, it } from 'vitest'
-import { burstBoards } from './burstBoard'
-import type { BurstMemory } from './burstMemory'
 import type { BurstTicks } from './burstSelection'
 import {
   lastTicked,
