@@ -6,6 +6,7 @@
 # Deploy: `npx wrangler@4 deploy`, once the site has the files it reads.
 name = "stellar-mcp"
 main = "src/index.ts"
+minify = true
 compatibility_date = "2026-11-01"
 # (the site's own files, as anyone gets them)
 compatibility_flags = ["global_fetch_strictly_public"]

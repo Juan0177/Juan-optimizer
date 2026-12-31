@@ -3,7 +3,7 @@
  * answers from the numbers the site is built with, and the card it comes with calculates any other
  * team on the player's device. It keeps nothing of what it is asked.
  */
-import type { McpHttpHandler } from '@modelcontextprotocol/server'
+import type { McpHttpHandler, Transport } from '@modelcontextprotocol/server'
 import { createMcpHandler } from '@modelcontextprotocol/server'
 import { createServer } from './server'
 import { CARD_PATH, serverCard } from './serverCard'
@@ -25,12 +25,57 @@ const OPEN = {
   'Access-Control-Max-Age': '86400',
 }
 
-let handler: McpHttpHandler | undefined
-
 /** A person who opens the address, not a program */
 const isBrowser = ({ method, headers }: Request) =>
   method === 'GET' && !!headers.get('Accept')?.includes('text/html')
 const pathOf = ({ url }: Request) => new URL(url).pathname
+
+function createHandler(url: string) {
+  const site = createSite(url)
+  return createMcpHandler(
+    ({ requestInfo }) =>
+      createServer(site, !requestInfo || pathOf(requestInfo) !== TEXT_PATH),
+    { maxRequestBodySize: MAX_BODY }
+  )
+}
+let handler: McpHttpHandler | undefined
+
+/**
+ * One question of each kind before the first real one: Cloudflare gives an answer 10 ms but the start
+ * of a Worker a second, and most of a first answer is the libraries setting themselves up. Neither
+ * HTTP nor files work this early, so the server is asked directly and what it answers is of no use.
+ */
+async function warmUp() {
+  const questions = [
+    { method: 'tools/list', params: {} },
+    { method: 'resources/list', params: {} },
+    {
+      method: 'tools/call',
+      params: {
+        name: 'get_team_dps',
+        arguments: { members: [{ character: 'Furina' }] },
+      },
+    },
+  ]
+  let answers = 0
+  await new Promise<void>((resolve, reject) => {
+    const transport: Transport = {
+      start: async () => {},
+      close: async () => {},
+      send: async () => {
+        if (++answers === questions.length) resolve()
+      },
+    }
+    createServer(createSite(''), true)
+      .connect(transport)
+      .then(() => {
+        for (const [id, question] of questions.entries())
+          transport.onmessage?.({ jsonrpc: '2.0', id, ...question })
+      })
+      .catch(reject)
+  })
+}
+await warmUp().catch(() => {})
 
 export default {
   async fetch(request: Request, { SITE }: Env): Promise<Response> {
@@ -38,14 +83,7 @@ export default {
       return new Response(null, { status: 204, headers: OPEN })
     if (pathOf(request) === CARD_PATH) return serverCard(SITE)
     if (isBrowser(request)) return Response.redirect(`${SITE}/mcp/`, 302)
-    if (!handler) {
-      const site = createSite(SITE)
-      handler = createMcpHandler(
-        ({ requestInfo }) =>
-          createServer(site, !requestInfo || pathOf(requestInfo) !== TEXT_PATH),
-        { maxRequestBodySize: MAX_BODY }
-      )
-    }
+    handler ??= createHandler(SITE)
     const { status, headers, body } = await handler.fetch(request)
     const open = new Headers(headers)
     for (const [name, value] of Object.entries(OPEN)) open.set(name, value)
