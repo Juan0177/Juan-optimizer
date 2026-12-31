@@ -153,6 +153,36 @@ describe('the best of their artifacts', () => {
     expect((before as { dps: number }).dps).toBe(found.dpsBefore)
   })
 
+  it('leaves out the artifacts it is told to', async () => {
+    const { agent } = testAgent()
+    await agent.call('load_inventory', { good: JSON.stringify(madeUpGood()) })
+    const optimize = async (input: object = {}) => {
+      const { data } = await agent.call('optimize_artifacts', {
+        members: names.map((character) => ({ character })),
+        rotation,
+        keep: ['Bennett', 'Xingqiu', 'Raiden'],
+        ...input,
+      })
+      const { changes, dps } = data as {
+        changes: { artifacts: { id: string }[] }[]
+        dps: number
+      }
+      return {
+        dps,
+        ids: changes.flatMap(({ artifacts }) => artifacts.map(({ id }) => id)),
+      }
+    }
+    const free = await optimize()
+    expect(free.ids.length).toBeGreaterThan(0)
+    const without = await optimize({ leaveOutArtifacts: free.ids.slice(0, 2) })
+    expect(without.ids).not.toContain(free.ids[0])
+    expect(without.ids).not.toContain(free.ids[1])
+    expect(without.dps).toBeLessThanOrEqual(free.dps)
+    await expect(optimize({ leaveOutArtifacts: ['none'] })).rejects.toThrow(
+      'none'
+    )
+  })
+
   it('keeps who is to be left alone', async () => {
     const { agent } = testAgent()
     await agent.call('load_inventory', { good: JSON.stringify(madeUpGood()) })

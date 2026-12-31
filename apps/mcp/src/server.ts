@@ -18,6 +18,7 @@ import type { ToolName } from '@genshin-optimizer/gi/usage'
 import type {
   CallToolResult,
   ServerContext,
+  StandardSchemaWithJSON,
 } from '@modelcontextprotocol/server'
 import { McpServer } from '@modelcontextprotocol/server'
 import { z } from 'zod'
@@ -36,6 +37,24 @@ interface Host {
   server: McpServer
   teams: AnsweredTeams
   usage: Usage | undefined
+}
+
+/** A tool's input for a client. `$schema` is left out: it names the dialect MCP has without it, in every tool */
+function toldSchema<Input extends z.ZodObject>(
+  input: Input
+): StandardSchemaWithJSON<z.input<Input>, z.output<Input>> {
+  const { jsonSchema, ...standard } = input['~standard']
+  type Options = Parameters<typeof jsonSchema.input>[0]
+  const without = ({ $schema: _, ...schema }: Record<string, unknown>) => schema
+  return {
+    '~standard': {
+      ...standard,
+      jsonSchema: {
+        input: (options: Options) => without(jsonSchema.input(options)),
+        output: (options: Options) => without(jsonSchema.output(options)),
+      },
+    },
+  }
 }
 
 const failed = (text: string): CallToolResult => ({
@@ -112,7 +131,7 @@ function register(host: Host, tool: AgentToolDef<ToolName>, pool: EnginePool) {
     {
       title,
       description: descriptionOf(tool),
-      inputSchema: givenInput(tool),
+      inputSchema: toldSchema(givenInput(tool)),
       // (what load_inventory loads stays in this process: nothing of the player's changes)
       annotations: {
         readOnlyHint: true,
@@ -142,7 +161,7 @@ function registerSharePicture(host: Host) {
       title: 'Make a picture of a team',
       description:
         'Use this when the player wants an image of a team to post or send: its DPS, builds, shares of the damage, Energy Recharge and rotation, with the characters’ art, as Stellar Optimizer’s own share pictures. For a team that was simulated here, or several compared in one picture. Saves a PNG and returns it. Do not draw such a picture yourself.',
-      inputSchema: pictureInput,
+      inputSchema: toldSchema(pictureInput),
       annotations: {
         readOnlyHint: false,
         destructiveHint: false,
@@ -200,13 +219,15 @@ function registerOpenTeam(host: Host) {
       title: 'Show a team in Stellar Optimizer',
       description:
         'Use this when the player wants to see, change, keep or share a team that was simulated here. Opens it in Stellar Optimizer in their browser, with its builds and rotation, and returns the link. Not for calculating: the page shows the same numbers.',
-      inputSchema: z.object({
-        team: z.string().describe('The name in the answer, e.g. "team-3"'),
-        onlyLink: z
-          .boolean()
-          .optional()
-          .describe('true: return the link without opening it'),
-      }),
+      inputSchema: toldSchema(
+        z.object({
+          team: z.string().describe('The name in the answer, e.g. "team-3"'),
+          onlyLink: z
+            .boolean()
+            .optional()
+            .describe('true: return the link without opening it'),
+        })
+      ),
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,

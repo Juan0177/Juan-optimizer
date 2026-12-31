@@ -77,6 +77,16 @@ const weaponsNamed = (
     .map(({ id }) => id)
 }
 
+/** The player's artifacts by the ids the tools list them with */
+function artifactIds(database: ArtCharDatabase, asked: readonly string[]) {
+  const unknown = asked.find((id) => !database.arts.get(id))
+  if (unknown !== undefined)
+    throw new AgentError(
+      `There is no artifact "${unknown}". list_inventory with a character, and what this tool finds, have each artifact's "id".`
+    )
+  return [...asked]
+}
+
 /** What a run may take from the inventory, as the tab's settings have it */
 export function poolSettings(
   database: ArtCharDatabase,
@@ -87,6 +97,7 @@ export function poolSettings(
     levels: { from = 0, to = 20 } = {},
     countAsLeveled = false,
     leaveOutWeapons = [],
+    leaveOutArtifacts = [],
     shareWeapons,
   }: AgentInput<'optimize_artifacts'>,
   names: AgentNames
@@ -118,6 +129,7 @@ export function poolSettings(
     levelLow: from,
     levelHigh: to,
     assumeMaxMain: countAsLeveled,
+    excludedArts: artifactIds(database, leaveOutArtifacts),
     optimizeWeapons: chooseWeapons,
     ...(shareWeapons && { shareWeapons }),
     ...(leaveOutWeapons.length && {

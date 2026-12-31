@@ -137,6 +137,7 @@ export async function loadInventory(
 }
 
 const artifactLine = (artifact: ICachedArtifact, names: AgentNames) => ({
+  id: artifact.id,
   slot: artifact.slotKey,
   set: names.setName(artifact.setKey),
   rarity: artifact.rarity,
@@ -211,12 +212,12 @@ export function listInventory(
       text: [
         `${written(line)}.`,
         ...worn.map(
-          ({ slot, set, rarity, level, mainStat, substats }) =>
+          ({ id, slot, set, rarity, level, mainStat, substats }) =>
             `- ${slot}: ${set} ${rarity}★ +${level}, ${mainStat}; ${Object.entries(
               substats
             )
               .map(([key, value]) => `${key} ${value}`)
-              .join(', ')}`
+              .join(', ')} [${id}]`
         ),
       ].join('\n'),
     }

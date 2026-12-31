@@ -45,10 +45,14 @@ const client = await connected()
 const { tools } = await client.listTools()
 assert.deepEqual(tools.map(({ name }) => name).sort(), [
   'compare_bursts',
+  'compare_teammates',
   'energy_recharge',
+  'export_gcsim',
   'find_teams',
   'get_game_data',
   'get_guide',
+  'import_gcsim',
+  'list_attacks',
   'list_inventory',
   'list_teams',
   'load_inventory',
@@ -60,6 +64,7 @@ assert.deepEqual(tools.map(({ name }) => name).sort(), [
   'search_rotations',
   'share_picture',
   'simulate_team',
+  'stat_sensitivity',
 ])
 done(`${client.getServerVersion().version} answers, ${tools.length} tools`)
 
@@ -88,6 +93,21 @@ national.members.forEach(({ character, energyRecharge }, i) => {
   )
 })
 done('played again, looked up and ranked side by side')
+
+const [attacks, more, { config }] = await Promise.all([
+  call('list_attacks', { team: national.name }),
+  call('stat_sensitivity', { team: national.name, who: ['Xiangling'] }),
+  call('export_gcsim', { team: national.name }),
+])
+const dealt = attacks.attacks.reduce((sum, one) => sum + one.sharePercent, 0)
+assert(Math.abs(dealt - 100) < 1, `the attacks make up ${dealt}% of the damage`)
+assert(more.members[0].substats[0].gainPercent > 0)
+const back = await call('import_gcsim', { config })
+assert(
+  Math.abs(back.dps / national.dps - 1) < 0.005,
+  `${back.dps} DPS once it was a gcsim config, ${national.dps} before`
+)
+done('its attacks listed, its stats weighed, to a gcsim config and back')
 
 const found = await call('search_rotations', { members, seconds: 10 })
 assert(found.dps >= national.dps, `${found.dps} DPS is worse than the start`)

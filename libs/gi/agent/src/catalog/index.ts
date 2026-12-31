@@ -10,6 +10,7 @@ import {
   standardTeamInput,
   statsInput,
   teamInput,
+  toldInput,
   weaponInput,
 } from './inputs'
 import type { AgentToolDef } from './types'
@@ -44,14 +45,29 @@ const teamTool = <Name extends string, Options extends z.ZodRawShape>({
     options: z.object(options),
   })
 
+/** …for that team as it was played, with the builds it had */
+const playedTool = <Name extends string, Options extends z.ZodRawShape>({
+  options,
+  ...def
+}: Omit<AgentToolDef<Name>, 'input' | 'options' | 'takesBuilds'> & {
+  options: Options
+}) =>
+  tool({
+    ...def,
+    input: sameTeamInput.extend(options),
+    options: z.object(options),
+    takesBuilds: true,
+  })
+
 /** What an agent gives a tool */
-export const givenInput = ({ input, options }: AgentToolDef): z.ZodObject =>
-  options
-    ? z.object({
-        team: z.string().describe('The name in its answer, e.g. "team-3"'),
-        ...options.shape,
-      })
-    : input
+export const givenInput = ({ input, options }: AgentToolDef): z.ZodObject => {
+  if (options)
+    return z.object({
+      team: z.string().describe('The name in its answer, e.g. "team-3"'),
+      ...options.shape,
+    })
+  return input === teamInput ? input : toldInput(input)
+}
 
 const kinds = ['character', 'weapon', 'artifact set'] as const
 
@@ -140,6 +156,120 @@ export const agentTools = {
     },
     isHeavy: true,
     sharesWork: true,
+  }),
+  compare_teammates: teamTool({
+    name: 'compare_teammates',
+    title: 'Compare teammates and investments',
+    description:
+      "Use this when someone asks who fits best in a Genshin Impact team, or how it does with other characters, constellations or signature weapons. For a team simulated here: makes every team of its members and the candidates, each with KQM-standard builds of its own and the newcomer's usual steps in the rotation, and ranks them by DPS. Takes up to a minute or two: tell the player.",
+    options: {
+      candidates: z
+        .array(z.string())
+        .max(8)
+        .optional()
+        .describe('Characters who could take a place in the team'),
+      keep: z
+        .array(z.string())
+        .max(4)
+        .optional()
+        .describe(
+          'Members who stay in every team. Default: the main DPS, or all without candidates'
+        ),
+      constellations: z
+        .record(z.string(), z.array(z.int().min(0).max(6)).min(1).max(7))
+        .optional()
+        .describe('To compare someone at: {"Bennett": [0, 1, 6]}'),
+      signatures: z
+        .record(z.string(), z.array(z.int().min(0).max(5)).min(1).max(6))
+        .optional()
+        .describe(
+          'Refinements of their signature weapon to compare, 0 is without it: {"Hu Tao": [0, 1]}'
+        ),
+      seconds: z
+        .int()
+        .min(10)
+        .max(MOST_SEARCH_SECONDS)
+        .optional()
+        .describe('How long to compare. Default 60; fewest changes come first'),
+    },
+    isHeavy: true,
+    sharesWork: true,
+  }),
+  stat_sensitivity: playedTool({
+    name: 'stat_sensitivity',
+    title: 'What raises the damage most',
+    description:
+      "Use this when someone asks which stats, talents or levels to raise for a Genshin Impact team, or what one more CRIT Rate, ATK or Elemental Mastery roll is worth. For a team simulated here, with the builds it was played with: how much one more substat roll, talent level or character level of each member adds to the team's DPS.",
+    options: {
+      who: z
+        .array(z.string())
+        .max(4)
+        .optional()
+        .describe('Only these members. Default: everyone'),
+    },
+    isHeavy: true,
+  }),
+  list_attacks: playedTool({
+    name: 'list_attacks',
+    title: 'List every attack and its damage',
+    description:
+      'Use this when someone asks what an attack hits for, what makes up the damage of a Genshin Impact team, or how the DPS changes if an attack hits more or less often, reacts or crits. For a team simulated here: each attack with its hits per rotation, damage on average, without and with a CRIT, reaction and share; on request every single hit in order.',
+    options: {
+      who: z
+        .array(z.string())
+        .max(4)
+        .optional()
+        .describe('Only these members’ attacks. Default: everyone’s'),
+      everyHit: z
+        .boolean()
+        .optional()
+        .describe('Also each hit of one rotation, with its time'),
+      change: z
+        .array(
+          z.object({
+            character: z.string(),
+            attack: z.string().describe('Its name in this tool’s answer'),
+            hits: z
+              .number()
+              .min(0)
+              .max(1000)
+              .optional()
+              .describe('Per rotation'),
+            reaction: z
+              .enum(['vaporize', 'melt', 'spread', 'aggravate', 'none'])
+              .optional(),
+            crits: z.enum(['average', 'always', 'never']).optional(),
+          })
+        )
+        .max(20)
+        .optional()
+        .describe('Counts the DPS again with these attacks changed'),
+    },
+    isHeavy: true,
+  }),
+  export_gcsim: playedTool({
+    name: 'export_gcsim',
+    title: 'Write a gcsim config',
+    description:
+      'Use this when someone wants a Genshin Impact team as a gcsim config, or to check a result in gcsim or the KQM sim. For a team simulated here: the text to paste into gcsim.app or sim.kqm.gg, with its builds, enemy and rotation. It does not run gcsim.',
+    options: {},
+    isHeavy: true,
+  }),
+  import_gcsim: tool({
+    name: 'import_gcsim',
+    title: 'Play a gcsim config',
+    description:
+      'Use this when someone gives a gcsim config, or a link to a sim on gcsim.app, sim.kqm.gg or db.kqm.gg. Reads its team, builds, enemy and rotation, simulates them here and says what was read differently. The answer is a team like that of simulate_team, to compare and go on from.',
+    input: z.object({
+      config: z
+        .string()
+        .max(200_000)
+        .optional()
+        .describe('The text of the config'),
+      link: z.string().max(300).optional().describe('…or the address of a sim'),
+    }),
+    isHeavy: true,
+    isOnline: true,
   }),
   energy_recharge: tool({
     name: 'energy_recharge',
@@ -346,6 +476,11 @@ export const agentTools = {
         .describe(
           "Compares artifacts by their main stat at +20, to see what is worth leveling. The team's DPS stays the real one"
         ),
+      leaveOutArtifacts: z
+        .array(z.string())
+        .max(500)
+        .optional()
+        .describe('Artifacts nobody gets, by the "id" they are listed with'),
       leaveOutWeapons: z
         .array(z.string())
         .optional()
@@ -398,6 +533,7 @@ export const agentInstructions = `Stellar Optimizer calculates Genshin Impact te
 - Compare by calling simulate_team once per variant with one thing changed. Start from the "team" of the last answer. Differences under about 2% are ties.
 - For a better rotation: search_rotations. It takes about 40 seconds: tell the player before you call it.
 - What to pull next, a constellation or a weapon: simulate the team with the constellations and weapons they have, then rank_upgrades.
+- Who else could be in the team, or how it does with other constellations: compare_teammates. Which stat, talent or level to raise: stat_sensitivity. What an attack hits for: list_attacks.
 - Only Energy Recharge asked: energy_recharge. Too much of it needed, or a Burst that may not be worth it: compare_bursts.
 - How an average player does, or a rotation that is easy to play: "fight": {"playerSkill": "normal"}, or "casual". It changes both the DPS and which rotation is best.
 - Stygian Onslaught, a boss, or another fight: "enemy" and "fight", which every tool for a team takes.

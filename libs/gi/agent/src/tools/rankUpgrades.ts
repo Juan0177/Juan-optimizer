@@ -24,7 +24,13 @@ import { rotationText, thousands } from '../describe'
 import { tabRotation } from '../fight'
 import { equippedMember } from '../inventory'
 import { withRotation } from '../rotations'
-import { standardBuilds, withStandardSubstats } from '../standardBuilds'
+import {
+  runDps,
+  runSeconds,
+  shortOfEnergy,
+  standardBuilds,
+  withStandardSubstats,
+} from '../standardBuilds'
 import { askedTeam, keysOf, rotationNames, teamInputOf } from '../team'
 import { assumptionsOf } from './simulateTeam'
 
@@ -72,8 +78,8 @@ export async function rankUpgrades(
   })
   if (!base) throw new Error('No builds could be found for this team.')
   const { result, database, teamId, teamOpt } = base
-  const seconds = result.played?.rotationTime ?? teamOpt.rotationTime ?? 20
-  const baseDps = result.after.total / seconds
+  const seconds = runSeconds(base)
+  const baseDps = runDps(base)
   const baseCons = keys.map((key) => result.constellations[key] ?? 0)
   const weaponOf = (key: CharacterKey) => investmentWeapon(key, chosen)
   const baseSig = keys.map((key) => {
@@ -97,13 +103,7 @@ export async function rankUpgrades(
       'There is nothing to pull for: each has all constellations and weapon copies counted. "fourStars": true counts those of 4★ members too.'
     )
 
-  const unmetMembers = keys.filter((key) => {
-    const energy = result.energyRecharge[key]
-    return (
-      !!result.after.unmet[key]?.length ||
-      (!!energy && energy.value + 1e-6 < energy.minimum)
-    )
-  })
+  const unmetMembers = shortOfEnergy(result)
   const run = startInvestment(
     database,
     teamId,

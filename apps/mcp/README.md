@@ -84,6 +84,11 @@ chat that calculates any other one on your device.
 | `rank_builds` | The best weapons and artifact sets for a character in a team, and where each weapon comes from |
 | `rank_upgrades` | What to pull next: every constellation and signature weapon ranked by the DPS it adds to the team, for one pull and more |
 | `compare_bursts` | Whether each Burst is worth its Energy Recharge: used every rotation, every 2nd or 3rd, or never, and combinations of these, each with builds of its own |
+| `compare_teammates` | Who else could be in a team, or how it does with other constellations or signature weapons: every combination with builds of its own, ranked |
+| `stat_sensitivity` | What to raise next: how much one more substat roll, talent level or character level of each member adds to the team's DPS |
+| `list_attacks` | Every attack with its hits per rotation and its damage on average, without and with a CRIT; every single hit in order; and the DPS with attacks changed (more or fewer hits, another reaction, always a CRIT) |
+| `export_gcsim` | The team as a config for gcsim.app or sim.kqm.gg |
+| `import_gcsim` | A gcsim config, or a link to a sim, played here: its team, builds, enemy and rotation, and what was read differently |
 | `energy_recharge` | How much Energy Recharge everyone needs, in about a second: for a team and its rotation, or for a character in each team they are known in. Also where the Energy comes from, and what Favonius weapons would save |
 | `search_rotations` | A better rotation for a team: plays thousands of them for half a minute, or as long as you say, and gives the good ones builds of their own |
 | `find_teams` | Known teams and rotations for a character, with their sources |
@@ -98,8 +103,9 @@ chat that calculates any other one on your device.
 Every tool for teams takes the enemy (a level and resistances, or a Stygian Onslaught boss), the fight
 (Spiral Abyss or Stygian Onslaught, starting Energy and HP, the first rotations or the steady pace,
 played as a pro, a normal or a casual player), extra buffs such as food, and how builds you leave out are chosen (artifact
-quality, refinements, limited weapons or not, what nobody gets). `optimize_artifacts` keeps to the sets,
-main stats and minimum stats you name for a member.
+quality, refinements, limited weapons or not, what nobody gets). Against an enemy with HP, the answer says
+how long it lasts. `optimize_artifacts` keeps to the sets, main stats and minimum stats you name for a
+member, and leaves out the artifacts you name.
 
 ## Without MCP
 
@@ -112,9 +118,10 @@ npx -y stellar-optimizer help
 
 ## Privacy
 
-Teams, builds and files stay on your computer. Two tools go online:
+Teams, builds and files stay on your computer. Three tools go online:
 `load_inventory` with a UID asks stellaroptimizer.com for the characters that UID shows in game (from
-enka.network), and `share_picture` gets the characters' art from there. What is loaded is forgotten
+enka.network), `share_picture` gets the characters' art from there, and `import_gcsim` with a link reads
+that sim (through stellaroptimizer.com, or from db.kqm.gg). What is loaded is forgotten
 when the agent closes.
 
 To know what to improve, it tells stellaroptimizer.com which tools are used, how often, how long they

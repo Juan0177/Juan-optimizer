@@ -3,6 +3,7 @@ import {
   automaticEnergyCalculator,
   calculateEnergyRecharge,
 } from '@genshin-optimizer/engine/energy'
+import type { FightEstimate } from '@genshin-optimizer/engine/fight'
 import type { TeamOptEvaluation } from '@genshin-optimizer/engine/optimizers/team'
 import {
   evaluateTeamRotation,
@@ -15,6 +16,7 @@ import type {
   RotationMember,
   RotationWait,
 } from '@genshin-optimizer/engine/sim'
+import type { RunAttackState } from '@genshin-optimizer/engine/team'
 import {
   favoniusHolders,
   measuredEnergy,
@@ -36,6 +38,7 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import type { TabRotation } from '@genshin-optimizer/gi/rotation-search'
 import { energyPlay } from '@genshin-optimizer/gi/rotation-search'
+import { teamFight } from '@genshin-optimizer/gi/team-play'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
 import { AgentError } from './catalog/types'
 
@@ -44,6 +47,10 @@ export interface PlayedTeam {
   /** The rotation's damage, by member and by attack (`attacks`, as `teamOpt.attacks` lists them) */
   evaluation: TeamOptEvaluation
   teamOpt: TeamOpt
+  /** How the fight against an enemy with HP goes */
+  fight?: FightEstimate
+  /** The states bonuses on the enemy's HP are in for their share of the fight */
+  attackStates?: RunAttackState[]
   /** A rotation's length, s, to 0.1 as the site shows it */
   seconds: number
   warnings: string[]
@@ -184,7 +191,7 @@ export const burstEveryOf = (
  * A saved team's rotation played with the builds it has, each Burst as often as its Energy allows:
  * what Stellar Optimizer's team page works out for the same team
  */
-export function playTeam(args: PlayArgs): PlayedTeam {
+export async function playTeam(args: PlayArgs): Promise<PlayedTeam> {
   const { database, teamId, gender, names, text, saved } = args
   const members = teamOptMembers(database, teamId)
   const keys = members.map((m) => m.characterKey)
@@ -210,12 +217,27 @@ export function playTeam(args: PlayArgs): PlayedTeam {
     attacks: play.attacks,
     rotationTime: play.rotationTime,
   }
-  const evaluation = evaluateTeamRotation(
-    database,
-    teamId,
-    gender,
-    teamOptCurrentSettings(database, teamId, teamOpt)
-  )
+  const fight = await teamFight({
+    play: {
+      database,
+      teamId,
+      gender,
+      members,
+      names,
+      text,
+      team: own,
+      ...saved,
+    },
+    teamOpt,
+  })
+  const evaluation =
+    fight?.evaluation ??
+    evaluateTeamRotation(
+      database,
+      teamId,
+      gender,
+      teamOptCurrentSettings(database, teamId, teamOpt)
+    )
   if (!evaluation) throw new Error('The team could not be calculated.')
   const held = heldGear(database, teamId)
   const { needs } = energyNeedsOf(
@@ -232,6 +254,8 @@ export function playTeam(args: PlayArgs): PlayedTeam {
   return {
     evaluation,
     teamOpt,
+    ...(fight?.estimate && { fight: fight.estimate }),
+    ...(fight?.states && { attackStates: fight.states }),
     seconds: play.rotationTime,
     warnings: [...new Set(warnings)],
     waits: play.stalls ?? [],

@@ -7,17 +7,22 @@ import type { AgentCall, AgentHost } from './context'
 import type { AgentNames } from './names'
 import { loadNames } from './names'
 import { compareBurstUse } from './tools/compareBursts'
+import { compareTeammates } from './tools/compareTeammates'
 import { energyRecharge } from './tools/energyRecharge'
+import { exportGcsim } from './tools/exportGcsim'
 import { findTeams } from './tools/findTeams'
 import { getGameData, searchGameData } from './tools/gameData'
 import { getGuide } from './tools/guide'
+import { importGcsim } from './tools/importGcsim'
 import { listInventory, loadInventory } from './tools/inventory'
+import { listAttacks } from './tools/listAttacks'
 import { optimizeArtifacts } from './tools/optimizeArtifacts'
 import { rankBuilds } from './tools/rankBuilds'
 import { rankUpgrades } from './tools/rankUpgrades'
 import { listTeams } from './tools/savedTeams'
 import { searchRotations } from './tools/searchRotations'
 import { simulateTeam } from './tools/simulateTeam'
+import { statSensitivity } from './tools/statSensitivity'
 
 type AgentTool<Name extends AgentToolName> = (
   input: AgentInput<Name>,
@@ -29,6 +34,11 @@ const tools: { [Name in AgentToolName]: AgentTool<Name> } = {
   rank_builds: rankBuilds,
   rank_upgrades: rankUpgrades,
   compare_bursts: compareBurstUse,
+  compare_teammates: compareTeammates,
+  stat_sensitivity: statSensitivity,
+  list_attacks: listAttacks,
+  export_gcsim: exportGcsim,
+  import_gcsim: importGcsim,
   energy_recharge: energyRecharge,
   search_rotations: searchRotations,
   find_teams: findTeams,

@@ -336,6 +336,54 @@ export const sameTeamInput = z.object({
   fill: bare(teamInput.shape.fill) as typeof teamInput.shape.fill,
 })
 
+/** A schema without its limits */
+function unlimited(schema: z.ZodType): z.ZodType {
+  const said = (plain: z.ZodType) =>
+    schema.description ? plain.describe(schema.description) : plain
+  if (schema instanceof z.ZodNumber) return said(z.number())
+  if (schema instanceof z.ZodString) return said(z.string())
+  if (schema instanceof z.ZodOptional)
+    return said(unlimited(schema.unwrap() as z.ZodType).optional())
+  if (schema instanceof z.ZodObject)
+    return said(
+      z.object(
+        Object.fromEntries(
+          Object.entries(schema.shape).map(([key, value]) => [
+            key,
+            unlimited(value as z.ZodType),
+          ])
+        )
+      )
+    )
+  if (schema instanceof z.ZodArray)
+    return said(z.array(unlimited(schema.element as z.ZodType)))
+  if (schema instanceof z.ZodRecord) {
+    const valueType = unlimited(schema.valueType as z.ZodType)
+    return said(
+      schema.keyType instanceof z.ZodString
+        ? z.object({}).catchall(valueType)
+        : schema.clone({ ...schema.def, valueType })
+    )
+  }
+  return schema
+}
+
+/**
+ * A tool's input as its agents are told it: what is said of a team is short, for simulate_team has
+ * its limits. A call is still checked against them all
+ */
+export const toldInput = (input: z.ZodObject): z.ZodObject =>
+  z.object(
+    Object.fromEntries(
+      Object.entries(input.shape).map(([key, value]) => [
+        key,
+        key in sameTeamInput.shape
+          ? unlimited(value as z.ZodType)
+          : (value as z.ZodType),
+      ])
+    )
+  )
+
 const standardMember = memberInput.omit({ stats: true }).extend({
   artifacts: artifactsInput.omit({ substats: true, pieces: true }).optional(),
 })

@@ -213,7 +213,7 @@ function checkWritten(team: AskedTeam, names: AgentNames) {
     )
 }
 
-const usualMember = (characterKey: CharacterKey): AskedMember => ({
+export const usualMember = (characterKey: CharacterKey): AskedMember => ({
   characterKey,
   level: 90,
   ascension: MAX_ASCENSION,
@@ -280,7 +280,7 @@ export const keysOf = (team: Pick<AskedTeam, 'members'>) =>
 
 /** The names a rotation is read with */
 export const rotationNames = (
-  team: Pick<AskedTeam, 'members'>,
+  team: { members: readonly Pick<AskedMember, 'characterKey'>[] },
   names: AgentNames
 ): RotationMember[] =>
   team.members.map(({ characterKey }) => ({

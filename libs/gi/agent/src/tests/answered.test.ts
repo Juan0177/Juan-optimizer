@@ -1,7 +1,8 @@
 import { agentTools, givenInput } from '../catalog'
 import { createAnsweredTeams } from '../threads'
 
-const { simulate_team, optimize_artifacts, compare_bursts } = agentTools
+const { simulate_team, optimize_artifacts, compare_bursts, stat_sensitivity } =
+  agentTools
 const members = [{ character: 'Raiden' }]
 const whole = {
   members: [{ character: 'Raiden Shogun', weapon: { name: 'The Catch' } }],
@@ -42,6 +43,17 @@ describe('teams an agent goes on from', () => {
       fight,
       rotation: whole.rotation,
     })
+  })
+
+  it('are the very ones played, for what looks at them', () => {
+    const teams = createAnsweredTeams()
+    teams.add(answer, simulate_team, { members })
+    const input = teams.inputOf(stat_sensitivity, {
+      team: 'team-1',
+      who: ['Raiden'],
+    })
+    expect(input).toEqual({ ...whole, who: ['Raiden'] })
+    expect(stat_sensitivity.input.safeParse(input).success).toBe(true)
   })
 
   it('have the artifacts found for them, where those are the player’s', () => {

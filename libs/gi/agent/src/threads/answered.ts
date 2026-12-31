@@ -23,7 +23,10 @@ function askedFor({ input }: AgentToolDef, given: Given, team: Given) {
  * copy
  */
 export function createAnsweredTeams() {
-  const answers = new Map<string, { answer: AgentAnswer; asked?: Given }>()
+  const answers = new Map<
+    string,
+    { answer: AgentAnswer; asked?: Given; played?: Given }
+  >()
   let count = 0
   const get = (name: string) => {
     const kept = answers.get(name.trim().toLowerCase())
@@ -39,7 +42,10 @@ export function createAnsweredTeams() {
       const team = answer.data['team'] as Given | undefined
       answers.set(name, {
         answer,
-        ...(team && { asked: askedFor(tool, (input ?? {}) as Given, team) }),
+        ...(team && {
+          asked: askedFor(tool, (input ?? {}) as Given, team),
+          played: team,
+        }),
       })
       if (answers.size > KEPT) answers.delete(answers.keys().next().value!)
       return name
@@ -47,16 +53,17 @@ export function createAnsweredTeams() {
     /** An answer; an `AgentError` where there is none of this name */
     get: (name: string) => get(name).answer,
     /** What a tool is to be called with for what an agent gave it: a team in place of its name */
-    inputOf({ options }: AgentToolDef, given: unknown) {
+    inputOf({ options, takesBuilds }: AgentToolDef, given: unknown) {
       if (!options) return given
       const { team: name, ...own } = (given ?? {}) as Given
       if (typeof name !== 'string')
         throw new AgentError(
           '"team" is missing: the name in the answer of simulate_team, e.g. "team-3".'
         )
-      const { asked } = get(name)
-      if (!asked) throw new AgentError(`"${name}" can't be used for this.`)
-      return { ...asked, ...own }
+      const { asked, played } = get(name)
+      const team = takesBuilds ? played : asked
+      if (!team) throw new AgentError(`"${name}" can't be used for this.`)
+      return { ...team, ...own }
     },
   }
 }

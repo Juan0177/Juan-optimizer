@@ -1,8 +1,13 @@
 import type {
+  KqmLevel,
   KqmResult,
   KqmStep,
 } from '@genshin-optimizer/engine/optimizers/kqm'
-import { kqmRunner } from '@genshin-optimizer/engine/optimizers/kqm'
+import {
+  KQM_LEVEL,
+  kqmLevels,
+  kqmRunner,
+} from '@genshin-optimizer/engine/optimizers/kqm'
 import type {
   ArtifactSetKey,
   CharacterKey,
@@ -20,7 +25,7 @@ import type { AskedTeam, WholeTeam } from './team'
 import { filledBuild, isWhole, keysOf, rotationNames } from './team'
 import { scratchTeam } from './teamDatabase'
 
-/** What the members' builds keep to: whatever was given of them */
+/** What the members' builds keep to: whatever was given of them, and the levels they are made for */
 function locksOf(team: AskedTeam): Partial<TeamOptKqm> {
   const each = <Value>(
     pick: (member: AskedTeam['members'][number]) => Value | undefined
@@ -46,10 +51,21 @@ function locksOf(team: AskedTeam): Partial<TeamOptKqm> {
   const lockedMains = each(({ build: { mains } }) =>
     Object.keys(mains).length ? mains : undefined
   )
+  const levels = each(({ level }) => {
+    const most = Math.max(...kqmLevels.filter((one) => one <= level))
+    return most > KQM_LEVEL
+      ? (most as Exclude<KqmLevel, typeof KQM_LEVEL>)
+      : undefined
+  })
+  const isTalent9 = team.members.every(({ talent }) =>
+    Object.values(talent).every((level) => level <= 9)
+  )
   return {
     ...(lockedWeapons && { lockedWeapons }),
     ...(lockedSets && { lockedSets }),
     ...(lockedMains && { lockedMains }),
+    ...(levels && { levels }),
+    ...(isTalent9 && { talents: 9 }),
   }
 }
 
@@ -60,11 +76,46 @@ export interface StandardBuildsRun {
   teamOpt: TeamOpt
 }
 
+export interface StandardBuildsOptions {
+  gender: GenderKey
+  /** Without every weapon and set ranked: a few percent less sure */
+  isQuick?: boolean
+  /** The member whose weapons are ranked, those of limited banners too */
+  everyWeaponOf?: CharacterKey
+  /** Who is to have their signature weapon, at this refinement (0: is not to have it) */
+  signature?: Partial<Record<CharacterKey, number>>
+  onStep?: (step: KqmStep) => void
+  isCancelled?: () => boolean
+}
+
+/** The rotation's length a run's builds were found with, s */
+export const runSeconds = ({ result, teamOpt }: StandardBuildsRun) =>
+  result.played?.rotationTime ?? teamOpt.rotationTime ?? 20
+
+export const runDps = (run: StandardBuildsRun) =>
+  run.result.after.total / runSeconds(run)
+
+/** Who can't have the Energy Recharge their Bursts need */
+export const shortOfEnergy = ({
+  after,
+  energyRecharge,
+}: Pick<KqmResult, 'after' | 'energyRecharge'>) =>
+  (Object.keys(after.members) as CharacterKey[]).filter((key) => {
+    const energy = energyRecharge[key]
+    return (
+      !!after.unmet[key]?.length ||
+      (!!energy && energy.value + 1e-6 < energy.minimum)
+    )
+  })
+
 /** A team in a database of its own, set to get KQM-standard builds that keep to what is given of each */
 export function standardTeam(
   team: AskedTeam,
   names: AgentNames,
-  everyWeaponOf?: CharacterKey
+  {
+    everyWeaponOf,
+    signature,
+  }: Pick<StandardBuildsOptions, 'everyWeaponOf' | 'signature'> = {}
 ) {
   const { database, teamId } = scratchTeam(team, names, { builds: false })
   const saved = database.teams.get(teamId)!.teamOpt!
@@ -74,6 +125,7 @@ export function standardTeam(
       ...saved.kqm!,
       ...locksOf(team),
       ...fillSettings(team.fill ?? {}, keysOf(team), everyWeaponOf),
+      ...(signature && { signature }),
       energySource: 'calculator',
     },
   }
@@ -82,27 +134,14 @@ export function standardTeam(
 
 /**
  * KQM-standard builds for a team's members, keeping to what is given of each (its weapon, its sets,
- * its main stats). `isQuick`: without every weapon and set ranked, a few percent less sure.
- * `everyWeaponOf`: the member whose weapons are ranked, those of limited banners too.
+ * its main stats)
  */
 export async function standardBuilds(
   team: WholeTeam,
   names: AgentNames,
-  {
-    gender,
-    isQuick,
-    everyWeaponOf,
-    onStep,
-    isCancelled,
-  }: {
-    gender: GenderKey
-    isQuick?: boolean
-    everyWeaponOf?: CharacterKey
-    onStep?: (step: KqmStep) => void
-    isCancelled?: () => boolean
-  }
+  { gender, isQuick, onStep, isCancelled, ...choices }: StandardBuildsOptions
 ): Promise<StandardBuildsRun | undefined> {
-  const standard = standardTeam(team, names, everyWeaponOf)
+  const standard = standardTeam(team, names, choices)
   const { database, teamId, teamOpt } = standard
   const run = await kqmRunner(database).run({
     teamId,

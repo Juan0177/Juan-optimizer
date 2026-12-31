@@ -1,3 +1,5 @@
+import type { FightEstimate, FightNote } from '@genshin-optimizer/engine/fight'
+import { FIGHT_LIMIT } from '@genshin-optimizer/engine/fight'
 import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
@@ -60,7 +62,7 @@ const KINDS: Record<string, string> = {
   nicole: "Nicole's Astral Projections",
 }
 
-const spaced = (key: string) =>
+export const spaced = (key: string) =>
   key.replace(/_/g, ' ').replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2')
 
 /** What an attack counts as in a breakdown */
@@ -93,17 +95,35 @@ function damageBySource(
     .map(([source, damage]) => ({ source, damage: rounded(damage) }))
 }
 
+/** What a reader should know of how the fight against a boss goes */
+const FIGHT_NOTES: Partial<Record<FightNote, string>> = {
+  mechanics: "Its HP divided by the team's DPS: its mechanics are not counted.",
+  opening:
+    'The fight starts with empty Energy, so its first rotation is weaker.',
+  noHornRemoval:
+    'No Hydro, Electro, Cryo, Anemo or Geo is applied: its horns never break.',
+  noHealer: 'No healer: the team stays in its Radiant Cocoon.',
+  noShield: 'No shield is up as its big attack lands.',
+}
+
+const fightOf = ({ seconds, notes }: FightEstimate) => ({
+  secondsToDefeat:
+    seconds === undefined ? `more than ${FIGHT_LIMIT}` : rounded(seconds, 1),
+  notes: notes.flatMap((note) => FIGHT_NOTES[note] ?? []),
+})
+
 /** What a played team comes to, for programs */
 export function outcomeOf(
   { members }: WholeTeam,
   played: PlayedTeam,
   names: AgentNames
 ) {
-  const { evaluation, seconds } = played
+  const { evaluation, seconds, fight } = played
   return {
     dps: rounded(evaluation.total / seconds),
     rotationSeconds: seconds,
     damagePerRotation: rounded(evaluation.total),
+    ...(fight && { enemyFight: fightOf(fight) }),
     members: members.map(({ characterKey: key }) => {
       const damage = evaluation.members[key] ?? 0
       const onScreen = statsOf(played.onScreen[key], key)
@@ -191,6 +211,16 @@ export function outcomeText(
       const { has, needs } = member.energyRecharge
       return `- ${member.character}: ${thousands(member.dps)} DPS, ${member.sharePercent}% (${buildLine(team.members[i]!, names)}; ER ${has}%${needs === undefined ? '' : `, needs ${typeof needs === 'number' ? `${needs}%` : needs}`})`
     }),
+    ...(outcome.enemyFight
+      ? [
+          [
+            typeof outcome.enemyFight.secondsToDefeat === 'number'
+              ? `The enemy is defeated in about ${outcome.enemyFight.secondsToDefeat} s.`
+              : `The enemy is not defeated within ${FIGHT_LIMIT} s.`,
+            ...outcome.enemyFight.notes,
+          ].join(' '),
+        ]
+      : []),
     ...rotationText(team),
     ...(assumptions.length ? [`Assumed: ${assumptions.join(' ')}`] : []),
     ...(warnings.length ? [`Notes: ${warnings.join(' ')}`] : []),

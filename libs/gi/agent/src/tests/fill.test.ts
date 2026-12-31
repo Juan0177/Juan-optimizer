@@ -28,7 +28,7 @@ const team = (fill?: FillInput) =>
     undefined as never
   )
 const settings = (fill?: FillInput, everyWeaponOf?: CharacterKey) =>
-  standardTeam(team(fill), names, everyWeaponOf).teamOpt.kqm!
+  standardTeam(team(fill), names, { everyWeaponOf }).teamOpt.kqm!
 const weaponsOf = (
   key: CharacterKey,
   fill?: FillInput,
@@ -53,6 +53,28 @@ describe('how missing builds are chosen', () => {
     )
     expect(settings()).not.toHaveProperty('standard')
     expect(settings()).not.toHaveProperty('excludedSets')
+  })
+
+  it('are made for the levels given', () => {
+    const at = (level?: number) =>
+      standardTeam(
+        askedTeam(
+          agentTools.simulate_team.input.parse({
+            members: [
+              { character: 'Hu Tao', ...(level && { level }) },
+              { character: 'Yelan' },
+            ],
+            rotation: 'Yelan E Q N1 -> Hu Tao E 6[N2 CA D]',
+          }),
+          names,
+          undefined as never
+        ),
+        names
+      ).teamOpt.kqm!.levels
+    expect(at()).toBeUndefined()
+    expect(at(90)).toBeUndefined()
+    expect(at(95)).toEqual({ HuTao: 95 })
+    expect(at(100)).toEqual({ HuTao: 100 })
   })
 
   it('takes limited weapons for all, or only for the one ranked', () => {

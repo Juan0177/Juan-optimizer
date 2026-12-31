@@ -81,7 +81,7 @@ export async function simulateTeam(
   )
   const done = await completeTeam(asked, call)
   report({ progress: 0.97, message: 'Playing the rotation' })
-  const { data, text, link, picture } = playedAnswer(
+  const { data, text, link, picture } = await playedAnswer(
     done.team,
     call,
     buildsNote(input, asked)

@@ -17,6 +17,8 @@ export interface AgentToolDef<
    * which its host replaces by the team (`AnsweredTeams.inputOf`). `input` has all of it.
    */
   options?: z.ZodObject
+  /** …which it takes with the builds it was played with (absent: with only what was asked for) */
+  takesBuilds?: boolean
   /** It calculates for seconds, sometimes a minute: progress is worth showing */
   isHeavy?: boolean
   /** It shares its work between threads of its own: one such call runs at a time */

@@ -169,6 +169,7 @@ const pieceOf = (
   slot: ArtifactSlotKey,
   names: AgentNames
 ) => ({
+  id: piece.id,
   slot,
   set: names.setName(piece.setKey),
   rarity: piece.rarity,
@@ -228,12 +229,12 @@ const changeLines = ({ character, weapon, artifacts }: Change) => [
       ]
     : []),
   ...artifacts.map(
-    ({ slot, set, rarity, level, mainStat, substats, wornBy }) =>
+    ({ id, slot, set, rarity, level, mainStat, substats, wornBy }) =>
       `- ${slot}: ${set} ${rarity}★ +${level}, ${mainStatName(mainStat)}; ${Object.entries(
         substats
       )
         .map(([stat, value]) => `${stat} ${value}`)
-        .join(', ')}${wornBy ? ` (from ${wornBy})` : ''}`
+        .join(', ')}${wornBy ? ` (from ${wornBy})` : ''} [${id}]`
   ),
 ]
 
@@ -364,7 +365,7 @@ export async function optimizeArtifacts(
       equippedMember({ ...host, database }, key, names)
     ),
   })
-  const before = playedAnswer(worn(), call)
+  const before = await playedAnswer(worn(), call)
   const play: PlayArgs = {
     database,
     teamId: createTeam(database, team, names, { builds: false }),
@@ -390,6 +391,7 @@ export async function optimizeArtifacts(
         teamId: play.teamId,
         gender: host.database.gender,
         teamOpt,
+        attackStates: before.attackStates,
         rotation: {
           names: play.names,
           text: play.text,
@@ -430,7 +432,7 @@ export async function optimizeArtifacts(
     return ranked ? [othersOf(database, key, ranked, names)] : []
   })
   equip(database, found)
-  const after = playedAnswer(worn(), call, 'Optimized with own artifacts')
+  const after = await playedAnswer(worn(), call, 'Optimized with own artifacts')
   const gain = after.outcome.dps / before.outcome.dps - 1
   const gainPercent = Math.round(gain * 1000) / 10
   const assumptions = source ? [rotationNote(source)] : []
