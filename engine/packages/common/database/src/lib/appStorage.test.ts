@@ -230,6 +230,13 @@ describe('a database that takes long to open', () => {
     await vi.advanceTimersByTimeAsync(10_000)
     expect(events).toEqual(['localStorage'])
   })
+  it('is not one that only the device’s sleep kept from it', async () => {
+    const events = start()
+    vi.setSystemTime(Date.now() + 600_000)
+    await vi.advanceTimersToNextTimerAsync()
+    await vi.advanceTimersByTimeAsync(5_000)
+    expect(events).toEqual([])
+  })
 })
 
 describe('data the browser can’t read', () => {

@@ -3,6 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
+- 2026-12-31 10:09 +05:30 · pending · common/database: a database is not given up on, or told as slow, because the device slept while it opened (`openAppStorage`): its limit is an `awakeTimeout`, over only after most of its time was spent awake
 - 2026-12-31 09:05 +05:30 · c5b6aa1a · optimizers/team: `teamOptCurrentSettings` counts the team’s own artifacts at the levels they have. A run that counts lower ones as leveled (`assumeMaxMain`) does it for the builds it finds: the team’s own DPS, on its pages and in the list, was the one after leveling too. memberTarget.test.ts
 - 2026-12-31 08:39 +05:30 · 4de60509 · optimizers/rotation: `mainMember` takes the one with the most hits of members with as many field attacks, not the first of them: in Raiden National’s known rotation that was Bennett, four short strings beside the Shogun’s four N4. rotationEdits.test.ts
 - 2026-12-31 08:29 +05:30 · 352a04c7 · common/util, optimizers/rotation, optimizers/kqm: a rotation search has a third of its workers also beside a large run in another tab of its process, as beside one on its own page: Chrome gives the tabs of a process 4 GB together (`beginLargeRun`, `isMemoryShared`, `followSharedMemory`). They find each other over a BroadcastChannel; a tab of the same process has the same thread, so it can’t hear while the one that asks is busy; a Web Lock tells when the other’s runs end

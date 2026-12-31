@@ -1,3 +1,4 @@
+import { awakeTimeout } from '@genshin-optimizer/common/util'
 import {
   DBCachedStorage,
   type KVBackend,
@@ -626,12 +627,12 @@ function openWith(
   onSlow?: (error: Error) => void
 ): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(
+    const endLate = awakeTimeout(
       () => (onSlow ?? reject)(new Error('Opening took too long')),
       OPEN_TIMEOUT_MS
     )
     const fail = (e: unknown) => {
-      clearTimeout(timer)
+      endLate()
       reject(e)
     }
     let open: IDBOpenDBRequest
@@ -647,7 +648,7 @@ function openWith(
         if (!db.objectStoreNames.contains(store)) db.createObjectStore(store)
     }
     open.onsuccess = () => {
-      clearTimeout(timer)
+      endLate()
       resolve(open.result)
     }
     open.onerror = () => fail(open.error)

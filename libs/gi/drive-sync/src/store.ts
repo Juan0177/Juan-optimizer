@@ -1,4 +1,5 @@
 import { withIndexedDb } from '@genshin-optimizer/common/database'
+import { awakeTimeout } from '@genshin-optimizer/common/util'
 import type { Account } from './drive'
 import type { Changes } from './entries'
 import type { PackedChanges } from './pack'
@@ -81,15 +82,15 @@ const OPEN_TIMEOUT_MS = 10_000
 const openIn = (factory: IDBFactory): Promise<IDBDatabase> =>
   new Promise((resolve, reject) => {
     const fail = () => reject(new Error('The sync data would not open'))
-    const timer = setTimeout(fail, OPEN_TIMEOUT_MS)
+    const endLate = awakeTimeout(fail, OPEN_TIMEOUT_MS)
     const request = factory.open(NAME, 1)
     request.onupgradeneeded = () => request.result.createObjectStore(STORE)
     request.onsuccess = () => {
-      clearTimeout(timer)
+      endLate()
       resolve(request.result)
     }
     request.onerror = () => {
-      clearTimeout(timer)
+      endLate()
       reject(request.error)
     }
     request.onblocked = fail
