@@ -72,7 +72,7 @@ describe('the MCP server', () => {
       })
     }
     // (every conversation carries the list: it has to stay small)
-    expect(JSON.stringify(tools).length).toBeLessThan(37_000)
+    expect(JSON.stringify(tools).length).toBeLessThan(42_000)
   })
 
   it('gives each team a name, and shows the team by it', async () => {

@@ -336,6 +336,20 @@ export const sameTeamInput = z.object({
   fill: bare(teamInput.shape.fill) as typeof teamInput.shape.fill,
 })
 
+const standardMember = memberInput.omit({ stats: true }).extend({
+  artifacts: artifactsInput.omit({ substats: true, pieces: true }).optional(),
+})
+/** …for a tool that finds everyone's builds again, with standard substats */
+export const standardTeamInput = sameTeamInput.extend({
+  members: (
+    bare(z.array(standardMember).min(1).max(4)) as z.ZodArray<
+      typeof standardMember
+    >
+  ).describe(
+    'As simulate_team explains it, but the substats are always standard ones'
+  ),
+})
+
 /** What `optimize_artifacts` finds a member's artifacts within */
 export const limitsInput = z.object({
   sets: z

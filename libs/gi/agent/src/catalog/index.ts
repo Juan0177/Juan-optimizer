@@ -6,6 +6,7 @@ import {
   MOST_SEARCH_SECONDS,
   memberInput,
   sameTeamInput,
+  standardTeamInput,
   statsInput,
   teamInput,
   weaponInput,
@@ -64,7 +65,7 @@ export const agentTools = {
     title: 'Rank constellations and signature weapons',
     description:
       'Use this when someone asks what to pull next for a Genshin Impact team: a constellation or a signature weapon, for whom, and how much DPS it adds. Ranks every way to spend one pull, then two and so on, each with KQM-standard builds found again for it. Give the constellations and weapons they have now. Takes a minute or more: tell the player.',
-    input: sameTeamInput.extend({
+    input: standardTeamInput.extend({
       pulls: z
         .int()
         .min(1)
