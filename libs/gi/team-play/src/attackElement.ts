@@ -1,10 +1,18 @@
 import { objPathValue } from '@genshin-optimizer/common/util'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
-import type { TeamData } from '@genshin-optimizer/gi/ui'
-import { resolveInfo } from '@genshin-optimizer/gi/ui'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
-import type { NumNode } from '@genshin-optimizer/gi/wr'
+import type { Info, NumNode } from '@genshin-optimizer/gi/wr'
+import { infoManager } from '@genshin-optimizer/gi/wr'
+
+/** The members' calculated data */
+export type MemberData = Partial<Record<CharacterKey, { target: UIData }>>
+
+/** What a formula's figure is colored by: an element, a reaction */
+const colorOf = (info: Info): { variant?: string; subVariant?: string } => {
+  const { variant, subVariant, path } = info
+  return { variant, subVariant, ...(path && infoManager[path]) }
+}
 
 /** The element a hit deals (a reaction's damage counts as the element it deals) */
 const REACTION_ELEMENT: Record<string, string> = {
@@ -37,7 +45,7 @@ const ELEMENTS = [
 
 /** Use the played hit's element when the attack came from a simulation. */
 export function attackElement(
-  teamData: TeamData | undefined,
+  teamData: MemberData | undefined,
   characterKey: CharacterKey,
   attack: TeamOptAttack
 ): string {
@@ -48,9 +56,7 @@ export function attackElement(
 
   const data = teamData?.[characterKey]?.target
   const node = data?.getDisplayAt(attack.path)
-  const info = node?.info ? resolveInfo(node.info) : undefined
-  const variant = info?.variant as string | undefined
-  const sub = info?.subVariant as string | undefined
+  const { variant, subVariant: sub } = node?.info ? colorOf(node.info) : {}
   if (!variant) return 'physical'
   if (variant === 'physical' && attack.infusionAura) return attack.infusionAura
   if (variant === 'swirl')
@@ -78,7 +84,7 @@ function branchVariant(data: UIData, node: NumNode): string | undefined {
 
 /** Stellar or Lunar damage (its Lunar reaction), else undefined: they get their own slices */
 export function attackKind(
-  teamData: TeamData | undefined,
+  teamData: MemberData | undefined,
   characterKey: CharacterKey,
   attack: TeamOptAttack
 ): { kind: 'stellar' } | { kind: 'lunar'; reaction: string } | undefined {
@@ -90,9 +96,8 @@ export function attackKind(
     .map((d) => objPathValue(d.display, attack.path) as NumNode | undefined)
     .find((n) => n?.operation)
   const variant =
-    (node?.info
-      ? (resolveInfo(node.info).variant as string | undefined)
-      : undefined) ?? (formula ? branchVariant(data!, formula) : undefined)
+    (node?.info && colorOf(node.info).variant) ??
+    (formula ? branchVariant(data!, formula) : undefined)
   if (variant?.startsWith('stellar')) return { kind: 'stellar' }
   if (variant?.startsWith('lunar')) return { kind: 'lunar', reaction: variant }
   return undefined

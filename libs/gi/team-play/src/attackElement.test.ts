@@ -2,12 +2,12 @@ import { SandboxStorage } from '@genshin-optimizer/common/database'
 import { getTeamDataWith } from '@genshin-optimizer/engine/team'
 import type { LoadoutDatum, TeamOptAttack } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
-import type { TeamData } from '@genshin-optimizer/gi/ui'
 import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
 import { describe, expect, it } from 'vitest'
+import type { MemberData } from './attackElement'
 import { attackElement, attackKind } from './attackElement'
 
-function vesnaTeamData(radiance?: 'ss'): TeamData {
+function vesnaTeamData(radiance?: 'ss'): MemberData {
   const db = new ArtCharDatabase(1, new SandboxStorage({}))
   db.chars.set('Vesna', {
     key: 'Vesna',
@@ -34,7 +34,7 @@ function vesnaTeamData(radiance?: 'ss'): TeamData {
     getTeamDataWith(db, teamId, {})! as never,
     'F',
     'Vesna'
-  ) as unknown as TeamData
+  ) as unknown as MemberData
 }
 
 const attack = (path: string[]): TeamOptAttack => ({

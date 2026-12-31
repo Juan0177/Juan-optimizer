@@ -1,5 +1,9 @@
 import { toDecimal } from '@genshin-optimizer/common/util'
-import { gcsimCharacterName } from '@genshin-optimizer/engine/sim'
+import type { GcsimExport, RotationMember } from '@genshin-optimizer/engine/sim'
+import {
+  gcsimCharacterName,
+  rotationToGcsim,
+} from '@genshin-optimizer/engine/sim'
 import type {
   ArtifactRarity,
   ArtifactSetKey,
@@ -29,7 +33,7 @@ import { wornSlots } from '@genshin-optimizer/gi/db'
 import { getMainStatValue } from '@genshin-optimizer/gi/util'
 
 // From https://github.com/genshinsim/gcsim/blob/68874fb693c4e959b336d106f201c29d100fc2c8/pkg/core/attributes/stats.go#L72
-const GCSIM_STAT: Record<MainStatKey | SubstatKey, string> = {
+export const GCSIM_STAT: Record<MainStatKey | SubstatKey, string> = {
   def_: 'def%',
   def: 'def',
   hp: 'hp',
@@ -171,7 +175,7 @@ const statsText = (stats: GcsimStats) =>
  * gcsim's names for the sets whose keys came from the beta's provisional translations (the
  * official names came later; kqmsim's pkg/shortcut/artifact.dm.go uses them)
  */
-const GCSIM_SET: Partial<Record<ArtifactSetKey, string>> = {
+export const GCSIM_SET: Partial<Record<ArtifactSetKey, string>> = {
   LegacyOfTheFirstChronicle: 'epochaladvent',
   PreludeOfTheKingfisherCanopy: 'empyreansojourn',
 }
@@ -306,3 +310,29 @@ export function gcsimSettingsText({
     'energy every interval=480,720 amount=1;',
   ].join('\n')
 }
+
+/** A rotation as gcsim's actions, played by a team with these builds */
+export const gcsimActions = (
+  builds: readonly GcsimBuild[],
+  {
+    text,
+    opener,
+    names,
+  }: { text: string; opener?: string; names: readonly RotationMember[] },
+  gender?: GenderKey
+): GcsimExport =>
+  rotationToGcsim({
+    text,
+    opener,
+    members: names,
+    petra: builds.flatMap(({ sets, characterKey }) =>
+      (sets.ArchaicPetra ?? 0) >= 4 ? [characterKey] : []
+    ),
+    constellations: Object.fromEntries(
+      builds.map(({ characterKey, character }) => [
+        characterKey,
+        character.constellation,
+      ])
+    ),
+    gender,
+  })

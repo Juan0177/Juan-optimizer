@@ -17,13 +17,10 @@ import type {
 import { enemyHpStates } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOpt, TeamOptKqm } from '@genshin-optimizer/gi/db'
+import { fightTeamOf, isNewState } from '@genshin-optimizer/gi/team-play'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
 import { startTransition, useEffect, useMemo, useRef } from 'react'
-import {
-  fightTeamOf,
-  useCocoonEvaluations,
-  useRotationApplications,
-} from './fightTeam'
+import { useCocoonEvaluations, useRotationApplications } from './fightHooks'
 
 /**
  * How long the team takes to defeat its enemy: a Stygian Onslaught boss, its fight's mechanics
@@ -132,11 +129,7 @@ export function useSettledStates(
 ) {
   const history = useRef<string[]>([])
   useEffect(() => {
-    const key = JSON.stringify(states ?? null)
-    const seen = history.current
-    if (key === seen[seen.length - 1] || key === seen[seen.length - 2]) return
-    seen.push(key)
-    if (seen.length > 4) seen.shift()
-    startTransition(() => apply(states))
+    if (isNewState(states, history.current))
+      startTransition(() => apply(states))
   }, [states, apply])
 }

@@ -1,6 +1,6 @@
 import type { SimHit, SimulationResult } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { damagingHits, type HitReaction, hitReaction } from './timelineModel'
+import { damagingHits, type HitReaction, hitReaction } from './hitReactions'
 
 const FPS = 60
 

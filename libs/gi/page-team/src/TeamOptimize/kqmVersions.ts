@@ -1,12 +1,5 @@
 import { kqmMemberConstellation } from '@genshin-optimizer/engine/optimizers/kqm'
 import {
-  mainPart,
-  memberSteps,
-  parseRotation,
-  supportPart,
-  swapRotationMembers,
-} from '@genshin-optimizer/engine/sim'
-import {
   tabStartsWithoutEnergy,
   teamOptMembers,
 } from '@genshin-optimizer/engine/team'
@@ -18,6 +11,8 @@ import type {
   TeamOptKqm,
 } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm, initTeamOpt } from '@genshin-optimizer/gi/db'
+import type { VersionSwap } from '@genshin-optimizer/gi/team-play'
+import { swappedRotation } from '@genshin-optimizer/gi/team-play'
 import type { i18n } from 'i18next'
 import { memberNamesOf } from './memberNames'
 import { applySavedRotation, applySavedRotationAsync } from './rotationReplay'
@@ -393,68 +388,32 @@ export function pushVersionSettings(
   return true
 }
 
-/** A part in a first rotation that starts without Energy: its Bursts only when they are ready */
-const partWithoutEnergy = (part: string) => part.replace(/\bQ\b(?!\?)/g, 'Q?')
-
-/**
- * A tab's rotation of the original (`rid`) for a version: each one swapped in plays its usual
- * support part (`supportPart`) at the first step of the one it replaces, in the first rotation too
- * when that one had a step there
- */
-function swappedRotation(
+/** `swappedRotation` of the rotation a team has written */
+function writtenSwapped(
   database: ArtCharDatabase,
   rid: string,
   members: readonly CharacterKey[],
   swaps: readonly VersionSwap[],
   { i18n, gender }: { i18n: i18n; gender: GenderKey },
-  /** The fight starts without Energy (`tabStartsWithoutEnergy`) */
-  withoutEnergy: boolean,
-  partOverrides?: Partial<Record<CharacterKey, string>>
+  isWithoutEnergy: boolean,
+  parts?: Partial<Record<CharacterKey, string>>
 ) {
-  const names = memberNamesOf(
-    members.map((characterKey) => ({ characterKey })),
-    i18n,
-    gender
-  )
-  const { text, opener } = writtenRotationOf(database, rid)
-  // (the member with the most actions, the main DPS: one taking its place plays its own main part,
-  // from its templates)
-  const actions = new Map<CharacterKey, number>()
-  for (const step of parseRotation(text, names).steps)
-    actions.set(
-      step.characterKey,
-      (actions.get(step.characterKey) ?? 0) + step.actions.length
+  const namesOf = (keys: readonly CharacterKey[]) =>
+    memberNamesOf(
+      keys.map((characterKey) => ({ characterKey })),
+      i18n,
+      gender
     )
-  const main = members.reduce((a, b) =>
-    (actions.get(b) ?? 0) > (actions.get(a) ?? 0) ? b : a
-  )
-  const parts = swaps.map(({ from, to }) => {
-    const custom = partOverrides?.[to]?.trim()
-    return {
-      from,
-      name: memberNamesOf([{ characterKey: to }], i18n, gender)[0].name,
-      ...(from === main
-        ? { part: custom || mainPart(to) || supportPart(to), longest: true }
-        : { part: custom || supportPart(to) }),
+  return swappedRotation(
+    writtenRotationOf(database, rid),
+    namesOf(members),
+    swaps,
+    {
+      nameOf: (key) => namesOf([key])[0].name,
+      isWithoutEnergy,
+      parts,
     }
-  })
-  return {
-    text: text.trim() ? swapRotationMembers(text, names, parts) : '',
-    opener: opener.trim()
-      ? swapRotationMembers(
-          opener,
-          names,
-          parts.map(({ part, ...swap }) =>
-            memberSteps(opener, names, swap.from).length
-              ? {
-                  ...swap,
-                  part: withoutEnergy ? partWithoutEnergy(part) : part,
-                }
-              : { from: swap.from, name: swap.name }
-          )
-        )
-      : '',
-  }
+  )
 }
 
 /**
@@ -470,7 +429,7 @@ export function versionRotation(
 ) {
   const rootId = versionRoot(database, teamId)
   const members = teamOptMembers(database, rootId).map((m) => m.characterKey)
-  return swappedRotation(
+  return writtenSwapped(
     database,
     kqmRotationId(rootId),
     members,
@@ -519,12 +478,6 @@ export function signatureOf(
       chosen[k] !== undefined && signatureWeapons[k] ? [[k, chosen[k]]] : []
     )
   )
-}
-
-/** A swap in a version: a member of the original, and who takes its place */
-export interface VersionSwap {
-  from: CharacterKey
-  to: CharacterKey
 }
 
 /**
@@ -756,7 +709,7 @@ export function createVersion(
       rid,
       rotation ??
         (baseId === rootId
-          ? swappedRotation(
+          ? writtenSwapped(
               database,
               rid,
               members,

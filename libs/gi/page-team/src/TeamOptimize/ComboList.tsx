@@ -3,6 +3,10 @@ import { characterAsset } from '@genshin-optimizer/gi/assets'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptKqm } from '@genshin-optimizer/gi/db'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import type {
+  VersionCombo,
+  VersionRotation,
+} from '@genshin-optimizer/gi/team-play'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import ReplayRoundedIcon from '@mui/icons-material/ReplayRounded'
@@ -19,7 +23,6 @@ import {
 } from '@mui/material'
 import { memo, useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ComboRotation, VersionCombo } from './kqmVersionCombos'
 import { memberNamesOf } from './memberNames'
 import { OptionPill } from './OptionPill'
 import { RotationFields } from './RotationFields'
@@ -60,16 +63,16 @@ interface ComboLineProps {
   rootMembers: readonly CharacterKey[]
   rootKqm?: TeamOptKqm
   /** Its rotation as it comes; absent: it is looked for */
-  auto?: ComboRotation
+  auto?: VersionRotation
   /** Its rotation as changed by hand */
-  edit?: ComboRotation
+  edit?: VersionRotation
   showRotation: boolean
   /** Who its search has on the field; absent: the original's main DPS */
   main?: CharacterKey
   disabled: boolean
   onToggle: (key: string) => void
   onOpen: (key: string) => void
-  onEdit: (key: string, edit?: ComboRotation) => void
+  onEdit: (key: string, edit?: VersionRotation) => void
   onMain: (setKey: string, main: CharacterKey) => void
 }
 
@@ -277,8 +280,8 @@ export function ComboList({
   combos: readonly VersionCombo[]
   isOn: (key: string) => boolean
   /** A team's rotation as it comes; absent: rotations are looked for */
-  autoOf?: (combo: VersionCombo) => ComboRotation
-  edits: Readonly<Record<string, ComboRotation>>
+  autoOf?: (combo: VersionCombo) => VersionRotation
+  edits: Readonly<Record<string, VersionRotation>>
   mainOf: (combo: VersionCombo) => CharacterKey | undefined
 } & Pick<
   ComboLineProps,

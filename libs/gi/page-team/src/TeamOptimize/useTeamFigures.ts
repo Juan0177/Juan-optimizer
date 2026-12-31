@@ -1,13 +1,9 @@
 import type { RunAttackState } from '@genshin-optimizer/engine/team'
-import {
-  ENEMY_HP_CONDITIONS,
-  teamOptMembers,
-  WOLFS_GRAVESTONE,
-} from '@genshin-optimizer/engine/team'
+import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
+import { readsEnemyHp } from '@genshin-optimizer/gi/team-play'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
-import { input } from '@genshin-optimizer/gi/wr'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { defaultRotationTime } from './format'
@@ -94,19 +90,6 @@ function useMeasuredBursts(
       clearTimeout(id)
     }
   }, [ready, database, teamId, i18n, gender, team, teamData])
-}
-
-/** Whether a member has a bonus on the enemy's HP (Wolf's Gravestone, Brave Heart, Eula's C4 …) */
-function readsEnemyHp(teamData: TeamData) {
-  const owners = ENEMY_HP_CONDITIONS.filter((c) => c.character).map(
-    (c) => c.path[0]
-  )
-  return Object.entries(teamData).some(
-    ([characterKey, entry]) =>
-      owners.includes(characterKey) ||
-      entry?.target.get(input.weapon.key).value === WOLFS_GRAVESTONE.path[0] ||
-      (entry?.target.get(input.artSet.BraveHeart).value ?? 0) >= 4
-  )
 }
 
 /**

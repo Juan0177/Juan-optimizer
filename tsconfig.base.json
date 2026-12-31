@@ -173,6 +173,7 @@
       ],
       "@genshin-optimizer/gi/svgicons": ["./libs/gi/svgicons/src/index.ts"],
       "@genshin-optimizer/gi/team-link": ["./libs/gi/team-link/src/index.ts"],
+      "@genshin-optimizer/gi/team-play": ["./libs/gi/team-play/src/index.ts"],
       "@genshin-optimizer/gi/theme": ["./libs/gi/theme/src/index.ts"],
       "@genshin-optimizer/gi/ui": ["./libs/gi/ui/src/index.ts"],
       "@genshin-optimizer/gi/uidata": [

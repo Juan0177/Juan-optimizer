@@ -11,7 +11,7 @@ apps/frontend      the site
 apps/mcp           the tools for AI agents, on the player's computer (uses gi/agent, no UI)
   libs/gi/page-*   one library per route, loaded when the route opens
     libs/gi/ui, sheets, db-ui, theme, i18n, assets, svgicons, char-cards, art-scanner, upopt,
-            usage, team-link, rotation-search, share-picture, agent
+            usage, team-link, rotation-search, team-play, share-picture, agent
       libs/common/*   generic React and UI code (no game knowledge)
       engine/         the calculation engine (`@genshin-optimizer/engine/*`, and the older
                       `gi/consts`, `gi/db`, `gi/wr`… aliases of its packages)
@@ -62,6 +62,7 @@ A library uses only libraries below it. Nothing imports a page (the app loads th
 | `libs/gi/upopt` | Artifact upgrade optimizer (the odds of what an upgrade rolls) |
 | `libs/gi/team-link` | The public team format (`docs/import-spec.html`): a team as JSON or as a link, read, checked and made a team of a database; no UI |
 | `libs/gi/rotation-search` | A team's rotation search from its first builds to the list of rotations: which one gets builds next, how the threads are shared, what is listed; no UI (its window is page-team's) |
+| `libs/gi/team-play` | What a played team's page tells and does beside its DPS, for the page and for AI agents: how long a fight lasts, its hits as a table, a team as a gcsim config and back, a team with other members (its rotation and every combination); no UI |
 | `libs/gi/share-picture` | Draws the pictures of a team, or of several compared, on any canvas: layouts, colors, text; no UI (the site's dialog is `gi/ui`'s, `apps/mcp` draws them without a browser) |
 | `libs/gi/agent` | What an AI agent can do here: the tools' names, descriptions and inputs (`catalog`), and each tool over a database it is given: a team played as its page plays it, rankings, rotation searches, known teams, game data, a player's own gear; no UI |
 | `libs/gi/usage` | Counts what a visit uses (pages, parts, runs, languages: only the names in `names.json`) and sends its errors, to `tools/usage-worker` |

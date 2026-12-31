@@ -1,240 +1,27 @@
 import type { DamageTimes, FightTeam } from '@genshin-optimizer/engine/fight'
 import { resMultiplier } from '@genshin-optimizer/engine/fight'
-import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { TeamOptEvaluation } from '@genshin-optimizer/engine/optimizers/team'
-import { evaluateTeamRotation } from '@genshin-optimizer/engine/optimizers/team'
-import { firstRotations, partyHasAccord } from '@genshin-optimizer/engine/sim'
+import { partyHasAccord } from '@genshin-optimizer/engine/sim'
 import type {
   BonusStats,
   FightApplications,
   PlayedAttacks,
   PlayedHits,
-  TeamOptMember,
 } from '@genshin-optimizer/engine/team'
 import {
-  addBonusStats,
-  applicationsOf,
-  cycleOf,
   PARTY_HEALERS,
   partyShield,
-  playedHits,
-  simulateWrittenAsync,
   stellarAttack,
-  teamOptMembers,
-  writtenSeconds,
 } from '@genshin-optimizer/engine/team'
 import type {
   CharacterKey,
   ElementWithPhyKey,
 } from '@genshin-optimizer/gi/consts'
 import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
-import type { TeamOptAttack, TeamOptKqm } from '@genshin-optimizer/gi/db'
-import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
-import type { TeamData } from '@genshin-optimizer/gi/ui'
+import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import { input } from '@genshin-optimizer/gi/wr'
-import {
-  startTransition,
-  useDeferredValue,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import type { MemberData } from './attackElement'
 import { attackElement } from './attackElement'
-import { useMemberNames, useSimTeam } from './rotationReplay'
-import {
-  rotationIdOf,
-  useAppliedRotation,
-  useRotationSettings,
-} from './rotationStore'
-
-/**
- * The team's written rotation, played: the gauge units it applies per second, by element (its hits
- * that apply their element through their ICD, as the reactions count them), and its Electro hits
- * by kind. No written rotation (or `enabled` off): undefined.
- */
-export function useRotationApplications(
-  teamId: string,
-  members: TeamOptMember[],
-  enabled: boolean,
-  kqm?: TeamOptKqm,
-  kqmBuilds?: Partial<Record<CharacterKey, KqmBuild>>
-) {
-  const database = useDatabase()
-  const { gender } = useDBMeta()
-  // (the tab's own rotation: Team optimize's, or KQM's)
-  const rid = rotationIdOf(teamId, kqm)
-  const applied = useAppliedRotation(rid)
-  const { opener, timing, frameData } = useRotationSettings(rid)
-  const team = useSimTeam(members, kqm, kqmBuilds)
-  const names = useMemberNames(members)
-  const isKqm = !!kqm
-  const rosterKey = members
-    .map((m) => `${m.characterKey}:${m.teamCharId}`)
-    .join(',')
-  const teamConditional = database.teams.get(teamId)?.conditional
-  const condsSig = useMemo(
-    () =>
-      JSON.stringify([
-        teamConditional,
-        members.map((m) => database.teamChars.get(m.teamCharId)?.conditional),
-      ]),
-    [teamConditional, members, database]
-  )
-  const inputsRef = useRef({ team, names, members, timing, frameData })
-  inputsRef.current = { team, names, members, timing, frameData }
-  const simKey = useMemo(
-    () =>
-      enabled && applied.trim()
-        ? JSON.stringify([
-            isKqm,
-            applied,
-            opener,
-            timing,
-            frameData,
-            team,
-            names,
-            rosterKey,
-            condsSig,
-            teamId,
-            gender,
-          ])
-        : '',
-    [
-      enabled,
-      isKqm,
-      applied,
-      opener,
-      timing,
-      frameData,
-      team,
-      names,
-      rosterKey,
-      condsSig,
-      teamId,
-      gender,
-    ]
-  )
-  // (played asynchronously after paint so clicks and build saves never stall on rotation replays)
-  const [applications, setApplications] = useState<
-    FightApplications | undefined
-  >()
-  useEffect(() => {
-    if (!simKey) {
-      setApplications(undefined)
-      return undefined
-    }
-    let cancelled = false
-    let nextTimer: ReturnType<typeof setTimeout> | undefined
-    const timer = setTimeout(() => {
-      if (cancelled) return
-      const {
-        team: activeTeam,
-        names: activeNames,
-        members: activeMembers,
-        timing: activeTiming,
-        frameData: activeFrameData,
-      } = inputsRef.current
-      void (async () => {
-        try {
-          const play = {
-            kqm: isKqm,
-            text: applied,
-            opener,
-            timing: activeTiming,
-            frameData: activeFrameData,
-            team: activeTeam,
-            names: activeNames,
-            members: activeMembers,
-            database,
-            teamId,
-            gender,
-            openerWarning: (warning: string) => warning,
-            // (applications only: a few samples are enough)
-            samples: 4,
-          }
-          const isCancelled = () => cancelled
-          const played = await simulateWrittenAsync(play, isCancelled)
-          if (cancelled) return
-          const sim = played?.sim
-          if (!sim || sim.frames <= 0) {
-            startTransition(() => setApplications(undefined))
-            return
-          }
-          const base: FightApplications = {
-            ...applicationsOf(sim.hits, sim.frames, sim.start, sim),
-            played: {
-              seconds: sim.frames / 60,
-              hits: playedHits(sim.hits, sim.start, sim.frames),
-            },
-          }
-          await new Promise<void>((resolve) => {
-            nextTimer = setTimeout(resolve, 0)
-          })
-          if (cancelled) return
-          const timing = { ...activeTiming, rotations: 0 }
-          const opening = await simulateWrittenAsync(
-            {
-              ...play,
-              timing,
-              repeats: 1,
-              keep: 'all',
-              startingEmpty: 'first',
-            },
-            isCancelled
-          )
-          if (cancelled) return
-          const isFromStart = firstRotations(activeTiming) !== undefined
-          const steady = isFromStart
-            ? await simulateWrittenAsync({ ...play, timing }, isCancelled)
-            : undefined
-          if (cancelled) return
-          const span = opening?.sim && opening.sim.start + opening.sim.frames
-          const empty =
-            opening?.sim &&
-            span &&
-            cycleOf(opening.sim.hits, span, 0, opening.sim, true)
-          const next: FightApplications = {
-            ...base,
-            ...(empty && { firstCycle: { ...base.firstCycle, empty } }),
-            ...(opening?.attacks &&
-              span &&
-              span > 0 && {
-                opening: {
-                  attacks: opening.attacks,
-                  seconds: span / 60,
-                  hits: playedHits(opening.sim?.hits ?? [], 0, span),
-                },
-              }),
-            ...(steady?.sim &&
-              steady.sim.frames > 0 && {
-                steady: {
-                  attacks: steady.attacks,
-                  seconds: writtenSeconds(steady) ?? steady.sim.frames / 60,
-                  hits: playedHits(
-                    steady.sim.hits,
-                    steady.sim.start,
-                    steady.sim.frames
-                  ),
-                },
-              }),
-          }
-          startTransition(() => setApplications(next))
-        } catch (e) {
-          // (a rotation that cannot be played: no applications counted)
-          console.warn('[fight] rotation applications', e)
-          if (!cancelled) startTransition(() => setApplications(undefined))
-        }
-      })()
-    }, 0)
-    return () => {
-      cancelled = true
-      clearTimeout(timer)
-      if (nextTimer !== undefined) clearTimeout(nextTimer)
-    }
-  }, [simKey, isKqm, applied, opener, database, teamId, gender])
-  return simKey ? applications : undefined
-}
 
 /**
  * The RES (a fraction) whose damage goes up by `ratio` when every RES is `RES_PROBE` lower: the
@@ -259,7 +46,7 @@ function dpsByElement(
   members: CharacterKey[],
   evaluation: TeamOptEvaluation,
   attacks: Partial<Record<CharacterKey, TeamOptAttack[]>>,
-  teamData: TeamData,
+  teamData: MemberData,
   rotationTime: number
 ) {
   const dps: Partial<Record<ElementWithPhyKey, number>> = {}
@@ -280,7 +67,7 @@ function dpsByElement(
  * element from the members' data), the enemy's RES it was computed at, before and after the
  * team's shred, and its element applications (the written rotation's; without one, its Electro
  * hits estimated from the attacks entered). With `cocoon` (the same evaluation in the Moongecko's
- * Radiant Cocoon and Disentangled, `useCocoonEvaluations`): its DPS in them too.
+ * Radiant Cocoon and Disentangled, `cocoonEvaluations`): its DPS in them too.
  */
 export function fightTeamOf({
   members,
@@ -296,7 +83,7 @@ export function fightTeamOf({
   members: CharacterKey[]
   evaluation: TeamOptEvaluation | undefined
   attacks: Partial<Record<CharacterKey, TeamOptAttack[]>>
-  teamData: TeamData | undefined
+  teamData: MemberData | undefined
   rotationTime: number | undefined
   enemyOverride: Partial<Record<string, number>>
   /**
@@ -572,138 +359,3 @@ export interface CocoonEvaluations {
 
 /** How far the RES probe lowers every RES (a fraction) */
 export const RES_PROBE = 0.6
-type EvaluationSettings = Parameters<typeof evaluateTeamRotation>[3]
-
-/**
- * The rotation's damage with the Moongecko's Radiant Cocoon on every member, and with Disentangled:
- * the evaluation the damage shown comes from (`settings`), their stats added to each member's.
- * `settings` undefined (another enemy): none. Computed after a pause (a team's formulas take a
- * moment).
- */
-export function useCocoonEvaluations(
-  teamId: string,
-  settings: EvaluationSettings | undefined,
-  {
-    cocoon = true,
-    opening,
-    steady,
-  }: {
-    /** The Moongecko's cocoon and Disentangled too (another boss: the opening only) */
-    cocoon?: boolean
-    /** The first rotation from no energy: its attacks */
-    opening?: PlayedAttacks['attacks']
-    /** …and those of the rotations after it (`FightApplications.steady`) */
-    steady?: PlayedAttacks['attacks']
-  } = {}
-): CocoonEvaluations | undefined {
-  const database = useDatabase()
-  const { gender } = useDBMeta()
-  const deferred = useDeferredValue(settings)
-  const [out, setOut] = useState<{
-    settings: EvaluationSettings
-    value: CocoonEvaluations
-  }>()
-  useEffect(() => {
-    if (!deferred) return undefined
-    let cancelled = false
-    let timer: ReturnType<typeof setTimeout> | undefined
-    const schedule = (fn: () => void, ms: number) => {
-      timer = setTimeout(() => {
-        if (!cancelled) fn()
-      }, ms)
-    }
-    // (every RES `RES_PROBE` lower than the enemy's: the evaluation's own, else the team's)
-    const shiftedEnemy = () => {
-      const enemy =
-        (deferred as { enemy?: Partial<Record<string, number>> }).enemy ??
-        database.teams.get(teamId)?.enemyOverride ??
-        {}
-      return Object.fromEntries(
-        allElementWithPhyKeys.map((e) => {
-          const v = enemy[`${e}_enemyRes_`] ?? 10
-          return [
-            `${e}_enemyRes_`,
-            v === Number.MAX_VALUE ? v : v - RES_PROBE * 100,
-          ]
-        })
-      )
-    }
-    // Yield between evaluations so up to six full team-rotation runs never freeze the main thread.
-    schedule(() => {
-      try {
-        const members = teamOptMembers(database, teamId).map(
-          (m) => m.characterKey
-        )
-        const withBonus = (
-          bonus?: BonusStats,
-          attacks: EvaluationSettings['attacks'] = deferred.attacks,
-          enemyOverride?: Partial<Record<string, number>>
-        ) =>
-          evaluateTeamRotation(database, teamId, gender, {
-            ...deferred,
-            attacks,
-            ...(enemyOverride ? { enemyOverride } : {}),
-            bonusStats: Object.fromEntries(
-              members.map((ck) => [
-                ck,
-                addBonusStats(deferred.bonusStats?.[ck], bonus),
-              ])
-            ),
-          })
-        const value: CocoonEvaluations = {}
-        const steps: Array<() => void> = [
-          () => {
-            value.base = withBonus()
-          },
-          ...(cocoon
-            ? [
-                () => {
-                  value.cocooned = withBonus(COCOON_BONUS)
-                },
-                () => {
-                  value.disentangled = withBonus(DISENTANGLED_BONUS)
-                },
-              ]
-            : []),
-          ...(opening
-            ? [
-                () => {
-                  value.opening = withBonus(undefined, opening)
-                },
-              ]
-            : []),
-          ...(opening && steady
-            ? [
-                () => {
-                  value.steady = withBonus(undefined, steady)
-                },
-              ]
-            : []),
-          () => {
-            value.shifted = withBonus(undefined, undefined, shiftedEnemy())
-          },
-        ]
-        let idx = 0
-        const runNext = () => {
-          if (cancelled) return
-          try {
-            steps[idx++]?.()
-            if (idx < steps.length) schedule(runNext, 0)
-            else startTransition(() => setOut({ settings: deferred, value }))
-          } catch (e) {
-            console.warn('[fight] cocoon evaluations', e)
-          }
-        }
-        runNext()
-      } catch (e) {
-        console.warn('[fight] cocoon evaluations', e)
-      }
-    }, 150)
-    return () => {
-      cancelled = true
-      if (timer !== undefined) clearTimeout(timer)
-    }
-  }, [database, teamId, gender, deferred, cocoon, opening, steady])
-  // (only for the settings asked: an older team's stay out)
-  return settings && out?.settings === settings ? out.value : undefined
-}

@@ -39,6 +39,8 @@ import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { KeyMap } from '@genshin-optimizer/gi/keymap'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
+import type { CocoonEvaluations } from '@genshin-optimizer/gi/team-play'
+import { fightTeamOf } from '@genshin-optimizer/gi/team-play'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import type { RunEnemy, TeamData } from '@genshin-optimizer/gi/ui'
 import {
@@ -136,8 +138,6 @@ import {
 } from './EquipmentComparison'
 import { excludeArts, restoreExcludedArts } from './excludedArts'
 import { expandStore } from './expandStore'
-import type { CocoonEvaluations } from './fightTeam'
-import { fightTeamOf } from './fightTeam'
 import {
   formatGain,
   formatRate,

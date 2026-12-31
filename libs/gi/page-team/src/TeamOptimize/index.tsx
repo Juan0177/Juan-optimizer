@@ -108,7 +108,7 @@ import { useCalculateOnOpen } from './calculateOnOpen'
 import { DirectStatsButton } from './DirectStatsButton'
 import { ExtraBuffs } from './ExtraBuffs'
 import { expandStore } from './expandStore'
-import { useCocoonEvaluations } from './fightTeam'
+import { useCocoonEvaluations } from './fightHooks'
 import {
   defaultRotationTime,
   formatDamage,
