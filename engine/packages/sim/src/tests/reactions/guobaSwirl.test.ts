@@ -178,7 +178,7 @@ describe('what a Swirl on Guoba sets off', () => {
 /** Sucrose, her Skill landing once she has left the field */
 const quickSucrose: KitModel = {
   characterKey: 'Sucrose',
-  element: elementsOf(['Sucrose']).Sucrose,
+  element: elementsOf(['Sucrose'])['Sucrose'],
   source: 'test',
   act(ctx, _state, action) {
     if (action.kind === 'skill')
@@ -197,7 +197,7 @@ describe('Faruzan’s Pressurized Collapse on Guoba', () => {
   /** Faruzan, her attacks landing at these frames of her Skill */
   const faruzan = (attacks: [number, Partial<SimHit>][]): KitModel => ({
     characterKey: 'Faruzan',
-    element: elementsOf(['Faruzan']).Faruzan,
+    element: elementsOf(['Faruzan'])['Faruzan'],
     source: 'test',
     act(ctx, _state, action) {
       if (action.kind === 'skill')

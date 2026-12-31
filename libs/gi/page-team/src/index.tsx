@@ -22,7 +22,17 @@ import {
   preloadNamespaces,
   teamPageNamespaces,
 } from '@genshin-optimizer/gi/i18n'
-import { type ChartData, DataContext, type dataContextObj, FormulaDataWrapper, GraphContext, type GraphContextObj, OptTargetWrapper, provideMemberPages, useTeamDataNoContext } from '@genshin-optimizer/gi/ui'
+import {
+  type ChartData,
+  DataContext,
+  type dataContextObj,
+  FormulaDataWrapper,
+  GraphContext,
+  type GraphContextObj,
+  OptTargetWrapper,
+  provideMemberPages,
+  useTeamDataNoContext,
+} from '@genshin-optimizer/gi/ui'
 import { Box, Skeleton } from '@mui/material'
 import {
   Suspense,
