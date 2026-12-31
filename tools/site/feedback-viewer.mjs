@@ -16,7 +16,7 @@
 //
 // A script asks the same as the pages: GET /api/feedback, /api/feedback/details?key=…,
 // /picture?key=…&n=0, /data?key=…, /api/errors?days=30&site=all, and marks with
-// POST /api/feedback/state {"key", "status": new | seen | deferred | done}.
+// POST /api/feedback/state {"key", "status": new | seen | deferred | notbug | done}.
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { basename, extname, join } from 'node:path'

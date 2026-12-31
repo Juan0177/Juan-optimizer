@@ -2,8 +2,8 @@
 // The messages of the site's Feedback button and crash screen, read from Workers KV
 // (tools/feedback-worker) with your own wrangler login. A message never changes, so each is read once
 // and then kept on this machine with its page details and screenshots: all of it opens at once. What
-// was done about each (new, seen, deferred, done) is only kept here. Of the sender's data nothing is
-// kept: it is read when it is downloaded.
+// was done about each (new, seen, deferred, notbug, done) is only kept here. Of the sender's data
+// nothing is kept: it is read when it is downloaded.
 import {
   existsSync,
   mkdirSync,
@@ -27,7 +27,7 @@ const MAX_KEYS = 100
 /** Screenshots in one: an answer has at most 25 MB, a screenshot up to 3 */
 const MAX_PICTURES = 8
 const PICTURE = /^data:(image\/\w+);base64,(.+)$/
-export const STATUSES = ['new', 'seen', 'deferred', 'done']
+export const STATUSES = ['new', 'seen', 'deferred', 'notbug', 'done']
 
 /** Runs a wrangler KV command on the FEEDBACK binding: what it prints */
 export const wranglerKv =
