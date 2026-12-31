@@ -9,3 +9,7 @@ later version. The full text is in LICENSE.
 Stellar Optimizer is based on Genshin Optimizer
 (https://github.com/frzyc/genshin-optimizer) by frzyc and contributors, whose
 copyright and permission notice is kept in LICENSE-GENSHIN-OPTIMIZER, as it requires.
+
+The rotation simulator's frame data, hitmarks and ICDs come from gcsim
+(https://github.com/genshinsim/gcsim) and kqmsim (https://github.com/KQM-git/kqmsim),
+by their maintainers and contributors.
