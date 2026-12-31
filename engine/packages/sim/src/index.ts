@@ -172,6 +172,7 @@ export { healedBy, isReactionEvent } from './weaponEffects'
 export { WEAPON_MODULES } from './weapons'
 export { isLunarHit } from './weapons/catalyst4'
 export {
+  CUTTING_SET,
   type GearAnswers,
   otherAnswers,
   playChange,

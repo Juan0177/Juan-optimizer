@@ -267,8 +267,14 @@ describe('Team Optimize worker', () => {
       { type: 'unavailable', message: 'Nested workers unavailable' },
       TeamOptWorkerUnavailable,
     ],
-    [{ type: 'requirements', shortfalls: {} }, TeamOptRequirementsUnmet],
-    [{ type: 'sets', characterKeys: ['Sucrose'] }, TeamOptSetRulesUnmet],
+    [
+      { type: 'requirements', shortfalls: {}, kept: {} },
+      TeamOptRequirementsUnmet,
+    ],
+    [
+      { type: 'sets', characterKeys: ['Sucrose'], kept: {} },
+      TeamOptSetRulesUnmet,
+    ],
     [
       {
         type: 'slots',

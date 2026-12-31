@@ -1,6 +1,7 @@
 import { sameData } from '@genshin-optimizer/common/util'
 import type {
   FrameData,
+  GearAnswers,
   RotationMember,
   RotationTimingSettings,
 } from '@genshin-optimizer/engine/sim'
@@ -187,11 +188,29 @@ export function teamOptRotationForRun(
       remember(statsMemo, id, stats, VARIANTS_KEPT)
       return stats
     }
+    /** The members whose sets are those of the builds a play is asked for with */
+    const dressed = members.filter((m) => !m.isTc).map((m) => m.characterKey)
+    /** What they wear in `context`: its builds' sets, or the ones it asks for in their place */
+    const setsOf = (key: CharacterKey, context: TeamGearContext) => {
+      const set = context.wears?.[key]
+      if (set !== undefined) return set ? { [set]: 4 } : {}
+      const build = context.builds[key]
+      if (!build) return gear[key]?.sets
+      const sets: Record<string, number> = {}
+      for (const id of Object.values(build)) {
+        const art = id && database.arts.get(id)
+        if (art) sets[art.setKey] = (sets[art.setKey] ?? 0) + 1
+      }
+      return sets
+    }
     const variantOf = (
       weapons: Partial<Record<CharacterKey, ICachedWeapon>>,
       context?: TeamGearContext
     ) => {
       const next = { ...gear }
+      if (context)
+        for (const key of dressed)
+          next[key] = { ...next[key], sets: setsOf(key, context) }
       for (const key of wearers) {
         const weapon = weapons[key]
         if (!weapon) continue
@@ -206,13 +225,18 @@ export function teamOptRotationForRun(
         : context
           ? statsIn(context)
           : fromStats
-      const worn = wearers.map((key) => [
-        next[key]?.weapon,
-        next[key]?.refinement,
-      ])
+      const worn = [
+        wearers.map((key) => [next[key]?.weapon, next[key]?.refinement]),
+        dressed.map((key) =>
+          Object.entries(next[key]?.sets ?? {})
+            .filter(([, pieces = 0]) => pieces >= 2)
+            .map(([set, pieces]) => `${set}${pieces}`)
+            .sort()
+        ),
+      ]
       return {
         next,
-        /** The weapons that may differ from another variant's */
+        /** The weapons and sets that may differ from another variant's */
         held: JSON.stringify(worn),
         samples: context?.samples,
         stats,
@@ -229,6 +253,7 @@ export function teamOptRotationForRun(
         context && [
           context.builds,
           context.weaponIds,
+          context.wears,
           context.more,
           context.samples,
         ],
@@ -250,9 +275,10 @@ export function teamOptRotationForRun(
     }
     const first = variant({})
     const { played: base, calculate } = play(gear, first.stats)
-    if (!wearers.length && !first.stats) return { base }
+    const asksSets = !!setsAsked(base.gearAnswers, gear).length
+    if (!wearers.length && !first.stats && !asksSets) return { base }
     // A stat-aware kit can play without ever reading the builds.
-    const fixedPlay = !wearers.length && !calculate.kept()
+    const fixedPlay = !wearers.length && !asksSets && !calculate.kept()
     // The plays kept, the last used at the end, and the ones found for each key
     const plays: Play[] = [
       {
@@ -350,6 +376,11 @@ export function teamOptRotationForRun(
           const wanted = variant(weapons, context)
           return madeFor(wanted)?.id ?? wanted.key
         },
+        /** The sets this play asked about, by who may wear them */
+        setsAsked: (
+          weapons: Partial<Record<CharacterKey, ICachedWeapon>>,
+          context?: TeamGearContext
+        ) => setsAsked(forWeapons(weapons, context)?.gearAnswers, gear),
         /**
          * The artifact stats this play read, once played; `base`: what a share of it is a share
          * of (`hp_`), and a flat amount (`hp`) adds to
@@ -388,6 +419,27 @@ export function teamOptRotationForRun(
     // Match the rotation writer: if the saved rotation cannot play, use its saved attacks.
     return undefined
   }
+}
+
+/**
+ * The sets a play asked about because their 4 pieces change it (a cut Skill cooldown, a dash to a
+ * shard, a heal), of the members who can put them on or take them off in the run
+ */
+function setsAsked(
+  answers: GearAnswers | undefined,
+  gear: ReturnType<typeof teamOptRunGear>
+): { member: CharacterKey; set: string }[] {
+  return Object.entries(answers ?? {}).flatMap(([key, own]) => {
+    const member = key as CharacterKey
+    const candidates = gear[member]?.candidates
+    if (!candidates) return []
+    return Object.entries(own ?? {}).flatMap(([question, isWorn]) => {
+      const [set, pieces] = question.split('#')
+      return pieces === '4' && (isWorn || candidates.sets?.includes(set))
+        ? [{ member, set }]
+        : []
+    })
+  })
 }
 
 /**
