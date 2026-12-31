@@ -3,7 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
-- 2026-12-31 12:30 +05:30 · pending · optimizers/rotation: `rewriteBursts` is exported, and writes how often a Burst comes into the rotation too where asked (`BurstChoice.isSaid`: "Q[every=2]/N4"), for who has no Energy calculator to set it on
+- 2026-12-31 12:30 +05:30 · c34bed5b · optimizers/rotation: `rewriteBursts` is exported, and writes how often a Burst comes into the rotation too where asked (`BurstChoice.isSaid`: "Q[every=2]/N4"), for who has no Energy calculator to set it on
 - 2026-12-31 11:41 +05:30 · d24adb3a · optimizers/kqm: the comparison of constellations and weapons (`startInvestment`, `investmentScope`, `comparisonScorer`) is here, from the team page, so that others can run it
 - 2026-12-31 11:15 +05:30 · d24adb3a · energy, model/db: what a game mode sets in the Energy calculator is here, not in the site (`GAME_MODES`, `calculatorGameMode`, `withGameMode`), and `blastShieldKeys` is exported: a team link and an AI agent choose the mode as the team’s page does
 - 2026-12-31 10:09 +05:30 · dad7dbcd · common/database: a database is not given up on, or told as slow, because the device slept while it opened (`openAppStorage`): its limit is an `awakeTimeout`, over only after most of its time was spent awake
