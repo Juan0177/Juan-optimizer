@@ -574,14 +574,19 @@
       "slot": "Slot",
       "useFound_other": "Pakai lagi {{count}} ini",
       "usedAgain_other": "{{count}} artefak dipakai lagi",
-      "mainStats20": "Main stat di +20",
-      "mainStats20Note": "Substat tetap"
+      "asLeveled": "Hitung sebagai level maks",
+      "asLeveledOff": "masing-masing di level sekarang",
+      "asLeveledOn": "Main stat maksimal, substat seperti sekarang",
+      "asLeveledHint": "“Hitung sebagai level maks” menemukan artefak yang layak ditingkatkan: DPS-nya adalah DPS tim setelah artefak itu ditingkatkan."
     },
     "requirements": {
       "mainStats": "Main stat",
       "title": "Persyaratan"
     },
     "result": {
+      "onceLeveled": "{{value}} setelah ditingkatkan",
+      "toLevel": "Artefak yang perlu ditingkatkan untuk DPS ini: {{count}}",
+      "untilLeveled": "Dengan level sekarang: {{dps}} DPS",
       "buildName": "{{team}} (optimasi tim)",
       "saveAsHint": "Simpan sebagai “{{name}}” untuk tiap anggota yang berubah. Tidak ada yang berpindah antarkarakter.",
       "customizeSaveName": "Sesuaikan nama build atau format bawaan",
@@ -1067,6 +1072,7 @@
       "critDMG_": "CD"
     },
     "header": {
+      "leveledDps": "DPS setelah ditingkatkan",
       "total": "DMG rotasi",
       "dps": "DPS",
       "dmgShort": "DMG",

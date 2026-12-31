@@ -660,14 +660,19 @@
       "usedAgain_one": "{{count}} artefato volta a ser usado",
       "usedAgain_other": "{{count}} artefatos voltam a ser usados",
       "usedAgain_many": "{{count}} artefatos voltam a ser usados",
-      "mainStats20": "Atributos principais em +20",
-      "mainStats20Note": "Atributos secundários iguais"
+      "asLeveled": "Contar como aprimorados",
+      "asLeveledOff": "cada um no seu nível atual",
+      "asLeveledOn": "Atributo principal no máximo, secundários como estão",
+      "asLeveledHint": "“Contar como aprimorados” encontra os artefatos que vale a pena aprimorar: o DPS é o da equipe depois de aprimorados."
     },
     "requirements": {
       "mainStats": "Atributos principais",
       "title": "Requisitos"
     },
     "result": {
+      "onceLeveled": "{{value}} após aprimorar",
+      "toLevel": "Artefatos a aprimorar para este DPS: {{count}}",
+      "untilLeveled": "Como estão agora: {{dps}} DPS",
       "buildName": "{{team}} (equipe otimizada)",
       "saveAsHint": "Salvar como “{{name}}” para cada membro alterado. Nada passa de um personagem para outro.",
       "customizeSaveName": "Personalizar o nome da build ou o formato padrão",
@@ -1201,6 +1206,7 @@
       "critDMG_": "DC"
     },
     "header": {
+      "leveledDps": "DPS após aprimorar",
       "total": "Dano da rotação",
       "dps": "DPS",
       "dmgShort": "Dano",

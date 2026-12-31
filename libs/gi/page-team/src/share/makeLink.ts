@@ -71,8 +71,8 @@ export async function teamToShare(
     delete document.Draft
     delete document.OpenerDraft
   }
-  // (a theorycraft build is counted at its own levels: at those the tab counts these at)
-  if (!kqm && saved?.teamOpt?.assumeMaxMain)
+  // (a theorycraft build is counted at its own levels: a found one at those its DPS is for)
+  if (!kqm && found && saved?.teamOpt?.assumeMaxMain)
     whole.loadoutData.forEach((loadout, i) => {
       if (!loadout) return
       const isTc = saved.loadoutData[i]?.buildType === 'tc'

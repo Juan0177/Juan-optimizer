@@ -574,14 +574,19 @@
       "slot": "部位",
       "useFound_other": "重新使用這 {{count}} 件",
       "usedAgain_other": "已重新使用 {{count}} 件聖遺物",
-      "mainStats20": "主詞條以 +20 計算",
-      "mainStats20Note": "副詞條不變"
+      "asLeveled": "以滿級計算",
+      "asLeveledOff": "以目前等級計算",
+      "asLeveledOn": "主詞條以滿級計，副詞條不變",
+      "asLeveledHint": "「以滿級計算」會找出值得強化的聖遺物：顯示的 DPS 是強化到滿級後的隊伍 DPS。"
     },
     "requirements": {
       "mainStats": "主詞條",
       "title": "需求"
     },
     "result": {
+      "onceLeveled": "強化後 {{value}}",
+      "toLevel": "達到此 DPS 需強化的聖遺物：{{count}}",
+      "untilLeveled": "以目前等級：{{dps}} DPS",
       "buildName": "{{team}}（隊伍最佳化）",
       "saveAsHint": "將每位有變更的成員儲存為「{{name}}」。不會移動角色之間的裝備。",
       "customizeSaveName": "自訂配裝名稱或預設格式",
@@ -1067,6 +1072,7 @@
       "critDMG_": "暴傷"
     },
     "header": {
+      "leveledDps": "強化後的 DPS",
       "total": "循環傷害",
       "dps": "DPS",
       "dmgShort": "傷害",

@@ -574,14 +574,19 @@
       "slot": "部位",
       "useFound_other": "恢复使用这{{count}}件",
       "usedAgain_other": "已恢复使用{{count}}件圣遗物",
-      "mainStats20": "主词条按+20计算",
-      "mainStats20Note": "副词条不变"
+      "asLeveled": "按满级计算",
+      "asLeveledOff": "按当前等级计算",
+      "asLeveledOn": "主词条按满级，副词条不变",
+      "asLeveledHint": "“按满级计算”会找出值得强化的圣遗物：显示的DPS是强化到满级后的队伍DPS。"
     },
     "requirements": {
       "mainStats": "主词条",
       "title": "要求"
     },
     "result": {
+      "onceLeveled": "强化后{{value}}",
+      "toLevel": "达到此DPS需强化的圣遗物：{{count}}",
+      "untilLeveled": "按当前等级：{{dps}} DPS",
       "buildName": "{{team}}（全队优化）",
       "saveAsHint": "为每位有变化的成员保存为“{{name}}”。不会在角色之间移动装备。",
       "customizeSaveName": "自定义配装名称或默认格式",
@@ -1067,6 +1072,7 @@
       "critDMG_": "爆伤"
     },
     "header": {
+      "leveledDps": "强化后的DPS",
       "total": "循环伤害",
       "dps": "DPS",
       "dmgShort": "伤害",

@@ -94,7 +94,6 @@ export function useTimelineFigures(
     sampled: new WeakMap(),
     evaluations: new WeakMap(),
   })
-  const assumeMaxMain = !!teamOpt.assumeMaxMain
   const { onField, bonusStats, extraBuffsOff } = teamOpt
   const kqmOnField = teamOpt.kqm?.onField
   const basis = [
@@ -103,7 +102,6 @@ export function useTimelineFigures(
     database,
     teamId,
     gender,
-    assumeMaxMain,
     onField,
     kqmOnField,
     bonusStats,
@@ -158,7 +156,6 @@ export function useTimelineFigures(
         {
           arts: {},
           attacks: mapped.attacks,
-          mainStatAssumptionLevel: assumeMaxMain ? 20 : 0,
           onField: overrides ? (kqmOnField ?? onField) : onField,
           ...teamOptExtraBuffs({ bonusStats, extraBuffsOff }, keys),
         },
@@ -182,7 +179,6 @@ export function useTimelineFigures(
     database,
     teamId,
     gender,
-    assumeMaxMain,
     onField,
     kqmOnField,
     bonusStats,
@@ -330,7 +326,7 @@ export function useMomentFigures(
     stats: withStats = true,
     teamData,
     overrides,
-    mainStatAssumptionLevel,
+    mainStatAssumptionLevel = 0,
   }: {
     enabled: boolean
     /** Each member's stats then (off: only what the buffs give) */
@@ -348,9 +344,7 @@ export function useMomentFigures(
   const [stats, setStats] =
     useState<Partial<Record<CharacterKey, MomentStat[]>>>()
   const [effects, setEffects] = useState<MomentEffects>()
-  const assumeMaxMain = !!teamOpt.assumeMaxMain
   const { bonusStats, extraBuffsOff } = teamOpt
-  const level = mainStatAssumptionLevel ?? (assumeMaxMain ? 20 : 0)
   // (what the buffs gave at earlier moments: kept while the team is the same)
   const known = useRef<{ basis: unknown[]; map: Map<string, BuffEffect[]> }>({
     basis: [],
@@ -368,7 +362,7 @@ export function useMomentFigures(
       const extra = teamOptExtraBuffs({ bonusStats, extraBuffsOff }, keys)
       const builds = {
         ...overrides,
-        mainStatAssumptionLevel: level,
+        mainStatAssumptionLevel,
         bonusStats: overrides?.bonusStats ?? extra.bonusStats,
         ownBonusStats: overrides?.ownBonusStats ?? extra.ownBonusStats,
       }
@@ -441,7 +435,7 @@ export function useMomentFigures(
       const basis = [
         teamData,
         overrides,
-        level,
+        mainStatAssumptionLevel,
         bonusStats,
         extraBuffsOff,
         gender,
@@ -505,7 +499,7 @@ export function useMomentFigures(
     teamId,
     gender,
     key,
-    level,
+    mainStatAssumptionLevel,
     bonusStats,
     extraBuffsOff,
     overrides,

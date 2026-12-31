@@ -152,7 +152,6 @@ function useBuildEr(
   const database = useDatabase()
   const { gender } = useDBMeta()
   const teamOpt = useTeam(teamId, (team) => team?.teamOpt)
-  const level = teamOpt?.assumeMaxMain ? 20 : 0
   const bonusStats = teamOpt?.bonusStats
   const extraBuffsOff = teamOpt?.extraBuffsOff
   const [er, setEr] = useState<Partial<Record<CharacterKey, number>>>()
@@ -167,7 +166,7 @@ function useBuildEr(
       const extra = teamOptExtraBuffs({ bonusStats, extraBuffsOff }, keys)
       const data = getTeamDataWith(database, teamId, {
         ...overrides,
-        mainStatAssumptionLevel: level,
+        mainStatAssumptionLevel: 0,
         bonusStats: overrides?.bonusStats ?? extra.bonusStats,
         ownBonusStats: overrides?.ownBonusStats ?? extra.ownBonusStats,
       })
@@ -201,7 +200,6 @@ function useBuildEr(
     gender,
     targetsOnly,
     overrides,
-    level,
     bonusStats,
     extraBuffsOff,
   ])

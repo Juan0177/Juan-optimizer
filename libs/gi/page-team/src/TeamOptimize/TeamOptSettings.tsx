@@ -101,8 +101,8 @@ export function PoolSettings({
   const range = levelRanges.find(
     (r) => r.low === teamOpt.levelLow && r.high === teamOpt.levelHigh
   )
-  const hasMainStats20 = teamOpt.levelLow < 20 || teamOpt.assumeMaxMain
-  const tiles = 4 + (hasMainStats20 ? 1 : 0) + (teamOpt.optimizeWeapons ? 1 : 0)
+  const hasLower = teamOpt.levelLow < 20 || teamOpt.assumeMaxMain
+  const tiles = 4 + (hasLower ? 1 : 0) + (teamOpt.optimizeWeapons ? 1 : 0)
   return (
     <Box component="section" sx={{ containerType: 'inline-size' }}>
       <PanelHeader
@@ -168,10 +168,10 @@ export function PoolSettings({
             />
           </TileLines>
         </Box>
-        {/* lower ones by the main stat they will have (nothing to choose while all are +20) */}
-        {hasMainStats20 && (
+        {/* lower ones as they will be once leveled (nothing to choose while all are +20) */}
+        {hasLower && (
           <OptionTile
-            label={t('teamOpt.pool.mainStats20', 'Main stats at +20')}
+            label={t('teamOpt.pool.asLeveled', 'Count as leveled')}
             checked={teamOpt.assumeMaxMain}
             onChange={() =>
               setTeamOpt((o) => {
@@ -181,10 +181,29 @@ export function PoolSettings({
             disabled={disabled}
             action={
               <TileNote>
-                {t('teamOpt.pool.mainStats20Note', 'Substats as they are')}
+                {t(
+                  'teamOpt.pool.asLeveledOn',
+                  'Main stat at max, substats as now'
+                )}
               </TileNote>
             }
+            offNote={t('teamOpt.pool.asLeveledOff', 'each at its level now')}
           />
+        )}
+        {hasLower && (
+          <Typography
+            sx={{
+              ...type.label,
+              gridColumn: '1 / -1',
+              mb: 0.5,
+              '@container (min-width: 1000px)': { order: 1, mb: 0 },
+            }}
+          >
+            {t(
+              'teamOpt.pool.asLeveledHint',
+              'Count as leveled finds the artifacts worth leveling: the DPS is what the team does once they are.'
+            )}
+          </Typography>
         )}
         {/* other characters' artifacts: whether, and from whom */}
         <OtherCharsSettings

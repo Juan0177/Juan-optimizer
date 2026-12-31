@@ -574,14 +574,19 @@
       "slot": "ช่อง",
       "useFound_other": "ใช้ {{count}} ชิ้นนี้อีกครั้ง",
       "usedAgain_other": "กลับมาใช้ {{count}} อาร์ติแฟกต์แล้ว",
-      "mainStats20": "ค่าหลักที่ +20",
-      "mainStats20Note": "ค่ารองคงเดิม"
+      "asLeveled": "คิดแบบอัปเลเวลแล้ว",
+      "asLeveledOff": "แต่ละชิ้นตามเลเวลตอนนี้",
+      "asLeveledOn": "ค่าหลักสูงสุด ค่ารองตามตอนนี้",
+      "asLeveledHint": "“คิดแบบอัปเลเวลแล้ว” ช่วยหาอาร์ติแฟกต์ที่คุ้มจะอัปเลเวล: DPS คือค่าของทีมหลังอัปแล้ว"
     },
     "requirements": {
       "mainStats": "ค่าหลัก",
       "title": "เงื่อนไข"
     },
     "result": {
+      "onceLeveled": "{{value}} หลังอัปเลเวล",
+      "toLevel": "อาร์ติแฟกต์ที่ต้องอัปเลเวลเพื่อ DPS นี้: {{count}}",
+      "untilLeveled": "ตามเลเวลตอนนี้: {{dps}} DPS",
       "buildName": "{{team}} (ปรับบิลด์ทีม)",
       "saveAsHint": "บันทึกเป็น “{{name}}” ให้สมาชิกที่เปลี่ยนแต่ละคน ไม่มีการย้ายของระหว่างตัวละคร",
       "customizeSaveName": "กำหนดชื่อบิลด์หรือรูปแบบเริ่มต้น",
@@ -1067,6 +1072,7 @@
       "critDMG_": "CD"
     },
     "header": {
+      "leveledDps": "DPS หลังอัปเลเวล",
       "total": "DMG โรเทชัน",
       "dps": "DPS",
       "dmgShort": "DMG",

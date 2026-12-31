@@ -660,14 +660,19 @@
       "usedAgain_one": "{{count}} manufatto di nuovo in uso",
       "usedAgain_other": "{{count}} manufatti di nuovo in uso",
       "usedAgain_many": "{{count}} manufatti di nuovo in uso",
-      "mainStats20": "Stat principali a +20",
-      "mainStats20Note": "Substat invariate"
+      "asLeveled": "Conta come potenziati",
+      "asLeveledOff": "ognuno al suo livello attuale",
+      "asLeveledOn": "Stat principale al massimo, substat attuali",
+      "asLeveledHint": "“Conta come potenziati” trova i manufatti che vale la pena potenziare: il DPS è quello del team una volta potenziati."
     },
     "requirements": {
       "mainStats": "Stat principali",
       "title": "Requisiti"
     },
     "result": {
+      "onceLeveled": "{{value}} una volta potenziati",
+      "toLevel": "Manufatti da potenziare per questo DPS: {{count}}",
+      "untilLeveled": "Così come sono ora: {{dps}} DPS",
       "buildName": "{{team}} (squadra ottimizzata)",
       "saveAsHint": "Salva come «{{name}}» per ogni membro cambiato. Niente si sposta tra i personaggi.",
       "customizeSaveName": "Personalizza il nome della build o il formato predefinito",
@@ -1201,6 +1206,7 @@
       "critDMG_": "DC"
     },
     "header": {
+      "leveledDps": "DPS una volta potenziati",
       "total": "DAN rotazione",
       "dps": "DPS",
       "dmgShort": "DAN",

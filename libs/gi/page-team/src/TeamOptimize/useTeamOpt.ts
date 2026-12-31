@@ -52,13 +52,21 @@ export function rotationTimeReadout(
 }
 
 /**
+ * The settings as the team's own artifacts are read with: at the levels they have. Counting them as
+ * leveled (`assumeMaxMain`) is for a run and its result.
+ */
+const atOwnLevels = (teamOpt: TeamOpt): TeamOpt =>
+  teamOpt.assumeMaxMain ? { ...teamOpt, assumeMaxMain: false } : teamOpt
+
+/**
  * The team's Team Optimize settings (the defaults until something is set: the team only stores
- * them once the user changes something) and their setter.
+ * them once the user changes something), their setter, and the settings as a run takes them.
  */
 export function useTeamOpt(teamId: string) {
   const database = useDatabase()
   const stored = useTeam(teamId, (team) => team?.teamOpt)
-  const teamOpt = useMemo(() => stored ?? initTeamOpt(), [stored])
+  const runTeamOpt = useMemo(() => stored ?? initTeamOpt(), [stored])
+  const teamOpt = useMemo(() => atOwnLevels(runTeamOpt), [runTeamOpt])
   const setTeamOpt = useCallback<SetTeamOpt>(
     (update, byItself) => {
       const save = (team: Team) => {
@@ -72,7 +80,7 @@ export function useTeamOpt(teamId: string) {
     },
     [database, teamId]
   )
-  return [teamOpt, setTeamOpt] as const
+  return [teamOpt, setTeamOpt, runTeamOpt] as const
 }
 
 /**
@@ -291,9 +299,7 @@ const KQM_OWN = [
  * Its builds' main stats are always at +20: Team optimize's switch for the inventory's is not its.
  */
 export function kqmRotationView(stored: TeamOpt): TeamOpt {
-  const teamOpt = stored.assumeMaxMain
-    ? { ...stored, assumeMaxMain: false }
-    : stored
+  const teamOpt = atOwnLevels(stored)
   const kqm = teamOpt.kqm
   if (kqm?.attacks === undefined) return teamOpt
   const view: TeamOpt = { ...teamOpt, attacks: kqm.attacks }

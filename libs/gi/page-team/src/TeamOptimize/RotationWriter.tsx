@@ -2349,7 +2349,7 @@ function WriterModal({
                         (figures ? teamBuffs : kqmBuffs) ?? [],
                         openedHit.characterKey
                       )}
-                      mainStatAssumptionLevel={teamOpt.assumeMaxMain ? 20 : 0}
+                      mainStatAssumptionLevel={0}
                       members={members}
                       onField={
                         (figures ? teamOpt.onField : teamOpt.kqm?.onField) ??

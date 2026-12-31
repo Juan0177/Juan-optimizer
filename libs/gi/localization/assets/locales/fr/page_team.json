@@ -660,14 +660,19 @@
       "usedAgain_one": "{{count}} artéfact réutilisé",
       "usedAgain_other": "{{count}} artéfacts réutilisés",
       "usedAgain_many": "{{count}} artéfacts réutilisés",
-      "mainStats20": "Stats principales à +20",
-      "mainStats20Note": "Substats inchangées"
+      "asLeveled": "Compter comme améliorés",
+      "asLeveledOff": "chacun à son niveau actuel",
+      "asLeveledOn": "Stat principale au maximum, substats actuelles",
+      "asLeveledHint": "« Compter comme améliorés » trouve les artéfacts qui valent la peine d’être améliorés : le DPS est celui de l’équipe une fois qu’ils le sont."
     },
     "requirements": {
       "mainStats": "Stats principales",
       "title": "Minimums"
     },
     "result": {
+      "onceLeveled": "{{value}} une fois améliorés",
+      "toLevel": "Artéfacts à améliorer pour ce DPS : {{count}}",
+      "untilLeveled": "Tels qu’ils sont : {{dps}} DPS",
       "buildName": "{{team}} (optimisé en équipe)",
       "saveAsHint": "Enregistre sous « {{name}} » pour chaque membre modifié. Rien ne change de personnage.",
       "customizeSaveName": "Personnaliser le nom du build ou le format par défaut",
@@ -1201,6 +1206,7 @@
       "critDMG_": "DC"
     },
     "header": {
+      "leveledDps": "DPS une fois améliorés",
       "total": "DGT de rotation",
       "dps": "DPS",
       "dmgShort": "DGT",

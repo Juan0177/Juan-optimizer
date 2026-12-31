@@ -617,14 +617,19 @@
       "useFound_other": "Bunları yeniden kullan ({{count}})",
       "usedAgain_one": "{{count}} yadigar yeniden kullanılıyor",
       "usedAgain_other": "{{count}} yadigar yeniden kullanılıyor",
-      "mainStats20": "Ana özellikler +20",
-      "mainStats20Note": "Alt özellikler aynı kalır"
+      "asLeveled": "Yükseltilmiş say",
+      "asLeveledOff": "her biri şimdiki seviyesinde",
+      "asLeveledOn": "Ana özellik en yüksekte, alt özellikler şimdiki gibi",
+      "asLeveledHint": "“Yükseltilmiş say” yükseltmeye değer yadigarları bulur: DPS, onlar yükseltildikten sonra takımın verdiğidir."
     },
     "requirements": {
       "mainStats": "Ana özellikler",
       "title": "Gereksinimler"
     },
     "result": {
+      "onceLeveled": "yükseltince {{value}}",
+      "toLevel": "Bu DPS için yükseltilecek yadigarlar: {{count}}",
+      "untilLeveled": "Şimdiki halleriyle: {{dps}} DPS",
       "buildName": "{{team}} (takımca optimize)",
       "saveAsHint": "Değişen her üye için “{{name}}” olarak kaydet. Karakterler arasında hiçbir şey taşınmaz.",
       "customizeSaveName": "Dizilim adını veya varsayılan biçimi özelleştir",
@@ -1134,6 +1139,7 @@
       "critDMG_": "KH"
     },
     "header": {
+      "leveledDps": "Yükseltince DPS",
       "total": "Rotasyon Hasarı",
       "dps": "DPS",
       "dmgShort": "Hasar",

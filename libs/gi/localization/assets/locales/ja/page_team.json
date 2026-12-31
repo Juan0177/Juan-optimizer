@@ -574,14 +574,19 @@
       "slot": "部位",
       "useFound_other": "この{{count}}個を使用に戻す",
       "usedAgain_other": "聖遺物{{count}}個を使用に戻しました",
-      "mainStats20": "メインステータスを+20で計算",
-      "mainStats20Note": "サブステータスはそのまま"
+      "asLeveled": "強化済みとして計算",
+      "asLeveledOff": "現在のレベルで計算",
+      "asLeveledOn": "メインは最大、サブは現在のまま",
+      "asLeveledHint": "「強化済みとして計算」は強化する価値のある聖遺物を見つけます。DPSは強化したあとのチームの値です。"
     },
     "requirements": {
       "mainStats": "メインステータス",
       "title": "条件"
     },
     "result": {
+      "onceLeveled": "強化後{{value}}",
+      "toLevel": "このDPSのために強化する聖遺物：{{count}}",
+      "untilLeveled": "現在のレベルのまま：{{dps}} DPS",
       "buildName": "{{team}}（チーム最適化）",
       "saveAsHint": "変更のある各メンバーに「{{name}}」として保存します。キャラクター間で装備は移動しません。",
       "customizeSaveName": "ビルド名または既定の形式を変更",
@@ -1067,6 +1072,7 @@
       "critDMG_": "会ダメ"
     },
     "header": {
+      "leveledDps": "強化後のDPS",
       "total": "ローテダメージ",
       "dps": "DPS",
       "dmgShort": "ダメージ",

@@ -146,6 +146,7 @@ import {
   mainStatCaption,
 } from './format'
 import { LiveTotal } from './LiveTotal'
+import { type Leveling, LevelingNote } from './leveling'
 import { type Live, useNewLive } from './livePick'
 import { MemberAvatar } from './MemberAvatar'
 import { MemberStatsDialog } from './MemberStatsDialog'
@@ -238,6 +239,8 @@ export function TeamOptResults({
   result,
   seconds,
   runTeamOpt,
+  leveling,
+  isCurrentLeveled,
   rotationTime,
   onCompareInvestments,
   onDiscard,
@@ -315,6 +318,10 @@ export function TeamOptResults({
   timeline?: ReactNode
   /** The settings the result was found with (its rotation) */
   runTeamOpt: TeamOpt
+  /** Its DPS takes leveling some of its artifacts */
+  leveling?: Leveling
+  /** So does the DPS of the current builds it is compared with */
+  isCurrentLeveled?: boolean
   /** How long one rotation takes (seconds): damage is then shown per second */
   rotationTime?: number
   /** Scroll to / focus the interactive Investment comparison panel */
@@ -391,6 +398,13 @@ export function TeamOptResults({
   const { gender } = useDBMeta()
   const beforeTime = result.beforeRotationTime ?? rotationTime
   const beforeRate = before.total / (beforeTime || 1)
+  const beforeDps = formatRate(before.total, beforeTime, true)
+  const beforeText = isCurrentLeveled
+    ? t('teamOpt.result.onceLeveled', {
+        defaultValue: '{{value}} once leveled',
+        value: beforeDps,
+      })
+    : beforeDps
   const afterRate = after.total / (rotationTime || 1)
   const gain = beforeRate > 0 ? afterRate / beforeRate - 1 : 0
   // recomputed with the database: an applied result has no changes left
@@ -666,11 +680,13 @@ export function TeamOptResults({
               <Box sx={{ gridArea: 'head', minWidth: 0 }}>
                 <Typography component="p" sx={smallLabelSx}>
                   {rotationTime
-                    ? picked
-                      ? t('teamOpt.header.pickedDps', 'DPS with your picks')
-                      : notWorn || stale
-                        ? t('teamOpt.header.foundDps', 'DPS found')
-                        : t('teamOpt.result.dps', 'Team DPS')
+                    ? leveling
+                      ? t('teamOpt.header.leveledDps', 'DPS once leveled')
+                      : picked
+                        ? t('teamOpt.header.pickedDps', 'DPS with your picks')
+                        : notWorn || stale
+                          ? t('teamOpt.header.foundDps', 'DPS found')
+                          : t('teamOpt.result.dps', 'Team DPS')
                     : t('teamOpt.result.total', 'Rotation damage')}
                 </Typography>
                 {/* the figure, then what to know about it as pills on its row (no extra lines: the
@@ -711,7 +727,7 @@ export function TeamOptResults({
                       tone={gain > 0.0005 ? 'success' : 'neutral'}
                       tip={t('teamOpt.result.from', {
                         defaultValue: 'from {{value}}',
-                        value: formatRate(before.total, beforeTime, true),
+                        value: beforeText,
                       })}
                     >
                       {formatGain(gain)}
@@ -792,7 +808,7 @@ export function TeamOptResults({
                           {t('teamOpt.result.belowNow', {
                             defaultValue:
                               'Below your current builds ({{value}})',
-                            value: formatRate(before.total, beforeTime, true),
+                            value: beforeText,
                           })}
                           {!!startUnmet.length && (
                             <>
@@ -869,7 +885,7 @@ export function TeamOptResults({
                         <span>
                           {t('teamOpt.result.currentMisses', {
                             defaultValue: 'Current builds {{value}}',
-                            value: formatRate(before.total, beforeTime, true),
+                            value: beforeText,
                           })}
                           {' · '}
                           <CharacterName
@@ -883,7 +899,7 @@ export function TeamOptResults({
                       ) : (
                         t('teamOpt.result.belowNowShort', {
                           defaultValue: 'Below current · {{value}}',
-                          value: formatRate(before.total, beforeTime, true),
+                          value: beforeText,
                         })
                       )}
                     </HeadPill>
@@ -926,6 +942,12 @@ export function TeamOptResults({
                   )}
                   <EquipUndoPill teamId={teamId} />
                 </Box>
+                {leveling && (
+                  <LevelingNote
+                    leveling={leveling}
+                    rotationTime={rotationTime}
+                  />
+                )}
                 {/* one quiet line: how it was found, and the enemy it is for */}
                 <Typography
                   component="div"
@@ -947,16 +969,6 @@ export function TeamOptResults({
                         seconds < 10 ? seconds.toFixed(1) : Math.round(seconds),
                     })}
                   </span>
-                  {runTeamOpt.assumeMaxMain && (
-                    <>
-                      <Box component="span" aria-hidden sx={{ opacity: 0.5 }}>
-                        ·
-                      </Box>
-                      <span>
-                        {t('teamOpt.pool.mainStats20', 'Main stats at +20')}
-                      </span>
-                    </>
-                  )}
                   {enemy && (
                     <>
                       <Box component="span" aria-hidden sx={{ opacity: 0.5 }}>
@@ -2006,6 +2018,7 @@ export function TeamOptResults({
                 weaponKeptBy={weaponCopies.get(member.characterKey)}
                 compare={compare}
                 excludedArts={excludedArts}
+                isCountedLeveled={!!leveling}
                 onToggleExcluded={toggleExcluded}
                 selected={selected === member.characterKey}
                 onSelect={
@@ -2737,6 +2750,7 @@ function MemberResult({
   weaponKeptBy,
   compare,
   excludedArts,
+  isCountedLeveled,
   onToggleExcluded,
   selected,
   onSelect,
@@ -2763,6 +2777,8 @@ function MemberResult({
   compare: boolean
   /** Artifacts excluded from the team's optimization, and the toggle */
   excludedArts: ReadonlySet<string>
+  /** The DPS counts artifacts below their maximum as leveled */
+  isCountedLeveled?: boolean
   onToggleExcluded: (id: string) => void
   /** Its equipment is compared below (the inspector), and choosing it */
   selected?: boolean
@@ -3213,6 +3229,7 @@ function MemberResult({
                   disableTooltip={isNew}
                   hideMaxLevel
                   hideMainStat
+                  isCountedLeveled={isCountedLeveled}
                 />
               )
               const excluded = !!id && excludedArts.has(id)

@@ -574,14 +574,19 @@
       "slot": "Vị trí",
       "useFound_other": "Dùng lại {{count}} món này",
       "usedAgain_other": "Đã dùng lại {{count}} Thánh Di Vật",
-      "mainStats20": "Dòng chính ở +20",
-      "mainStats20Note": "Dòng phụ giữ nguyên"
+      "asLeveled": "Tính như đã cường hóa",
+      "asLeveledOff": "mỗi món theo cấp hiện tại",
+      "asLeveledOn": "Dòng chính tối đa, dòng phụ như hiện tại",
+      "asLeveledHint": "“Tính như đã cường hóa” tìm ra Thánh Di Vật đáng cường hóa: DPS là của đội sau khi đã cường hóa chúng."
     },
     "requirements": {
       "mainStats": "Dòng chính",
       "title": "Yêu cầu"
     },
     "result": {
+      "onceLeveled": "{{value}} sau khi cường hóa",
+      "toLevel": "Thánh Di Vật cần cường hóa cho DPS này: {{count}}",
+      "untilLeveled": "Theo cấp hiện tại: {{dps}} DPS",
       "buildName": "{{team}} (tối ưu đội)",
       "saveAsHint": "Lưu thành \"{{name}}\" cho mỗi thành viên có thay đổi. Không món nào bị chuyển giữa các nhân vật.",
       "customizeSaveName": "Tùy chỉnh tên build hoặc mẫu mặc định",
@@ -1067,6 +1072,7 @@
       "critDMG_": "ST Bạo"
     },
     "header": {
+      "leveledDps": "DPS sau khi cường hóa",
       "total": "ST rotation",
       "dps": "DPS",
       "dmgShort": "ST",

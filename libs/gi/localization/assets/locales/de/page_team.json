@@ -617,14 +617,19 @@
       "useFound_other": "Diese {{count}} wieder nutzen",
       "usedAgain_one": "{{count}} Artefakt wird wieder genutzt",
       "usedAgain_other": "{{count}} Artefakte werden wieder genutzt",
-      "mainStats20": "Mainstats auf +20",
-      "mainStats20Note": "Substats unverändert"
+      "asLeveled": "Als aufgewertet zählen",
+      "asLeveledOff": "jedes mit seiner jetzigen Stufe",
+      "asLeveledOn": "Mainstat auf Maximum, Substats wie jetzt",
+      "asLeveledHint": "„Als aufgewertet zählen“ findet die Artefakte, die sich aufzuwerten lohnen: Die DPS sind die des Teams nach dem Aufwerten."
     },
     "requirements": {
       "mainStats": "Mainstats",
       "title": "Anforderungen"
     },
     "result": {
+      "onceLeveled": "{{value}} nach dem Aufwerten",
+      "toLevel": "Für diese DPS aufzuwertende Artefakte: {{count}}",
+      "untilLeveled": "So wie sie jetzt sind: {{dps}} DPS",
       "buildName": "{{team}} (Team optimiert)",
       "saveAsHint": "Als „{{name}}“ für jedes geänderte Mitglied speichern. Nichts wechselt zwischen Figuren.",
       "customizeSaveName": "Build-Namen oder Standardformat anpassen",
@@ -1134,6 +1139,7 @@
       "critDMG_": "KSCH"
     },
     "header": {
+      "leveledDps": "DPS nach dem Aufwerten",
       "total": "Rotations-SCH",
       "dps": "DPS",
       "dmgShort": "SCH",

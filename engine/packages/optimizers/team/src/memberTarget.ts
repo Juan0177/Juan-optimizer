@@ -56,7 +56,8 @@ import type { evaluateTeamRotation } from './evaluate'
 
 /**
  * Team optimize's rotation as its page evaluates it: the members' current builds, the team's
- * energy weapons lowering the members' Energy Recharge requirements
+ * energy weapons lowering the members' Energy Recharge requirements. Their artifacts count at
+ * their own levels: only a run's builds are counted as leveled (`TeamOpt.assumeMaxMain`)
  */
 export function teamOptCurrentSettings(
   database: ArtCharDatabase,
@@ -72,7 +73,6 @@ export function teamOptCurrentSettings(
     arts: {},
     ...(weapons && { weapons }),
     attacks: withAttackStates(teamOpt.attacks, attackStates),
-    mainStatAssumptionLevel: teamOpt.assumeMaxMain ? 20 : 0,
     statFilters: teamStatFilters(
       Object.fromEntries(
         members.map((m) => [

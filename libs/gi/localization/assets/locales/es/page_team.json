@@ -660,14 +660,19 @@
       "usedAgain_one": "{{count}} artefacto se usa de nuevo",
       "usedAgain_other": "{{count}} artefactos se usan de nuevo",
       "usedAgain_many": "{{count}} artefactos se usan de nuevo",
-      "mainStats20": "Stats principales a +20",
-      "mainStats20Note": "Substats sin cambios"
+      "asLeveled": "Contar como mejorados",
+      "asLeveledOff": "cada uno con su nivel actual",
+      "asLeveledOn": "Stat principal al máximo, substats como ahora",
+      "asLeveledHint": "«Contar como mejorados» encuentra los artefactos que vale la pena mejorar: el DPS es el del equipo una vez mejorados."
     },
     "requirements": {
       "mainStats": "Stats principales",
       "title": "Requisitos"
     },
     "result": {
+      "onceLeveled": "{{value}} tras mejorarlos",
+      "toLevel": "Artefactos por mejorar para este DPS: {{count}}",
+      "untilLeveled": "Tal como están ahora: {{dps}} DPS",
       "buildName": "{{team}} (equipo optimizado)",
       "saveAsHint": "Se guarda como “{{name}}” para cada miembro que cambia. Nada pasa de un personaje a otro.",
       "customizeSaveName": "Personalizar el nombre de la build o el formato predeterminado",
@@ -1201,6 +1206,7 @@
       "critDMG_": "D. CRIT"
     },
     "header": {
+      "leveledDps": "DPS tras mejorarlos",
       "total": "Daño de rotación",
       "dps": "DPS",
       "dmgShort": "Daño",

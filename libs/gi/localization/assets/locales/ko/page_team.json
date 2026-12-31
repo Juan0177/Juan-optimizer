@@ -574,14 +574,19 @@
       "slot": "부위",
       "useFound_other": "이 {{count}}개 다시 사용",
       "usedAgain_other": "성유물 {{count}}개 다시 사용",
-      "mainStats20": "주옵션을 +20으로 계산",
-      "mainStats20Note": "부옵션은 그대로"
+      "asLeveled": "강화한 것으로 계산",
+      "asLeveledOff": "현재 레벨로 계산",
+      "asLeveledOn": "주옵션은 최대, 부옵션은 지금 그대로",
+      "asLeveledHint": "‘강화한 것으로 계산’은 강화할 가치가 있는 성유물을 찾습니다. DPS는 강화한 뒤 파티의 값입니다."
     },
     "requirements": {
       "mainStats": "주옵션",
       "title": "요구 조건"
     },
     "result": {
+      "onceLeveled": "강화 후 {{value}}",
+      "toLevel": "이 DPS를 위해 강화할 성유물: {{count}}",
+      "untilLeveled": "현재 레벨 그대로: {{dps}} DPS",
       "buildName": "{{team}} (팀 최적화)",
       "saveAsHint": "바뀐 파티원마다 \"{{name}}\" 이름으로 저장합니다. 캐릭터 간에 장비가 이동하지 않습니다.",
       "customizeSaveName": "빌드 이름 또는 기본 형식 설정",
@@ -1067,6 +1072,7 @@
       "critDMG_": "치피"
     },
     "header": {
+      "leveledDps": "강화 후 DPS",
       "total": "로테이션 피해",
       "dps": "DPS",
       "dmgShort": "피해",
