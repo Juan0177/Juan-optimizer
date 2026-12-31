@@ -3,7 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
-- 2027-01-01 00:24 +05:30 · pending · optimizers/rotation: a search may be told how often members use their Bursts (`RotationSearchJob.bursts`, `keepsPaces`): every rotation (“Q”) or every other one (“Q?”). All it starts from is rewritten so (`withPaces`; a member without a Burst gets one at the end of its last visit), and no change to another pace is tried. `likelyRotations` takes it too. Without it nothing changes.
+- 2027-01-01 00:24 +05:30 · b7521e5c · optimizers/rotation: a search may be told how often members use their Bursts (`RotationSearchJob.bursts`, `keepsPaces`): every rotation (“Q”) or every other one (“Q?”). All it starts from is rewritten so (`withPaces`; a member without a Burst gets one at the end of its last visit), and no change to another pace is tried. `likelyRotations` takes it too. Without it nothing changes.
 - 2027-01-01 00:17 +05:30 · fb04204f · model/db: a team’s export can take its versions along (`export(teamId, settings, versions)`), and `import` adds them linked to it, on its loadouts where they hold the same (each build once). A file from before, or read by a site from before, is the team alone. TeamDataManager.test.ts
 - 2027-01-01 00:09 +05:30 · ea0783f0 · sim: Qingping’s Skill hits at 20 frames and is cancelled into her Burst at 29 (32 and 43 before, stand-ins of Yanfei’s): measured from hit logs of beta runs. qingping.test.ts
 - 2027-01-01 00:09 +05:30 · 6b883783 · sim: Crimson Witch of Flames’ 10 s and Martial Artist’s 8 s run on the wearer’s own clock, which hitlag holds, as in gcsim (`heldStack`, Marechaussee Hunter’s way). artifactSets.test.ts
