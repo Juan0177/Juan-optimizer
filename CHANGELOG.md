@@ -4,6 +4,22 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.8.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.8.0) (2026-12-31)
+
+### New
+
+- **AI agents: any fight.** Ask for a team's DPS, builds or a better rotation in Stygian Onslaught, against one of its bosses, or against an enemy with other resistances.
+- **AI agents: what to pull next.** Constellations and signature weapons ranked by how much DPS they add to your team.
+- **AI agents: share pictures.** Ask for a picture of a team, or of several compared, in any of the site's layouts and colors.
+
+### Improved
+
+- **AI agents: more settings.** Rotation searches of any length that change only the parts you name, better or worse artifacts, weapons to leave out, and limits on the sets, main stats and levels of your own artifacts.
+
+### Fixed
+
+- **AI agents: 4★ artifact sets.** A team calculated again keeps the 5★ piece worn beside a 4★ set: its DPS was told slightly too low.
+
 ## [v2.7.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.7.3) (2026-12-31)
 
 ### Fixed
