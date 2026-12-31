@@ -6,6 +6,11 @@ import {
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { useSimText } from '@genshin-optimizer/gi/i18n'
+import {
+  fetchGcsimConfig,
+  type GcsimLink,
+  gcsimLinkOf,
+} from '@genshin-optimizer/gi/team-play'
 import { giCtaSx } from '@genshin-optimizer/gi/theme'
 import { useCounted } from '@genshin-optimizer/gi/usage'
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
@@ -31,7 +36,6 @@ import {
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { fetchGcsimConfig, type GcsimLink, gcsimLinkOf } from './gcsimLink'
 import { MemberAvatar } from './MemberAvatar'
 import { OutsidersNotice } from './NewRotationTeam'
 import { RotationCode } from './RotationCode'

@@ -7,6 +7,7 @@ import {
   hash,
   languageOf,
   MAX_MESSAGE,
+  MAX_PLACES,
   MAX_SECONDS_LISTED,
   MAX_STACK,
   problemKey,
@@ -69,6 +70,10 @@ const KINDS = known(names.problems)
 const STEPS = known(names.steps)
 const FIRSTS = known(names.firsts)
 const DEVICES = known(names.devices)
+const TOOLS = known(names.tools)
+const TOOL_WHYS = known(names.toolWhys)
+/** What Node calls the systems it runs on, as the site's visitors have them */
+const SYSTEMS = new Set(['macOS', 'Windows', 'Linux'])
 /** What a trail's entries are made of: names, and how a run went */
 const TRAIL = new Set([
   ...PAGES,
@@ -124,9 +129,9 @@ function pageOf(value: unknown): [number, number] | undefined {
   return times ? [times, amount(value[1], DAY)] : undefined
 }
 
-function runOf(value: unknown): Run | undefined {
+function runOf(value: unknown, whys = WHYS): Run | undefined {
   if (!isRecord(value)) return undefined
-  const failed = byName(value['failed'], WHYS, timesOf)
+  const failed = byName(value['failed'], whys, timesOf)
   const run: Run = {
     started: amount(value['started']),
     done: timesOf(value['done']),
@@ -165,8 +170,58 @@ export function visitOf(value: unknown): Visit | undefined {
     seconds: amount(value['seconds'], DAY),
     pages: byName(value['pages'], PAGES, pageOf),
     uses: byName(value['uses'], USES, timesOf),
-    runs: byName(value['runs'], RUNS, runOf),
+    runs: byName(value['runs'], RUNS, (run) => runOf(run)),
   }
+}
+
+/**
+ * What the MCP server on somebody's computer told of its session, kept as a visit whose runs are the
+ * tools and whose browser is the app
+ */
+export function sessionOf(value: unknown) {
+  if (!isRecord(value)) return undefined
+  const { tools, app, os, ...told } = value
+  const visit = visitOf({
+    ...{ id: told['id'], n: told['n'] },
+    ...{ version: told['version'], build: told['version'] },
+  })
+  if (!visit) return undefined
+  visit.runs = byName(tools, TOOLS, (tool) => runOf(tool, TOOL_WHYS))
+  return {
+    visit,
+    // (only what it runs in is known: no country, though the address would tell it)
+    place: {
+      ...{ country: '', device: '' },
+      browser: formed(app, /^[\p{L}\d][\p{L}\d .()+-]{0,39}$/u) || 'Other',
+      os: listed([os], SYSTEMS)[0] ?? 'Other',
+    },
+  }
+}
+
+/** The faults of such a session: what kind of error, and where in the program */
+export function faultsOf(value: unknown, build: string): Problem[] {
+  if (!Array.isArray(value)) return []
+  return problemsOf(
+    value.flatMap((fault) => {
+      if (!isRecord(fault)) return []
+      const { tool, error, places, times } = fault
+      const [name] = listed([tool], TOOLS)
+      const kind = formed(error, /^[A-Z][A-Za-z]{2,39}$/) || 'Error'
+      if (!name || !Array.isArray(places)) return []
+      const stack = places
+        .map((place) => formed(place, /^[\w.-]{1,60}\.m?js:\d{1,7}:\d{1,7}$/))
+        .filter(Boolean)
+        .slice(0, MAX_PLACES)
+        .map((place) => `at ${place}`)
+      return [
+        {
+          ...{ kind: 'logged', message: `${kind} in ${name}` },
+          ...{ stack: stack.join('\n'), times },
+        },
+      ]
+    }),
+    build
+  )
 }
 
 /** `12 team-kqm`, `40 run kqm`, `95 kqm failed: memory` */

@@ -5,6 +5,10 @@ import { packTeamAttacks } from '@genshin-optimizer/gi/db'
 import { kqmExactDps } from '@genshin-optimizer/gi/rotation-search'
 import type { TeamLinkTeamJson } from '@genshin-optimizer/gi/team-link'
 import {
+  enemyInBrief,
+  fightInBrief,
+  memberInBrief,
+  rotationInBrief,
   TEAM_LINK_FORMAT,
   TEAM_LINK_VERSION,
 } from '@genshin-optimizer/gi/team-link'
@@ -17,7 +21,6 @@ import { kqmTcBuilds, shownKqm } from '../TeamOptimize/kqmShownBuilds'
 import { rotationIdOf, writtenRotationOf } from '../TeamOptimize/rotationStore'
 import { kqmFinishedRun, kqmRunCurrent } from '../TeamOptimize/useKqmRun'
 import { teamExportSettings } from '../teamExport'
-import { enemyInBrief, memberInBrief, rotationInBrief } from './brief'
 import type { OwnTeam, SharedTab } from './ownTeam'
 import { packSharedTeam } from './ownTeam'
 
@@ -84,6 +87,10 @@ export async function teamToShare(
   const rotation = rotationInBrief(
     writtenRotationOf(database, rotationIdOf(teamId, kqm))
   )
+  const tab = kqm ? saved?.teamOpt?.kqm : saved?.teamOpt
+  const enemy = saved && (kqm ? kqmEnemyTeam(saved) : saved)
+  const fight = enemy && fightInBrief(enemy, tab?.energyCalculator)
+  const buffs = tab?.extraBuffsOff ? undefined : tab?.bonusStats
   const team: TeamLinkTeamJson = {
     name: whole.name,
     ...(whole.description && { description: whole.description }),
@@ -94,7 +101,9 @@ export async function teamToShare(
       return [build ? memberInBrief(key, build) : { character: key }]
     }),
     ...(rotation && { rotation }),
-    ...(saved && { enemy: enemyInBrief(kqm ? kqmEnemyTeam(saved) : saved) }),
+    ...(enemy && { enemy: enemyInBrief(enemy) }),
+    ...(fight && { fight }),
+    ...(buffs && Object.keys(buffs).length && { buffs }),
     ...(reference && { reference }),
   }
   return packSharedTeam(

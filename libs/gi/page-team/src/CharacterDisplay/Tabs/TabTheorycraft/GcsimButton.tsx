@@ -1,6 +1,10 @@
 import { useBoolState } from '@genshin-optimizer/common/react-util'
 import { ImgIcon } from '@genshin-optimizer/common/ui'
 import { CharacterContext } from '@genshin-optimizer/gi/db-ui'
+import {
+  gcsimBuildFromTc,
+  gcsimBuildText,
+} from '@genshin-optimizer/gi/team-play'
 import { giCtaSx } from '@genshin-optimizer/gi/theme'
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
 import CloseIcon from '@mui/icons-material/Close'
@@ -16,7 +20,6 @@ import {
 import { useContext, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { BuildTcContext } from '../../../BuildTcContext'
-import { gcsimBuildFromTc, gcsimBuildText } from '../../../gcsim/gcsimConfig'
 import { insetSx, tokens, type } from '../../../TeamOptimize/ui'
 import gcsimIcon from './gcsim.png'
 

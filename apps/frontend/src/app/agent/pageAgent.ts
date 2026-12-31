@@ -6,6 +6,7 @@ import {
   AgentError,
   agentTools,
   descriptionOf,
+  givenInput,
 } from '@genshin-optimizer/gi/agent/catalog'
 import type { StartEngine } from '@genshin-optimizer/gi/agent/threads'
 import { createAnsweredTeams } from '@genshin-optimizer/gi/agent/threads'
@@ -63,7 +64,7 @@ const pageTool = (tool: AgentToolDef): PageTool => ({
   name: tool.name,
   title: tool.title,
   description: descriptionOf(tool, { hasPlayerData: true }),
-  inputSchema: z.toJSONSchema(tool.input),
+  inputSchema: z.toJSONSchema(givenInput(tool)),
   isReading: !isSiteTool(tool.name),
   isConsequential: tool.name === siteTools.equip_artifacts.name,
 })
@@ -108,17 +109,10 @@ export function createPageAgent(
     })
   }
 
-  function answered(name: string) {
-    const answer = answers.get(name)
-    if (answer) return answer
-    const names = answers.names()
-    throw new AgentError(
-      `There is no answer "${name}" on this page. ${names.length ? `There are: ${names.join(', ')}.` : 'Simulate a team first.'}`
-    )
-  }
-
   async function saveTeam({ answer, name }: SiteInput<'save_team'>) {
-    const [read] = readTeamLink(teamLinkFromText(answered(answer).link!)).teams
+    const [read] = readTeamLink(
+      teamLinkFromText(answers.get(answer).link!)
+    ).teams
     if (!read?.team) throw new Error('its team could not be read')
     const team = name ? { ...read.team, name } : read.team
     const { teamId, undo } = await addTeam(
@@ -146,7 +140,7 @@ export function createPageAgent(
     answer,
     characters,
   }: SiteInput<'equip_artifacts'>): Promise<AgentAnswer> {
-    const { gear, data } = answered(answer)
+    const { gear, data } = answers.get(answer)
     if (!gear)
       throw new AgentError(
         `"${answer}" is no answer of optimize_artifacts: there is nothing to equip.`
@@ -257,10 +251,12 @@ export function createPageAgent(
         throw new AgentError(
           `There is no tool "${name}". There are: ${tools.map((tool) => tool.name).join(', ')}.`
         )
-      const answer = await calculate(name, input, signal)
+      const tool: AgentToolDef = engineTools[name as keyof typeof engineTools]
+      const asked = answers.inputOf(tool, input)
+      const answer = await calculate(name, asked, signal)
       const { data, text, link } = answer
       if (!link) return { data, text }
-      return { name: answers.add(answer), data, text, link }
+      return { name: answers.add(answer, tool, asked), data, text, link }
     },
   }
 }

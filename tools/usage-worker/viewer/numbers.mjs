@@ -117,9 +117,10 @@ const VISITORS = {
   known: (visit) => visit.had_data !== null && !isNew(visit),
 }
 
-/** `all`: both sites, without the builds tested on this machine */
+const SITES = ['released', 'beta']
+/** `all`: both sites, without the builds tested on this machine and the MCP server's sessions */
 export const isOf = (site) => (row) =>
-  site === 'all' ? row.site !== 'local' : row.site === site
+  site === 'all' ? SITES.includes(row.site) : row.site === site
 
 /** What visits come to: a period's, and a day's or some minutes' of its chart */
 const figuresOf = (totals, visits) => {
@@ -129,6 +130,7 @@ const figuresOf = (totals, visits) => {
     newcomers: totals.of('first', 'ever').visits,
     seconds: usualSeconds(visits),
     ran: share(totals.of('ran').visits, count),
+    runs: sum(totals.ranked('run').map(({ times }) => times)),
     broke: share(totals.of('broke').visits, count),
   }
 }
@@ -139,12 +141,12 @@ const headline = (totals, visits, days) => ({
     days < 7 ? undefined : totals.of('first', 'week').visits / (days / 7),
 })
 
-const runsOf = (totals, visits) =>
-  Object.entries(names.runs).map(([name, label]) => {
+const runsOf = (totals, visits, { runs, whys: named } = names) =>
+  Object.entries(runs).map(([name, label]) => {
     const run = totals.of('run', name)
     const done = totals.of('run done', name).times
     const stopped = totals.of('run stopped', name).times
-    const whys = Object.entries(names.whys)
+    const whys = Object.entries(named)
       .map(([why, label]) => ({
         label,
         times: totals.of('run failed', `${name} ${why}`).times,
@@ -304,16 +306,43 @@ function lastDays({ wanted, addsIn, ofSite, daily }, { days, site }, now) {
   }
 }
 
+/** The sessions of the MCP server on players' computers, and what they did with each tool */
+function mcpNumbers({ visits, cases, daily, readAt }, { days, hours }, now) {
+  const wanted = visits.filter(isOf('mcp'))
+  const casesOf = Map.groupBy(cases, (row) => row.visit)
+  const addsIn = (visit) => addsOf(visit, casesOf.get(visit.id) ?? [])
+  const { own, adds, more } =
+    hours in STEPS
+      ? lastHours({ wanted, addsIn }, hours, readAt)
+      : lastDays(
+          { wanted, addsIn, ofSite: wanted, daily },
+          { days, site: 'mcp' },
+          now
+        )
+  const totals = new Totals(adds)
+  const named = (kind) =>
+    totals.ranked(kind).map(({ name, visits }) => ({ name, visits }))
+  return {
+    ...more,
+    runs: runsOf(totals, own, { runs: names.tools, whys: names.toolWhys }),
+    apps: named('browser'),
+    systems: named('os'),
+    versions: named('version'),
+    faults: totals.of('problem', 'logged').times,
+  }
+}
+
 /**
  * The numbers of the last `days` (0: all there are; then the choices but the site do not count, as
  * for the oldest days only the totals are known) or, with `hours`, of the last of those.
  */
 export function usageNumbers(
-  { visits, cases, daily, readAt },
+  read,
   { days, hours, site, device = 'all', lang = 'all', visitors = 'all' },
   languages,
   now = Date.now()
 ) {
+  const { visits, cases, daily, readAt } = read
   const isAll = !hours && !days
   const ofSite = visits.filter(isOf(site))
   const wanted = isAll
@@ -347,6 +376,7 @@ export function usageNumbers(
       uses: mostFirst(named('use', uses)),
     })),
     runs: runsOf(totals, own),
+    mcp: mcpNumbers(read, { days, hours }, now),
     languages: languagesOf(own, languages),
     path: pathOf(own),
     /** What visits are like on each kind of device */

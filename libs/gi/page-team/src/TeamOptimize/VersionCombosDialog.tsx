@@ -2,6 +2,11 @@ import { likelyMain } from '@genshin-optimizer/engine/optimizers/rotation'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import type {
+  VersionCombo,
+  VersionRotation,
+} from '@genshin-optimizer/gi/team-play'
+import { versionCombos } from '@genshin-optimizer/gi/team-play'
 import { useCounted } from '@genshin-optimizer/gi/usage'
 import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
 import { Box, Button, Typography } from '@mui/material'
@@ -9,13 +14,11 @@ import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ComboList } from './ComboList'
 import { ComboPoolGrid } from './ComboPoolGrid'
-import type { ComboRotation, VersionCombo } from './kqmVersionCombos'
 import {
   comboAutoRotation,
   comboMainMember,
   existingFamilyComboKeys,
   familyPartHints,
-  versionCombos,
 } from './kqmVersionCombos'
 import type { VersionJob } from './kqmVersionQueue'
 import { searchesSeconds } from './kqmVersionQueue'
@@ -99,7 +102,7 @@ export function VersionCombosDialog({
   const info = useVersionSearchInfo()
 
   const [unticked, setUnticked] = useState<ReadonlySet<string>>(new Set())
-  const [edits, setEdits] = useState<Record<string, ComboRotation>>({})
+  const [edits, setEdits] = useState<Record<string, VersionRotation>>({})
   const [mains, setMains] = useState<Record<string, CharacterKey>>({})
   const [showRotations, setShowRotations] = useState(false)
   const [showInTeams, setShowInTeams] = useState(false)
@@ -117,7 +120,7 @@ export function VersionCombosDialog({
     []
   )
   const onEdit = useCallback(
-    (key: string, edit?: ComboRotation) =>
+    (key: string, edit?: VersionRotation) =>
       setEdits(({ [key]: _, ...rest }) =>
         edit ? { ...rest, [key]: edit } : rest
       ),
@@ -130,7 +133,7 @@ export function VersionCombosDialog({
   )
   /** A team's rotation as it comes from the original's: the same at any investment */
   const autoOf = useMemo(() => {
-    const made = new Map<string, ComboRotation>()
+    const made = new Map<string, VersionRotation>()
     return ({ setKey, swaps }: VersionCombo) => {
       const known = made.get(setKey)
       if (known) return known

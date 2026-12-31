@@ -1,10 +1,11 @@
 import type { SimHit } from '@genshin-optimizer/engine/sim'
+import type { HitReaction } from '@genshin-optimizer/gi/team-play'
+import { amplifiedBy, hitReaction } from '@genshin-optimizer/gi/team-play'
 import { alpha, Box } from '@mui/material'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { AURA_NAME } from './auras'
-import type { AuraKey, HitReaction } from './timelineModel'
-import { amplifiedBy, hitReaction } from './timelineModel'
+import type { AuraKey } from './timelineModel'
 import { numSx, tokens } from './ui'
 
 const NAMES: Record<string, string> = {

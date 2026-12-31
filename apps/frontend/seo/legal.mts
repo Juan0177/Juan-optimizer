@@ -34,7 +34,7 @@ export function privacyPage(opts: Options) {
 <h2>ChatGPT, Claude and other AI agents</h2>
 <ul>
 <li><strong>The connector.</strong> When you ask about a team, the chat sends our server, at Cloudflare, what the answer is looked up by: the names of the characters and, if you gave them, their constellations, weapons and rotation. No account and nothing else of your chat comes with it. The server keeps none of it. A team it has no numbers for is calculated on your device, by the card in the chat, which loads what it needs from this site.</li>
-<li><strong>The program.</strong> What you ask is calculated on the computer it runs on and stays there. Only a UID you give it goes to Enka.Network, the same way as above.</li>
+<li><strong>The program.</strong> What you ask is calculated on the computer it runs on and stays there. A UID you give it goes to Enka.Network, the same way as above. It also tells our server which of its tools are used, how often, how long they take and how they end, with the app that uses them, the version and the system, and for a fault the kind of error and where in the program it was. Never a team, a character, a UID or a question, and there is no ID for you or your computer. A session's own record is deleted after 90 days. <code>npx -y stellar-optimizer usage off</code> turns it off, as does the switch in Claude Desktop.</li>
 </ul>
 <p>What the chat itself keeps is up to the company that makes it.</p>
 <h2>Questions</h2>

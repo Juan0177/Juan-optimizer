@@ -14,38 +14,41 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
+import type { KqmCardData } from '@genshin-optimizer/gi/share-picture'
+import {
+  BETA_LABEL,
+  cardRotations,
+  joinNotes,
+  kqmCardFace,
+  readShareStyle,
+} from '@genshin-optimizer/gi/share-picture'
 import { getWeaponStat } from '@genshin-optimizer/gi/stats'
-import { giTokens } from '@genshin-optimizer/gi/theme'
+import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import type {
   CompareChartData,
   CompareRow,
   InvestmentChartData,
-  KqmCardData,
 } from '@genshin-optimizer/gi/ui'
 import {
-  BETA_LABEL,
   CardImageDialog,
   COMPARE_CHART_WIDTH,
   compareChartArt,
   compareChartHeight,
   currentRelease,
   enemyDetails,
-  joinNotes,
-  kqmCardFace,
-  readShareStyle,
   renderCompareChart,
   renderInvestmentChart,
   safeName,
   TeamPictureDialog,
 } from '@genshin-optimizer/gi/ui'
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import IosShareRoundedIcon from '@mui/icons-material/IosShareRounded'
+import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded'
+import TrendingUpRoundedIcon from '@mui/icons-material/TrendingUpRounded'
 import {
   alpha,
   Box,
   Button,
   Divider,
-  LinearProgress,
   Menu,
   MenuItem,
   Tab,
@@ -57,15 +60,20 @@ import type { TFunction } from 'i18next'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { picturedGameMode } from '../Enemy/gameMode'
-import { cardRotations } from './cardTurns'
 import { type ComparedKind, optionId, usualBase } from './compareBase'
-import type { ConsPoint, InvestmentPlan, MemberPoints } from './consInvestment'
+import type { ConsPoint, InvestmentPath, MemberPoints } from './consInvestment'
 import {
   CONSTELLATIONS,
   type ComboRotation,
   type ConsRotationTexts,
 } from './consRotationTexts'
+import {
+  EveryWeaponButton,
+  EveryWeaponProgress,
+  useEveryWeapon,
+} from './everyWeapon'
 import { formatRateFull, localizeDecimal, secondsText } from './format'
+import { InvestmentStart, type LineupMember } from './InvestmentParts'
 import { KqmCardViewPicker, useKqmCardView } from './KqmCardViewPicker'
 import { kqmStandardText } from './KqmStandard'
 import { kqmLevelsText } from './kqmLevelsText'
@@ -85,8 +93,9 @@ import {
   usePacedPlay,
 } from './rotationLength'
 import { shownRotation } from './shownRotation'
+import { type Top, TopPick, topRows } from './topRows'
 
-type Picture = 'team' | 'weapons' | 'sets' | 'constellations'
+type Picture = 'team' | 'weapons' | 'sets' | 'investments'
 
 /** The Share tip was seen on this device */
 const SHARE_TIP_KEY = 'kqm_share_tip_seen'
@@ -110,12 +119,16 @@ type ShareProps = {
  */
 export function KqmShareMenu({
   disabled,
-  onShareConstellations,
+  onShareInvestments,
   shown,
+  runSettings,
   ...props
 }: ShareProps & {
   disabled?: boolean
-  onShareConstellations?: () => void
+  /** the settings the result's damage is for (`setup` with the rotation as played) */
+  runSettings: TeamOpt
+  /** opens the investment comparison's picture (`TeamInvestment`, further down the page) */
+  onShareInvestments?: () => void
   /**
    * The team as shown: the run's, or with other equipment picked in the inspector or a top team
    * picked. The team card shows it; the charts compare on the run's rankings.
@@ -148,24 +161,27 @@ export function KqmShareMenu({
     const id = setTimeout(() => setTipReady(true), 900)
     return () => clearTimeout(id)
   }, [tipSeen, disabled])
-  const { gender } = useDBMeta()
   const { characterKey: ck, result, members } = props
   const build = result.builds[ck]
   const setKey = build && Object.keys(build.sets)[0]
   // the members a chart can show (tabs in its dialog): the ranked ones (weapons, sets), the built
-  // ones (constellations); it opens on the one shown in the inspector
+  // ones (investments); it opens on the one shown in the inspector
   const chartable = (picture: Picture) =>
     members
       .map((m) => m.characterKey)
       .filter((k) =>
-        picture === 'constellations' ? result.builds[k] : result.rankings[k]
+        picture === 'investments' ? result.builds[k] : result.rankings[k]
       )
   const [member, setMember] = useState<CharacterKey>(ck)
   // the 100% picked for a member's weapons or sets, while the page is open
   const [bases, setBases] = useState<Partial<Record<string, string>>>({})
+  // the weapons picture compares all of them, not only the run's
+  const [everyWeapon, setEveryWeapon] = useState(false)
+  // how many options are shown; absent: the best 20 of the run's, every weapon where all are compared
+  const [top, setTop] = useState<Top>()
   const choose = (picture: Picture) => {
     setAnchor(null)
-    if (picture === 'constellations') return onShareConstellations?.()
+    if (picture === 'investments') return onShareInvestments?.()
     const keys = chartable(picture)
     setMember(keys.includes(ck) ? ck : (keys[0] ?? ck))
     setOpen(picture)
@@ -332,11 +348,11 @@ export function KqmShareMenu({
           setKey && icon(artifactDefIcon(setKey as never)),
           t('teamOpt.kqm.share.sets', 'Artifact sets')
         )}
-        {onShareConstellations &&
+        {onShareInvestments &&
           item(
-            'constellations',
-            icon(characterAsset(ck, 'constellation1', gender) ?? ''),
-            t('teamOpt.kqm.share.constellations', 'Constellations')
+            'investments',
+            <TrendingUpRoundedIcon sx={{ fontSize: 20 }} />,
+            t('teamOpt.invest.buttonShort', 'Investments')
           )}
       </Menu>
       {open === 'team' && (
@@ -349,8 +365,13 @@ export function KqmShareMenu({
       {(open === 'weapons' || open === 'sets') && (
         <ComparePicture
           {...props}
+          runSettings={runSettings}
           characterKey={member}
           kind={open}
+          everyWeapon={everyWeapon && open === 'weapons'}
+          onEveryWeapon={setEveryWeapon}
+          top={top ?? (everyWeapon && open === 'weapons' ? 'all' : 20)}
+          onTop={setTop}
           tabs={tabs}
           base={bases[`${open} ${member}`]}
           onBase={(id) =>
@@ -718,7 +739,8 @@ function useCompareChart(
   title: string,
   rows: CompareRow[] | undefined,
   /** the rows' weapons or sets (keys): unreleased ones mark the chart beta too */
-  rowKeys: string[]
+  rowKeys: string[],
+  showsAll = false
 ) {
   const s = useShareText(props)
   const { characterKey: ck, rotationTime } = props
@@ -741,6 +763,7 @@ function useCompareChart(
               standard,
             }),
       rows,
+      showsAll,
       member: {
         ...kqmCardFace(ck, s.gender),
         ...compareChartArt(ck, s.gender),
@@ -770,12 +793,13 @@ function useCompareChart(
             }),
       },
     }
-  }, [s, rows, title, ck, rotationTime, beta])
+  }, [s, rows, title, ck, rotationTime, beta, showsAll])
   return { data, beta, s }
 }
 
 /** An option of a comparison, told apart by its id */
-type ComparedOption = CompareRow & { id: string }
+/** `keys`: its weapon or sets */
+type ComparedOption = CompareRow & { id: string; keys: string[] }
 
 /** Which option of a comparison is its 100%: any of them, or the usual one (cleared) */
 function BasePick({
@@ -842,6 +866,11 @@ function BasePick({
 function ComparePicture({
   kind,
   tabs,
+  runSettings,
+  everyWeapon,
+  onEveryWeapon,
+  top,
+  onTop,
   base: picked,
   onBase,
   onClose,
@@ -849,6 +878,11 @@ function ComparePicture({
 }: ShareProps & {
   kind: ComparedKind
   tabs: ReactNode
+  runSettings: TeamOpt
+  everyWeapon: boolean
+  onEveryWeapon: (isOn: boolean) => void
+  top: Top
+  onTop: (top: Top) => void
   /** the 100% picked (`optionId`); absent, or not ranked now: the usual one */
   base?: string
   onBase: (id: string | undefined) => void
@@ -858,14 +892,22 @@ function ComparePicture({
   const database = useDatabase()
   const { result, characterKey: ck } = props
   const own = result.builds[ck]
+  const every = useEveryWeapon({
+    teamId: props.teamId,
+    result,
+    runSettings,
+    characterKey: ck,
+    isOn: everyWeapon,
+  })
+  const compared = everyWeapon ? every.weapons : result.rankings[ck]?.[kind]
   const options = useMemo((): ComparedOption[] | undefined => {
-    const ranking = result.rankings[ck]
-    if (!ranking || !own) return undefined
-    return ranking[kind].map((o) => {
-      const shown = { id: optionId(kind, o), value: o.total, unmet: o.unmet }
+    if (!compared || !own) return undefined
+    return compared.map((o) => {
+      const ranked = { id: optionId(kind, o), value: o.total, unmet: o.unmet }
       if (kind === 'weapons')
         return {
-          ...shown,
+          ...ranked,
+          keys: [o.weapon.key],
           label: s.weaponName(o.weapon.key),
           tag: `R${o.weapon.refinement}`,
           icons: [
@@ -877,7 +919,8 @@ function ComparePicture({
         }
       const sets = Object.entries(o.sets)
       return {
-        ...shown,
+        ...ranked,
+        keys: Object.keys(o.sets),
         label: sets
           .map(([key, n]) =>
             sets.length > 1 ? `${s.setName(key)}` : `${n}× ${s.setName(key)}`
@@ -886,18 +929,22 @@ function ComparePicture({
         icons: sets.map(([key]) => ({ src: artifactDefIcon(key as never) })),
       }
     })
-  }, [result, ck, own, kind, s])
+  }, [compared, own, kind, s])
   const usual = useMemo(
-    () => own && usualBase(kind, result.rankings[ck]?.[kind] ?? [], own),
-    [result, ck, own, kind]
+    () => own && usualBase(kind, compared ?? [], own),
+    [compared, own, kind]
   )
   const base = options?.some((o) => o.id === picked) ? picked : usual
+  const shown = useMemo(
+    () => options && topRows(options, top, base),
+    [options, top, base]
+  )
   const rows = useMemo(
     () =>
-      options?.map(
-        ({ id, ...row }): CompareRow => ({ ...row, base: id === base })
+      shown?.map(
+        ({ id, keys: _, ...row }): CompareRow => ({ ...row, base: id === base })
       ),
-    [options, base]
+    [shown, base]
   )
   const title =
     kind === 'weapons'
@@ -911,14 +958,8 @@ function ComparePicture({
           cons: s.cons(ck),
           name: s.charName(ck),
         })
-  const rowKeys = useMemo(() => {
-    const ranking = result.rankings[ck]
-    if (!ranking) return []
-    return kind === 'weapons'
-      ? ranking.weapons.map((o) => o.weapon.key)
-      : ranking.sets.flatMap((o) => Object.keys(o.sets))
-  }, [result, ck, kind])
-  const { data, beta } = useCompareChart(props, title, rows, rowKeys)
+  const rowKeys = useMemo(() => shown?.flatMap((o) => o.keys) ?? [], [shown])
+  const { data, beta } = useCompareChart(props, title, rows, rowKeys, true)
   const render = useMemo(() => data && (() => renderCompareChart(data)), [data])
   const watermark = () =>
     shareRecord(database, props, s, kind, beta, readShareStyle().name, {
@@ -934,10 +975,16 @@ function ComparePicture({
       use="picture-compare"
       title={title}
       alt={title}
-      fileName={`${safeName(s.charName(ck))}-${kind}`}
-      aspectRatio={`${COMPARE_CHART_WIDTH} / ${compareChartHeight(rows)}`}
+      fileName={`${safeName(s.charName(ck))}-${everyWeapon ? 'all-' : ''}${kind}`}
+      aspectRatio={`${COMPARE_CHART_WIDTH} / ${compareChartHeight(rows, true)}`}
       render={render}
       watermark={watermark}
+      placeholder={
+        everyWeapon &&
+        !every.weapons && (
+          <EveryWeaponProgress count={every.count} failure={every.failure} />
+        )
+      }
       header={
         <Box
           sx={{
@@ -953,7 +1000,10 @@ function ComparePicture({
           {options && base && (
             <Box
               sx={{
+                display: 'flex',
+                gap: 1.5,
                 flex: { xs: '1 1 100%', md: '0 1 490px' },
+                minWidth: 0,
                 pt: 0.5,
                 '& .MuiInputBase-input': {
                   fontSize: { md: 14 },
@@ -961,15 +1011,27 @@ function ComparePicture({
                 },
               }}
             >
-              <BasePick
-                options={options}
-                value={base}
-                usual={usual}
-                unmetLabel={s.t(
-                  'page_team:teamOpt.kqm.share.unmet',
-                  'ER unmet'
-                )}
-                onChange={onBase}
+              <TopPick count={options.length} value={top} onChange={onTop} />
+              <Box sx={{ flex: '1 1 0', minWidth: 0 }}>
+                <BasePick
+                  options={options}
+                  value={base}
+                  usual={usual}
+                  unmetLabel={s.t(
+                    'page_team:teamOpt.kqm.share.unmet',
+                    'ER unmet'
+                  )}
+                  onChange={onBase}
+                />
+              </Box>
+            </Box>
+          )}
+          {kind === 'weapons' && (
+            <Box sx={{ flex: '1 1 100%' }}>
+              <EveryWeaponButton
+                isOn={everyWeapon}
+                isRunning={every.isRunning}
+                onChange={onEveryWeapon}
               />
             </Box>
           )}
@@ -981,36 +1043,45 @@ function ComparePicture({
 }
 
 const NO_KEYS: string[] = []
-/** 5★ members that cost nothing to have (the Traveler, Aloy) */
 type ChartView = CharacterKey | 'team'
 
-/** Both Share entry points render the same plan and request personal detail only on demand. */
+/**
+ * The investment comparison as a picture: the team's, or a member's C0–C6. It is the page's own
+ * comparison, with the same settings (`controls`), start and progress: what is compared here is
+ * on the page too.
+ */
 export function InvestmentPicture({
   onClose,
   onGenerate,
-  onEdit,
   basePoint,
   points,
-  plan,
+  paths,
   teamData,
   rotationsOf,
   combos,
-  running,
+  lineup,
+  controls,
+  start,
   progress,
   error,
   ...props
 }: ShareProps & {
   onClose: () => void
-  onGenerate: (view: ChartView) => void
-  onEdit: (view: ChartView) => void
+  /** compare a member's C0–C6 */
+  onGenerate: (member: CharacterKey) => void
   basePoint: ConsPoint
   points: MemberPoints
-  plan?: InvestmentPlan
+  /** the team's best upgrades at each cost, and their chart; absent: not compared yet */
+  paths?: InvestmentPath[]
   teamData?: InvestmentChartData
   rotationsOf: Partial<Record<CharacterKey, ConsRotationTexts>>
   combos: ComboRotation[]
-  running: boolean
-  progress: string
+  lineup: LineupMember[]
+  controls: (view: ChartView) => ReactNode
+  /** before the team's comparison */
+  start: ReactNode
+  /** while something is compared */
+  progress: ReactNode
   error?: string
 }) {
   const database = useDatabase()
@@ -1066,9 +1137,6 @@ export function InvestmentPicture({
     NO_KEYS
   )
 
-  const teamTitle =
-    teamData?.title ??
-    s.t('page_team:teamOpt.kqm.share.investTitle', 'Constellation investment')
   const baseCost = teamData?.rows[0]?.cost
   const render = useMemo(() => {
     if (view === 'team')
@@ -1080,93 +1148,103 @@ export function InvestmentPicture({
       database,
       { ...props, characterKey: ck ?? props.characterKey },
       s,
-      'constellations',
+      'investments',
       view === 'team' ? s.beta : compare.beta,
       readShareStyle().name,
       {
         view,
         constellations: points,
-        investment: plan?.bestByCost.map(({ point: _, ...path }) => path),
+        investment: paths?.map(({ point: _, ...path }) => path),
         investmentBaseCost: baseCost,
         constellationRotations: rotationsOf,
         combinationRotations: combos,
       }
     )
 
-  const tabs = (
-    <MemberTabs
-      keys={keys}
-      value={view}
-      onChange={setView}
-      team={s.t('page_team:teamOpt.kqm.share.consTeamTab', 'Team')}
-    />
-  )
-  const title = view === 'team' ? teamTitle : memberTitle
+  const title = s.t('page_team:teamOpt.invest.title', 'Investment comparison')
   return (
     <CardImageDialog
       use="picture-investment"
       title={title}
-      alt={title}
+      alt={(view === 'team' ? teamData?.title : memberTitle) ?? title}
       fileName={
         view === 'team'
-          ? `${readShareStyle().name && s.teamName ? safeName(s.teamName) : 'team'}-constellation-investment`
+          ? `${readShareStyle().name && s.teamName ? safeName(s.teamName) : 'team'}-investment`
           : `${safeName(s.charName(view))}-constellations`
       }
       aspectRatio={`${COMPARE_CHART_WIDTH} / ${compareChartHeight(memberRows)}`}
       render={render}
       watermark={watermark}
-      header={tabs}
+      header={
+        <Box sx={{ display: 'grid', gap: 1.5 }}>
+          <MemberTabs
+            keys={keys}
+            value={view}
+            onChange={setView}
+            team={s.t('page_team:teamOpt.kqm.share.consTeamTab', 'Team')}
+          />
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              gap: 0.75,
+            }}
+          >
+            {controls(view)}
+          </Box>
+        </Box>
+      }
       placeholder={
-        <Box sx={{ display: 'grid', gap: 1.5, p: 2 }}>
-          {running ? (
-            <>
-              <Typography>{progress}</Typography>
-              <LinearProgress />
-            </>
+        <Box sx={{ display: 'grid', gap: 1.5 }}>
+          {error && !progress && (
+            <Typography color="error" role="alert" sx={{ fontSize: 13 }}>
+              {error}
+            </Typography>
+          )}
+          {progress ? (
+            <Box>{progress}</Box>
+          ) : view === 'team' ? (
+            start
           ) : (
-            <>
-              <Typography>
-                {view === 'team'
-                  ? s.t(
-                      'page_team:teamOpt.invest.consPreset',
-                      'Compare constellation upgrades through C6 for all eligible members, including 4★ characters. Signature refinements stay fixed.'
-                    )
-                  : s.t(
-                      'page_team:teamOpt.invest.consPersonal',
-                      'Compare team and personal damage from C0 through C6 with the other members unchanged.'
-                    )}
-              </Typography>
-              {error && <Typography color="error">{error}</Typography>}
-              <Button variant="contained" onClick={() => onGenerate(view)}>
+            <InvestmentStart
+              label={s.t(
+                'page_team:teamOpt.kqm.share.constellations',
+                'Constellations'
+              )}
+              headline={s.charName(view)}
+              members={lineup.map((m) => ({
+                ...m,
+                included: m.characterKey === view,
+              }))}
+              actions={
+                <Button
+                  size="small"
+                  variant="contained"
+                  startIcon={<PlayArrowRoundedIcon sx={{ fontSize: 18 }} />}
+                  onClick={() => onGenerate(view)}
+                  sx={{ ...giCtaSx, minHeight: 36, px: 2, fontSize: 13.5 }}
+                >
+                  {s.t(
+                    'page_team:teamOpt.invest.generateChart',
+                    'Generate chart'
+                  )}
+                </Button>
+              }
+            >
+              <Typography
+                sx={{ mt: 0.75, fontSize: 13, color: 'text.secondary' }}
+              >
                 {s.t(
-                  'page_team:teamOpt.invest.generateChart',
-                  'Generate chart'
+                  'page_team:teamOpt.invest.consPersonal',
+                  'Compare team and personal damage from C0 through C6 with the other members unchanged.'
                 )}
-              </Button>
-            </>
+              </Typography>
+            </InvestmentStart>
           )}
         </Box>
       }
       onClose={onClose}
-    >
-      {running ? (
-        <Button color="inherit" onClick={onClose}>
-          {s.t('page_team:teamOpt.invest.cancel', 'Cancel')}
-        </Button>
-      ) : (
-        <Button
-          size="small"
-          variant="outlined"
-          color="inherit"
-          startIcon={<EditOutlinedIcon />}
-          onClick={() => onEdit(view)}
-        >
-          {s.t(
-            'page_team:teamOpt.kqm.share.consEditRotations',
-            'Edit rotations'
-          )}
-        </Button>
-      )}
-    </CardImageDialog>
+    />
   )
 }

@@ -141,6 +141,43 @@
     "entries": [
       {
         "date": "2026-12-31",
+        "title": "Update to Stellar Optimizer 2.10.0",
+        "summary": "On the KQM tab the Weapons picture can compare every weapon and show only the top ones; Share → Investments is the same comparison as the page's; a rotation search lists the closest ones even when none beats yours; timings closer to the game for Pingmo and Shimenawa's Reminiscence; and new tools for AI agents.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**KQM, compare all weapons**: in Share the Weapons picture can compare every weapon, not only the run's (Battle Pass and 4★ wish weapons at R1 and R5, free 4★ at R5, 5★ at R1), and you choose how many weapons or sets it shows (the top 10 or all).",
+              "**AI agents in the browser**: new tools to compare teammates, tell what one more substat roll, talent level or character level adds to the DPS, list every attack, write and play gcsim configs, work out the Energy Recharge needed and compare Bursts."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**KQM, one investment comparison**: Share → Investments is now the same comparison as the page's, with the same pulls, options and results. For constellations only, turn off 5★ weapon refinements in its Options.",
+              "**AI agents**: answers say how long an enemy with HP lasts, builds can be found at levels 95 and 100 too, and artifacts you name are left out."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Rotation search**: when none of the rotations beats yours, the closest ones are listed all the same, with how far behind each is, and can be used; before, the list was empty.",
+              "**Pingmo and Shimenawa's Reminiscence**: Pingmo's Skill and Burst take their measured timings, and Shimenawa's Reminiscence's 10 s last through hitlag: some teams' DPS changes slightly.",
+              "**AI agents, 4★ sets**: a team calculated again keeps the 5★ piece worn beside a 4★ set (its DPS was told slightly too low)."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The KQM pictures, the Weapons and Investments ones now one with the page's comparison too, keep our note with the artifacts' rolls, the team card's Detailed view and the Juan-optimizer stamp; the pictures' colours still follow the site's theme.",
+              "No card for Stellar's MCP connector, as before; Stellar's new pages and privacy changes for its program don't concern this site.",
+              "The new Italian texts (7) come from Stellar."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-31",
         "title": "Import from Enka and gcsim links",
         "summary": "The **Import from Enka** buttons go through our own server.",
         "sections": [

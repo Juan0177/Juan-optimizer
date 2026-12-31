@@ -1,7 +1,7 @@
 /**
  * Pingmo (7.4 beta) played by the simulator: no reference sim has her yet, so these check the kit
- * against the beta text, the game files and the assumptions written in `kits/Pingmo.ts` (Shenhe's
- * frames).
+ * against the beta text, the game files and the assumptions written in `kits/Pingmo.ts` (her
+ * Skill's and Burst's frames as measured, Shenhe's for the rest).
  */
 
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
@@ -15,6 +15,9 @@ import { type Cons, hitFrames, hitsOf, play } from '../kit'
 
 const p = allStats.char.skillParam.Pingmo
 const sec = (s: number) => Math.round(s * 60)
+/** The frames her Skill and her Burst hit at */
+const SKILL = 36
+const BURST = 104
 const state = (hit: SimHit, path: string) =>
   hit.states?.find((s) => s.path.join('.') === path)?.value ?? ''
 const cleansed = (hits: SimHit[], member: CharacterKey) =>
@@ -73,12 +76,13 @@ describe('Pingmo', () => {
   it("the Skill's realm makes its first Enigma 18 frames in, then one every 3.2 s for 20 s: an active hit manifests each as a Lake Lotus (Hydro, no DMG)", () => {
     // (a hit on every frame takes each Enigma as it appears)
     const sim = active('Pingmo E -> Bennett E', (at) => from(at, 1500))
-    expect(hitFrames(sim, 'Sanctifying Strains')).toEqual([4])
+    expect(hitFrames(sim, 'Sanctifying Strains')).toEqual([SKILL])
     const lotuses = sim.hits.filter((h) => h.label === 'Lake Lotus (Hydro)')
     // (the hit a frame after the Enigma, or once the 3 s cooldown is over)
     let ready = sim.hits.find((h) => h.label === 'Probe')!.t
-    const taken = from(4 + 18, 7, enigmaEvery).map((made) => {
-      const t = Math.max(ready, made + 1)
+    const taken = from(SKILL + 18, 7, enigmaEvery).map((made, i) => {
+      // (the second one is timed before these hits are: the hit on its own frame takes it)
+      const t = Math.max(ready, i === 1 ? made : made + 1)
       ready = t + sec(3)
       return t
     })
@@ -89,15 +93,15 @@ describe('Pingmo', () => {
   })
 
   it('Enigmas wait up to 10 s to manifest, past the end of the realm too', () => {
-    // the realm ends at 1204; the Enigmas of 790, 982 and 1174 still wait
-    const waiting = [5, 6, 7].map((k) => 22 + (k - 1) * enigmaEvery)
+    // the realm ends at 1236; the Enigmas of 822, 1014 and 1206 still wait
+    const waiting = [5, 6, 7].map((k) => SKILL + 18 + (k - 1) * enigmaEvery)
     const lotus = (frames: number[]) =>
       hitFrames(
         active('Pingmo E -> Bennett E', () => frames),
         'Lake Lotus (Hydro)'
       )
     const late = [waiting[0] + 599, waiting[1] + 599, waiting[2] + 599]
-    expect(late[0]).toBeGreaterThan(4 + 1200)
+    expect(late[0]).toBeGreaterThan(SKILL + 1200)
     expect(lotus(late)).toEqual(late.map((t) => t + 1))
     expect(lotus([waiting[2] + 600])).toEqual([])
   })
@@ -114,9 +118,11 @@ describe('Pingmo', () => {
       }
     )
     const recast = hitFrames(sim, 'Sanctifying Strains')[1]
-    expect(recast).toBeLessThan(4 + 1200)
+    expect(recast).toBeLessThan(SKILL + 1200)
     // (from the cast's timer: 2 frames later, taken by the next frame's hit)
-    const made = from(22, 40, enigmaEvery).filter((t) => t < recast + 1200)
+    const made = from(SKILL + 18, 40, enigmaEvery).filter(
+      (t) => t < recast + 1200
+    )
     expect(made).toHaveLength(13)
     expect(hitFrames(sim, 'Lake Lotus (Hydro)').slice(-4)).toEqual(
       made.slice(-4).map((t) => t + 2)
@@ -139,8 +145,8 @@ describe('Pingmo', () => {
 
   it('Burst: an Epiphany realm whose Enigmas deal Burst DMG, an Arbored Zithersong every 3.4 s for 20 s, landing 45 frames later', () => {
     const sim = run('Pingmo Q W20', ['Pingmo'])
-    expect(hitFrames(sim, 'Threefold Heart-Strings')).toEqual([78])
-    const zithers = from(78, 6, sec(p.burst[6][0]))
+    expect(hitFrames(sim, 'Threefold Heart-Strings')).toEqual([BURST])
+    const zithers = from(BURST, 6, sec(p.burst[6][0]))
       .slice(1)
       .map((t) => t + 45)
     expect(hitFrames(sim, 'Arbored Zithersong')).toEqual(zithers)
@@ -159,7 +165,7 @@ describe('Pingmo', () => {
         .filter((h) => h.characterKey === 'Pingmo' && h.t > from && h.t <= to)
         .map((h) => h.label)
     // (an active hit 21.5 s and one 23.5 s after the Burst's)
-    const at = (seconds: number) => 78 + sec(seconds)
+    const at = (seconds: number) => BURST + sec(seconds)
     const late = play('Pingmo Q -> Bennett E W40', ['Pingmo', 'Bennett'], {
       kits: {
         ...kitModels,
@@ -188,19 +194,19 @@ describe('Pingmo', () => {
   it("the Burst's hit has its own buffs: A4 and C1 (as all three sceneries) and C6's CRIT DMG", () => {
     const sim = run('Pingmo Q W20', ['Pingmo'], { Pingmo: 6 })
     const [zither, second] = hitFrames(sim, 'Arbored Zithersong')
-    expect(windows(sim, 'a4Panorama')[0]).toEqual(['on', 78, 78 + 600])
+    expect(windows(sim, 'a4Panorama')[0]).toEqual(['on', BURST, BURST + 600])
     expect(windows(sim, 'c1Atk').slice(0, 2)).toEqual([
-      ['3', 78, 78 + sec(6)],
-      ['2', 78 + sec(6), zither + 1 + sec(6)],
+      ['3', BURST, BURST + sec(6)],
+      ['2', BURST + sec(6), zither + 1 + sec(6)],
     ])
-    expect(windows(sim, 'c6Cleansing')[0]).toEqual(['on', 78, 78 + 180])
+    expect(windows(sim, 'c6Cleansing')[0]).toEqual(['on', BURST, BURST + 180])
     // the first Zithersong and its Pavilion are within 6 s of the Burst's Lake Lotus: A4 again
     expect(windows(sim, 'a4Panorama').map(([, start]) => start)).toEqual([
-      78,
+      BURST,
       zither,
       zither + 1,
     ])
-    expect(second).toBeGreaterThan(78 + sec(6))
+    expect(second).toBeGreaterThan(BURST + sec(6))
   })
 
   it('A1: each other Liyue member (at most 2) takes 0.4 s off the Enigma intervals', () => {
@@ -330,13 +336,13 @@ describe('Pingmo', () => {
     expect(energyCalcData.Pingmo?.skills[0].particles).toBe(5)
     const drops = (sim: ReturnType<typeof play>) =>
       hitsOf(sim, 'Pingmo', '_marker.particles').map((h) => h.t)
-    expect(drops(run('Pingmo E Q W20', ['Pingmo']))).toEqual([4])
+    expect(drops(run('Pingmo E Q W20', ['Pingmo']))).toEqual([SKILL])
     const apart = run('Pingmo E W12.5 Q W20', ['Pingmo'])
     expect(drops(apart)).toEqual([
-      4,
+      SKILL,
       hitFrames(apart, 'Threefold Heart-Strings')[0],
     ])
     const burstFirst = run('Pingmo Q W90f E W20', ['Pingmo'])
-    expect(drops(burstFirst)).toEqual([78])
+    expect(drops(burstFirst)).toEqual([BURST])
   })
 })

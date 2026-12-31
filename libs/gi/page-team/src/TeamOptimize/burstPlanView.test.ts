@@ -2,10 +2,15 @@ import type { BurstChoices } from '@genshin-optimizer/engine/optimizers/rotation
 import { rotationWords } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import type { PlanBuilds } from '@genshin-optimizer/gi/rotation-search'
+import {
+  burstBoards,
+  burstStore,
+  forgetBursts,
+  otherPlan,
+} from '@genshin-optimizer/gi/rotation-search'
 import type { TFunction } from 'i18next'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
-import { burstBoards, otherPlan } from './burstBoard'
-import { burstStore, forgetBursts } from './burstMemory'
 import {
   changedBursts,
   comparedSteps,
@@ -18,7 +23,6 @@ import {
   shortReasons,
   shownEr,
 } from './burstPlanView'
-import type { PlanBuilds } from './burstScenarioRun'
 
 const team: CharacterKey[] = ['Navia', 'Furina', 'Bennett']
 const names = team.map((characterKey) => ({ characterKey, name: characterKey }))

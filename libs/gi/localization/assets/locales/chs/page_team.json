@@ -1842,7 +1842,14 @@
         "teamDmg": "队伍伤害",
         "tipBody": "将队伍卡片以及武器、圣遗物套装和命之座图表生成图片，便于发布到Discord、Reddit或X。",
         "tipOk": "知道了",
-        "tipTitle": "分享这些配装"
+        "tipTitle": "分享这些配装",
+        "runWeapons": "仅本次计算的武器",
+        "everyWeapon": "对比所有武器",
+        "everyWeaponAt": "纪行和4★祈愿武器为精1和精5，免费4★为精5，5★为精1。",
+        "everyWeaponRunning": "正在对比所有武器…",
+        "show": "显示",
+        "showTop": "前{{n}}",
+        "showAll": "全部（{{n}}）"
       },
       "custom": {
         "close": "关闭",

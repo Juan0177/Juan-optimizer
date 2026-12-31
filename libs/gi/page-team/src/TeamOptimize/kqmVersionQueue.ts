@@ -4,10 +4,10 @@ import {
   loggedFailure,
   NoFirstBuilds,
 } from '@genshin-optimizer/gi/rotation-search'
+import { memberSetKey } from '@genshin-optimizer/gi/team-play'
 import { holdDatabases, showUndoToast } from '@genshin-optimizer/gi/ui'
 import { countRun } from '@genshin-optimizer/gi/usage'
 import { useSyncExternalStore } from 'react'
-import { memberSetKey } from './kqmVersionCombos'
 import { startVersionRun } from './kqmVersionRun'
 import type {
   SearchToken,

@@ -1,11 +1,8 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
-import {
-  stygianBosses,
-  stygianPresetKey,
-} from '@genshin-optimizer/engine/fight'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { beforeAll, describe, expect, it } from 'vitest'
 import type { TeamInput } from '../catalog'
+import { tabRotation } from '../fight'
 import type { AgentNames } from '../names'
 import { loadNames } from '../names'
 import { askedTeam } from '../team'
@@ -160,45 +157,71 @@ describe('the saved teams', () => {
     })
   })
 
-  it('say what is left out of them', async () => {
+  it('keep their boss, their buffs and how they are played', async () => {
     const { agent, save, database } = player()
+    const input: TeamInput = {
+      members: [huTao, yelan],
+      rotation: 'Yelan E Q? N1 -> Hu Tao E 6[N2 CA D]',
+      enemy: { boss: 'Wavebinder: Stormfang', difficulty: 'fearless' },
+      fight: {
+        startingEnergy: 'full',
+        startingHp: { 'Hu Tao': 40 },
+        rotationsCounted: 2,
+        playerSkill: 'normal',
+        ping: 50,
+      },
+      buffs: { team: { atk_: 20 }, 'Hu Tao': { charged_dmg_: 10 } },
+    }
+    const { timing } = tabRotation(askedTeam(input, names, undefined as never))
+    save('Stygian', input, { fields: { Timing: JSON.stringify(timing) } })
+    const { data } = await agent.call('list_teams', { team: 'Stygian' })
+    const { team, notes } = data as { team: TeamInput; notes: string[] }
+    expect(notes).toEqual([])
+    const { enemy, fight, buffs } = input
+    expect(team).toMatchObject({ enemy, fight, buffs })
+
+    const id = save('Resists', {
+      members: [huTao, yelan],
+      rotation: input.rotation,
+      enemy: { level: 95, resistances: { pyro: 70 } },
+    })
+    const enemyOf = async () =>
+      (
+        (await agent.call('list_teams', { team: 'Resists' })).data as {
+          team: TeamInput
+        }
+      ).team.enemy
+    expect(await enemyOf()).toEqual({
+      level: 95,
+      resistance: 10,
+      resistances: { pyro: 70 },
+    })
+    database.teams.set(id, { enemyOverride: {} })
+    expect(await enemyOf()).toBeUndefined()
+  })
+
+  it('say what is left out of them', async () => {
+    const { agent, save } = player()
     save('Bare', { members: raidenTeam })
     save(
-      'Special',
+      'Edited',
       { members: raidenTeam, rotation: raidenRotation },
       {
-        fields: { Timing: JSON.stringify({ edits: {}, ping: 200 }) },
-        enemyOverride: { pyro_enemyRes_: 70 },
+        fields: {
+          Timing: JSON.stringify({
+            edits: {
+              0: { characterKey: 'RaidenShogun', text: 'E', frames: 9 },
+            },
+          }),
+        },
       }
     )
-    const [boss] = stygianBosses
-    const [phase] = boss!.phases
-    const id = save('Boss', { members: raidenTeam, rotation: raidenRotation })
-    database.teams.set(id, {
-      enemyPreset: stygianPresetKey(boss!.id, phase!.key),
-      enemyOverride: Object.fromEntries(
-        Object.entries(phase!.res).map(([key, value]) => [
-          `${key}_enemyRes_`,
-          value === 'immune' ? Number.MAX_VALUE : value,
-        ])
-      ),
-      teamOpt: {
-        ...database.teams.get(id)!.teamOpt!,
-        bonusStats: { team: { atk: 372 } },
-      },
-    })
     const notesOf = async (team: string) =>
       (
         (await agent.call('list_teams', { team })).data as { notes: string[] }
       ).notes.join('\n')
     expect(await notesOf('Bare')).toContain('No rotation is written')
-    const special = await notesOf('Special')
-    expect(special).toContain('resists each element differently')
-    expect(special).toContain('timing settings')
-    const fight = await notesOf('Boss')
-    expect(fight).toContain('set against a boss')
-    expect(fight).not.toContain('each element')
-    expect(fight).toContain('extra buffs')
+    expect(await notesOf('Edited')).toContain('lengths of their own')
   })
 
   it('are told apart, and suggested', async () => {

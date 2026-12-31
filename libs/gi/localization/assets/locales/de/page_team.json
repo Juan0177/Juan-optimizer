@@ -1924,7 +1924,14 @@
         "teamDmg": "Teamschaden",
         "tipBody": "Eine Teamkarte sowie Diagramme zu Waffen, Artefaktsets und Sternbildern als Bilder für Discord, Reddit oder X.",
         "tipOk": "Verstanden",
-        "tipTitle": "Diese Builds teilen"
+        "tipTitle": "Diese Builds teilen",
+        "runWeapons": "Nur die Waffen des Laufs",
+        "everyWeapon": "Alle Waffen vergleichen",
+        "everyWeaponAt": "Waffen aus Erlebnispass und 4★-Gebeten auf R1 und R5, kostenlose 4★ auf R5, 5★ auf R1.",
+        "everyWeaponRunning": "Alle Waffen werden verglichen…",
+        "show": "Anzeigen",
+        "showTop": "Top {{n}}",
+        "showAll": "Alle ({{n}})"
       },
       "custom": {
         "close": "Schließen",

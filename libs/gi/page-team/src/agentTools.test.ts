@@ -1,15 +1,13 @@
-import { readFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
 import { SandboxStorage } from '@genshin-optimizer/common/database'
 import { createAgent } from '@genshin-optimizer/gi/agent'
 import type { TeamInput } from '@genshin-optimizer/gi/agent/catalog'
+import { englishText } from '@genshin-optimizer/gi/agent/testing'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { readTeamLink, teamLinkFromText } from '@genshin-optimizer/gi/team-link'
 import { describe, expect, it } from 'vitest'
 import { currentDamage } from './TeamOptimize/currentDps'
 import { importTeamFromLink } from './teamLinkApply'
 
-const LOCALE = resolve(__dirname, '../../dm-localization/assets/locales/en')
 const i18n = { t: (key: string) => key.split(':').pop() } as never
 
 const emptyDatabase = () => new ArtCharDatabase(1, new SandboxStorage())
@@ -18,8 +16,7 @@ const emptyDatabase = () => new ArtCharDatabase(1, new SandboxStorage())
 async function bothDps(input: TeamInput) {
   const agent = createAgent({
     database: emptyDatabase(),
-    text: async (namespace) =>
-      JSON.parse(await readFile(resolve(LOCALE, `${namespace}.json`), 'utf8')),
+    text: englishText,
     siteUrl: 'https://stellaroptimizer.com',
   })
   const { data, link } = await agent.call('simulate_team', input)

@@ -1,17 +1,19 @@
-import { appliedStygianPreset } from '@genshin-optimizer/engine/fight'
+import { swapFramesToPing } from '@genshin-optimizer/engine/sim'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import { parseTiming, teamOptMembers } from '@genshin-optimizer/engine/team'
-import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, Team } from '@genshin-optimizer/gi/db'
 import { initCharTC, toBuildTc } from '@genshin-optimizer/gi/db'
+import { enemyInBrief, fightInBrief } from '@genshin-optimizer/gi/team-link'
 import type { AgentInput } from '../catalog'
 import type { TeamInput } from '../catalog/inputs'
 import type { AgentAnswer } from '../catalog/types'
 import { AgentError } from '../catalog/types'
 import type { AgentCall } from '../context'
+import type { AskedFight } from '../fight'
+import { fightInputOf } from '../fight'
 import { askedBuildOf } from '../inventory'
 import type { AgentNames } from '../names'
-import type { AskedMember, AskedTeam } from '../team'
+import type { AskedMember } from '../team'
 import { teamInputOf } from '../team'
 
 const LISTED = 60
@@ -83,19 +85,31 @@ function ownBuild(
   }
 }
 
-/** A team's enemy, where it can be said in a level and one resistance */
-function enemyOf({ enemyOverride }: Team) {
-  const { enemyLevel: level } = enemyOverride
-  const resistances = new Set(
-    allElementWithPhyKeys.map((key) => enemyOverride[`${key}_enemyRes_`] ?? 10)
+const timingOf = (database: ArtCharDatabase, id: string) =>
+  parseTiming(database.teams.getRotationField(id, 'Timing') ?? null)
+
+const USUAL_ENEMY = JSON.stringify({ level: 100, resistance: 10 })
+
+/** A saved team's fight as simulate_team takes it: what is as for any team goes unsaid */
+function fightOf(
+  database: ArtCharDatabase,
+  id: string,
+  team: Team
+): AskedFight {
+  const { energyCalculator, bonusStats, extraBuffsOff } = team.teamOpt ?? {}
+  const enemy = enemyInBrief(team)
+  const { rotations, countOpener, playerSkill, pingMs, swapFrames } = timingOf(
+    database,
+    id
   )
-  const [resistance] = resistances
+  const ping =
+    pingMs ??
+    (swapFrames === undefined ? undefined : swapFramesToPing(swapFrames))
   return {
-    isSame: resistances.size === 1,
-    enemy: {
-      ...(level !== undefined && level !== 100 && { level }),
-      ...(resistances.size === 1 && resistance !== 10 && { resistance }),
-    } satisfies AskedTeam['enemy'],
+    ...(JSON.stringify(enemy) !== USUAL_ENEMY && { enemy }),
+    fight: fightInBrief(team, energyCalculator),
+    ...(!extraBuffsOff && { buffs: bonusStats }),
+    played: { rotations, countOpener, playerSkill, ping },
   }
 }
 
@@ -107,7 +121,6 @@ function inFull(
 ) {
   const rotation = rotationOf(database, id)
   const opener = database.teams.getRotationField(id, 'Opener')?.trim()
-  const { enemy } = enemyOf(team)
   const builds = members.map((member) => ownBuild(database, member))
   const written = teamInputOf(
     { members: builds.flatMap((build) => build ?? []) },
@@ -121,51 +134,23 @@ function inFull(
     ),
     ...(rotation && { rotation }),
     ...(rotation && opener && { opener }),
-    ...(Object.keys(enemy).length && { enemy }),
+    ...fightInputOf(fightOf(database, id, team), names),
   }
-  return { input, notes: leftOut(database, id, team) }
-}
-
-const hasOwnTiming = (database: ArtCharDatabase, id: string) => {
-  const timing = database.teams.getRotationField(id, 'Timing')
-  return (
-    !!timing &&
-    JSON.stringify(parseTiming(timing)) !== JSON.stringify(parseTiming(null))
-  )
+  return { input, notes: leftOut(database, id) }
 }
 
 /** What of a team simulate_team has no input for: its page counts it, an agent's answer does not */
-function leftOut(database: ArtCharDatabase, id: string, team: Team) {
-  const { bonusStats, extraBuffsOff } = team.teamOpt ?? {}
-  const isBoss = !!appliedStygianPreset(team)
-  const notes: [boolean, string][] = [
-    [
-      !rotationOf(database, id),
-      'No rotation is written for it: simulate_team chooses one.',
-    ],
-    [isBoss, 'It is set against a boss: its fight and resistances'],
-    [
-      !isBoss && !enemyOf(team).isSame,
-      'Its enemy resists each element differently: those resistances',
-    ],
-    [
-      !extraBuffsOff && Object.keys(bonusStats ?? {}).length > 0,
-      'It has extra buffs set by hand (food...): those',
-    ],
-    [
-      hasOwnTiming(database, id),
-      'It has timing settings of its own (ping, player skill, swaps): those',
-    ],
-  ]
-  return notes.flatMap(([isSo, note]) =>
-    isSo
+function leftOut(database: ArtCharDatabase, id: string) {
+  return [
+    ...(rotationOf(database, id)
+      ? []
+      : ['No rotation is written for it: simulate_team chooses one.']),
+    ...(Object.keys(timingOf(database, id).edits).length
       ? [
-          note.endsWith('.')
-            ? note
-            : `${note} are left out here, so its page shows another DPS.`,
+          'Some of its actions have lengths of their own (Frame data): those are left out here, so its page shows another DPS.',
         ]
-      : []
-  )
+      : []),
+  ]
 }
 
 function find(teams: readonly SavedTeam[], asked: string) {

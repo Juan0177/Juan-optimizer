@@ -107,6 +107,16 @@ const played = new Map(
   ])
 )
 
+/** The known teams all of these play in, each once: those built around one of them first */
+export const knownTeamsWith = (keys: readonly CharacterKey[]) =>
+  [...played.values()]
+    .filter(({ members }) => keys.every((key) => members.includes(key)))
+    .sort(
+      (a, b) =>
+        Number(keys.includes(b.characterKey)) -
+        Number(keys.includes(a.characterKey))
+    )
+
 /** A rotation from this constellation of the main DPS on; without a text, the team's own again */
 type RotationFrom = { from: number } & Partial<
   Pick<KnownTeam, 'text' | 'opener'>

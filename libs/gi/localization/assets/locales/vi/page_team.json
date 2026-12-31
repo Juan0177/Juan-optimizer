@@ -1842,7 +1842,14 @@
         "teamDmg": "Sát thương của đội",
         "tipBody": "Thẻ đội cùng biểu đồ vũ khí, bộ Thánh Di Vật và Cung Mệnh, dạng ảnh cho Discord, Reddit hoặc X.",
         "tipOk": "Đã hiểu",
-        "tipTitle": "Chia sẻ các build này"
+        "tipTitle": "Chia sẻ các build này",
+        "runWeapons": "Chỉ vũ khí của lần chạy",
+        "everyWeapon": "So sánh mọi vũ khí",
+        "everyWeaponAt": "Vũ khí Nhật Ký Hành Trình và 4★ từ Cầu Nguyện ở R1 và R5, 4★ miễn phí ở R5, 5★ ở R1.",
+        "everyWeaponRunning": "Đang so sánh mọi vũ khí…",
+        "show": "Hiển thị",
+        "showTop": "Top {{n}}",
+        "showAll": "Tất cả ({{n}})"
       },
       "custom": {
         "close": "Đóng",

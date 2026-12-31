@@ -1,11 +1,12 @@
 import type { RotationCandidate } from '@genshin-optimizer/engine/optimizers/rotation'
-import { openerParts } from '@genshin-optimizer/engine/optimizers/rotation'
 import type {
   RotationMember,
   RotationWordStep,
 } from '@genshin-optimizer/engine/sim'
-import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
-import type { RotationPlayed } from '@genshin-optimizer/gi/rotation-search'
+import type {
+  FirstTold,
+  RotationPlayed,
+} from '@genshin-optimizer/gi/rotation-search'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import { alpha, Box } from '@mui/material'
 import {
@@ -108,34 +109,6 @@ function changedWords(
       else j++
     return changed
   })
-}
-
-/** What a first rotation is told as: only what is set up before the rotation, or all of it */
-export interface FirstTold {
-  kind: 'setup' | 'first'
-  steps: RotationWordStep[]
-  /** What is set up first */
-  setup: RotationWordStep[]
-  /** The same for two rotations that begin alike, each with its own words */
-  key: string
-}
-
-/** A rotation's first rotation (its opener) as it is told; undefined: it is the rotation itself */
-export function firstTold(
-  opener: string | undefined,
-  rotation: readonly RotationWordStep[],
-  names: readonly RotationMember[]
-): FirstTold | undefined {
-  if (!opener?.trim()) return undefined
-  const { kind, setup, without, steps } = openerParts(
-    rotationWords(opener, names),
-    rotation
-  )
-  if (kind === 'own')
-    return { kind: 'first', steps, setup, key: wordsRotationText(steps) }
-  const key = [...[...without].sort(), wordsRotationText(setup)].join(' | ')
-  if (without.length) return { kind: 'first', steps, setup, key }
-  return setup.length ? { kind: 'setup', steps: setup, setup, key } : undefined
 }
 
 /** What a rotation's first rotation is called: only a setup before it, or one of its own */

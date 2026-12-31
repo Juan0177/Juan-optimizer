@@ -23,13 +23,13 @@ import { giCtaSx } from '@genshin-optimizer/gi/theme'
 import {
   AddArtInfo,
   ARTIFACT_CARD_HEIGHT,
-  GEAR_CARD_WIDTH,
   ArtifactCard,
   ArtifactEditor,
   ArtifactFilterDisplay,
   ArtifactSetMultiAutocomplete,
   ArtifactSlotToggle,
   artifactFiltersOn,
+  GEAR_CARD_WIDTH,
   useDeleteGear,
 } from '@genshin-optimizer/gi/ui'
 import {

@@ -441,6 +441,41 @@ describe('the rotation search dialog', () => {
     expect(await screen.findByText(/Part of the site didn’t load/)).toBeTruthy()
     log.mockRestore()
   })
+  it('none beats yours: the others are listed all the same, with how far below they are', () => {
+    const behind = { ...best, text: `${best.text} N1`, dps: yours.dps * 0.95 }
+    const further = { ...best, text: `${best.text} N2`, dps: yours.dps * 0.9 }
+    const onUse = vi.fn(async () => true)
+    open({ view: { found: [behind, further], yours, played: 10 } }, { onUse })
+    expect(screen.getByText('None of them beats yours.')).toBeTruthy()
+    expect(screen.getByText(/^vs .* DPS · yours$/)).toBeTruthy()
+    expect(screen.getByText('−5.0%')).toBeTruthy()
+    expect(screen.getByText('−10.0%')).toBeTruthy()
+    fireEvent.click(uses()[1])
+    expect(onUse).toHaveBeenCalledWith(
+      { rotation: further, saved, withBuilds: true },
+      expect.any(Function)
+    )
+    cleanup()
+    // (a tie is no gain)
+    const tie = { ...best, text: `${best.text} N3`, dps: yours.dps * 1.00004 }
+    open({ view: { found: [tie], yours, played: 10 } })
+    expect(screen.getByText('0.0%')).toBeTruthy()
+    cleanup()
+    // (only once it ended: nothing moves under the pointer while it runs)
+    open({
+      running: true,
+      stage: { phase: 'search' },
+      ended: undefined,
+      view: { found: [behind], yours, played: 10 },
+    })
+    expect(screen.queryByText('−5.0%')).toBeNull()
+    cleanup()
+    // (with better ones: only those)
+    open({ view: { found: [best, behind], yours, played: 10 } })
+    expect(screen.queryByText('None of them beats yours.')).toBeNull()
+    expect(screen.getByText('+10.0%')).toBeTruthy()
+    expect(uses()).toHaveLength(1)
+  })
   it('nothing better, nothing found, no builds', () => {
     open({ view: { found: [], yours, played: 10 } })
     expect(screen.getByText('None of them beats yours.')).toBeTruthy()

@@ -1,8 +1,8 @@
 // juanlab: find the best teams, the picture's content from the results and what they were made with
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import { BETA_LABEL } from '@genshin-optimizer/gi/share-picture'
 import type { BestTeamsCardData } from '@genshin-optimizer/gi/ui'
-import { BETA_LABEL } from '@genshin-optimizer/gi/ui'
 import type { TFunction } from 'i18next'
 import { formatGain, formatRateFull } from '../format'
 import { kqmStandardName } from '../KqmStandard'

@@ -1,10 +1,14 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
+import type { ComboInvestments } from '@genshin-optimizer/gi/team-play'
+import {
+  comboIdentityKey,
+  MAX_COMBOS,
+  versionCombos,
+} from '@genshin-optimizer/gi/team-play'
 import { act, renderHook } from '@testing-library/react'
 import type { i18n } from 'i18next'
 import { describe, expect, it } from 'vitest'
-import type { ComboInvestments } from './kqmVersionCombos'
-import { comboIdentityKey, MAX_COMBOS, versionCombos } from './kqmVersionCombos'
 import { chosenText } from './OptionPill'
 import { useComboPool } from './useComboPool'
 import { versionChanges } from './versionRows'

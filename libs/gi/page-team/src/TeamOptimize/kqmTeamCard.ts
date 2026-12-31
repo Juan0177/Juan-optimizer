@@ -1,9 +1,10 @@
 import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
-import type { KqmCardDetails, KqmMemberStats } from '@genshin-optimizer/gi/ui'
+import type { KqmCardDetails } from '@genshin-optimizer/gi/share-picture'
+import { BETA_KEYS } from '@genshin-optimizer/gi/share-picture'
+import type { KqmMemberStats } from '@genshin-optimizer/gi/ui'
 import {
-  BETA_KEYS,
   currentRelease,
   kqmOutOfCombatStats,
   statName,
@@ -63,7 +64,7 @@ export const kqmStandardNote = (
       })
 
 // (il blocco di un membro nella vista Dettagliata: il tipo sta in gi/ui, con il disegno)
-export type { KqmCardDetails } from '@genshin-optimizer/gi/ui'
+export type { KqmCardDetails } from '@genshin-optimizer/gi/share-picture'
 
 /** Which sheet the KQM cards draw: the usual one, or with each member's stats */
 export type KqmCardView = 'normal' | 'detailed'

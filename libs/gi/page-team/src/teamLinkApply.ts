@@ -1,10 +1,11 @@
-import type { RotationTimingSettings } from '@genshin-optimizer/engine/sim'
-import { withPing, withSwapFrames } from '@genshin-optimizer/engine/sim'
 import type { GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { nextPaint } from '@genshin-optimizer/gi/solver'
 import type { TeamLink, TeamLinkTeam } from '@genshin-optimizer/gi/team-link'
-import { createTeamFromLink } from '@genshin-optimizer/gi/team-link'
+import {
+  createTeamFromLink,
+  teamLinkTiming,
+} from '@genshin-optimizer/gi/team-link'
 import type { i18n } from 'i18next'
 import { applySavedRotationAsync } from './TeamOptimize/rotationReplay'
 import { rotationIdOf, setWrittenRotation } from './TeamOptimize/rotationStore'
@@ -30,21 +31,8 @@ export async function importTeamFromLink(
 ): Promise<string> {
   const teamId = createTeamFromLink(database, team, { buildName, source })
   if (!teamId || !team.rotation) return teamId
-  const {
-    text,
-    opener,
-    pingMs,
-    swapFrames,
-    rotations,
-    countOpener,
-    playerSkill,
-  } = team.rotation
-  let timing: RotationTimingSettings = { edits: {} }
-  if (swapFrames !== undefined) timing = withSwapFrames(timing, swapFrames)
-  else if (pingMs !== undefined) timing = withPing(timing, pingMs)
-  if (rotations)
-    timing = { ...timing, rotations, ...(countOpener ? { countOpener } : {}) }
-  if (playerSkill) timing = { ...timing, playerSkill }
+  const { text, opener } = team.rotation
+  const timing = teamLinkTiming(team.rotation)
   const changed = Object.keys(timing).length > 1
   for (const kqm of [false, true]) {
     setWrittenRotation(database, rotationIdOf(teamId, kqm), {

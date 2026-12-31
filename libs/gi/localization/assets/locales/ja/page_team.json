@@ -1842,7 +1842,14 @@
         "teamDmg": "チームダメージ",
         "tipBody": "チームカードと、武器、聖遺物セット、命ノ星座のグラフを、Discord、Reddit、X向けの画像にします。",
         "tipOk": "了解",
-        "tipTitle": "これらのビルドを共有"
+        "tipTitle": "これらのビルドを共有",
+        "runWeapons": "実行時の武器のみ",
+        "everyWeapon": "すべての武器を比較",
+        "everyWeaponAt": "紀行と星4祈願の武器は精錬1と精錬5、無料の星4は精錬5、星5は精錬1です。",
+        "everyWeaponRunning": "すべての武器を比較中…",
+        "show": "表示",
+        "showTop": "上位{{n}}件",
+        "showAll": "すべて（{{n}}）"
       },
       "custom": {
         "close": "閉じる",

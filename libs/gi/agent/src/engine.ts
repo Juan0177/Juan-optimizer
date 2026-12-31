@@ -46,10 +46,15 @@ export function createEngine(
         }),
       })
     } catch (error) {
+      const isCallersFault = error instanceof AgentError
       reply({
         type: 'error',
         message: error instanceof Error ? error.message : String(error),
-        isCallersFault: error instanceof AgentError,
+        isCallersFault,
+        ...(error instanceof Error &&
+          !isCallersFault && {
+            fault: { name: error.name, stack: error.stack },
+          }),
       })
     }
   }

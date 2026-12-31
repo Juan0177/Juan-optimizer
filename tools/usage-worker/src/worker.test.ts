@@ -526,3 +526,89 @@ describe('each night', () => {
     expect(totals('problem')).toHaveLength(1)
   })
 })
+
+describe('takes what the MCP server tells', () => {
+  const session = {
+    id: 'abcdef0123456789abcdef09',
+    n: 1,
+    version: '2.9.0',
+    app: 'Claude Code',
+    os: 'macOS',
+    tools: {
+      simulate_team: {
+        started: 3,
+        done: 2,
+        failed: { asked: 1, memory: 4 },
+        seconds: [0.4, 1.26],
+      },
+      steal_team: { started: 1 },
+    },
+  }
+  const program = { Origin: '', 'User-Agent': 'stellar-optimizer/2.9.0' }
+  const told = (body: unknown, headers: Record<string, string> = program) => {
+    const { Origin, ...rest } = headers
+    const request = new Request('https://stellaroptimizer.com/api/usage', {
+      method: 'POST',
+      headers: { ...rest, ...(Origin && { Origin }) },
+      body: JSON.stringify(body),
+    })
+    Object.assign(request, { cf: { country: 'IN' } })
+    return worker.fetch(request, { DB: database.db })
+  }
+
+  it('keeps its tools, app and system, and not the country', async () => {
+    expect((await told({ session })).status).toBe(204)
+    const [row] = rows('SELECT * FROM visit')
+    expect(row).toMatchObject({
+      ...{ site: 'mcp', version: '2.9.0', browser: 'Claude Code' },
+      ...{ os: 'macOS', country: '', lang: '', device: '', pages: '{}' },
+    })
+    expect(JSON.parse(String(row!['runs']))).toEqual({
+      simulate_team: {
+        started: 3,
+        done: 2,
+        failed: { asked: 1 },
+        seconds: [0.4, 1.3],
+      },
+    })
+    await told({
+      session: { ...session, n: 2, tools: { get_guide: { started: 1 } } },
+    })
+    expect(rows('SELECT n, runs FROM visit')).toEqual([
+      { n: 2, runs: '{"get_guide":{"started":1}}' },
+    ])
+  })
+
+  it('keeps of a fault its kind and place, whatever is sent', async () => {
+    const faults = [
+      {
+        ...{ tool: 'simulate_team', error: 'TypeError', times: 2 },
+        places: ['engine.mjs:1:20', '/Users/somebody/x.mjs:1:2', 'a.mjs:3:4'],
+      },
+      { tool: 'steal_team', error: 'TypeError', places: [], times: 1 },
+      { tool: 'get_guide', error: 'my name is …', places: [], times: 1 },
+    ]
+    await told({ session, faults })
+    expect(
+      rows('SELECT message, stack, version FROM problem ORDER BY message')
+    ).toEqual([
+      { message: 'Error in get_guide', stack: '', version: '2.9.0' },
+      {
+        message: 'TypeError in simulate_team',
+        stack: 'at engine.mjs:1:20\nat a.mjs:3:4',
+        version: '2.9.0',
+      },
+    ])
+  })
+
+  it('takes nothing else from there, and no session from a page', async () => {
+    expect((await told({ visit })).status).toBe(400)
+    expect((await told({ session: { ...session, id: 'me' } })).status).toBe(400)
+    expect((await told({ session }, { 'User-Agent': 'node' })).status).toBe(403)
+    expect((await send({ session })).status).toBe(400)
+    await told({ session: { ...session, app: '<b>x</b>', os: 'Mine' } })
+    expect(rows('SELECT browser, os FROM visit')).toEqual([
+      { browser: 'Other', os: 'Other' },
+    ])
+  })
+})

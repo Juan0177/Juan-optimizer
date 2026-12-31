@@ -141,6 +141,43 @@
     "entries": [
       {
         "date": "2026-12-31",
+        "title": "Aggiornamento a Stellar Optimizer 2.10.0",
+        "summary": "Nella scheda KQM l'immagine delle armi può confrontare tutte le armi e mostrarne solo le prime; Condividi → Investimenti è lo stesso confronto della pagina; una ricerca di rotazioni mostra le più vicine anche quando nessuna batte la tua; tempi più fedeli al gioco per Pingmo e la Reminiscenza di Shimenawa; e nuovi strumenti per gli agenti AI.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**KQM, confronta tutte le armi**: in Condividi l'immagine delle armi può confrontare ogni arma, non solo quelle della ricerca (armi del Pass battaglia e 4★ dei desideri a R1 e R5, 4★ gratuite a R5, 5★ a R1), e scegli quante armi o set mostrare (le prime 10 o tutte).",
+              "**Agenti AI nel browser**: nuovi strumenti per confrontare i compagni di squadra, dire cosa aggiunge al DPS un roll, un livello di talento o di personaggio in più, elencare ogni attacco, scrivere e giocare configurazioni gcsim, calcolare la Ricarica di energia che serve e confrontare i Tripudi."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**KQM, un solo confronto degli investimenti**: Condividi → Investimenti è ora lo stesso confronto della pagina, con gli stessi desideri, opzioni e risultati. Per le sole costellazioni, disattiva le raffinazioni delle armi 5★ nelle sue Opzioni.",
+              "**Agenti AI**: le risposte dicono quanto dura un nemico con i suoi PS, le build si cercano anche ai livelli 95 e 100, e i manufatti indicati restano fuori."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Ricerca di rotazioni**: quando nessuna rotazione batte la tua, mostra comunque le più vicine, con quanto sono indietro, e si possono usare; prima la lista restava vuota.",
+              "**Pingmo e Reminiscenza di Shimenawa**: l'abilità e il Tripudio di Pingmo usano i tempi misurati, e i 10 s della Reminiscenza di Shimenawa durano anche durante l'hitlag: il DPS di alcune squadre cambia di poco.",
+              "**Agenti AI, set da 4★**: una squadra ricalcolata tiene il pezzo da 5★ indossato accanto a un set da 4★ (il DPS risultava un po' più basso)."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Nelle immagini KQM, anche in quelle delle armi e degli investimenti ora unite al confronto della pagina, restano la nostra nota con i roll dei manufatti, la vista Dettagliata della scheda della squadra e la firma di Juan-optimizer; i colori delle immagini seguono ancora il tema del sito.",
+              "Niente scheda del connettore MCP di Stellar, come prima; le nuove pagine e le modifiche di Stellar alla privacy per il suo programma non riguardano questo sito.",
+              "I nuovi testi in italiano (7) arrivano da Stellar."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-31",
         "title": "Importa da Enka e link gcsim",
         "summary": "I pulsanti **Importa da Enka** passano dal nostro server.",
         "sections": [

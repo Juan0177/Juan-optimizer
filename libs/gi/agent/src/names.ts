@@ -1,3 +1,4 @@
+import { stygianBosses } from '@genshin-optimizer/engine/fight'
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
 import { matchMember } from '@genshin-optimizer/engine/sim'
 import type {
@@ -205,6 +206,11 @@ export interface AgentNames {
   weaponName: (key: WeaponKey) => string
   set: (text: string) => ArtifactSetKey
   setName: (key: ArtifactSetKey) => string
+  /** A weapon or an artifact set */
+  gear: (text: string) => { weapon?: WeaponKey; set?: ArtifactSetKey }
+  /** A Stygian Onslaught boss, by its id in the game's data */
+  boss: (text: string) => number
+  bossName: (id: number) => string
   characters: readonly RotationMember[]
 }
 
@@ -228,15 +234,18 @@ const isTraveler = (text: string) =>
 export async function loadNames(
   text: (namespace: string) => Promise<unknown>
 ): Promise<AgentNames> {
-  const [characters, weapons, artifacts] = (await Promise.all(
-    ['charNames_gen', 'weaponNames_gen', 'artifactNames_gen'].map(text)
-  )) as [Names, Names, Names]
+  const [characters, weapons, artifacts, { boss: bosses }] = (await Promise.all(
+    ['charNames_gen', 'weaponNames_gen', 'artifactNames_gen', 'stygian'].map(
+      text
+    )
+  )) as [Names, Names, Names, { boss: Names }]
   const characterName = (key: CharacterKey) =>
     key.startsWith(TRAVELER)
       ? `${TRAVELER} (${key.slice(TRAVELER.length)})`
       : (characters[key] ?? key)
   const weaponName = (key: WeaponKey) => weapons[key] ?? key
   const setName = (key: ArtifactSetKey) => artifacts[key] ?? key
+  const bossName = (id: number) => bosses[id] ?? String(id)
   const members = allCharacterKeys
     // (not in the game: only old saves have it)
     .filter((characterKey) => characterKey !== 'Somnia')
@@ -251,6 +260,10 @@ export async function loadNames(
   )
   const weaponEntries = entriesOf(allWeaponKeys, weaponName)
   const setEntries = entriesOf(allArtifactSetKeys, setName)
+  const bossEntries = entriesOf(
+    stygianBosses.map(({ id }) => String(id)),
+    (id) => bossName(Number(id))
+  )
 
   const traveler = (text: string) => {
     const own = members.filter((m) => m.characterKey.startsWith(TRAVELER))
@@ -282,6 +295,8 @@ export async function loadNames(
     characterName,
     weaponName,
     setName,
+    bossName,
+    boss: (text) => Number(oneOf(bossEntries, text, 'Stygian Onslaught boss')),
     character: (text) => {
       if (isTraveler(text)) return traveler(text)
       return (
@@ -302,5 +317,17 @@ export async function loadNames(
       return oneOf(own, named.text, type ? `${type} weapon` : 'weapon')
     },
     set: (text) => oneOf(setEntries, text, 'artifact set'),
+    gear: (text) => {
+      const asked = normalized(text)
+      const isNamed = ({ joined }: Entry<unknown>) => joined.includes(asked)
+      const weapon = weaponsNamed(text)
+      const isWeapon =
+        !setEntries.some(isNamed) &&
+        (weaponEntries.some(isNamed) ||
+          fitting(weapon.entries, weapon.text).length === 1)
+      if (isWeapon)
+        return { weapon: oneOf(weapon.entries, weapon.text, 'weapon') }
+      return { set: oneOf(setEntries, text, 'weapon or artifact set') }
+    },
   }
 }

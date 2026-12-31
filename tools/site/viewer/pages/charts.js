@@ -51,6 +51,7 @@ export function columnsOf(days) {
       isWeek: true,
       visits,
       newcomers: sumOf(its, 'newcomers'),
+      runs: sumOf(its, 'runs'),
       visitors: sumOf(its, 'visitors') / its.length,
       ...{ seconds: mean('seconds'), ran: mean('ran'), broke: mean('broke') },
     }

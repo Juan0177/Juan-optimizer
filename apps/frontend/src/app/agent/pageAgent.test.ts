@@ -1,7 +1,6 @@
-import { readFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
 import { SandboxStorage } from '@genshin-optimizer/common/database'
 import { createEngine } from '@genshin-optimizer/gi/agent'
+import { englishText } from '@genshin-optimizer/gi/agent/testing'
 import type { StartEngine } from '@genshin-optimizer/gi/agent/threads'
 import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
@@ -11,13 +10,6 @@ import { randomizeArtifact } from '@genshin-optimizer/gi/util'
 import type { PageAgent } from './pageAgent'
 import { createPageAgent } from './pageAgent'
 import { agentWork } from './work'
-
-const LOCALE = resolve(
-  __dirname,
-  '../../../../../libs/gi/dm-localization/assets/locales/en'
-)
-const text = async (namespace: string) =>
-  JSON.parse(await readFile(resolve(LOCALE, `${namespace}.json`), 'utf8'))
 
 vi.mock('@genshin-optimizer/gi/i18n', async (original) => ({
   ...(await original<object>()),
@@ -40,14 +32,18 @@ vi.mock('@genshin-optimizer/gi/ui', async (original) => ({
 beforeAll(async () => {
   await i18n.init({
     lng: 'en',
-    resources: { en: { charNames_gen: await text('charNames_gen') } },
+    resources: { en: { charNames_gen: await englishText('charNames_gen') } },
   })
 })
 
 /** The engine beside the test, not in a worker: jsdom has none */
 const startHere: StartEngine = ({ onReply }) => {
   const answer = createEngine(
-    { siteUrl: 'https://stellaroptimizer.com', howToLoad: 'Import it.', text },
+    {
+      siteUrl: 'https://stellaroptimizer.com',
+      howToLoad: 'Import it.',
+      text: englishText,
+    },
     // (as a worker's messages come: copied, and later)
     (reply) => setTimeout(() => onReply(structuredClone(reply)))
   )

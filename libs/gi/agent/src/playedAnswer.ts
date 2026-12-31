@@ -3,8 +3,10 @@ import { encodeTeamLink, teamLinkUrl } from '@genshin-optimizer/gi/team-link'
 import type { AgentCall } from './context'
 import type { TeamOutcome } from './describe'
 import { outcomeOf, outcomeText } from './describe'
+import { tabRotation } from './fight'
 import type { AgentNames } from './names'
-import type { PlayedTeam } from './play'
+import { pictureOf } from './picture'
+import type { PlayArgs, PlayedTeam } from './play'
 import { playTeam } from './play'
 import type { WholeTeam } from './team'
 import { rotationNames, teamInputOf, teamJson } from './team'
@@ -48,20 +50,30 @@ function warningsOf(
   return [...short, ...waits, ...played.warnings]
 }
 
-/** A whole team played, as an answer: its numbers, what to know about them, a link to the team */
-export function playedAnswer(
-  team: WholeTeam,
-  { names, host, agentName = 'an AI agent' }: AgentCall
-) {
+/** A whole team in a database of its own, and its rotation as it was played there */
+export async function playedAlone(team: WholeTeam, { names, host }: AgentCall) {
   const { database, teamId } = scratchTeam(team, names)
-  const played = playTeam({
+  const { gender } = host.database
+  const play: PlayArgs = {
     database,
     teamId,
-    gender: host.database.gender,
+    gender,
     names: rotationNames(team, names),
     text: team.rotation,
-    opener: team.opener ?? '',
-  })
+    saved: tabRotation(team),
+  }
+  return { ...play, played: await playTeam(play) }
+}
+
+/** A whole team played, as an answer: its numbers, what to know about them, a link to the team */
+export async function playedAnswer(
+  team: WholeTeam,
+  call: AgentCall,
+  /** Where its builds are from, for its picture */
+  builds?: string
+) {
+  const { names, host, agentName = 'an AI agent' } = call
+  const { played } = await playedAlone(team, call)
   const outcome = outcomeOf(team, played, names)
   const warnings = warningsOf(outcome, played, names)
   const link = teamLinkUrl(
@@ -73,9 +85,11 @@ export function playedAnswer(
   )
   return {
     outcome,
+    attackStates: played.attackStates,
     data: { ...outcome, team: teamInputOf(team, names), warnings },
     text: (assumptions: readonly string[]) =>
       outcomeText(team, outcome, names, { assumptions, warnings }),
     link,
+    picture: pictureOf(team, outcome, names, host.database.gender, builds),
   }
 }

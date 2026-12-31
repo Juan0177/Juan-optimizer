@@ -173,7 +173,7 @@ export function createEnginePool({
           reject(
             reply.isCallersFault
               ? new AgentError(reply.message)
-              : new Error(reply.message)
+              : Object.assign(new Error(reply.message), reply.fault)
           )
         else {
           const { playerData: changed } = reply

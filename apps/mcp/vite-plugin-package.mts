@@ -25,24 +25,28 @@ import {
 } from './manifests.mts'
 
 const ROOT = resolve(import.meta.dirname, '../..')
-const ENGLISH = join(ROOT, 'libs/gi/dm-localization/assets/locales/en')
+const ENGLISH = [
+  'libs/gi/dm-localization/assets/locales/en',
+  'libs/gi/localization/assets/locales/en',
+].map((folder) => join(ROOT, folder))
 
 const READ =
-  /^(charNames|weaponNames|artifactNames|(char|weapon|artifact)_.+)_gen$/
+  /^((charNames|weaponNames|artifactNames|(char|weapon|artifact)_.+)_gen|stygian)$/
 
-/** The game's English texts the tools read: names, talents, weapon and set effects */
+/** The game's English texts the tools read: names, talents, weapon and set effects, bosses */
 function gameTexts(beta: BetaContent) {
   const isBeta = betaKeyTest(beta)
   const texts: Record<string, unknown> = {}
-  for (const file of readdirSync(ENGLISH)) {
-    const namespace = file.replace(/\.json$/, '')
-    if (!READ.test(namespace) || isBeta(namespace)) continue
-    const text = JSON.parse(readFileSync(join(ENGLISH, file), 'utf8'))
-    stripBetaKeys(text, isBeta)
-    stripKitUpdate(file, text, beta.kitUpdates ?? [])
-    stripSetUpdate(file, text, beta.setUpdates ?? [])
-    texts[namespace] = text
-  }
+  for (const folder of ENGLISH)
+    for (const file of readdirSync(folder)) {
+      const namespace = file.replace(/\.json$/, '')
+      if (!READ.test(namespace) || isBeta(namespace)) continue
+      const text = JSON.parse(readFileSync(join(folder, file), 'utf8'))
+      stripBetaKeys(text, isBeta)
+      stripKitUpdate(file, text, beta.kitUpdates ?? [])
+      stripSetUpdate(file, text, beta.setUpdates ?? [])
+      texts[namespace] = text
+    }
   return texts
 }
 
@@ -120,6 +124,8 @@ export function packagePlugin(beta: BetaContent): Plugin {
         copyFileSync(join(ROOT, file), out(`${SKILL}/${file}`))
       }
       copyFileSync(out(THIRD_PARTY), out(`${SKILL}/${THIRD_PARTY}`))
+      for (const file of ['inter.woff2', 'inter-LICENSE.txt'])
+        copyFileSync(own(`fonts/${file}`), out(`${SCRIPTS}/${file}`))
       const folder = `${outDir}-downloads`
       mkdirSync(folder, { recursive: true })
       for (const [file, content] of Object.entries(downloads(out(SKILL))))

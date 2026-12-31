@@ -1,5 +1,9 @@
 // @vitest-environment jsdom
 import { fileTime } from '@genshin-optimizer/common/util'
+import type {
+  KqmCardData,
+  VersionsCardData,
+} from '@genshin-optimizer/gi/share-picture'
 import {
   cleanup,
   fireEvent,
@@ -7,8 +11,6 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react'
-import type { KqmCardData } from './renderKqmCard'
-import type { VersionsCardData } from './renderVersionsCard'
 import { TeamPictureDialog, VersionsPictureDialog } from './SharePictureDialogs'
 
 type Picture = { name: string; notes: string }
@@ -31,7 +33,9 @@ const pictures = vi.hoisted(() => {
   }
 })
 // (the members' art, their builds and the site's data have no part in this)
-vi.mock('./renderKqmCard', () => ({
+vi.mock('@genshin-optimizer/gi/share-picture', async (own) => ({
+  ...(await own<object>()),
+  onLateShareFont: () => () => {},
   KQM_CARD_RATIO: '1280 / 800',
   teamCardHue: () => '#4cc2f1',
   renderKqmCard: (
@@ -40,8 +44,6 @@ vi.mock('./renderKqmCard', () => ({
     _scale: number,
     small = false
   ) => pictures.draw({ name: style.name === false ? '' : name, notes }, small),
-}))
-vi.mock('./renderVersionsCard', () => ({
   versionsCardHue: () => '#4cc2f1',
   renderVersionsCard: (
     { title, notes }: VersionsCardData,
@@ -54,7 +56,6 @@ vi.mock('@genshin-optimizer/gi/db-ui', () => ({ useDatabase: () => ({}) }))
 vi.mock('../../artifact/SubstatToggle', () => ({ SubstatToggle: () => null }))
 vi.mock('./buildCardData', () => ({ useBuildCardData: () => undefined }))
 vi.mock('./renderBuildCard', () => ({ CARD_WIDTH: 1600, CARD_HEIGHT: 958 }))
-vi.mock('./shareStyle', () => ({ onLateShareFont: () => () => {} }))
 vi.mock('./shareWatermark', () => ({
   embedWatermark: async () => {},
   pngWithRecord: async (blob: Blob) => blob,

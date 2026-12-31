@@ -5,8 +5,8 @@ import {
   likelyRotations,
   rotationScorer,
 } from '@genshin-optimizer/engine/optimizers/rotation'
-import { parseFrameData, parseTiming } from '@genshin-optimizer/engine/team'
 import type { GenderKey } from '@genshin-optimizer/gi/consts'
+import { tabRotation } from './fight'
 import type { KnownTeam } from './knownTeams'
 import { knownRotation } from './knownTeams'
 import type { AgentNames } from './names'
@@ -79,11 +79,7 @@ export async function withRotation(
       members,
       teamOpt,
       result,
-      {
-        opener: '',
-        timing: parseTiming(null),
-        frameData: parseFrameData(null),
-      }
+      { ...tabRotation(team), opener: '' }
     )
   )
   const worth = (text: string) => {

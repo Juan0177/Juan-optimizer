@@ -9,17 +9,13 @@ import type {
   SearchStage,
   TriedNow,
 } from '@genshin-optimizer/gi/rotation-search'
+import { firstTold } from '@genshin-optimizer/gi/rotation-search'
 import TrendingUpRoundedIcon from '@mui/icons-material/TrendingUpRounded'
 import { Box, Typography } from '@mui/material'
 import type { TFunction } from 'i18next'
 import { memo, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  cutSx,
-  FirstLabel,
-  firstTold,
-  RotationView,
-} from './RotationSearchRows'
+import { cutSx, FirstLabel, RotationView } from './RotationSearchRows'
 import { hairline, insetSx, tokens, type } from './ui'
 
 /** The tries a phone shows (the rest on a wider screen) */

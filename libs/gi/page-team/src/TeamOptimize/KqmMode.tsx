@@ -67,6 +67,7 @@ import {
 import { useSimText } from '@genshin-optimizer/gi/i18n'
 import { handSetCadences } from '@genshin-optimizer/gi/rotation-search'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
+import { fightTeamOf } from '@genshin-optimizer/gi/team-play'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import type { RunEnemy, TeamData } from '@genshin-optimizer/gi/ui'
 import {
@@ -135,7 +136,7 @@ import {
 import { BestTeamsButton } from './bestTeams/BestTeamsButton'
 import { DamageShare } from './DamageShare'
 import { kqmEnergyEstimate } from './energyEstimate'
-import { fightTeamOf, useCocoonEvaluations } from './fightTeam'
+import { useCocoonEvaluations } from './fightHooks'
 import {
   formatRateFull,
   formatRateShort,
@@ -2529,7 +2530,7 @@ function KqmResultsView({
   onDiscard,
   actions,
   onCompareInvestments,
-  onShareConstellations,
+  onShareInvestments,
   onView,
   database: ownDatabase,
   readOnly = !!ownDatabase,
@@ -2584,7 +2585,7 @@ function KqmResultsView({
   actions?: ReactNode
   /** Scroll to / focus the interactive Investment comparison panel */
   onCompareInvestments?: () => void
-  onShareConstellations?: () => void
+  onShareInvestments?: () => void
   /** The team with other equipment picked here (undefined: the run's own), once a pick has settled */
   onView?: (view: KqmResult | undefined) => void
   /**
@@ -2933,11 +2934,12 @@ function KqmResultsView({
           )}
           {!readOnly && (
             <KqmShareMenu
-              onShareConstellations={onShareConstellations}
+              onShareInvestments={onShareInvestments}
               teamId={teamId}
               result={result}
               shown={view}
               setup={setup ?? runSettings}
+              runSettings={runSettings}
               members={members}
               characterKey={compared}
               rotationTime={rotationTime}

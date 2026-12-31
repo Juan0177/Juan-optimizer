@@ -19,7 +19,9 @@ import {
 } from './normalWatcher'
 
 /*
- * 7.4 beta kit (gachabase beta_7.3.52): no reference sim has it yet. Frames are Shenhe's from gcsim
+ * 7.4 beta kit (gachabase beta_7.3.52): no reference sim has it yet. Her Skill's and Burst's frames
+ * are KodieCalcs', from beta recordings and public hit logs, checked against the nine runs of hers
+ * on lunaris.moe/runs (hits about 32 and 101 frames in). The others are Shenhe's from gcsim
  * (https://github.com/genshinsim/gcsim, AGPLv3, internal/characters/shenhe: a Liyue 5★ polearm
  * support, lady body), with Lohen's three-hit N3 (kqmsim) for her N3 and Escoffier's low plunge
  * (gcsim). The rest follows the game files:
@@ -68,8 +70,10 @@ const ENIGMA_LIFE = sec(10)
 const ZITHER_DELAY = 45
 const MANIFEST_DELAY = 1
 const PARTICLE_CD = sec(12)
-const SKILL_HIT = 4
-const BURST_HIT = 78
+const SKILL_HIT = 36
+const SKILL_END = 43
+const BURST_HIT = 104
+const BURST_END = 114
 
 const normals: NormalHit[] = [
   {
@@ -438,15 +442,7 @@ export const kit = defineKit({
         })
         return {
           cooldown: { key: 'skill', frames: SKILL_CD, delay: 2 },
-          frames: 38,
-          framesInto: {
-            normal: 27,
-            skill: 27,
-            burst: 27,
-            dash: 21,
-            jump: 21,
-            swap: 27,
-          },
+          frames: SKILL_END,
         }
       case 'burst':
         ctx.at(BURST_HIT, (c2) => {
@@ -470,8 +466,7 @@ export const kit = defineKit({
         })
         return {
           cooldown: { key: 'burst', frames: BURST_CD },
-          frames: 100,
-          framesInto: { normal: 99, dash: 78, jump: 79, swap: 98 },
+          frames: BURST_END,
         }
       case 'dash':
         return { frames: 22, framesInto: { jump: 3 } }

@@ -7,7 +7,7 @@ import { simulateWrittenAsync } from '@genshin-optimizer/engine/team'
 import type { TeamOptKqm } from '@genshin-optimizer/gi/db'
 import { cleanup, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { useRotationApplications } from './fightTeam'
+import { useRotationApplications } from './fightHooks'
 
 vi.mock('@genshin-optimizer/engine/team', async (orig) => ({
   ...(await orig<object>()),

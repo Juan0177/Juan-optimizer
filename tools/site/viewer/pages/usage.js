@@ -1,4 +1,14 @@
-import { bar, legend, ranking, sortable, split } from './charts.js'
+import {
+  bar,
+  chart,
+  columnsOf,
+  legend,
+  padded,
+  ranking,
+  sortable,
+  split,
+  topOf,
+} from './charts.js'
 import { usageOf } from './data.js'
 import { insightsOf, isFeatures, pathOf } from './insights.js'
 import { isMetric, metricCard, tiles } from './metrics.js'
@@ -186,80 +196,90 @@ function pages({ pages, headline }) {
   ]
 }
 
-function runs({ runs, isAll, seen }) {
+const RUNS = { title: 'Runs', each: 'Run', of: 'Visits', none: 'Nobody ran' }
+/** Why a tool gave nothing, where that was the program's fault (names.json) */
+const BROKE = 'Broke'
+const TOOLS = {
+  ...{ title: 'Tools', each: 'Tool', of: 'Sessions', none: 'Not used' },
+}
+function runsCard({ runs, isAll, seen }, said) {
   const used = runs.filter((run) => run.started)
   const none = runs.filter((run) => !run.started)
-  const failed = used
-    .filter((run) => run.failed)
-    .sort((a, b) => b.failed - a.failed)
   const part = (end, name) => ({
     name,
     of: (x) => share(x[end], x.started),
     show: (x) => percent(share(x[end], x.started)),
   })
-  if (!used.length) return [card({}, nothing('run', 'No runs in this time'))]
-  return [
-    card(
-      {
-        title: 'Runs',
-        note: `How they end and how long they take${isAll ? `; the times since ${dayName(seen)}` : ''}`,
-      },
-      el('div.over', {}, legend(ENDS)),
-      sortable(
-        [
-          {
-            name: 'Run',
-            isText: true,
-            of: (x) => x.label,
-            show: (x) => x.label,
+  return card(
+    {
+      title: said.title,
+      note: `How they end and how long they take${isAll ? `; the times since ${dayName(seen)}` : ''}`,
+    },
+    el('div.over', {}, legend(ENDS)),
+    sortable(
+      [
+        {
+          name: said.each,
+          isText: true,
+          of: (x) => x.label,
+          show: (x) => x.label,
+        },
+        {
+          name: said.of,
+          of: (x) => x.visits,
+          show: (x) => number(x.visits),
+        },
+        {
+          name: 'Started',
+          of: (x) => x.started,
+          show: (x) => number(x.started),
+        },
+        {
+          ...{ name: 'How they end', isWide: true },
+          of: (x) => share(x.done, x.started),
+          show: endsOf,
+        },
+        part('done', 'Finished'),
+        part('stopped', 'Stopped'),
+        {
+          ...part('failed', 'Failed'),
+          show: (x) => {
+            const failed = share(x.failed, x.started)
+            const text = percent(failed)
+            return failed > 0.05 ? el('b.bad', {}, text) : text
           },
-          {
-            name: 'Visits',
-            of: (x) => x.visits,
-            show: (x) => number(x.visits),
-          },
-          {
-            name: 'Started',
-            of: (x) => x.started,
-            show: (x) => number(x.started),
-          },
-          {
-            ...{ name: 'How they end', isWide: true },
-            of: (x) => share(x.done, x.started),
-            show: endsOf,
-          },
-          part('done', 'Finished'),
-          part('stopped', 'Stopped'),
-          {
-            ...part('failed', 'Failed'),
-            show: (x) => {
-              const failed = share(x.failed, x.started)
-              const text = percent(failed)
-              return failed > 0.05 ? el('b.bad', {}, text) : text
-            },
-          },
-          {
-            name: 'Usual time',
-            of: (x) => x.usual,
-            show: (x) => duration(x.usual),
-          },
-          {
-            name: 'Slowest 10%',
-            of: (x) => x.slow,
-            show: (x) =>
-              x.slow === undefined ? '–' : `over ${duration(x.slow)}`,
-          },
-        ],
-        used,
-        { by: 2 }
-      ),
-      none.length > 0 &&
-        el(
-          'p.note.after',
-          {},
-          `Nobody ran: ${none.map((x) => x.label).join(', ')}`
-        )
+        },
+        {
+          name: 'Usual time',
+          of: (x) => x.usual,
+          show: (x) => duration(x.usual),
+        },
+        {
+          name: 'Slowest 10%',
+          of: (x) => x.slow,
+          show: (x) =>
+            x.slow === undefined ? '–' : `over ${duration(x.slow)}`,
+        },
+      ],
+      used,
+      { by: 2 }
     ),
+    none.length > 0 &&
+      el(
+        'p.note.after',
+        {},
+        `${said.none}: ${none.map((x) => x.label).join(', ')}`
+      )
+  )
+}
+function runs(numbers) {
+  const failed = numbers.runs
+    .filter((run) => run.failed)
+    .sort((a, b) => b.failed - a.failed)
+  if (!numbers.runs.some((run) => run.started))
+    return [card({}, nothing('run', 'No runs in this time'))]
+  return [
+    runsCard(numbers, RUNS),
     failed.length > 0 &&
       el(
         'div.cards',
@@ -549,6 +569,84 @@ function visitorsPart(numbers) {
   ]
 }
 
+const figure = (name, label, value, note) =>
+  el(
+    'div.tile',
+    {},
+    el('span.label', {}, icon(name, 16), label),
+    el('span.value', {}, el('b', {}, value)),
+    el('small', {}, note || ' ')
+  )
+
+/** What AI agents do with the MCP server on players' computers */
+function mcpPart({ mcp, isAll }, choices) {
+  const { days, step, headline, before, runs: tools, seen, faults } = mcp
+  const failed = tools.reduce((sum, x) => sum + x.failed, 0)
+  const broke = tools
+    .map(({ label, whys }) => ({
+      name: label,
+      visits: whys.find((why) => why.label === BROKE)?.times ?? 0,
+    }))
+    .filter((x) => x.visits)
+    .sort((a, b) => b.visits - a.visits)
+  const columns = step
+    ? days.map((x) => ({ ...x, name: clockOf(x.at), mark: clockOf(x.at) }))
+    : columnsOf(padded(days, Number(choices.days) || days.length))
+  const plot = (title, of, color) => {
+    const highest = Math.max(0, ...columns.map((x) => x[of] ?? 0))
+    return card(
+      { title },
+      chart({
+        ...{ label: title, columns, format: number, top: topOf(highest) },
+        ...{ series: [{ name: title, color }], of: (x) => [x[of] ?? 0] },
+      })
+    )
+  }
+  const was = (then) =>
+    then !== undefined && `${number(then)} in the time before`
+  const errors = new URLSearchParams({ days: '30', site: 'mcp' })
+  return [
+    el(
+      'div.tiles',
+      {},
+      figure('usage', 'Sessions', number(headline.visits), was(before?.visits)),
+      figure('run', 'Tools used', number(headline.runs), was(before?.runs)),
+      figure(
+        'trend',
+        'In a session',
+        (headline.runs / headline.visits).toFixed(1)
+      ),
+      figure(
+        'crash',
+        'Gave nothing',
+        percent(share(failed, headline.runs)),
+        `${counted(faults, 'fault')} of the program`
+      )
+    ),
+    el(
+      'div.cards',
+      {},
+      plot('Sessions', 'visits', 'var(--series-1)'),
+      plot('Tools used', 'runs', 'var(--series-2)'),
+      card({ title: 'Apps' }, ranking(mcp.apps))
+    ),
+    runsCard({ runs: tools, isAll, seen }, TOOLS),
+    el(
+      'div.cards',
+      {},
+      card({ title: 'Systems' }, ranking(mcp.systems)),
+      card(
+        { title: 'Versions' },
+        ranking(mcp.versions.map((x) => ({ ...x, name: `v${x.name}` })))
+      ),
+      card(
+        { title: 'Broke', link: ['Each error', `/errors?${errors}`] },
+        broke.length ? ranking(broke) : nothing('done', 'Nothing broke')
+      )
+    ),
+  ]
+}
+
 /** What the last hours' numbers are of */
 function hoursNote({ days, step, since }) {
   const known = since && new Date(since)
@@ -568,6 +666,7 @@ const TABS = [
   ['runs', 'Runs', runs],
   ['features', 'Features', features],
   ['visitors', 'Visitors', visitorsPart],
+  ['mcp', 'MCP', mcpPart],
 ]
 
 export function openUsage(root) {
@@ -597,21 +696,8 @@ export function openUsage(root) {
         (value) => choose({ [name]: value }),
         only
       )
-    fill(
-      tabs,
-      segmented(
-        'What of it',
-        TABS.map(([value, text]) => [value, text]),
-        choices.tab,
-        (tab) => choose({ tab }),
-        'tabs'
-      )
-    )
-    fill(
-      controls,
-      segmented('Period', PERIODS, periodOf(choices), (period) =>
-        choose(choiceOf(period))
-      ),
+    /** What the MCP server's sessions have none of */
+    const ofSite = () => [
       select(
         'Site',
         [['all', 'Both sites'], ...Object.entries(SITES)],
@@ -635,7 +721,24 @@ export function openUsage(root) {
           .filter((lang) => lang && lang !== 'all')
           .map((lang) => [lang, languageName(lang)])
           .sort((a, b) => a[1].localeCompare(b[1])),
-      ])
+      ]),
+    ]
+    fill(
+      tabs,
+      segmented(
+        'What of it',
+        TABS.map(([value, text]) => [value, text]),
+        choices.tab,
+        (tab) => choose({ tab }),
+        'tabs'
+      )
+    )
+    fill(
+      controls,
+      segmented('Period', PERIODS, periodOf(choices), (period) =>
+        choose(choiceOf(period))
+      ),
+      ...(choices.tab === 'mcp' ? [] : ofSite())
     )
   }
   const draw = () => {
@@ -644,9 +747,17 @@ export function openUsage(root) {
     fill(
       shown,
       numbers.step && hoursNote(numbers),
-      numbers.headline.visits
+      (choices.tab === 'mcp' ? numbers.mcp : numbers).headline.visits
         ? parts(numbers, choices, choose)
-        : card({}, nothing('usage', 'No visits in this choice yet'))
+        : card(
+            {},
+            nothing(
+              'usage',
+              choices.tab === 'mcp'
+                ? 'No sessions in this time yet'
+                : 'No visits in this choice yet'
+            )
+          )
     )
   }
   function follow() {

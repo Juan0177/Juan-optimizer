@@ -2238,7 +2238,14 @@
         "consFindingStats": "Provate {{count}}{{best}}…",
         "infusion": "Infusione",
         "perRotation": "Per rotazione",
-        "firstSeconds": "Prima rotazione {{seconds}}s"
+        "firstSeconds": "Prima rotazione {{seconds}}s",
+        "runWeapons": "Solo le armi della ricerca",
+        "everyWeapon": "Confronta tutte le armi",
+        "everyWeaponAt": "Armi del Pass battaglia e 4★ dei desideri a R1 e R5, 4★ gratuite a R5, 5★ a R1.",
+        "everyWeaponRunning": "Confronto di tutte le armi…",
+        "show": "Mostra",
+        "showTop": "Top {{n}}",
+        "showAll": "Tutto ({{n}})"
       },
       "custom": {
         "close": "Chiudi",

@@ -105,6 +105,7 @@ export function createKqmRunHost(post: (reply: KqmWorkerReply) => void) {
             ...args,
             ...gear,
             result: typeof result === 'number' ? results.get(result)! : result,
+            onStep: steps.onStep,
             onPreview: (preview) => show(preview),
           }),
           true

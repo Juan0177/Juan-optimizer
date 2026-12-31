@@ -1,4 +1,6 @@
 import type {
+  TeamOptMemberOptions,
+  TeamOptOption,
   TeamOptResult,
   TeamOptShortfall,
   TeamOptSolver,
@@ -11,13 +13,20 @@ import {
   TeamOptSettingsError,
   TeamOptSlotsUnfilled,
 } from '@genshin-optimizer/engine/optimizers/team'
-import { parseFrameData, parseTiming } from '@genshin-optimizer/engine/team'
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type {
+  ArtifactSetKey,
+  ArtifactSlotKey,
+  CharacterKey,
+} from '@genshin-optimizer/gi/consts'
 import {
   allArtifactSlotKeys,
   charKeyToLocCharKey,
 } from '@genshin-optimizer/gi/consts'
-import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
+import type {
+  ArtCharDatabase,
+  ICachedArtifact,
+  TeamOpt,
+} from '@genshin-optimizer/gi/db'
 import { preprocess, solveLocal } from '@genshin-optimizer/gi/solver'
 import { compactArtifacts } from '@genshin-optimizer/gi/solver-tc'
 import type { AgentInput } from '../catalog'
@@ -26,12 +35,14 @@ import type { AgentAnswer, AgentGear } from '../catalog/types'
 import { AgentError } from '../catalog/types'
 import type { AgentCall } from '../context'
 import { mainStatName, percentGain, thousands } from '../describe'
+import { tabRotation } from '../fight'
 import {
   equippedMember,
   inventoryCopy,
   nothingLoaded,
   wearerName,
 } from '../inventory'
+import { poolSettings, setLimits } from '../limits'
 import type { AgentNames } from '../names'
 import type { PlayArgs } from '../play'
 import { automaticSettings } from '../play'
@@ -148,6 +159,30 @@ function explained(error: unknown, names: AgentNames): unknown {
   return error
 }
 
+const wearerOf = ({ location }: { location: string }, names: AgentNames) => {
+  const wornBy = wearerName(location, names)
+  return wornBy ? { wornBy } : {}
+}
+
+const pieceOf = (
+  piece: ICachedArtifact,
+  slot: ArtifactSlotKey,
+  names: AgentNames
+) => ({
+  id: piece.id,
+  slot,
+  set: names.setName(piece.setKey),
+  rarity: piece.rarity,
+  level: piece.level,
+  mainStat: piece.mainStatKey,
+  substats: Object.fromEntries(
+    piece.substats.flatMap(({ key: stat, value }) =>
+      stat && value ? [[stat, value]] : []
+    )
+  ),
+  ...wearerOf(piece, names),
+})
+
 /** What the members put on: pieces they do not wear already */
 function changesOf(
   database: ArtCharDatabase,
@@ -157,29 +192,12 @@ function changesOf(
 ) {
   return keys.flatMap((key) => {
     const location = charKeyToLocCharKey(key)
-    const from = (item: { location: string }) => {
-      const wearer = wearerName(item.location, names)
-      return wearer ? { wornBy: wearer } : {}
-    }
     const weapon = database.weapons.get(weapons[key])
     const artifacts = allArtifactSlotKeys.flatMap((slot) => {
       const piece = database.arts.get(builds[key]?.[slot])
-      if (!piece || piece.location === location) return []
-      return [
-        {
-          slot,
-          set: names.setName(piece.setKey),
-          rarity: piece.rarity,
-          level: piece.level,
-          mainStat: piece.mainStatKey,
-          substats: Object.fromEntries(
-            piece.substats.flatMap(({ key: stat, value }) =>
-              stat && value ? [[stat, value]] : []
-            )
-          ),
-          ...from(piece),
-        },
-      ]
+      return piece && piece.location !== location
+        ? [pieceOf(piece, slot, names)]
+        : []
     })
     const isNewWeapon = weapon && weapon.location !== location
     return artifacts.length || isNewWeapon
@@ -191,7 +209,7 @@ function changesOf(
                 name: names.weaponName(weapon.key),
                 refinement: weapon.refinement,
                 level: weapon.level,
-                ...from(weapon),
+                ...wearerOf(weapon, names),
               },
             }),
             artifacts,
@@ -211,14 +229,83 @@ const changeLines = ({ character, weapon, artifacts }: Change) => [
       ]
     : []),
   ...artifacts.map(
-    ({ slot, set, rarity, level, mainStat, substats, wornBy }) =>
+    ({ id, slot, set, rarity, level, mainStat, substats, wornBy }) =>
       `- ${slot}: ${set} ${rarity}★ +${level}, ${mainStatName(mainStat)}; ${Object.entries(
         substats
       )
         .map(([stat, value]) => `${stat} ${value}`)
-        .join(', ')}${wornBy ? ` (from ${wornBy})` : ''}`
+        .join(', ')}${wornBy ? ` (from ${wornBy})` : ''} [${id}]`
   ),
 ]
+
+const RANKED = 5
+
+/** A member's other weapons and sets, best first, as shares of the builds found */
+function othersOf(
+  database: ArtCharDatabase,
+  key: CharacterKey,
+  { best, weapons, sets }: TeamOptMemberOptions,
+  names: AgentNames
+) {
+  const ranked = <Named extends object>(
+    options: readonly TeamOptOption[],
+    named: (option: TeamOptOption) => Named
+  ) =>
+    options
+      .filter(({ artifactIds, unmet }) => artifactIds && !unmet)
+      .slice(0, RANKED)
+      .map((option) => ({
+        ...named(option),
+        percentOfBest: Math.round((1000 * option.value) / best) / 10,
+      }))
+  return {
+    character: names.characterName(key),
+    weapons: ranked(weapons, ({ weaponId }) => {
+      const weapon = database.weapons.get(weaponId)!
+      return {
+        weapon: names.weaponName(weapon.key),
+        refinement: weapon.refinement,
+      }
+    }),
+    artifactSets: ranked(sets, ({ set, setPair }) => ({
+      sets:
+        setPair?.map((one) => `2 ${names.setName(one)}`).join(' + ') ??
+        (set ? `4 ${names.setName(set as ArtifactSetKey)}` : 'no set bonus'),
+    })),
+  }
+}
+
+const otherLines = ({
+  character,
+  weapons,
+  artifactSets,
+}: ReturnType<typeof othersOf>) => {
+  const listed = (
+    options: readonly { percentOfBest: number }[],
+    of: string[]
+  ) =>
+    options
+      .map(({ percentOfBest }, i) => `${of[i]} ${percentOfBest}%`)
+      .join(', ')
+  return [
+    ...(weapons.length
+      ? [
+          `- ${character}, weapons: ${listed(
+            weapons,
+            weapons.map(({ weapon, refinement }) => `${weapon} R${refinement}`)
+          )}`,
+        ]
+      : []),
+    ...(artifactSets.length
+      ? [
+          `- ${character}, sets: ${listed(
+            artifactSets,
+            artifactSets.map(({ sets }) => sets)
+          )}`,
+        ]
+      : []),
+  ]
+}
 
 const gearOf = ({ builds, weapons }: TeamOptResult): AgentGear =>
   Object.fromEntries(
@@ -250,14 +337,10 @@ function equip(database: ArtCharDatabase, { builds, weapons }: TeamOptResult) {
 }
 
 export async function optimizeArtifacts(
-  {
-    keep = [],
-    chooseWeapons = false,
-    useOthersArtifacts = false,
-    ...input
-  }: AgentInput<'optimize_artifacts'>,
+  options: AgentInput<'optimize_artifacts'>,
   call: AgentCall
 ): Promise<AgentAnswer> {
+  const { keep = [], limits = {}, rankOthers = false, ...input } = options
   const { names, host, report, isCancelled } = call
   if (!host.database.arts.keys.length) throw nothingLoaded(host)
   if (input.members.some(({ artifacts, stats }) => artifacts || stats))
@@ -282,25 +365,24 @@ export async function optimizeArtifacts(
       equippedMember({ ...host, database }, key, names)
     ),
   })
-  const before = playedAnswer(worn(), call)
+  const before = await playedAnswer(worn(), call)
   const play: PlayArgs = {
     database,
     teamId: createTeam(database, team, names, { builds: false }),
     gender: host.database.gender,
     names: rotationNames(team, names),
     text: team.rotation,
-    opener: team.opener ?? '',
+    saved: tabRotation(team),
   }
+  setLimits(database, play.teamId, limits, names)
   const teamOpt: TeamOpt = {
     ...automaticSettings(play),
     keep: kept,
-    useOtherChars: useOthersArtifacts,
-    optimizeWeapons: chooseWeapons,
-    levelLow: 0,
-    levelHigh: 20,
+    ...poolSettings(database, options, names),
   }
   const status = initStatus()
   let found: TeamOptResult | undefined
+  const rankings: Partial<Record<CharacterKey, TeamOptMemberOptions>> = {}
   const from = asked.rotation ? 0.05 : 0.3
   try {
     await runTeamOpt(
@@ -309,23 +391,24 @@ export async function optimizeArtifacts(
         teamId: play.teamId,
         gender: host.database.gender,
         teamOpt,
+        attackStates: before.attackStates,
         rotation: {
           names: play.names,
           text: play.text,
-          opener: play.opener,
-          timing: parseTiming(null),
-          frameData: parseFrameData(null),
+          ...play.saved,
         },
         maxWorkers: 1,
         lowImpact: false,
-        ranking: false,
+        ranking: rankOthers,
       },
       status,
       {
         onResult: (result) => {
           found = result
         },
-        onOptions: () => {},
+        onOptions: (key, ranking) => {
+          rankings[key] = ranking
+        },
         onStep: () => {
           const { step } = status
           if (step)
@@ -344,8 +427,12 @@ export async function optimizeArtifacts(
   }
   if (!found) throw new Error('The search ended without a result.')
   const changes = changesOf(database, found, keysOf(team), names)
+  const others = keysOf(team).flatMap((key) => {
+    const ranked = rankings[key]
+    return ranked ? [othersOf(database, key, ranked, names)] : []
+  })
   equip(database, found)
-  const after = playedAnswer(worn(), call)
+  const after = await playedAnswer(worn(), call, 'Optimized with own artifacts')
   const gain = after.outcome.dps / before.outcome.dps - 1
   const gainPercent = Math.round(gain * 1000) / 10
   const assumptions = source ? [rotationNote(source)] : []
@@ -355,6 +442,7 @@ export async function optimizeArtifacts(
       dpsAfter: after.outcome.dps,
       gainPercent,
       changes,
+      ...(others.length && { otherOptions: others }),
       ...after.data,
       assumptions,
     },
@@ -363,10 +451,18 @@ export async function optimizeArtifacts(
         ? `${thousands(before.outcome.dps)} DPS as equipped, ${thousands(after.outcome.dps)} with the best of these artifacts (${percentGain(after.outcome.dps, before.outcome.dps)}). To change:`
         : `The team already wears the best of these artifacts: ${thousands(before.outcome.dps)} DPS.`,
       ...changes.flatMap(changeLines),
+      ...(others.length
+        ? [
+            '',
+            "Their other options, each with its best artifacts and the rest of the team as found (100% = this team's DPS):",
+            ...others.flatMap(otherLines),
+          ]
+        : []),
       '',
       after.text(assumptions),
     ].join('\n'),
     link: after.link,
+    picture: after.picture,
     gear: gearOf(found),
   }
 }

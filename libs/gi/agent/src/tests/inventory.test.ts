@@ -153,6 +153,36 @@ describe('the best of their artifacts', () => {
     expect((before as { dps: number }).dps).toBe(found.dpsBefore)
   })
 
+  it('leaves out the artifacts it is told to', async () => {
+    const { agent } = testAgent()
+    await agent.call('load_inventory', { good: JSON.stringify(madeUpGood()) })
+    const optimize = async (input: object = {}) => {
+      const { data } = await agent.call('optimize_artifacts', {
+        members: names.map((character) => ({ character })),
+        rotation,
+        keep: ['Bennett', 'Xingqiu', 'Raiden'],
+        ...input,
+      })
+      const { changes, dps } = data as {
+        changes: { artifacts: { id: string }[] }[]
+        dps: number
+      }
+      return {
+        dps,
+        ids: changes.flatMap(({ artifacts }) => artifacts.map(({ id }) => id)),
+      }
+    }
+    const free = await optimize()
+    expect(free.ids.length).toBeGreaterThan(0)
+    const without = await optimize({ leaveOutArtifacts: free.ids.slice(0, 2) })
+    expect(without.ids).not.toContain(free.ids[0])
+    expect(without.ids).not.toContain(free.ids[1])
+    expect(without.dps).toBeLessThanOrEqual(free.dps)
+    await expect(optimize({ leaveOutArtifacts: ['none'] })).rejects.toThrow(
+      'none'
+    )
+  })
+
   it('keeps who is to be left alone', async () => {
     const { agent } = testAgent()
     await agent.call('load_inventory', { good: JSON.stringify(madeUpGood()) })
@@ -163,6 +193,89 @@ describe('the best of their artifacts', () => {
     })
     const { changes } = data as { changes: { character: string }[] }
     expect(changes.map(({ character }) => character)).toEqual(['Xiangling'])
+  })
+
+  it('keeps to what each may wear, and ranks what else they could wear', async () => {
+    const { agent } = testAgent()
+    await agent.call('load_inventory', {
+      good: JSON.stringify(madeUpGood(160)),
+    })
+    const optimize = async (input: object) =>
+      (
+        await agent.call('optimize_artifacts', {
+          members: names.map((character) => ({ character })),
+          rotation,
+          keep: ['Bennett', 'Xingqiu'],
+          ...input,
+        })
+      ).data as unknown as {
+        dps: number
+        members: {
+          character: string
+          build: string
+          stats: Record<string, number>
+        }[]
+        team: {
+          members: { artifacts: { sets: object; goblet: string } }[]
+        }
+        otherOptions?: {
+          character: string
+          artifactSets: { sets: string; percentOfBest: number }[]
+        }[]
+      }
+    const free = await optimize({ rankOthers: true })
+    expect(free.otherOptions!.map(({ character }) => character)).toEqual([
+      'Raiden Shogun',
+      'Xiangling',
+    ])
+    for (const { artifactSets } of free.otherOptions!) {
+      expect(artifactSets.length).toBeGreaterThan(1)
+      const shares = artifactSets.map(({ percentOfBest }) => percentOfBest)
+      expect(shares).toEqual([...shares].sort((a, b) => b - a))
+      expect(shares[0]).toBeLessThanOrEqual(100)
+    }
+
+    const limited = await optimize({
+      limits: {
+        Raiden: { sets: ['Noblesse Oblige'], goblet: ['atk_'] },
+        Xiangling: { sets: ['Emblem', 'Noblesse'] },
+      },
+    })
+    expect(limited.dps).toBeLessThan(free.dps)
+    expect(limited.otherOptions).toBeUndefined()
+    const [raiden, , , xiangling] = limited.team.members
+    expect(raiden!.artifacts.goblet).toBe('atk_')
+    expect(raiden!.artifacts.sets).toHaveProperty('Noblesse Oblige')
+    expect(
+      Object.entries(xiangling!.artifacts.sets).filter(
+        ([set, count]) =>
+          count > 1 &&
+          !['Emblem of Severed Fate', 'Noblesse Oblige'].includes(set)
+      )
+    ).toEqual([])
+  })
+
+  it('says which of its settings do not go together', async () => {
+    const { agent } = testAgent()
+    await agent.call('load_inventory', { good: JSON.stringify(madeUpGood()) })
+    const optimize = (input: object) =>
+      agent.call('optimize_artifacts', {
+        members: names.map((character) => ({ character })),
+        rotation,
+        ...input,
+      })
+    await expect(optimize({ levels: { from: 16, to: 4 } })).rejects.toThrow(
+      'none is left'
+    )
+    await expect(optimize({ notFrom: ['Furina'] })).rejects.toThrow(
+      '"notFrom" goes with "useOthersArtifacts"'
+    )
+    await expect(optimize({ shareWeapons: true })).rejects.toThrow(
+      '"shareWeapons" goes with "chooseWeapons"'
+    )
+    await expect(
+      optimize({ limits: { Furina: { sets: ['Emblem'] } } })
+    ).rejects.toThrow('Furina, who is not in the team')
   })
 
   it('finds; it does not take builds', async () => {

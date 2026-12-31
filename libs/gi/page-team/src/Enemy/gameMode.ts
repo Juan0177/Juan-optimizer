@@ -1,4 +1,10 @@
-import { syncEnergyCalculator } from '@genshin-optimizer/engine/energy'
+import type { GameMode } from '@genshin-optimizer/engine/energy'
+import {
+  ABYSS_PARTICLES,
+  calculatorGameMode,
+  syncEnergyCalculator,
+  withGameMode,
+} from '@genshin-optimizer/engine/energy'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type {
   ArtCharDatabase,
@@ -9,15 +15,8 @@ import type {
 import { defaultTeamOptKqm, initTeamOpt } from '@genshin-optimizer/gi/db'
 import type { TFunction } from 'i18next'
 
-export type GameMode = 'abyss' | 'stygian'
-
-/** The ER calculator's enemy particles in the Spiral Abyss (its default) */
-export const ABYSS_PARTICLES = 9
-
-/** The game mode a tab's ER calculator counts: a Stygian boss drops no Energy particles */
-export const calculatorGameMode = (
-  calculator: TeamOptEnergyCalculator | undefined
-): GameMode => (calculator?.enemyParticles === 0 ? 'stygian' : 'abyss')
+export type { GameMode }
+export { ABYSS_PARTICLES, calculatorGameMode }
 
 /** The game mode as a picture of a run names it: the Spiral Abyss, the usual one, goes unsaid */
 export const picturedGameMode = (
@@ -39,19 +38,16 @@ export function setGameMode(
   mode: GameMode
 ) {
   const host = kqm ? (teamOpt.kqm ??= { ...defaultTeamOptKqm }) : teamOpt
-  const current =
+  host.energyCalculator = withGameMode(
     host.energyCalculator ??
-    syncEnergyCalculator(
-      keys,
-      undefined,
-      teamOpt.rotationTime ?? 20,
-      teamOpt.onField ?? keys[0]
-    )
-  host.energyCalculator = {
-    ...current,
-    enemyParticles:
-      mode === 'stygian' ? 0 : current.enemyParticles || ABYSS_PARTICLES,
-  }
+      syncEnergyCalculator(
+        keys,
+        undefined,
+        teamOpt.rotationTime ?? 20,
+        teamOpt.onField ?? keys[0]
+      ),
+    mode
+  )
 }
 
 /** `setGameMode` of a saved team */
