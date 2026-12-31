@@ -417,7 +417,6 @@ async function runKqmInvestJob(
         memberKeys.map((ck) => [ck, kqmMemberConstellation(ck, kqm)])
       ) as Partial<Record<CharacterKey, number>>
       const baseRotTime =
-        played?.energyRotationTime ??
         played?.rotationTime ??
         setup.rotationTime ??
         kqm.energyCalculator.rotationTime
@@ -643,7 +642,6 @@ function runInventoryInvestJob(
   let seconds = result.rotationTime ?? teamOpt.rotationTime
   let pace: RotationPace | undefined = result.pace
   let playedEnergy: RotationEnergy | undefined
-  let energyRotationTime: number | undefined
 
   const useCalc =
     teamOpt.energySource === 'calculator' && !!teamOpt.energyCalculator
@@ -709,7 +707,6 @@ function runInventoryInvestJob(
           pace = played.pace
         }
         playedEnergy = played.energy
-        energyRotationTime = played.energyRotationTime
       }
     }
   }
@@ -738,10 +735,7 @@ function runInventoryInvestJob(
           memberKeys,
           onField: teamOpt.onField ?? memberKeys[0],
           constellations: teamConstellations,
-          rotationTime:
-            energyRotationTime ??
-            seconds ??
-            teamOpt.energyCalculator.rotationTime,
+          rotationTime: seconds ?? teamOpt.energyCalculator.rotationTime,
           playedEnergy,
           overrides,
         }

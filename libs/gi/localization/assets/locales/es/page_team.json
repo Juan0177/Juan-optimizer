@@ -1376,7 +1376,6 @@
         "methodCadence": "Se usa la media de la rotación hasta que la rotación escrita coincida con el plan de Definitivas.",
         "methodSkippedBurst": "Se usa la media de la rotación mientras la rotación escrita incluya una Definitiva marcada como sin usar.",
         "methodUseRotation": "Usar los datos de la rotación",
-        "noSacrificialResets": "La RE no cuenta con los reinicios de Habilidad de Sacrificio: una rotación de {{seconds}} s (con ellos dura {{withResets}} s).",
         "withFavoniusMethod": "Con Favonius (R{{r}}) · {{method}}:",
         "source": "Basada en ERC 7.3 · Hoja original",
         "intro": "Confirma los usos de Habilidad, quién recoge las partículas y el tiempo en el campo de una rotación. La RE se calcula para todo el equipo y luego se aplica a KQM. La Energía extra de talentos o efectos va en Energía fija extra.",

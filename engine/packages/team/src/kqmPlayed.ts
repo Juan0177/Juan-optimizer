@@ -30,8 +30,6 @@ export interface KqmPlayed {
   /** Counted from the fight's start: how long the first rotation and the ones after it take */
   pace?: PlayedPace
   energy?: RotationEnergy
-  /** The same rotation's pace with Sacrificial resets disabled, when applicable. */
-  energyRotationTime?: number
   /** What each rotation waits for to be ready, seconds */
   stalls?: RotationWait[]
   /** As many plays as this, each as likely, it is the average of (random hits, resets) */
@@ -48,10 +46,7 @@ export interface KqmPlayed {
    * this is the play too. Absent: it depends on more
    */
   statsRead?: ArtifactAmounts
-  /**
-   * Seconds each member is on the field a rotation, as played with the builds' weapons (the ER
-   * calculator's field time is from the play without Sacrificial resets, `energyRotationTime`)
-   */
+  /** Seconds each member is on the field a rotation, as played with the builds' weapons */
   fieldTime?: Partial<Record<CharacterKey, number>>
   /** Half of a play's samples: what it takes to join them with the others */
   half?: {
@@ -66,10 +61,10 @@ type KqmPlayTimes = Pick<
 >
 
 /**
- * A play in parts that workers play side by side, each of whole samples: its damage (a random
- * kit's half of the samples), the other half's (`again`), and the ER calculator's rotation
+ * A play in parts that workers play side by side, each half of a random kit's samples: the first,
+ * with the ER calculator's inputs, and as many `again`
  */
-export type KqmPlayPart = 'damage' | 'again' | 'energy'
+export type KqmPlayPart = 'first' | 'again'
 
 /**
  * What a KQM replay plays the rotation with: the KQM constellations, the builds' weapons and sets
@@ -131,19 +126,13 @@ export function kqmPlayTimes(
   }
 }
 
-/**
- * Whether the ER calculator's rotation takes a play of its own: the one without the resets of a
- * Sacrificial weapon worn
- */
-export const energyPlaysApart = (gear: KqmReplayInput['gear']) =>
-  Object.values(gear).some((own) => isSacrificialWeapon(own?.weapon))
-
 /** The parts that a team's play can be played in (none: only whole) */
 export function kqmPlayParts(
   { constellations, gear }: Pick<KqmReplayInput, 'constellations' | 'gear'>,
   members: readonly CharacterKey[]
 ): KqmPlayPart[] {
-  if (!energyPlaysApart(gear)) return []
+  if (!Object.values(gear).some((own) => isSacrificialWeapon(own?.weapon)))
+    return []
   const samples = rotationSamples(
     members,
     kitModels,
@@ -151,8 +140,8 @@ export function kqmPlayParts(
     constellations
   )
   return samples > 1 && members.every((k) => kitModels[k])
-    ? ['damage', 'again', 'energy']
-    : ['damage', 'energy']
+    ? ['first', 'again']
+    : []
 }
 
 /** What both plays asked of the builds */
@@ -202,21 +191,9 @@ function joinedHalves(first: KqmPlayed, other: KqmPlayed): KqmPlayed {
 }
 
 /** A play from its parts, in the order of `kqmPlayParts` */
-export function joinedKqmPlay(parts: readonly KqmPlayed[]): KqmPlayed {
-  const [first, ...others] = parts
-  const own = others.at(-1)!
+export function joinedKqmPlay([first, again]: readonly KqmPlayed[]): KqmPlayed {
   // (as many samples again count only where the first had a reset)
-  const damage =
-    others.length > 1 && first.half?.sim.resetsCame
-      ? joinedHalves(first, others[0])
-      : first
-  const { half: _, ...played } = damage
-  // (no reset had a chance: its Energy is from the same play)
-  if (played.energy) return played
-  return {
-    ...played,
-    energy: own.energy,
-    energyRotationTime: own.energyRotationTime,
-    ...askedByBoth(damage, own),
-  }
+  const { half: _, ...played } =
+    again && first.half?.sim.resetsCame ? joinedHalves(first, again) : first
+  return played
 }

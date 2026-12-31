@@ -281,14 +281,13 @@ export function rotationScorer(
     }
     const calculatorOf = (played: ReturnType<typeof playAt>) => {
       const time = played.rotationTime ?? 0
-      const energyTime = played.energyRotationTime ?? time
       return {
         ...withRotationEnergy(
           savedCalc
             ? syncEnergyCalculator(
                 keys,
                 savedCalc,
-                energyTime,
+                time,
                 teamOpt.onField ?? keys[0],
                 setup.constellations
               )
@@ -296,7 +295,7 @@ export function rotationScorer(
           keys,
           played.energy!
         ),
-        rotationTime: energyTime,
+        rotationTime: time,
       }
     }
     const expected = cadenceFromCalculator

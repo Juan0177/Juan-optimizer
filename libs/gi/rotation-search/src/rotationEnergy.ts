@@ -50,5 +50,4 @@ export const energyPlay = (
   keep: 'last2' as const,
   samples: 32,
   burstEvery,
-  sacrificial: false,
 })

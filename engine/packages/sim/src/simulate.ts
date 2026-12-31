@@ -160,7 +160,7 @@ export interface SimulationRequest {
   sacrificialRandom?: () => number
   /** Which way the Sacrificial resets fell, each time the play notices (default: the likeliest) */
   pickReset?: PickOutcome
-  /** Disable Composed for the ER calculation that assumes no resets. */
+  /** False: no Sacrificial weapon resets a Skill */
   sacrificial?: boolean
   /** Debugging: the reaction engine's aura trace (see `AuraTrace`) */
   auraTrace?: (entry: AuraTrace) => void

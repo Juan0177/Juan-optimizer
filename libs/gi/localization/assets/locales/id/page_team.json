@@ -1240,7 +1240,6 @@
         "methodCadence": "Memakai rata-rata rotasi sampai rotasi tertulis cocok dengan jadwal Burst.",
         "methodSkippedBurst": "Memakai rata-rata rotasi selama rotasi tertulis memuat Burst yang ditandai tidak dipakai.",
         "methodUseRotation": "Pakai input rotasi",
-        "noSacrificialResets": "ER mengasumsikan tanpa reset Skill Sacrificial: rotasi {{seconds}} s ({{withResets}} s jika dengan reset).",
         "withFavoniusMethod": "Dengan Favonius (R{{r}}) · {{method}}:",
         "source": "Berdasarkan ERC 7.3 · Sheet sumber",
         "intro": "Pastikan pemakaian Skill, penangkapan partikel, dan waktu di medan untuk satu rotasi. ER dihitung untuk seluruh tim, lalu diterapkan ke KQM. Energy tambahan dari kemampuan atau efek dimasukkan ke Energy bonus tetap.",

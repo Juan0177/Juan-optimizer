@@ -140,7 +140,6 @@ it('round-trips the counted and whole plays, damage, ER and timed gauges through
     burstEvery: {},
     keep: 'last2' as const,
     repeats: 4,
-    sacrificial: false,
   }
   expect(await previewMeasurement(measured, undefined, keep)).toEqual(
     teamEnergyOf(measured, simulateWritten(measured))
@@ -258,7 +257,6 @@ function mizukiInput(weapon: WeaponKey, text: string) {
     keep: 'last2' as const,
     repeats: 4,
     samples: 32,
-    sacrificial: false,
   }
   return { args, measured }
 }
@@ -267,29 +265,19 @@ function mizukiInput(weapon: WeaponKey, text: string) {
 const RESET_E =
   'Faruzan Q -> YumemizukiMizuki E W1 -> Bennett E Q -> YumemizukiMizuki E W2 -> Faruzan E'
 
-it('measures Automatic ER without Sacrificial resets and gives the time with them when they change it', async () => {
+it('measures Automatic ER on the rotation as it is played, with its Sacrificial resets', async () => {
   const sac = mizukiInput('SacrificialFragments', RESET_E)
-  const withResets = writtenSeconds(simulateWritten(sac.args)!)!
-  expect(await previewMeasurement(sac.measured, undefined, keep)).toEqual({
-    ...teamEnergyOf(sac.measured, simulateWritten(sac.measured)),
-    sacrificialRotationTime: Math.round(withResets * 10) / 10,
-  })
-  expect(await previewMeasurement(sac.measured, undefined, keep)).toMatchObject(
-    { rotationTime: 29.3, sacrificialRotationTime: 19.1 }
+  const measured = await previewMeasurement(sac.measured, undefined, keep)
+  expect(measured).toEqual(
+    teamEnergyOf(sac.measured, simulateWritten(sac.measured))
   )
+  const seconds = writtenSeconds(simulateWritten(sac.args)!)!
+  expect(measured?.rotationTime).toBe(Math.round(seconds * 10) / 10)
+  expect(measured?.rotationTime).toBe(19.1)
 
   const widsith = mizukiInput('TheWidsith', RESET_E)
   const plain = await previewMeasurement(widsith.measured, undefined, keep)
   expect(plain?.rotationTime).toBe(29.3)
-  expect(plain).not.toHaveProperty('sacrificialRotationTime')
-
-  const optional = mizukiInput(
-    'SacrificialFragments',
-    'Faruzan E Q -> YumemizukiMizuki E W2 E E? W8'
-  )
-  const same = await previewMeasurement(optional.measured, undefined, keep)
-  expect(same?.rotationTime).toBe(19)
-  expect(same).not.toHaveProperty('sacrificialRotationTime')
 })
 
 it('keeps unarmed characters unarmed when evaluating a draft', async () => {

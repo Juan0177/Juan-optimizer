@@ -85,8 +85,9 @@ function* rotationSampleRuns(
     !sacrificialRandom &&
     !options.pickReset &&
     members.some((m) => worn.sacrificial(m))
+  const { batch: only, firstOnly } = options
   if (count === 1)
-    return resets && !options.reactions && !options.random
+    return resets && !firstOnly && !options.reactions && !options.random
       ? yield* resetWays(options)
       : [{ probability: 1, result: simulateRotation(options) }]
   if (options.reactions || options.random || sacrificialRandom)
@@ -97,13 +98,17 @@ function* rotationSampleRuns(
   let noticed = false
   // (a reset noticed in the first `count`: as many again, until its chances come out)
   const batches = resets ? Math.ceil(RESET_SAMPLES / count) : 1
-  const { batch: only, firstOnly } = options
   for (let batch = 0; batch < batches; batch++) {
     if (only === undefined ? batch && !noticed : batch !== only) continue
     const own = seed + batch * 0x1f123bb5
     const slices = stratifiedRandoms(count, own ^ 0x6a932e71)
     for (const [i, random] of stratifiedRandoms(count, own).entries()) {
       if (samples.length) yield
+      // (its resets as they most likely fall: `simulateRotation`'s own pick)
+      if (firstOnly)
+        return [
+          { probability: 1, result: simulateRotation({ ...options, random }) },
+        ]
       const slice = Math.floor(slices[i]() * count)
       const pick = drawnBy((slice + (batch + 0.5) / batches) / count)
       const pickReset: PickOutcome = (chances) => {
@@ -111,7 +116,6 @@ function* rotationSampleRuns(
         return pick(chances)
       }
       samples.push(simulateRotation({ ...options, random, pickReset }))
-      if (firstOnly) return [{ probability: 1, result: samples[0] }]
     }
   }
   if (noticed) samples[0] = { ...samples[0], resetsCame: true }

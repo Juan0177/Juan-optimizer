@@ -1376,7 +1376,6 @@
         "methodCadence": "Si usa la media della rotazione finché la rotazione scritta non corrisponde ai Tripudi previsti.",
         "methodSkippedBurst": "Si usa la media della rotazione finché la rotazione scritta contiene un Tripudio segnato come non usato.",
         "methodUseRotation": "Usa i dati della rotazione",
-        "noSacrificialResets": "La RE non conta i ripristini dell'abilità delle armi sacrificali: rotazione di {{seconds}} s (con i ripristini dura {{withResets}} s).",
         "withFavoniusMethod": "Con Favonius (R{{r}}) · {{method}}:",
         "source": "Basato su ERC 7.3 · Foglio originale",
         "intro": "Conferma usi dell'abilità, raccolta delle particelle e tempo in campo per una rotazione. La RE viene calcolata per tutta la squadra, poi applicata a KQM. L'energia extra di abilità o effetti va in Energia fissa bonus.",

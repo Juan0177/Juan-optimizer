@@ -1377,7 +1377,6 @@
         "methodCadence": "La moyenne de la rotation est utilisée tant que la rotation écrite ne correspond pas à la fréquence des déchaînements.",
         "methodSkippedBurst": "La moyenne de la rotation est utilisée tant que la rotation écrite contient un déchaînement marqué comme inutilisé.",
         "methodUseRotation": "Utiliser les valeurs de la rotation",
-        "noSacrificialResets": "La RE suppose qu’aucune arme rituelle ne réinitialise la compétence : une rotation de {{seconds}} s (elle dure {{withResets}} s avec elles).",
         "withFavoniusMethod": "Avec Favonius (R{{r}}) · {{method}} :",
         "source": "Basé sur ERC 7.3 · Feuille source",
         "intro": "Confirmez les compétences utilisées, qui ramasse les particules et le temps de déploiement pour une rotation. La RE est calculée pour toute l’équipe, puis appliquée à KQM. L’énergie supplémentaire donnée par des aptitudes ou des effets va dans Énergie fixe bonus.",

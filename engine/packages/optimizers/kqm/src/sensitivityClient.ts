@@ -75,7 +75,6 @@ export function sensitivityArgs({
                   rotationTime: subject.kqm.played.rotationTime,
                   exactTime: subject.kqm.played.exactTime,
                   energy: subject.kqm.played.energy,
-                  energyRotationTime: subject.kqm.played.energyRotationTime,
                 },
               }),
             },

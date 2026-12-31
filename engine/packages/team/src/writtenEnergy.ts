@@ -14,13 +14,12 @@ import { ENERGY_SAMPLES } from './writtenPlay'
 import type { WrittenOptions } from './writtenRotation'
 import { simulateWritten, writtenAttackReader } from './writtenRotation'
 
-/** The energy's own play is read off one sample, its first */
+/** The energy's own play is read off one sample, its first, as a timeline shows it */
 const ENERGY_PLAY = {
   keep: 'play',
   samples: ENERGY_SAMPLES,
   firstSample: true,
   timelineOnly: true,
-  sacrificial: false,
 } as const
 
 /** Play a zero-energy start, including the transition to the repeating rotation. */
