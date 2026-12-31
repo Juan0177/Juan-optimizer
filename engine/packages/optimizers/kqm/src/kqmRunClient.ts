@@ -1,6 +1,7 @@
 import type { PostedError, SteadyWorker } from '@genshin-optimizer/common/util'
 import {
   awakeTimeout,
+  beginLargeRun,
   errorFrom,
   steadyWorker,
   WORKER_START_MS,
@@ -385,9 +386,11 @@ export async function runTeamKqm(
   args: TeamKqmArgs
 ): Promise<KqmResult | undefined> {
   countRuns(1)
+  const end = beginLargeRun()
   try {
     return await teamKqmInWorker(args)
   } finally {
+    end()
     countRuns(-1)
   }
 }

@@ -30,6 +30,24 @@ vi.mock('@genshin-optimizer/engine/optimizers/kqm', async (original) => ({
   },
 }))
 
+const tabs = vi.hoisted(() => ({
+  isShared: false,
+  runs: 0,
+  followers: new Set<() => void>(),
+}))
+vi.mock('@genshin-optimizer/common/util', async (original) => ({
+  ...(await original<object>()),
+  isMemoryShared: () => tabs.isShared,
+  followSharedMemory: (follower: () => void) => {
+    tabs.followers.add(follower)
+    return () => tabs.followers.delete(follower)
+  },
+  beginLargeRun: () => {
+    tabs.runs++
+    return () => tabs.runs--
+  },
+}))
+
 // (tests share their workers' modules: a pool loaded by an earlier file would not have the mock)
 let m: typeof import('../rotationSearchPool')
 beforeAll(async () => {
@@ -146,6 +164,22 @@ describe('the threads a rotation search plays with', () => {
     other.release()
     expect(pool.threads()).toBe(3)
     expect(kqm.followers.size).toBe(1)
+  })
+
+  it('leaves two thirds to a run of another tab in its process, and takes them back', async () => {
+    const ended = play(9)
+    expect(tabs.runs).toBe(1)
+    tabs.isShared = true
+    for (const tell of tabs.followers) tell()
+    expect(pool.threads()).toBe(1)
+    for (const worker of busy()) worker.end()
+    await vi.waitFor(() => expect(ended).toHaveLength(3))
+    expect(alive()).toHaveLength(1)
+    tabs.isShared = false
+    for (const tell of tabs.followers) tell()
+    expect(busy()).toHaveLength(3)
+    pool.release()
+    expect([tabs.runs, tabs.followers.size]).toEqual([0, 0])
   })
 
   it('goes on with the others when a worker fails, and here when all of them did', async () => {
