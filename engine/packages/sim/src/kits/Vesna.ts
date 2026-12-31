@@ -1,11 +1,13 @@
 import type { ActionResult, SimContext } from '../types'
 import { defineKit } from '../types'
 import {
+  joined,
   KQMSIM,
   ledString,
   type NormalHit,
   normalString,
   pausedBy,
+  pressesWithin,
 } from './common'
 
 /* Adapted from KQM-git/kqmsim (AGPLv3), pinned by KQMSIM, internal/characters/vesna. */
@@ -459,9 +461,8 @@ export const kit = defineKit({
       case 'normal': {
         // C6: the first press within the window is Transpose; the rest of the string follows it.
         const lead = transposeReady(c, s) ? transpose(c, s) : undefined
-        const armed = active(c, s)
         const queued = new Set<number>()
-        const string = (sc: SimContext, count: number) =>
+        const played = (armed: boolean) => (sc: SimContext, count: number) =>
           normalString(
             normals,
             count,
@@ -501,6 +502,18 @@ export const kit = defineKit({
             },
             sc
           )
+        const left =
+          s.end - 1 - c.now - (lead?.framesInto?.normal ?? lead?.frames ?? 0)
+        const string = (sc: SimContext, count: number) => {
+          if (left < 0 || !count) return played(false)(sc, count)
+          const presses = pressesWithin(sc, normals, count, left)
+          return joined(
+            sc,
+            played(true)(sc, presses),
+            count - presses,
+            played(false)
+          )
+        }
         return lead
           ? ledString(c, lead, action.count ?? 1, string)
           : string(c, action.count ?? 1)

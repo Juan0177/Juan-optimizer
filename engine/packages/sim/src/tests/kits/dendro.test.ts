@@ -138,6 +138,27 @@ describe('Collei Cons', () => {
   })
 })
 
+describe("Emilie's case", () => {
+  /** The case's level at each of its hits, and when */
+  const cases = (text: string) =>
+    play(text, ['Emilie'], { cons: 6 }).hits.flatMap(({ t, label }) => {
+      const level = label.match(/^Lumidouce Case \(Level (\d)\)/)?.[1]
+      return level ? [{ t, level }] : []
+    })
+
+  it('comes back from her Burst at the level it had, with 8 s for the next Scent', () => {
+    const hits = cases('Emilie E N3 W1 Q W14')
+    const levels = hits.map((h) => h.level).join('')
+    expect(levels).toMatch(/^2+3+2+$/)
+  })
+
+  it('keeps Level 2 for 8 s from the last Scent her attacks give (C6)', () => {
+    const last = cases('Emilie E N3 W11').findLast((h) => h.level === '2')!
+    // (N3's Scent comes at 1.9 s; the Skill's own 8 s end at 8.3 s)
+    expect(last.t / 60).toBeGreaterThan(9)
+  })
+})
+
 describe('Kaveh bursts Dendro Cores', () => {
   function run(text: string, members: CharacterKey[]) {
     return simulateRotation({

@@ -12,9 +12,11 @@ import { defineKit } from '../types'
 import {
   flatEnergy,
   GCSIM,
+  joined,
   type NormalHit,
   normalString,
   pausedBy,
+  pressesWithin,
   rotationBuffsOf,
   turretParticles,
 } from './common'
@@ -216,38 +218,44 @@ export const kit = defineKit({
     action.kind === 'charged' && inMusou(s, ctx) ? 20 : undefined,
   act(ctx, s: RaidenState, action, previous) {
     switch (action.kind) {
-      case 'normal':
-        if (inMusou(s, ctx))
-          return normalString(
-            musouNormals,
-            action.count ?? 1,
+      case 'normal': {
+        const count = action.count ?? 1
+        const plain = (c: SimContext, n: number) =>
+          normalString(
+            raidenNormals,
+            n,
             (i, d, j) =>
-              ctx.hit(d, {
-                path: ['burst', musouNodes[i][j]],
-                tag: 'burst',
-                element: 'electro',
+              c.hit(d, {
+                path: ['normal', `${raidenNodes[i][j]}`],
+                tag: 'normal',
+                element: 'physical',
                 applies: true,
                 durability: 25,
                 icd: 'normal',
-                label: `Musou Isshin N${i + 1}${j ? ` (hit ${j + 1})` : ''}`,
+                label: `N${i + 1}${j ? ` (hit ${j + 1})` : ''}`,
               }),
-            ctx
+            c
           )
-        return normalString(
-          raidenNormals,
-          action.count ?? 1,
+        if (!inMusou(s, ctx)) return plain(ctx, count)
+        const left = s.musouEnd! - 1 - ctx.characterFrame('RaidenShogun')
+        const slashes = pressesWithin(ctx, musouNormals, count, left)
+        const string = normalString(
+          musouNormals,
+          slashes,
           (i, d, j) =>
             ctx.hit(d, {
-              path: ['normal', `${raidenNodes[i][j]}`],
-              tag: 'normal',
-              element: 'physical',
+              path: ['burst', musouNodes[i][j]],
+              tag: 'burst',
+              element: 'electro',
               applies: true,
               durability: 25,
               icd: 'normal',
-              label: `N${i + 1}${j ? ` (hit ${j + 1})` : ''}`,
+              label: `Musou Isshin N${i + 1}${j ? ` (hit ${j + 1})` : ''}`,
             }),
           ctx
         )
+        return joined(ctx, string, count - slashes, plain)
+      }
       case 'charged':
         if (inMusou(s, ctx)) {
           ctx.hit(24, {

@@ -1,9 +1,11 @@
 import type { ActionResult, SimContext, SimHit } from '../types'
 import { defineKit } from '../types'
 import {
+  joined,
   KQMSIM,
   type NormalHit,
   normalString,
+  pressesWithin,
   templateJump,
   warnHeldPress,
 } from './common'
@@ -488,12 +490,30 @@ export const kit = defineKit({
   act(ctx, s: State, action, previous) {
     sync(ctx, s)
     switch (action.kind) {
-      case 'normal':
-        if (honorActive(ctx, s))
+      case 'normal': {
+        const count = action.count ?? 1
+        const plain = (c: SimContext, n: number) =>
+          normalString(
+            normals,
+            n,
+            (i, t) =>
+              c.hit(t, {
+                path: ['normal', `${i}`],
+                tag: 'normal',
+                element: 'physical',
+                applies: true,
+                icd: 'none',
+                label: `N${i + 1}`,
+              }),
+            c
+          )
+        if (honorActive(ctx, s)) {
+          const left = s.honorEnd - 1 - ctx.now
+          const thrusts = pressesWithin(ctx, spear, count, left, true)
           // Radiance: the final instance of each Blessed Spear attack is Stellar Glimmer DMG.
-          return normalString(
+          const string = normalString(
             spear,
-            action.count ?? 1,
+            thrusts,
             (i, t, j) => {
               // Descender_NormalAttack_0X_AddValue: each attack brings the Sealing's end closer
               if (j === 0)
@@ -525,20 +545,10 @@ export const kit = defineKit({
             },
             ctx
           )
-        return normalString(
-          normals,
-          action.count ?? 1,
-          (i, t) =>
-            ctx.hit(t, {
-              path: ['normal', `${i}`],
-              tag: 'normal',
-              element: 'physical',
-              applies: true,
-              icd: 'none',
-              label: `N${i + 1}`,
-            }),
-          ctx
-        )
+          return joined(ctx, string, count - thrusts, plain)
+        }
+        return plain(ctx, count)
+      }
       case 'charged':
         if (honorActive(ctx, s))
           return {

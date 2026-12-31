@@ -53,6 +53,8 @@ const ineffaNormals: NormalHit[] = [
     frames: 55,
   },
 ]
+/** Each hit's node (the third string's two hits have one each) */
+const ineffaNodes = [[0], [1], [2, 3], [4]]
 
 interface IneffaState {
   /** Birgitta: the summon that is out (`birgittaSrc`), and when it leaves */
@@ -134,9 +136,9 @@ export const kit = defineKit({
         return normalString(
           ineffaNormals,
           action.count ?? 1,
-          (i, d) =>
+          (i, d, j) =>
             ctx.hit(d, {
-              path: ['normal', `${i}`],
+              path: ['normal', `${ineffaNodes[i][j]}`],
               tag: 'normal',
               element: 'physical',
               applies: true,
