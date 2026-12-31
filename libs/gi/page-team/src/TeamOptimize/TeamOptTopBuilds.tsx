@@ -551,7 +551,9 @@ export function GearRankingControls({
             }}
           >
             {actionButton}
-            {!above && <AutoRankToggle />}
+            {!above && (
+              <AutoRankToggle onTurnOn={running ? undefined : onStart} />
+            )}
             {error && (
               <Typography
                 role="alert"
@@ -602,7 +604,9 @@ export function GearRankingControls({
         <Typography role="status" sx={{ ...type.label, ...numSx, flex: 1 }}>
           {statusText}
         </Typography>
-        {!above && <AutoRankToggle compact />}
+        {!above && (
+          <AutoRankToggle compact onTurnOn={running ? undefined : onStart} />
+        )}
         {actionButton}
       </Box>
       {(running || done > 0) && (

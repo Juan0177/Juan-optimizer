@@ -51,9 +51,12 @@ const goldSwitchSx = {
 export function AutoRankToggle({
   label,
   compact = false,
+  onTurnOn,
 }: {
   label?: string
   compact?: boolean
+  /** Turned on beside a result that isn't ranked yet: rank it too */
+  onTurnOn?: () => void
 }) {
   const { t } = useTranslation('page_team')
   const [autoRank, setAutoRank] = useAutoRankEquipment()
@@ -99,7 +102,10 @@ export function AutoRankToggle({
             <Switch
               size="small"
               checked={autoRank}
-              onChange={(_, checked) => setAutoRank(checked)}
+              onChange={(_, checked) => {
+                setAutoRank(checked)
+                if (checked) onTurnOn?.()
+              }}
               sx={goldSwitchSx}
             />
           }
