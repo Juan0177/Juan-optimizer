@@ -37,8 +37,9 @@ const fight = (t: FightTeam, settings?: FightSettings) =>
 const part = (f: ReturnType<typeof fight>, key: string) =>
   f.parts.find((p) => p.key === key)
 const hp = boss.hp.fearless
-const goneBy = G.summonAt + G.showerAfter + G.selfDestruct
-const blast = G.summonAt + G.showerAfter + G.blast
+const ups = [G.summonAt, G.summonAt + G.every]
+const blasts = ups.map((up) => up + G.showerAfter)
+const goneBy = blasts.map((blast) => blast - G.selfDestruct)
 
 describe('Primo Geovishap: Flashing Thunderscales', () => {
   it('has its HP, its RES with its Geovishap up (+200%) and after a Shower into a shield (−30%), and can’t be frozen', () => {
@@ -54,54 +55,93 @@ describe('Primo Geovishap: Flashing Thunderscales', () => {
     expect(res['weakened']).toEqual(plus(-30))
   })
 
-  it('without Grand Accord or a shield: hit at +200% RES until the Geovishap self-destructs, then at its own RES', () => {
+  it('without Grand Accord or a shield: hit at +200% RES until each Geovishap self-destructs, then at its own RES', () => {
     const t = team(100000, { cycle: cycle() })
     const f = fight(t)
     expect(f.timeline.segments.map((s) => s.state)).toEqual([
       'regular',
       'enhanced',
       'regular',
+      'enhanced',
+      'regular',
     ])
-    const enhanced = f.timeline.segments[1]
-    expect([enhanced.start, enhanced.end]).toEqual([G.summonAt, goneBy])
+    const enhanced = f.timeline.segments.filter((s) => s.state === 'enhanced')
+    expect(enhanced.map((s) => [s.start, s.end])).toEqual([
+      [ups[0], goneBy[0]],
+      [ups[1], goneBy[1]],
+    ])
     expect(f.timeline.events).toEqual([])
     const [regular, up] = ['regular', 'enhanced'].map((key) =>
       dpsAt(t, boss.phases.find((p) => p.key === key)!.res)
     )
-    const upFor = goneBy - G.summonAt
+    const upFor = 2 * (G.showerAfter - G.selfDestruct)
     expect(f.seconds).toBeCloseTo((hp - up * upFor) / regular + upFor, 6)
-    expect(part(f, 'summon')).toMatchObject({ defeated: false, hp: 0 })
+    expect(part(f, 'summon')).toMatchObject({ count: 2, defeatedAt: [], hp: 0 })
     expect(part(f, 'showers')).toMatchObject({ count: 2, shielded: 0, hp: 0 })
     expect(f.notes).toEqual(expect.arrayContaining(['noAccord', 'noShield']))
     expect(f.modelled).toBe(true)
   })
 
-  it('Grand Accord halves the Geovishap’s HP and drops its RES by 50%; defeated before the Shower: −12% of the boss’s HP', () => {
-    const t = team(400000, { cycle: cycle({ accordHits: [5, 6] }) })
+  it('Grand Accord halves each Geovishap’s HP and drops its RES by 50%; defeated before the Shower: −12% of the boss’s HP', () => {
+    const t = team(150000, { cycle: cycle({ accordHits: [5, 15] }) })
     const f = fight(t)
-    const before = f.timeline.segments.find((s) => s.state === 'summoned')!
-    const after = f.timeline.segments.find((s) => s.state === 'summonRevealed')!
-    expect([before.start, before.end]).toEqual([G.summonAt, 5])
-    expect(before.res).toMatchObject({ pyro: 10, geo: 50, physical: 30 })
-    expect(after.res).toMatchObject({ pyro: -40, geo: 0, physical: -20 })
-    const summon = G.summonHp * hp
-    const left = summon / 2 - dpsAt(t, G.summonRes) * 2
-    expect(after.end).toBeCloseTo(5 + left / dpsAt(t, G.revealedRes), 6)
-    expect(before.meterStart).toBe(100)
-    expect(after.meterEnd).toBe(0)
-    // (the boss's own HP does not move meanwhile)
-    expect(after.hpEnd).toBeCloseTo(before.hpStart, 9)
-    expect(f.timeline.events[0]).toMatchObject({ kind: 'summonDefeated' })
-    expect(f.timeline.events[0].hp).toBeCloseTo(0.12, 9)
-    expect(part(f, 'summon')).toMatchObject({ defeated: true, revealedAt: 5 })
+    const before = f.timeline.segments.filter((s) => s.state === 'summoned')
+    const after = f.timeline.segments.filter(
+      (s) => s.state === 'summonRevealed'
+    )
+    // (the rotation's Accord hits: 5 s into the fight, then 15 s into its third)
+    expect(before.map((s) => [s.start, s.end])).toEqual([
+      [ups[0], 5],
+      [ups[1], 55],
+    ])
+    for (const i of [0, 1]) {
+      expect(before[i].res).toMatchObject({ pyro: 10, geo: 50, physical: 30 })
+      expect(after[i].res).toMatchObject({ pyro: -40, geo: 0, physical: -20 })
+      const left = (G.summonHp * hp) / 2 - dpsAt(t, G.summonRes) * 2
+      expect(after[i].end - after[i].start).toBeCloseTo(
+        left / dpsAt(t, G.revealedRes),
+        6
+      )
+      expect(before[i].meterStart).toBe(100)
+      expect(after[i].meterEnd).toBe(0)
+      // (the boss's own HP does not move meanwhile)
+      expect(after[i].hpEnd).toBeCloseTo(before[i].hpStart, 9)
+      expect(f.timeline.events[i]).toMatchObject({ kind: 'summonDefeated' })
+      expect(f.timeline.events[i].hp).toBeCloseTo(0.12, 9)
+    }
+    const summon = part(f, 'summon') as { hp: number }
+    expect(summon).toMatchObject({
+      count: 2,
+      defeatedAt: after.map((s) => s.end),
+    })
+    expect(summon.hp).toBeCloseTo(0.24, 9)
     expect(f.notes).not.toContain('noAccord')
   })
 
   it('too little damage to defeat it in time: the team stays on the boss', () => {
-    const f = fight(team(100000, { cycle: cycle({ accordHits: [5] }) }))
-    expect(part(f, 'summon')).toMatchObject({ defeated: false, hp: 0 })
+    const f = fight(team(50000, { cycle: cycle({ accordHits: [5] }) }))
+    expect(part(f, 'summon')).toMatchObject({ defeatedAt: [], hp: 0 })
     expect(f.timeline.meter).toBeUndefined()
     expect(f.timeline.segments.some((s) => s.state === 'enhanced')).toBe(true)
+  })
+
+  it('the boss nearly defeated as the second Geovishap comes: the team stays on it', () => {
+    const accord = cycle({ accordHits: [5] })
+    const at = (dps: number) => fight(team(dps, { cycle: accord }))
+    // (the most damage that leaves it standing at `ups[1]`)
+    let [low, high] = [100000, 1000000]
+    for (let i = 0; i < 50; i++) {
+      const mid = (low + high) / 2
+      if (at(mid).seconds! > ups[1]) low = mid
+      else high = mid
+    }
+    const f = at(low * (1 - 1e-5))
+    expect(f.seconds).toBeGreaterThan(ups[1])
+    expect(f.seconds).toBeLessThan(ups[1] + 2)
+    expect(f.timeline.segments.at(-1)?.state).toBe('enhanced')
+    const summon = part(f, 'summon') as { count: number; defeatedAt: number[] }
+    expect(summon.count).toBe(2)
+    expect(summon.defeatedAt).toHaveLength(1)
   })
 
   it('a Shower into a shield takes 4% (12%: Geo or Electro), then 6 s at −30% RES, twice in a fight', () => {
@@ -118,7 +158,7 @@ describe('Primo Geovishap: Flashing Thunderscales', () => {
     ] as const) {
       const f = fight(team(100000, { cycle: shields(geo) }))
       const hits = f.timeline.events.filter((e) => e.kind === 'showerShield')
-      expect(hits.map((e) => e.t)).toEqual([blast, blast + G.showerEvery])
+      expect(hits.map((e) => e.t)).toEqual(blasts)
       for (const hit of hits) expect(hit.hp).toBeCloseTo(share, 9)
       const weak = f.timeline.segments.filter((s) => s.state === 'weakened')
       expect(weak.map((s) => s.end - s.start)).toEqual([6, 6])
@@ -135,8 +175,8 @@ describe('Primo Geovishap: Flashing Thunderscales', () => {
     const steady = cycle({ shields: { any: [[0, 20]], geoElectro: [] } })
     const t = team(100000, {
       cycle: steady,
-      opening: { dps: { pyro: 80000 }, seconds: 20 },
-      firstCycle: { empty: cycle(), full: steady },
+      opening: { dps: { pyro: 80000 }, seconds: 40 },
+      firstCycle: { empty: cycle({ seconds: 40 }), full: steady },
     })
     // (the first rotation has no shield: only the second Shower, in the steady one, meets it)
     expect(part(fight(t), 'showers')).toMatchObject({ shielded: 1 })
@@ -147,10 +187,10 @@ describe('Primo Geovishap: Flashing Thunderscales', () => {
 
   it('no written rotation: the members’ shields and Grand Accord, said to be assumed', () => {
     const f = fight(team(500000, { shielder: 'geoElectro', accord: true }))
-    expect(part(f, 'summon')).toMatchObject({
-      defeated: true,
-      revealedAt: G.summonAt + G.accordAfter,
-    })
+    expect(part(f, 'summon')).toMatchObject({ count: 1 })
+    expect(
+      f.timeline.segments.find((s) => s.state === 'summonRevealed')?.start
+    ).toBe(G.summonAt + G.accordAfter)
     expect(part(f, 'showers')).toMatchObject({ count: 1, geoElectro: 1 })
     expect(f.notes).toEqual(
       expect.arrayContaining(['accordAssumed', 'shieldAssumed'])
@@ -160,13 +200,10 @@ describe('Primo Geovishap: Flashing Thunderscales', () => {
   })
 
   it('as set by hand: defeated or not, and the shield up for its Showers', () => {
-    const t = team(100000, { cycle: cycle() })
+    const t = team(50000, { cycle: cycle() })
     const yes = fight(t, { summonDefeated: true, blastShield: 'geoElectro' })
-    expect(part(yes, 'summon')).toMatchObject({
-      defeated: true,
-      goneAt: goneBy,
-    })
-    expect((part(yes, 'summon') as { hp: number }).hp).toBeCloseTo(0.12, 9)
+    expect(part(yes, 'summon')).toMatchObject({ defeatedAt: goneBy })
+    expect((part(yes, 'summon') as { hp: number }).hp).toBeCloseTo(0.24, 9)
     expect(part(yes, 'showers')).toMatchObject({ geoElectro: 2 })
     expect(yes.notes).toContain('playSet')
     const strong = team(900000, {
@@ -176,7 +213,7 @@ describe('Primo Geovishap: Flashing Thunderscales', () => {
       }),
     })
     const no = fight(strong, { summonDefeated: false, blastShield: 'none' })
-    expect(part(no, 'summon')).toMatchObject({ defeated: false, hp: 0 })
+    expect(part(no, 'summon')).toMatchObject({ defeatedAt: [], hp: 0 })
     expect(part(no, 'showers')).toMatchObject({ shielded: 0 })
   })
 })
