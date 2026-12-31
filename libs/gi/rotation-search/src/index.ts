@@ -37,9 +37,11 @@ export type {
   TriedNow,
 } from './rotationSearchView'
 export {
+  belowYours,
   gainOver,
   LONGEST_ROTATION,
   listedRotations,
+  MOST_BELOW,
   MOST_LISTED,
   yoursToBeat,
 } from './rotationSearchView'

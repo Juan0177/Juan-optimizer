@@ -29,7 +29,12 @@ import type {
   SearchView,
   TriedNow,
 } from './rotationSearchView'
-import { listedRotations, MOST_LISTED, yoursToBeat } from './rotationSearchView'
+import {
+  belowYours,
+  listedRotations,
+  MOST_LISTED,
+  yoursToBeat,
+} from './rotationSearchView'
 import type { RunFailure } from './runFailure'
 import { unknownFailure } from './runFailure'
 
@@ -2078,6 +2083,20 @@ describe('the rotations a search lists', () => {
     expect(listed(rows, undefined, 2)).toEqual(['a', 'b'])
     expect(listed(rows, found('yours', 100))).toEqual(['a', 'b'])
     expect(listed(rows, found('yours', 130))).toEqual([])
+  })
+  it('those below yours apart, the best first: none twice, and yours not again', () => {
+    const rows = [
+      found('a', 120),
+      found('b', 100),
+      found('c', 90),
+      found('d', 80),
+    ]
+    const below = (yours?: FoundRotation, most = 10) =>
+      texts(belowYours(rows, yours, most))
+    expect(below(found('yours', 100))).toEqual(['b', 'c', 'd'])
+    expect(below(found('yours', 130), 2)).toEqual(['a', 'b'])
+    expect(below(found('c', 95))).toEqual(['d'])
+    expect(below()).toEqual([])
   })
   it('against the tab’s enemy, those that clear faster than yours', () => {
     const rows = [found('a', 100, 80), found('b', 120, 90), found('c', 130)]
