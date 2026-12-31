@@ -325,6 +325,34 @@ describe('a rotation search', () => {
     ).rejects.toThrow('give one with Bennett as its main DPS')
   }, 60_000)
 
+  it('finds rotations that use the Bursts as asked for', async () => {
+    const found = await search({
+      members: NATIONAL,
+      bursts: { Xingqiu: 'other', Bennett: 'every' },
+    })
+    const bursts = (rotation: string, name: string) =>
+      rotation
+        .split(' -> ')
+        .filter((step) => step.startsWith(name))
+        .flatMap((step) => step.match(/Q\S*/g) ?? [])
+    for (const { rotation } of [found, ...found.otherRotations]) {
+      expect(bursts(rotation, 'Xingqiu')).toEqual([expect.stringMatching(/\?/)])
+      expect(bursts(rotation, 'Bennett').join()).toMatch(/^Q(,Q)*$/)
+    }
+    await expect(
+      search({ members: NATIONAL, bursts: { Furina: 'every' } })
+    ).rejects.toThrow('"bursts" names Furina, who is not in the team.')
+    await expect(
+      search({
+        members: NATIONAL,
+        rotation:
+          'Raiden E -> Xingqiu E Q N1 -> Bennett Q E -> Xiangling Q E -> Raiden Q N4C N4C',
+        onlyChange: ['attacks'],
+        bursts: { Xingqiu: 'other' },
+      })
+    ).rejects.toThrow('"bursts" is for new rotations')
+  }, 60_000)
+
   it('keeps builds given in full, and says when another main DPS leaves the rotation out', async () => {
     const { team } = await simulate({ members: NATIONAL })
     const found = await search({ ...team, mainDps: 'Xiangling' })

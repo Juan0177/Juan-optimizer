@@ -310,6 +310,12 @@ export const agentTools = {
         .describe(
           "Keeps the given rotation's plan but for these: visits is who comes back to the field, cadence how often Bursts are used"
         ),
+      bursts: z
+        .record(z.string(), z.enum(['every', 'other']))
+        .optional()
+        .describe(
+          'How often members use their Bursts in what it finds: every rotation, or every other one. By name; the others as often as deals the most'
+        ),
     }),
     isHeavy: true,
     sharesWork: true,
