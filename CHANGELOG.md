@@ -4,6 +4,26 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.6.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.6.0) (2026-12-31)
+
+### New
+
+- **Rotations.** Write any action for every Nth rotation: Q[every=2] plays the Burst in every 2nd one, up to every 6th. The damage, Energy Recharge and gcsim export follow it.
+- **Team optimize.** "Main stats at +20" counts artifacts below +20 with the main stat they will have, to see what is worth leveling. Allow lower artifact levels in "Optimize gear" to see it.
+- **KQM Theorycrafting.** Choose level 95 or 100 for each member. Builds, damage, shared pictures and exports use it.
+- **Team pictures.** Share a picture of the builds a team has now, without running anything first: the picture button beside the team's DPS.
+
+### Improved
+
+- **Swirl.** Skills that Swirl the Pyro on a teammate's summon now deal that damage in rotations.
+- **Team optimize.** Each set of builds is tried with the rotation those artifact sets make, so some teams find better builds.
+
+### Fixed
+
+- **Damage.** Normal Attacks after a stance has ended count as ordinary ones, so some rotations show a little less damage. Attack values, cooldowns and timers of several characters are corrected too.
+- **Energy Recharge.** A Burst that takes the place of another action, as in E/Q, counts as often as it plays.
+- **gcsim export.** More rotations run in gcsim as written.
+
 ## [v2.5.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.5.2) (2026-12-31)
 
 ### Fixed
