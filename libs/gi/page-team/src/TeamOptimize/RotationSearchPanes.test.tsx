@@ -75,6 +75,8 @@ describe('the search settings column', () => {
       length: 25,
       lengths: [20, 25, 30, 0] as const,
       onLength: vi.fn(),
+      bursts: {},
+      onBursts: vi.fn(),
       onBudget: vi.fn(),
       kinds: allRotationEdits,
       kindList,
@@ -146,6 +148,55 @@ describe('the search settings column', () => {
       true,
       true,
     ])
+  })
+  describe('how often members use their Bursts', () => {
+    const field = () => screen.getByRole('button', { name: /^Bursts: / })
+    const choices = (name: string) =>
+      within(screen.getByRole('radiogroup', { name })).getAllByRole('radio')
+    const chosen = (name: string) =>
+      choices(name).find((r) => r.getAttribute('aria-checked') === 'true')
+        ?.textContent
+
+    it('is left to the search, or set for each', () => {
+      const props = pane({})
+      expect(field().textContent).toBe('Auto')
+      fireEvent.click(field())
+      expect(choices('Furina').map((r) => r.textContent)).toEqual([
+        'Auto',
+        'Every rotation',
+        'Every other',
+      ])
+      expect(chosen('Furina')).toBe('Auto')
+      fireEvent.click(choices('Furina')[2])
+      expect(props.onBursts).toHaveBeenCalledWith({ Furina: 'other' })
+    })
+    it('says what is set, and puts one back', () => {
+      const props = pane({ bursts: { Furina: 'other', Neuvillette: 'every' } })
+      expect(field().getAttribute('aria-label')).toBe(
+        'Bursts: Every rotation: Neuvillette, Every other: Furina'
+      )
+      fireEvent.click(field())
+      expect(chosen('Furina')).toBe('Every other')
+      fireEvent.click(choices('Furina')[0])
+      expect(props.onBursts).toHaveBeenCalledWith({ Neuvillette: 'every' })
+    })
+    it('is as the ER calculator has it where it is set there by hand', () => {
+      pane({ fixedBursts: { Furina: 2, Neuvillette: 3 } })
+      expect(field().textContent).toBe('Auto')
+      fireEvent.click(field())
+      expect(chosen('Furina')).toBe('Every other')
+      expect(chosen('Neuvillette')).toBeUndefined()
+      expect(
+        [...choices('Furina'), ...choices('Neuvillette')].every(isDisabled)
+      ).toBe(true)
+    })
+    it('can’t be set where only yours is changed, or while it runs', () => {
+      pane({ canKeep: true, scope: 'yours' })
+      expect(isDisabled(field())).toBe(true)
+      cleanup()
+      pane({ running: true })
+      expect(isDisabled(field())).toBe(true)
+    })
   })
   it('nothing may change: no search', () => {
     pane({

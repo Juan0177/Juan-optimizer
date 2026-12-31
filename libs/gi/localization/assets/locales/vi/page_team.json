@@ -2904,7 +2904,15 @@
       "yoursShortMember": "{{name}} cần {{needs}}% và có {{reached}}%",
       "yoursShortNever": "{{name}} không thể có Nộ sẵn sàng kịp lúc",
       "yoursShortTweaks": "DPS của nó tính cả những Nộ sẽ không kịp sẵn sàng, và các thay đổi liệt kê ở đây cũng vậy. \"Bất kỳ\" sẽ tìm những rotation mà build của bạn theo kịp.",
-      "minutes": "{{n}} phút"
+      "minutes": "{{n}} phút",
+      "bursts": "Nộ",
+      "burstsAuto": "Tự động",
+      "burstsEvery": "Mỗi rotation",
+      "burstsOther": "Cách một lần",
+      "burstsTip": "Mỗi nhân vật dùng Nộ thường xuyên thế nào trong các rotation tìm được. Tự động: theo nhịp gây nhiều sát thương nhất.",
+      "burstsFixed": "Đã đặt tay trong máy tính HQ Nạp",
+      "yoursOtherBursts": "Rotation của bạn không dùng Nộ như đã đặt cho lần tìm này, nên các rotation ở đây không được so với nó.",
+      "noneWithBursts": "Không tìm được rotation nào với Nộ như bạn đã đặt. Hãy cho thêm thời gian, hoặc chuyển thêm Nộ về Tự động."
     },
     "directStats": {
       "close": "Đóng",

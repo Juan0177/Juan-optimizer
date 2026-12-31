@@ -3142,7 +3142,15 @@
       "yoursShortMember": "A {{name}} serve {{needs}}% e ha {{reached}}%",
       "yoursShortNever": "{{name}} non può avere un Tripudio pronto in tempo",
       "yoursShortTweaks": "Il suo DPS conta Tripudi che non saranno pronti, e così quello delle modifiche elencate qui. Qualsiasi trova rotazioni che le tue build possono sostenere.",
-      "minutes": "{{n}} min"
+      "minutes": "{{n}} min",
+      "bursts": "Tripudi",
+      "burstsAuto": "Auto",
+      "burstsEvery": "Ogni rotazione",
+      "burstsOther": "Una sì, una no",
+      "burstsTip": "Quanto spesso ogni personaggio usa il suo Tripudio nelle rotazioni trovate. Auto: tanto spesso quanto fa più danni.",
+      "burstsFixed": "Impostato a mano nel calcolatore RE",
+      "yoursOtherBursts": "La tua rotazione non usa i Tripudi come impostato in questa ricerca, quindi le rotazioni elencate qui non si confrontano con lei.",
+      "noneWithBursts": "Nessuna rotazione trovata con i Tripudi come li hai impostati. Dai più tempo alla ricerca, o rimettine altri su Auto."
     },
     "directStats": {
       "close": "Chiudi",

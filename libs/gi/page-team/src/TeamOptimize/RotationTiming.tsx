@@ -130,8 +130,9 @@ function useChoice<T>(value: T, make: (value: T) => void) {
 type TimingVariant = 'pill' | 'outlined' | 'field'
 
 /** A timing setting's button, which opens its menu */
-function TimingButton({
+export function TimingButton({
   variant,
+  opens = 'menu',
   Icon,
   label,
   aside,
@@ -143,6 +144,7 @@ function TimingButton({
   onClick,
 }: {
   variant: TimingVariant
+  opens?: 'menu' | 'dialog'
   Icon: typeof RepeatRoundedIcon
   label: string
   /** What else is set, said after it (under it in a field) */
@@ -160,7 +162,7 @@ function TimingButton({
   const button = {
     disabled,
     onClick: (e: { currentTarget: HTMLElement }) => onClick(e.currentTarget),
-    'aria-haspopup': 'menu' as const,
+    'aria-haspopup': opens,
     'aria-expanded': open,
     'aria-label': `${name}: ${[label, aside].filter(Boolean).join(', ')}`,
   }

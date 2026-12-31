@@ -1,10 +1,14 @@
 import { wordsRotationText } from '@genshin-optimizer/engine/sim'
+import { withPaces } from './burstPaces'
 import type { ClimbAnswer, ClimbTurn } from './rotationClimbSession'
 import { ClimbSession } from './rotationClimbSession'
 import type { FirstRotationJob } from './rotationFirstSession'
 import { FirstRotationSession } from './rotationFirstSession'
 import type { RotationSearchJob } from './rotationRules'
 import { rotationParts, startRotations } from './rotationStarts'
+
+/** A team whose likeliest rotations are asked for */
+type LikelyJob = Pick<RotationSearchJob, 'members' | 'main' | 'bursts'>
 
 /**
  * What a climb is of: rotations, or the first round of one. `goesOn`: it starts from what the
@@ -14,19 +18,22 @@ import { rotationParts, startRotations } from './rotationStarts'
 export type ClimbJob =
   | { rotations: RotationSearchJob; goesOn?: boolean }
   | { first: FirstRotationJob }
-  | { starts: Pick<RotationSearchJob, 'members' | 'main'> }
+  | { starts: LikelyJob }
 
 type Session = Pick<ClimbSession, 'turn'>
 
 /** Gives out the likeliest `line` rotations to start from */
 const startsOf = (
-  { members, main }: Pick<RotationSearchJob, 'members' | 'main'>,
+  { members, main, bursts = {} }: LikelyJob,
   line: number
 ): Session => ({
   turn: () => ({
     plays: startRotations(rotationParts(members, main))
       .slice(0, line)
-      .map(([steps]) => ({ text: wordsRotationText(steps), swapOffset: 0 })),
+      .map(([steps]) => ({
+        text: wordsRotationText(withPaces(steps, bursts)),
+        swapOffset: 0,
+      })),
     values: [],
   }),
 })

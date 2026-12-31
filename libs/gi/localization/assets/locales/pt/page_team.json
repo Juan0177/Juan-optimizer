@@ -3142,7 +3142,15 @@
       "yoursShortMember": "{{name}} precisa de {{needs}}% e tem {{reached}}%",
       "yoursShortNever": "{{name}} não consegue ter um Supremo pronto a tempo",
       "yoursShortTweaks": "O DPS dela conta Supremos que não estarão prontos, e o das mudanças listadas aqui também. Qualquer rotação encontra as que as suas builds conseguem sustentar.",
-      "minutes": "{{n}} min"
+      "minutes": "{{n}} min",
+      "bursts": "Supremos",
+      "burstsAuto": "Auto",
+      "burstsEvery": "Toda rotação",
+      "burstsOther": "Uma sim, uma não",
+      "burstsTip": "Com que frequência cada personagem usa o seu Supremo nas rotações encontradas. Auto: tantas vezes quanto causar mais dano.",
+      "burstsFixed": "Definido à mão na Calculadora de RE",
+      "yoursOtherBursts": "A sua rotação não usa os Supremos como definido nesta busca, então as rotações listadas aqui não são comparadas com ela.",
+      "noneWithBursts": "Não encontrou nenhuma rotação com os Supremos como você definiu. Dê mais tempo à busca, ou deixe mais deles em Auto."
     },
     "directStats": {
       "close": "Fechar",

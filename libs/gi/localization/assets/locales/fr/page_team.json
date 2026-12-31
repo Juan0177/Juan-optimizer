@@ -3144,7 +3144,15 @@
       "yoursShortMember": "{{name}} a besoin de {{needs}}% et a {{reached}}%",
       "yoursShortNever": "{{name}} ne peut pas avoir de déchaînement prêt à temps",
       "yoursShortTweaks": "Son DPS compte des déchaînements qui ne seront pas prêts, tout comme celui des changements listés ici. « Toutes » en trouve que vos builds peuvent suivre.",
-      "minutes": "{{n}} min"
+      "minutes": "{{n}} min",
+      "bursts": "Déchaînements",
+      "burstsAuto": "Auto",
+      "burstsEvery": "Chaque rotation",
+      "burstsOther": "Une sur deux",
+      "burstsTip": "À quelle fréquence chaque personnage utilise son déchaînement dans les rotations trouvées. Auto : aussi souvent que cela fait le plus de dégâts.",
+      "burstsFixed": "Réglé à la main dans le calculateur de RE",
+      "yoursOtherBursts": "Votre rotation n’utilise pas ses déchaînements comme cette recherche le demande : les rotations listées ici ne sont donc pas comparées avec elle.",
+      "noneWithBursts": "Elle n’a trouvé aucune rotation avec les déchaînements tels que vous les avez réglés. Donnez-lui plus de temps, ou remettez-en sur Auto."
     },
     "directStats": {
       "close": "Fermer",

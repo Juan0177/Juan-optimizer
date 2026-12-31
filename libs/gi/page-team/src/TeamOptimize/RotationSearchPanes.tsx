@@ -1,9 +1,13 @@
 import { Fold } from '@genshin-optimizer/common/ui'
-import type { RotationEditKinds } from '@genshin-optimizer/engine/optimizers/rotation'
+import type {
+  BurstPaces,
+  RotationEditKinds,
+} from '@genshin-optimizer/engine/optimizers/rotation'
 import type {
   RotationMember,
   RotationTimingSettings,
 } from '@genshin-optimizer/engine/sim'
+import type { BurstEvery } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { giCtaSx } from '@genshin-optimizer/gi/theme'
 import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
@@ -27,6 +31,7 @@ import { useTranslation } from 'react-i18next'
 import { useEnemyTeam } from '../Enemy/enemyScope'
 import type { GameMode } from '../Enemy/gameMode'
 import { GameModeSetting, StartEnergySetting } from '../Enemy/MoongeckoSettings'
+import { BurstPaceSetting } from './BurstPaceSetting'
 import { formatDamage } from './format'
 import { MemberAvatar } from './MemberAvatar'
 import { laneColor } from './RotationTimeline'
@@ -110,6 +115,9 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
   length,
   lengths,
   onLength,
+  bursts,
+  fixedBursts,
+  onBursts,
   kinds,
   kindList,
   onKinds,
@@ -145,6 +153,10 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
   length: number
   lengths: readonly number[]
   onLength: (length: number) => void
+  /** How often members use their Bursts, and those set by hand on the ER calculator */
+  bursts: BurstPaces
+  fixedBursts?: BurstEvery
+  onBursts: (bursts: BurstPaces) => void
   kinds: RotationEditKinds
   kindList: { key: keyof RotationEditKinds; label: string; tip: string }[]
   onKinds: (kinds: RotationEditKinds) => void
@@ -234,6 +246,13 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
         length={length}
         lengths={lengths}
         onLength={onLength}
+        disabled={locked || scope === 'yours'}
+      />
+      <BurstPaceSetting
+        names={names}
+        paces={bursts}
+        fixed={fixedBursts}
+        onPaces={onBursts}
         disabled={locked || scope === 'yours'}
       />
       <TimeLimitSetting
