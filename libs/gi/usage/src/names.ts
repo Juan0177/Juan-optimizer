@@ -22,3 +22,6 @@ export type StepName = keyof Names['steps']
 /** This browser's first visit of the (UTC) day, week or month, or its first one ever */
 export type FirstOf = keyof Names['firsts']
 export type Device = keyof Names['devices']
+/** A tool of the MCP server (apps/mcp), and why a call of one gave nothing */
+export type ToolName = keyof Names['tools']
+export type ToolWhy = keyof Names['toolWhys']

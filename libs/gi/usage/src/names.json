@@ -179,5 +179,26 @@
     "phone": "Phone",
     "tablet": "Tablet",
     "desktop": "Computer"
+  },
+  "tools": {
+    "simulate_team": "Simulate a team",
+    "rank_builds": "Rank weapons, sets and main stats",
+    "rank_upgrades": "What to pull next",
+    "compare_bursts": "How often to use Bursts",
+    "search_rotations": "Search for a better rotation",
+    "find_teams": "Find known teams",
+    "search_game_data": "Search the game data",
+    "get_game_data": "Read a kit, weapon or set",
+    "load_inventory": "Load a UID or GOOD file",
+    "list_inventory": "List characters and gear",
+    "list_teams": "List saved teams",
+    "optimize_artifacts": "Find the best own artifacts",
+    "get_guide": "Read the guide",
+    "share_picture": "Make a picture",
+    "open_team": "Open a team on the site"
+  },
+  "toolWhys": {
+    "asked": "Not possible as asked",
+    "other": "Broke"
   }
 }

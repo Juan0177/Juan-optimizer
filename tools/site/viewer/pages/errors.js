@@ -12,9 +12,9 @@ import {
   icon,
   nothing,
   number,
+  PLACES,
   percent,
   regionName,
-  SITES,
   select,
   toast,
 } from './parts.js'
@@ -121,10 +121,10 @@ function strip(item, all) {
     fact(
       'link',
       'Site',
-      item.sites.length > 1 ? 'Both sites' : SITES[item.sites[0].name],
+      item.sites.length > 1 ? 'Both sites' : PLACES[item.sites[0].name],
       item.sites.length > 1 &&
         item.sites
-          .map(({ name, visits }) => `${SITES[name]} ${visits}`)
+          .map(({ name, visits }) => `${PLACES[name]} ${visits}`)
           .join(', ')
     )
   )
@@ -318,7 +318,7 @@ export function openErrors(root) {
         ),
         select(
           'Site',
-          [['all', 'Both sites'], ...Object.entries(SITES)],
+          [['all', 'Both sites'], ...Object.entries(PLACES)],
           site,
           (site) => choose({ site })
         ),

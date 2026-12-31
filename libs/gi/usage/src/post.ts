@@ -6,6 +6,8 @@ import type {
   RunName,
   RunWhy,
   StepName,
+  ToolName,
+  ToolWhy,
   UseName,
 } from './names'
 
@@ -74,6 +76,39 @@ export interface ProblemPost {
   cores?: number
 }
 
+/**
+ * What the MCP server on a player's computer (apps/mcp) tells of a session: which tools were used,
+ * never with what
+ */
+export interface SessionPost {
+  session: {
+    /** As a visit's */
+    id: string
+    n: number
+    version: string
+    /** The app that uses it ("Claude Code"), as it calls itself */
+    app?: string
+    os?: string
+    tools: Partial<Record<ToolName, ToolCount>>
+  }
+  faults?: FaultPost[]
+}
+
+export type ToolCount = Omit<RunCount, 'failed'> & {
+  failed?: Partial<Record<ToolWhy, number>>
+}
+
+/** A fault of the program: its words are left out, as they may be about the player's files */
+export interface FaultPost {
+  tool: ToolName
+  /** "TypeError" */
+  error: string
+  /** Where in the program: "main.mjs:1:200" */
+  places: string[]
+  times: number
+}
+
+export const MAX_PLACES = 8
 export const MAX_MESSAGE = 300
 export const MAX_STACK = 4000
 /** Different errors one visit may send */

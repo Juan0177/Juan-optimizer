@@ -1,10 +1,10 @@
 /**
- * What the site's pages tell of a visit (`UsagePost` of libs/gi/usage): `POST /api/usage` answers 204
- * once it is kept. Only names the site has (names.json), numbers and errors get in; the visitor's
+ * What the site's pages tell of a visit (`UsagePost` of libs/gi/usage), and the MCP server of a session
+ * (`SessionPost`): `POST /api/usage` answers 204 once it is kept. Only names the site has (names.json), numbers and errors get in; the visitor's
  * address limits how much one can send and is not kept, nor is anything else that says who they are.
  */
 import { isMachine, readAgent } from './agent'
-import { problemsOf, visitOf } from './parse'
+import { faultsOf, problemsOf, sessionOf, visitOf } from './parse'
 import type { Database } from './store'
 import { storeVisit } from './store'
 import { countDays, dayOf } from './totals'
@@ -20,6 +20,8 @@ const SITES: [site: string, origin: RegExp][] = [
   ['beta', /^https:\/\/gi-beta\d+\.github\.io$/],
   ['local', /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/],
 ]
+/** The MCP server on somebody's computer (apps/mcp) says so, and comes from no page */
+const PROGRAM = /^stellar-optimizer\/\d/
 /** What a browser lets a page that is going send */
 const MAX_BODY = 64 * 1024
 
@@ -69,7 +71,11 @@ export default {
     if (new URL(request.url).pathname !== PATH)
       return new Response('Not found', { status: 404 })
     const origin = request.headers.get('Origin') ?? ''
-    const site = SITES.find(([, form]) => form.test(origin))?.[0]
+    const agent = request.headers.get('User-Agent') ?? ''
+    const isProgram = !origin && PROGRAM.test(agent)
+    const site = isProgram
+      ? 'mcp'
+      : SITES.find(([, form]) => form.test(origin))?.[0]
     if (!site) return new Response(null, { status: 403 })
     const answer = (status: number) =>
       new Response(null, {
@@ -85,8 +91,7 @@ export default {
       })
     if (request.method === 'OPTIONS') return answer(204)
     if (request.method !== 'POST') return answer(405)
-    const agent = request.headers.get('User-Agent') ?? ''
-    if (isMachine(agent)) return answer(204)
+    if (!isProgram && isMachine(agent)) return answer(204)
 
     const address = request.headers.get('CF-Connecting-IP') ?? 'unknown'
     const limited = await env.LIMITER?.limit({ key: await sha256(address) })
@@ -95,15 +100,22 @@ export default {
     const text = await readBody(request)
     if (text === undefined) return answer(413)
     const post = parsed(text)
+    const now = Date.now()
+    const when = { day: dayOf(now), minute: Math.floor(now / 60_000), site }
+    if (isProgram) {
+      const session = sessionOf(post['session'])
+      if (!session) return answer(400)
+      const { visit, place } = session
+      const faults = faultsOf(post['faults'], visit.build)
+      await storeVisit(env.DB, visit, faults, { ...when, ...place })
+      return answer(204)
+    }
     const visit = visitOf(post['visit'])
     if (!visit) return answer(400)
     const { country } =
       (request as Request & { cf?: { country?: string } }).cf ?? {}
-    const now = Date.now()
     await storeVisit(env.DB, visit, problemsOf(post['problems'], visit.build), {
-      day: dayOf(now),
-      minute: Math.floor(now / 60_000),
-      site,
+      ...when,
       country: /^[A-Z\d]{2}$/.test(country ?? '') ? country! : '',
       ...readAgent(agent, visit.device),
     })
