@@ -23,7 +23,7 @@ type Case = {
   members: CharacterKey[]
   text: string
   holder: CharacterKey
-  weapon: SimGear['weapon']
+  weapon: NonNullable<SimGear['weapon']>
 }
 const CASES: Record<string, Case> = {
   'a Skill used twice': {
@@ -70,7 +70,7 @@ async function atTarget(
         ...args,
         teamOpt: initTeamOpt(),
         includeEnergy: true,
-      })!({ gear })
+      })!({ gear, overrides: {} })
     const replay = writtenKqmReplay({ ...args, teamOpt: initTeamOpt() })!
     return replay({
       constellations: {},
@@ -78,7 +78,7 @@ async function atTarget(
       overrides: { ownBuild: false },
     } as Parameters<typeof replay>[0])
   }
-  const { rotationTime, energy } = played()
+  const { rotationTime = 0, energy } = played()
   const settings = automaticEnergyCalculator(
     members,
     defaultEnergyCalculator(members, rotationTime),
