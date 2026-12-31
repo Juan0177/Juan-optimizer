@@ -5,21 +5,14 @@
  *
  *   node tools/seo-builds/example.mjs
  */
-import { readFileSync, writeFileSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { keyOf, ROOT, readJson } from './agent.mjs'
 
-const ROOT = resolve(import.meta.dirname, '../..')
 const TEAMS = resolve(ROOT, 'apps/frontend/seo-teams.json')
 const OUT = resolve(ROOT, 'libs/gi/page-mcp/src/example.json')
 
 const MEMBERS = ['Raiden Shogun', 'Bennett', 'Xingqiu', 'Xiangling']
-
-const keyOf = (name) =>
-  name
-    .replace(/[^a-zA-Z0-9 ]/g, '')
-    .split(' ')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join('')
 
 export function exampleOf(teams) {
   const team = teams.find(
@@ -41,4 +34,4 @@ export const writeExample = (teams) =>
   writeFileSync(OUT, `${JSON.stringify(exampleOf(teams), null, 2)}\n`)
 
 if (process.argv[1] === import.meta.filename)
-  writeExample(JSON.parse(readFileSync(TEAMS, 'utf8')).teams)
+  writeExample(readJson(TEAMS).teams)

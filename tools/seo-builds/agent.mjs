@@ -10,6 +10,14 @@ export const FOUND_TEAMS = resolve(ROOT, 'libs/gi/agent/src/foundTeams.json')
 
 export const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'))
 
+/** "Staff of Homa" -> "StaffOfHoma" */
+export const keyOf = (name) =>
+  name
+    .replace(/[^a-zA-Z0-9 ]/g, '')
+    .split(' ')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join('')
+
 export async function startAgent() {
   // (the name a team opened from its page says it is from)
   const client = new Client({ name: 'Stellar Optimizer', version: '1' })

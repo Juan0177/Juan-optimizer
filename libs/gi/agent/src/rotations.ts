@@ -6,25 +6,18 @@ import {
   rotationScorer,
 } from '@genshin-optimizer/engine/optimizers/rotation'
 import { parseFrameData, parseTiming } from '@genshin-optimizer/engine/team'
-import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
+import type { GenderKey } from '@genshin-optimizer/gi/consts'
 import type { KnownTeam } from './knownTeams'
-import { knownTeams } from './knownTeams'
+import { knownRotation } from './knownTeams'
 import type { AgentNames } from './names'
 import { standardBuilds } from './standardBuilds'
 import type { AskedTeam, RotationSource, WholeTeam } from './team'
 import { keysOf, rotationNames } from './team'
 
-/** The known rotation for exactly these members: a guide's, where there is one */
-export const curatedRotation = (keys: readonly CharacterKey[]) =>
-  knownTeams.find(
-    ({ members }) =>
-      members.length === keys.length && members.every((m) => keys.includes(m))
-  )
-
 /** Where a known rotation is from: a guide, else our own search */
 export const knownRotationSource = ({
   source: { name, url },
-}: KnownTeam): RotationSource & { name: string } => ({
+}: Pick<KnownTeam, 'source'>): RotationSource & { name: string } => ({
   kind: 'curated',
   // ("Community calcs (beta)": from before the character was out)
   name: name.replace(/ \(beta\)$/, ''),
@@ -53,15 +46,15 @@ export async function withRotation(
 ): Promise<{ team: WholeTeam; source?: RotationSource }> {
   if (team.rotation) return { team: { ...team, rotation: team.rotation } }
   const keys = keysOf(team)
-  const curated = curatedRotation(keys)
-  if (curated)
+  const known = knownRotation(team.members)
+  if (known)
     return {
       team: {
         ...team,
-        rotation: curated.text,
-        ...(curated.opener && { opener: curated.opener }),
+        rotation: known.text,
+        ...(known.opener && { opener: known.opener }),
       },
-      source: knownRotationSource(curated),
+      source: knownRotationSource(known),
     }
   const members = rotationNames(team, names)
   const likely = await likelyRotations(

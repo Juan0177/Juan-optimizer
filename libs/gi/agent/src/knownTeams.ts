@@ -3,8 +3,10 @@ import {
   rotationTemplateKinds,
   rotationTemplates,
 } from '@genshin-optimizer/engine/sim'
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
 import foundTeams from './foundTeams.json'
+import otherRotations from './otherRotations.json'
+import type { AskedMember } from './team'
 
 const KINDS = {
   ...rotationTemplateKinds,
@@ -64,22 +66,11 @@ const names = new Map(
   Object.entries(teamNames).map(([name, members]) => [idOf(members), name])
 )
 
-/** The teams of guides, then those our own search has a rotation for */
-export const knownTeams: readonly KnownTeam[] = [
-  ...rotationTemplates,
-  ...Object.entries(
-    foundTeams as Record<string, Record<string, FoundTeam>>
-  ).flatMap(([main, teams]) =>
-    Object.values(teams)
-      // (one without is still to be searched)
-      .filter(({ text }) => text)
-      .map((team) => ({
-        ...team,
-        characterKey: main as CharacterKey,
-        source: { name: 'Stellar Optimizer search' },
-      }))
-  ),
-].map((team) => ({
+const OUR_SEARCH = { name: 'Stellar Optimizer search' }
+
+const knownTeam = (
+  team: Omit<KnownTeam, 'kind' | 'name'> & Pick<FoundTeam, 'kind'>
+): KnownTeam => ({
   characterKey: team.characterKey,
   members: team.members,
   name: names.get(idOf(team.members)),
@@ -88,4 +79,78 @@ export const knownTeams: readonly KnownTeam[] = [
   opener: team.opener,
   seconds: team.seconds,
   source: team.source,
-}))
+})
+const ofGuides = rotationTemplates.map(knownTeam)
+/** Teams no guide has, and those where ours does more than the guide's */
+const ours = Object.entries(
+  foundTeams as Record<string, Record<string, FoundTeam>>
+).flatMap(([main, teams]) =>
+  Object.values(teams)
+    // (one without is still to be searched)
+    .filter(({ text }) => text)
+    .map((team) =>
+      knownTeam({
+        ...team,
+        characterKey: main as CharacterKey,
+        source: OUR_SEARCH,
+      })
+    )
+)
+
+export const knownTeams: readonly KnownTeam[] = [...ofGuides, ...ours]
+
+/** The one each team is played with: ours, else that of the first guide */
+const played = new Map(
+  [...[...ofGuides].reverse(), ...ours].map((team) => [
+    idOf(team.members),
+    team,
+  ])
+)
+
+/** A rotation from this constellation of the main DPS on; without a text, the team's own again */
+type RotationFrom = { from: number } & Partial<
+  Pick<KnownTeam, 'text' | 'opener'>
+>
+/**
+ * What tools/seo-builds/teams.mjs found: rotations that do more than a known team's own with a
+ * constellation of its main DPS, and on the weapon they would wish for
+ */
+interface OtherRotations {
+  free?: RotationFrom[]
+  weapon?: WeaponKey
+  withWeapon?: RotationFrom[]
+}
+const others = new Map(
+  Object.entries(otherRotations as Record<string, OtherRotations>).map(
+    ([members, rotations]) => [
+      idOf(members.split('-') as CharacterKey[]),
+      rotations,
+    ]
+  )
+)
+
+type Rotation = Pick<KnownTeam, 'text' | 'opener' | 'source'>
+
+/** The known rotation for exactly these members, as it suits their main DPS */
+export function knownRotation(
+  members: readonly Pick<
+    AskedMember,
+    'characterKey' | 'constellation' | 'build'
+  >[]
+): Rotation | undefined {
+  const id = idOf(members.map(({ characterKey }) => characterKey))
+  const known = played.get(id)
+  if (!known) return undefined
+  const { constellation, build } = members.find(
+    ({ characterKey }) => characterKey === known.characterKey
+  )!
+  const { free, weapon, withWeapon } = others.get(id) ?? {}
+  const suited = (weapon && build.weapon?.key === weapon ? withWeapon : free)
+    ?.filter(({ from }) => from <= constellation)
+    .at(-1)
+  if (!suited?.text) return known
+  const { text, opener } = suited
+  const { source = OUR_SEARCH } =
+    ofGuides.find((team) => team.text === text) ?? {}
+  return { text, opener, source }
+}

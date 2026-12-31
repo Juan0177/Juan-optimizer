@@ -24,9 +24,10 @@ import { AgentError } from '../catalog/types'
 import type { AgentCall } from '../context'
 import { percentGain, thousands } from '../describe'
 import { equippedMember } from '../inventory'
+import { knownRotation } from '../knownTeams'
 import type { AgentNames } from '../names'
 import { playedAnswer } from '../playedAnswer'
-import { curatedRotation, knownRotationSource } from '../rotations'
+import { knownRotationSource } from '../rotations'
 import { standardTeam, withStandardBuilds } from '../standardBuilds'
 import type { AskedTeam, RotationSource, WholeTeam } from '../team'
 import { askedTeam, isWhole, keysOf, rotationNames } from '../team'
@@ -51,12 +52,12 @@ function startOf(asked: AskedTeam): {
   team: AskedTeam
   source?: RotationSource
 } {
-  const curated = asked.rotation ? undefined : curatedRotation(keysOf(asked))
-  if (!curated) return { team: asked }
-  const { text: rotation, opener } = curated
+  const known = asked.rotation ? undefined : knownRotation(asked.members)
+  if (!known) return { team: asked }
+  const { text: rotation, opener } = known
   return {
     team: { ...asked, rotation, ...(opener && { opener }) },
-    source: knownRotationSource(curated),
+    source: knownRotationSource(known),
   }
 }
 
