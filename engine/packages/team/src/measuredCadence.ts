@@ -3,7 +3,7 @@ import {
   defaultEnergyCalculator,
   withRotationEnergy,
 } from '@genshin-optimizer/engine/energy'
-import { MAX_LOOPS } from '@genshin-optimizer/engine/sim'
+import { cadencePlayed, MAX_LOOPS } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 
 /** Members whose Burst plays only every Nth rotation (the others every rotation) */
@@ -44,17 +44,11 @@ const withFixed = (
   return Object.values(every).some((n) => n !== 1) ? every : undefined
 }
 
-/** The cadence as `everyNthBursts` plays it: every Nth from 2, else every rotation */
+/** The cadence as `everyNthBursts` plays it */
 const playedPrint = (
   keys: readonly CharacterKey[],
   burstEvery: BurstEvery | undefined
-) =>
-  JSON.stringify(
-    keys.map((k) => {
-      const n = Math.round(burstEvery?.[k] ?? 1)
-      return n >= 2 ? n : 1
-    })
-  )
+) => JSON.stringify(keys.map((k) => cadencePlayed(burstEvery?.[k])))
 
 /** Whether two cadences play alike (`playedPrint`: below every 2nd, every rotation) */
 export const samePlayedCadence = (
@@ -179,10 +173,7 @@ function mostBursts<T extends { energy?: RotationEnergy }>(
   written: readonly CharacterKey[]
 ): T {
   const bursts = (at: BurstEvery | undefined) =>
-    keys.reduce((n, k) => {
-      const every = Math.round(at?.[k] ?? 1)
-      return n + 1 / (every >= 2 ? every : 1)
-    }, 0)
+    keys.reduce((n, k) => n + 1 / cadencePlayed(at?.[k]), 0)
   const { at, result } = tried.reduce((best, t) =>
     bursts(t.at) > bursts(best.at) ? t : best
   )

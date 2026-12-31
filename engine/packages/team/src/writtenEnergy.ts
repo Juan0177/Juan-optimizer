@@ -6,6 +6,7 @@ import {
   trackedEnergyFromRotation,
 } from '@genshin-optimizer/engine/energy'
 import {
+  cadencePlayed,
   firstRotations,
   openerCounted as openerIsCounted,
   type SimulationResult,
@@ -124,15 +125,7 @@ export function writtenEnergy(
       members.map((k) => {
         const played = every?.[k]
         const n =
-          played !== undefined
-            ? Math.round(played) >= 2
-              ? Math.round(played)
-              : played === 0
-                ? 0
-                : 1
-            : energy.cadence?.[k] === 0
-              ? 0
-              : 1
+          (played ?? energy.cadence?.[k]) === 0 ? 0 : cadencePlayed(played)
         return [k, n]
       })
     ) as Partial<Record<(typeof members)[number], number>>

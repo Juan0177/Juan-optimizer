@@ -134,6 +134,10 @@ export const planText = (
     .join(', ')
 }
 
+/** A cadence as it is said: more than one Burst a rotation is every rotation */
+const wholeRotations = (every: number) =>
+  every > 0 ? Math.max(1, Math.round(every)) : 0
+
 /** Every Burst of a plan: as its builds' play counted them, else as they are set */
 export function planBursts(
   plan: BurstPlan,
@@ -151,7 +155,9 @@ export function planBursts(
     return {
       characterKey,
       name,
-      every: choice.cadence && (measured?.[characterKey] ?? choice.cadence),
+      every:
+        choice.cadence &&
+        wholeRotations(measured?.[characterKey] ?? choice.cadence),
       instead: insteadIn(choice as BurstChoice, instead),
     }
   })

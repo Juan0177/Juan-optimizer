@@ -217,6 +217,8 @@ export function blockGate(deps: {
         characterKey: ck,
         t,
         ...(opener && { opener: true }),
+        ...(lead.onlyShort &&
+          !deps.kits[ck]?.shortBurstVariant && { cadence: true }),
       })
     if (deps.noted(r))
       deps.notes.add(
