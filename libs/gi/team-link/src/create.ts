@@ -1,3 +1,4 @@
+import { syncEnergyCalculator } from '@genshin-optimizer/engine/energy'
 import { calibrateDirectStats } from '@genshin-optimizer/engine/team'
 import type { ArtifactSlotKey, MainStatKey } from '@genshin-optimizer/gi/consts'
 import type {
@@ -127,14 +128,22 @@ export function createTeamFromLink(
         : []
     )
   )
+  const energyCalculator = team.energy && {
+    energyCalculator: {
+      ...syncEnergyCalculator(keys, undefined),
+      ...team.energy,
+    },
+  }
   const teamOpt: TeamOpt = {
     ...initTeamOpt(),
+    ...structuredClone(energyCalculator),
     ...(team.rotation?.automaticEnergy
       ? { energySource: 'calculator' as const }
       : {}),
     ...(team.buffs ? { bonusStats: structuredClone(team.buffs) } : {}),
     kqm: {
       ...defaultTeamOptKqm,
+      ...structuredClone(energyCalculator),
       constellations: Object.fromEntries(
         team.members.map((m) => [m.characterKey, m.constellation])
       ),
@@ -144,14 +153,7 @@ export function createTeamFromLink(
       ...(Object.keys(energyRecharge).length
         ? { energySource: 'manual' as const, energyRecharge }
         : {}),
-      ...(team.enemy
-        ? {
-            enemy: {
-              ...team.enemy,
-              enemyOverride: { ...team.enemy.enemyOverride },
-            },
-          }
-        : {}),
+      ...(team.enemy ? { enemy: structuredClone(team.enemy) } : {}),
       ...(team.buffs ? { bonusStats: structuredClone(team.buffs) } : {}),
     },
   }
@@ -176,12 +178,7 @@ export function createTeamFromLink(
     description,
     importedFrom,
     loadoutData,
-    ...(team.enemy
-      ? {
-          ...team.enemy,
-          enemyOverride: { ...team.enemy.enemyOverride },
-        }
-      : {}),
+    ...structuredClone(team.enemy),
     teamOpt: { ...teamOpt, onField: keys[0] },
     lastEdit: Date.now(),
   })

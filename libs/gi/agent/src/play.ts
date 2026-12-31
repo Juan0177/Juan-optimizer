@@ -3,6 +3,7 @@ import {
   automaticEnergyCalculator,
   calculateEnergyRecharge,
 } from '@genshin-optimizer/engine/energy'
+import type { FightEstimate } from '@genshin-optimizer/engine/fight'
 import type { TeamOptEvaluation } from '@genshin-optimizer/engine/optimizers/team'
 import {
   evaluateTeamRotation,
@@ -15,20 +16,29 @@ import type {
   RotationMember,
   RotationWait,
 } from '@genshin-optimizer/engine/sim'
+import type { RunAttackState } from '@genshin-optimizer/engine/team'
 import {
   favoniusHolders,
   measuredEnergy,
-  parseFrameData,
-  parseTiming,
   simTeamOf,
   simulateWritten,
   teamOptMembers,
   withFavoniusCrit,
   writtenTeamReplay,
 } from '@genshin-optimizer/engine/team'
-import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
-import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
+import type {
+  CharacterKey,
+  GenderKey,
+  WeaponKey,
+} from '@genshin-optimizer/gi/consts'
+import type {
+  ArtCharDatabase,
+  TeamOpt,
+  TeamOptEnergyCalculator,
+} from '@genshin-optimizer/gi/db'
+import type { TabRotation } from '@genshin-optimizer/gi/rotation-search'
 import { energyPlay } from '@genshin-optimizer/gi/rotation-search'
+import { teamFight } from '@genshin-optimizer/gi/team-play'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
 import { AgentError } from './catalog/types'
 
@@ -37,6 +47,10 @@ export interface PlayedTeam {
   /** The rotation's damage, by member and by attack (`attacks`, as `teamOpt.attacks` lists them) */
   evaluation: TeamOptEvaluation
   teamOpt: TeamOpt
+  /** How the fight against an enemy with HP goes */
+  fight?: FightEstimate
+  /** The states bonuses on the enemy's HP are in for their share of the fight */
+  attackStates?: RunAttackState[]
   /** A rotation's length, s, to 0.1 as the site shows it */
   seconds: number
   warnings: string[]
@@ -59,7 +73,8 @@ export interface PlayArgs {
   gender: GenderKey
   names: RotationMember[]
   text: string
-  opener: string
+  /** Its first rotation, and how it is played */
+  saved: TabRotation
 }
 
 /** What the rotation gives each member's Bursts, at the Burst cadence it can fund */
@@ -69,14 +84,12 @@ function rotationEnergy({
   gender,
   names,
   text,
-  opener,
+  saved,
 }: PlayArgs): { energy: RotationEnergy; rotationTime: number } | undefined {
   const members = teamOptMembers(database, teamId)
   const played = {
     text,
-    opener,
-    timing: parseTiming(null),
-    frameData: parseFrameData(null),
+    ...saved,
     names,
     members,
     database,
@@ -115,12 +128,71 @@ export function automaticSettings(args: PlayArgs) {
   } satisfies TeamOpt
 }
 
+type ByMember<Value> = Partial<Record<CharacterKey, Value>>
+
+/** What members hold that can give Energy */
+export interface HeldGear {
+  weapons: ByMember<WeaponKey>
+  refinements: ByMember<number>
+  sets: ByMember<Partial<Record<string, number>>>
+}
+
+export function heldGear(database: ArtCharDatabase, teamId: string): HeldGear {
+  const members = teamOptMembers(database, teamId)
+  const { gear } = simTeamOf(members, database)
+  const held: HeldGear = { weapons: {}, refinements: {}, sets: {} }
+  for (const { characterKey: key } of members) {
+    const own = gear[key]
+    if (!own) continue
+    held.weapons[key] = own.weapon
+    held.refinements[key] = own.refinement
+    held.sets[key] = own.sets
+  }
+  return held
+}
+
+/** The Energy Recharge (%) each member's Bursts need; not finite: no amount is enough */
+export function energyNeedsOf(
+  keys: readonly CharacterKey[],
+  calculator: TeamOptEnergyCalculator,
+  { weapons, refinements, sets }: HeldGear
+) {
+  const result = calculateEnergyRecharge(
+    keys,
+    calculator,
+    weapons,
+    refinements,
+    sets
+  )
+  const needs: ByMember<number> = {}
+  for (const key of keys) {
+    const required =
+      result.tracked?.[key]?.required ?? result.members[key]?.required ?? 0
+    const target = result.targets[key]
+    if (!Number.isFinite(required)) needs[key] = Number.POSITIVE_INFINITY
+    else if (target !== undefined) needs[key] = target
+  }
+  return { needs, members: result.members, errors: result.errors }
+}
+
+/** How many rotations each Burst comes round in, where that is not every one */
+export const burstEveryOf = (
+  keys: readonly CharacterKey[],
+  { members }: TeamOptEnergyCalculator
+): ByMember<number> =>
+  Object.fromEntries(
+    keys.flatMap((key) => {
+      const every = members[key]?.burstEvery ?? 1
+      return every > 1 ? [[key, every]] : []
+    })
+  )
+
 /**
  * A saved team's rotation played with the builds it has, each Burst as often as its Energy allows:
  * what Stellar Optimizer's team page works out for the same team
  */
-export function playTeam(args: PlayArgs): PlayedTeam {
-  const { database, teamId, gender, names, text, opener } = args
+export async function playTeam(args: PlayArgs): Promise<PlayedTeam> {
+  const { database, teamId, gender, names, text, saved } = args
   const members = teamOptMembers(database, teamId)
   const keys = members.map((m) => m.characterKey)
   const own = simTeamOf(members, database)
@@ -135,9 +207,7 @@ export function playTeam(args: PlayArgs): PlayedTeam {
     names,
     teamOpt: settings,
     text,
-    opener,
-    timing: parseTiming(null),
-    frameData: parseFrameData(null),
+    ...saved,
     warnings,
     includeEnergy: false,
   })?.({ gear: own.gear, overrides: {} })
@@ -147,60 +217,51 @@ export function playTeam(args: PlayArgs): PlayedTeam {
     attacks: play.attacks,
     rotationTime: play.rotationTime,
   }
-  const evaluation = evaluateTeamRotation(
-    database,
-    teamId,
-    gender,
-    teamOptCurrentSettings(database, teamId, teamOpt)
-  )
+  const fight = await teamFight({
+    play: {
+      database,
+      teamId,
+      gender,
+      members,
+      names,
+      text,
+      team: own,
+      ...saved,
+    },
+    teamOpt,
+  })
+  const evaluation =
+    fight?.evaluation ??
+    evaluateTeamRotation(
+      database,
+      teamId,
+      gender,
+      teamOptCurrentSettings(database, teamId, teamOpt)
+    )
   if (!evaluation) throw new Error('The team could not be calculated.')
-  const gearOf = <Value>(
-    pick: (gear: NonNullable<(typeof own.gear)[CharacterKey]>) => Value
-  ) =>
-    Object.fromEntries(
-      keys.flatMap((key) => {
-        const gear = own.gear[key]
-        return gear ? [[key, pick(gear)]] : []
-      })
-    ) as Partial<Record<CharacterKey, NonNullable<Value>>>
-  const weapons = gearOf((gear) => gear.weapon)
-  const needs = calculateEnergyRecharge(
+  const held = heldGear(database, teamId)
+  const { needs } = energyNeedsOf(
     keys,
     withFavoniusCrit(
       database,
       teamId,
       gender,
       energyCalculator,
-      favoniusHolders(weapons)
+      favoniusHolders(held.weapons)
     ),
-    weapons,
-    gearOf((gear) => gear.refinement),
-    gearOf((gear) => gear.sets)
+    held
   )
   return {
     evaluation,
     teamOpt,
+    ...(fight?.estimate && { fight: fight.estimate }),
+    ...(fight?.states && { attackStates: fight.states }),
     seconds: play.rotationTime,
     warnings: [...new Set(warnings)],
     waits: play.stalls ?? [],
     fieldTime: play.fieldTime ?? {},
-    energyNeeds: Object.fromEntries(
-      keys.flatMap((key) => {
-        const required = needs.members[key]?.required
-        const tracked = needs.tracked?.[key]?.required
-        return Number.isFinite(tracked ?? required ?? 0)
-          ? needs.targets[key] !== undefined
-            ? [[key, needs.targets[key]]]
-            : []
-          : [[key, Number.POSITIVE_INFINITY]]
-      })
-    ),
-    burstEvery: Object.fromEntries(
-      keys.flatMap((key) => {
-        const every = energyCalculator.members[key]?.burstEvery ?? 1
-        return every > 1 ? [[key, every]] : []
-      })
-    ),
+    energyNeeds: needs,
+    burstEvery: burstEveryOf(keys, energyCalculator),
     inRotation: teamOptHitUIData(database, teamId, gender, teamOpt) ?? {},
     onScreen: teamOptSheetUIData(database, teamId, gender, teamOpt) ?? {},
   }

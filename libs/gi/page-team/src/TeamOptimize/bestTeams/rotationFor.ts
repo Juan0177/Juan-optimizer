@@ -10,8 +10,9 @@ import {
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import { swapsForCombo } from '@genshin-optimizer/gi/team-play'
 import type { i18n } from 'i18next'
-import { comboMainMember, swapsForCombo } from '../kqmVersionCombos'
+import { comboMainMember } from '../kqmVersionCombos'
 import { memberNamesOf } from '../memberNames'
 import {
   kqmRotationId,

@@ -1,3 +1,4 @@
+import type { RotationAction } from '@genshin-optimizer/engine/sim'
 import { parseRotation, rotationTemplates } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
@@ -15,6 +16,15 @@ const example =
 /** A rotation of Zibai's with her Burst as chosen */
 const zibai = (text: string, cadence: BurstCadence, instead?: string) =>
   rewriteBursts(text, names, { Zibai: { cadence, instead } })
+/** How often each of a text's Bursts comes round, each cadence once */
+const everyOf = (text: string) => {
+  const bursts = (actions: readonly RotationAction[]): RotationAction[] =>
+    actions.flatMap((a) => [
+      ...(a.kind === 'burst' ? [a] : []),
+      ...bursts(a.otherwise ?? []),
+    ])
+  return [...new Set(bursts(actionsOf(text)).map(({ every }) => every))]
+}
 const actionsOf = (text: string) =>
   parseRotation(text, names).steps.flatMap((s) => s.actions)
 
@@ -50,6 +60,43 @@ describe("rewriteBursts: a rotation with members' Bursts used as often as chosen
     expect(zibai(text, 1)).toBe('Zibai E[every=3] N1 Q Q E')
     expect(zibai(text, 2)).toBe('Zibai E[every=3] N1 Q/N4 [Q? E : N2]')
     expect(zibai(text, 0)).toBe('Zibai E[every=3] N1 N4 N2')
+  })
+
+  it('says how often in the text for who has no ER calculator to set it on', () => {
+    const said = (text: string, cadence: BurstCadence, instead?: string) =>
+      rewriteBursts(text, names, { Zibai: { cadence, instead, isSaid: true } })
+    expect(said('Zibai E Q N4', 2)).toBe('Zibai E Q[every=2] N4')
+    expect(said('Zibai E Q[every=2] N4', 3, 'N2')).toBe(
+      'Zibai E Q[every=3]/N2 N4'
+    )
+    expect(said('Zibai E Q[every=2]/N2 N4', 1)).toBe('Zibai E Q N4')
+    expect(said('Zibai E Q N4', 0)).toBe('Zibai E N4')
+    expect(said('Zibai [Q N1]?/[N2] N4', 2)).toBe(
+      'Zibai [Q[every=2] N1]?/[N2] N4'
+    )
+    expect(said('Zibai [Q?[every=3] N1 : N2] N4', 2)).toBe(
+      'Zibai [Q?[every=2] N1 : N2] N4'
+    )
+    expect(said('{Zibai Q? N4 Q | Illuga E} -> Linnea E', 2, 'N1')).toBe(
+      '{Zibai Q?[every=2] N4 Q[every=2]/N1 | Illuga E} -> Linnea E'
+    )
+    for (const form of [
+      ...['Q', 'Q?', 'Q?/N2', 'E?/Q', 'QE/E', 'Q[movement=4]', '2[Q N1]'],
+      ...['[Q N1]/[N2]', '[Q N1]?', '[Q? N1 : N2]', '[E? N1 : Q]'],
+      ...['[E [Q N1]?/[N2]]?/[N3]'],
+    ])
+      for (const start of ['Zibai E', '{Zibai'])
+        for (const cadence of [2, 3] as const) {
+          const end = start.startsWith('{') ? ' | Illuga E} -> Linnea E' : ''
+          const written = `${start} ${form} N4${end}`
+          if (parseRotation(written, names).warnings.length) continue
+          const text = said(written, cadence)
+          expect([text, parseRotation(text, names).warnings]).toEqual([
+            text,
+            [],
+          ])
+          expect([text, everyOf(text)]).toEqual([text, [cadence]])
+        }
   })
 
   it('keeps how long a Skill waits, and a Burst used in every rotation waits for nothing', () => {

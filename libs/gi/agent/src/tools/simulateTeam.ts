@@ -3,6 +3,7 @@ import type { AgentAnswer } from '../catalog/types'
 import type { CompletedTeam } from '../completeTeam'
 import { completeTeam } from '../completeTeam'
 import type { AgentCall, AgentHost } from '../context'
+import { fillNote, fillText } from '../fill'
 import { emptySlots, equippedMember } from '../inventory'
 import type { AgentNames } from '../names'
 import { playedAnswer } from '../playedAnswer'
@@ -44,7 +45,7 @@ export function assumptionsOf(
     ...(rotationSource ? [rotationNote(rotationSource)] : []),
     ...(found.length
       ? [
-          `Builds not given in full were completed with KQM-standard ones (the best weapon that is not from a limited banner, the best set and main stats for this team, 20 free substat rolls, enough ER): ${listed(found)}.`,
+          `Builds not given in full were completed with ${fillText(asked.fill ?? {}, names)}: ${listed(found)}.`,
         ]
       : []),
     ...(constellations.length
@@ -59,6 +60,17 @@ export function assumptionsOf(
   ]
 }
 
+/** Whose builds a team has, where all of its members' are from one place */
+export function buildsNote({ members }: TeamInput, asked: AskedTeam) {
+  if (members.every(({ equipped }) => equipped)) return 'Own builds'
+  return asked.members.every(
+    ({ build: { weapon, sets, mains, substats, stats } }) =>
+      !weapon && !sets && !substats && !stats && !Object.keys(mains).length
+  )
+    ? fillNote(asked.fill ?? {})
+    : undefined
+}
+
 export async function simulateTeam(
   input: TeamInput,
   call: AgentCall
@@ -69,12 +81,17 @@ export async function simulateTeam(
   )
   const done = await completeTeam(asked, call)
   report({ progress: 0.97, message: 'Playing the rotation' })
-  const { data, text, link } = playedAnswer(done.team, call)
+  const { data, text, link, picture } = await playedAnswer(
+    done.team,
+    call,
+    buildsNote(input, asked)
+  )
   const assumptions = assumptionsOf(input, asked, done, names, host)
   const { rotationSource } = done
   return {
     data: { ...data, ...(rotationSource && { rotationSource }), assumptions },
     text: text(assumptions),
     link,
+    picture,
   }
 }

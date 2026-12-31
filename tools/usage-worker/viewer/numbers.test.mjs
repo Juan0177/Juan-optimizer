@@ -315,3 +315,41 @@ it.each([
 ])('the middle of %o is %s', (values, middle) => {
   expect(quantile(values, 0.5)).toBe(middle)
 })
+
+it("tells the MCP server's sessions apart from the sites' visits", async () => {
+  const session = (tools, more = {}) => ({
+    ...{ version: '2.9.0', lang: '', shown: '', firsts: [], seconds: 0 },
+    ...{ pages: {}, uses: {}, hadData: undefined, runs: tools },
+    ...more,
+  })
+  const at = (more) => ({
+    ...{ site: 'mcp', country: '', device: '', os: 'Windows' },
+    ...{ browser: 'Claude Code' },
+    ...more,
+  })
+  const visits = [
+    [{}],
+    [
+      session({
+        simulate_team: { started: 3, done: 2, failed: { asked: 1 } },
+        search_rotations: { started: 1, done: 1, seconds: [40] },
+      }),
+      at(),
+    ],
+    [session({ simulate_team: { started: 2, done: 2 } }), at({ back: 1 })],
+    [session({ get_guide: { started: 1 } }), at({ back: 9, os: 'macOS' })],
+  ]
+  const { headline, mcp } = await numbersOf(visits, { days: 7, site: 'all' })
+  expect(headline.visits).toBe(1)
+  expect(mcp.headline).toMatchObject({ visits: 2, runs: 6 })
+  expect(mcp.days.map(({ runs }) => runs).slice(-2)).toEqual([2, 4])
+  expect(named(mcp.runs, 'simulate_team')).toMatchObject({
+    ...{ visits: 2, started: 5, done: 4, failed: 1 },
+    whys: [{ label: 'Not possible as asked', times: 1 }],
+  })
+  expect(named(mcp.runs, 'search_rotations').usual).toBe(40)
+  expect(mcp.apps).toEqual([{ name: 'Claude Code', visits: 2 }])
+  expect(mcp.systems).toEqual([{ name: 'Windows', visits: 2 }])
+  const all = await numbersOf(visits, { days: 0, site: 'all' })
+  expect(all.mcp.headline).toMatchObject({ visits: 3, runs: 7 })
+})

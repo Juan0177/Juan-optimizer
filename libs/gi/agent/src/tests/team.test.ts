@@ -103,6 +103,23 @@ describe('a team as an agent writes it', () => {
       expect(piece).toEqual({ rarity: 4, level: 16 })
   })
 
+  it.each([
+    [{ Instructor: 4 }, ['flower', 'plume', 'sands', 'circlet']],
+    [{ Instructor: 4 }, ['plume', 'sands', 'goblet', 'circlet']],
+    [{ Instructor: 2, 'Noblesse Oblige': 2 }, ['sands', 'goblet']],
+  ])('reads its own answer again: %j with 4★ %j', (sets, slots) => {
+    const lower = Object.fromEntries(
+      slots.map((slot) => [slot, { rarity: 4, level: 16 }])
+    )
+    const { members } = teamInputOf(
+      asked({
+        members: [{ character: 'Bennett', artifacts: { sets, pieces: lower } }],
+      }),
+      names
+    )
+    expect(members[0]!.artifacts?.pieces).toEqual(lower)
+  })
+
   it('gives what KQM gives when nothing is said', () => {
     const { members } = asked(team)
     expect(members.map(({ constellation }) => constellation)).toEqual([

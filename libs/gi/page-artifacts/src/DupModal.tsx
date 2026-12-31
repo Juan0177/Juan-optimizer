@@ -8,8 +8,8 @@ import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import {
   ARTIFACT_CARD_HEIGHT,
-  GEAR_CARD_WIDTH,
   ArtifactCard,
+  GEAR_CARD_WIDTH,
   useDeleteGear,
 } from '@genshin-optimizer/gi/ui'
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded'

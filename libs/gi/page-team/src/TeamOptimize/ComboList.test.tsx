@@ -1,12 +1,16 @@
 // @vitest-environment jsdom
+
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type {
+  VersionCombo,
+  VersionRotation,
+} from '@genshin-optimizer/gi/team-play'
 import { theme } from '@genshin-optimizer/gi/theme'
 import { ThemeProvider } from '@mui/material'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { ComboList } from './ComboList'
-import type { ComboRotation, VersionCombo } from './kqmVersionCombos'
 
 vi.mock('@genshin-optimizer/gi/db-ui', async (original) => ({
   ...(await original<object>()),
@@ -31,7 +35,7 @@ const combo: VersionCombo = {
 const AUTO = { text: 'Bennett E Q -> Mavuika E N3', opener: '' }
 
 function Rotations({ isSearched = false }) {
-  const [edits, setEdits] = useState<Record<string, ComboRotation>>({})
+  const [edits, setEdits] = useState<Record<string, VersionRotation>>({})
   return (
     <ThemeProvider theme={theme}>
       <ComboList

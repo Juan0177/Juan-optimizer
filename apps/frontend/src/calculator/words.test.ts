@@ -2,14 +2,11 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { SandboxStorage } from '@genshin-optimizer/common/database'
 import { createAgent } from '@genshin-optimizer/gi/agent'
+import { englishText } from '@genshin-optimizer/gi/agent/testing'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import type { Texts } from '../../seo/texts'
 import { wordsOf } from './words'
 
-const ENGLISH_NAMES = resolve(
-  __dirname,
-  '../../../../libs/gi/dm-localization/assets/locales/en'
-)
 const TEXTS = resolve(__dirname, '../../seo/texts')
 const readJson = (file: string) => JSON.parse(readFileSync(file, 'utf8'))
 const languages = readdirSync(TEXTS).filter((file) => file !== 'en.json')
@@ -18,8 +15,7 @@ const languages = readdirSync(TEXTS).filter((file) => file !== 'en.json')
 const engineSentences = (async () => {
   const agent = createAgent({
     database: new ArtCharDatabase(1, new SandboxStorage()),
-    text: async (namespace) =>
-      readJson(resolve(ENGLISH_NAMES, `${namespace}.json`)),
+    text: englishText,
     siteUrl: 'https://stellaroptimizer.com',
   })
   const { data } = await agent.call('simulate_team', {

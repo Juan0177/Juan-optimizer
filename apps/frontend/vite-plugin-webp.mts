@@ -29,13 +29,14 @@ export function webpAssets({
 }: {
   cacheDir: string
   minBytes?: number
-}): Plugin {
+}): Plugin & { originalsOf: (file: string) => readonly string[] } {
   let available = true
   // Limit concurrent cwebp processes (each is small, but avoid saturating the machine).
   const maxJobs = Math.max(1, Math.min(6, availableParallelism() - 2))
   let running = 0
   const waiting: (() => void)[] = []
   const pending = new Map<string, Promise<string | null>>()
+  const originals = new Map<string, string[]>()
   let converted = 0
   let reused = 0
 
@@ -69,11 +70,15 @@ export function webpAssets({
     const out = join(cacheDir, hash, `${basename(file, '.png')}.webp`)
     if (existsSync(out)) reused++
     else await convert(file, out)
-    return statSync(out).size <= size * 0.8 ? out : null
+    if (statSync(out).size > size * 0.8) return null
+    originals.set(out, [...(originals.get(out) ?? []), file])
+    return out
   }
 
   return {
     name: 'go-webp-assets',
+    /** The images a file was converted from; one that was not: itself */
+    originalsOf: (file) => originals.get(file) ?? [file],
     apply: 'build',
     enforce: 'pre',
     buildStart() {

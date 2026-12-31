@@ -1,9 +1,10 @@
 import { kqmMemberConstellation } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptKqm } from '@genshin-optimizer/gi/db'
+import type { ComboInvestments } from '@genshin-optimizer/gi/team-play'
+import { MAX_COMBO_POOL } from '@genshin-optimizer/gi/team-play'
 import { useCallback, useMemo, useState } from 'react'
-import type { ComboInvestments } from './kqmVersionCombos'
-import { defaultComboPart, MAX_COMBO_POOL } from './kqmVersionCombos'
+import { defaultComboPart } from './kqmVersionCombos'
 
 type ByMember<T> = Partial<Record<CharacterKey, T>>
 

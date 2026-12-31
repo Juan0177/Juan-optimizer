@@ -15,8 +15,11 @@ import type {
   ShownPlay,
 } from '@genshin-optimizer/gi/rotation-search'
 import {
+  belowYours,
+  firstTold,
   listedRotations,
   loggedFailure,
+  MOST_BELOW,
   MOST_LISTED,
   yoursToBeat,
 } from '@genshin-optimizer/gi/rotation-search'
@@ -38,7 +41,6 @@ import { SearchNow } from './RotationSearchNow'
 import { SearchSettingsPane, SearchSetup } from './RotationSearchPanes'
 import {
   FirstRotation,
-  firstTold,
   playedKey,
   RotationView,
   reducedMotion,
@@ -115,6 +117,14 @@ function SearchDialog({
     () => (view ? listedRotations(view.found, yours, MOST_LISTED) : []),
     [view, yours]
   )
+  /** With none that beats yours: the closest ones, once it ended */
+  const closest = useMemo(
+    () =>
+      view && !running && !listed.length
+        ? belowYours(view.found, yours, MOST_BELOW)
+        : [],
+    [view, yours, running, listed]
+  )
   const list = useRef<HTMLDivElement>(null)
   useListMotion(list, listed.map(playedKey).join('\n'))
 
@@ -158,6 +168,50 @@ function SearchDialog({
     latest.current.onClose()
   }, [])
 
+  /** What the gains are against */
+  const against = yours
+    ? [
+        stale === 'used' || stale === 'rotation'
+          ? t('teamOpt.search.vsBefore', {
+              defaultValue: 'vs {{dps}} DPS · yours before',
+              dps: formatDamage(yours.dps, true),
+            })
+          : t('teamOpt.search.vsYours', {
+              defaultValue: 'vs {{dps}} DPS · yours',
+              dps: formatDamage(yours.dps, true),
+            }),
+        yours.clear !== undefined &&
+          t('teamOpt.search.clear', {
+            defaultValue: '{{seconds}} s clear',
+            seconds: yours.clear.toFixed(1),
+          }),
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : ''
+  const row = (r: FoundRotation, isFirst: boolean) => {
+    const key = playedKey(r)
+    return (
+      <CandidateRow
+        key={key}
+        rotation={r}
+        yours={yours}
+        tweaks={tweaks}
+        against={yours ?? listed[0]}
+        names={names}
+        team={team}
+        defaultOpen={isFirst && !running && !using}
+        running={running}
+        inUse={inUse(r)}
+        withBuilds={usedOf(r).withBuilds}
+        using={
+          using === undefined ? undefined : using === key ? 'this' : 'other'
+        }
+        onUse={useRow}
+        onWrite={writeRow}
+      />
+    )
+  }
   return (
     <ModalWrapper
       open
@@ -398,62 +452,14 @@ function SearchDialog({
                               'With their own KQM builds'
                             )
                       }
-                      note={
-                        yours
-                          ? [
-                              stale === 'used' || stale === 'rotation'
-                                ? t('teamOpt.search.vsBefore', {
-                                    defaultValue:
-                                      'vs {{dps}} DPS · yours before',
-                                    dps: formatDamage(yours.dps, true),
-                                  })
-                                : t('teamOpt.search.vsYours', {
-                                    defaultValue: 'vs {{dps}} DPS · yours',
-                                    dps: formatDamage(yours.dps, true),
-                                  }),
-                              yours.clear !== undefined &&
-                                t('teamOpt.search.clear', {
-                                  defaultValue: '{{seconds}} s clear',
-                                  seconds: yours.clear.toFixed(1),
-                                }),
-                            ]
-                              .filter(Boolean)
-                              .join(' · ')
-                          : ''
-                      }
+                      note={against}
                     />
                     <Box ref={list} sx={candidateListSx}>
-                      {listed.map((r, i) => {
-                        const key = playedKey(r)
-                        return (
-                          <CandidateRow
-                            key={key}
-                            rotation={r}
-                            yours={yours}
-                            tweaks={tweaks}
-                            against={yours ?? listed[0]}
-                            names={names}
-                            team={team}
-                            defaultOpen={i === 0 && !running && !using}
-                            running={running}
-                            inUse={inUse(r)}
-                            withBuilds={usedOf(r).withBuilds}
-                            using={
-                              using === undefined
-                                ? undefined
-                                : using === key
-                                  ? 'this'
-                                  : 'other'
-                            }
-                            onUse={useRow}
-                            onWrite={writeRow}
-                          />
-                        )
-                      })}
+                      {listed.map((r, i) => row(r, i === 0))}
                     </Box>
                   </Box>
                 )}
-                {!listed.length && (running || ended) && (
+                {!listed.length && !closest.length && (running || ended) && (
                   <NoneFound
                     running={running}
                     ended={ended}
@@ -467,6 +473,20 @@ function SearchDialog({
                     short={!!own?.short}
                     longest={searched?.longest}
                   />
+                )}
+                {!!closest.length && (
+                  <Box sx={{ display: 'grid', gridTemplateColumns: '100%' }}>
+                    <FoundHead
+                      isBelow
+                      title={
+                        ended === 'cancelled' ? noneStopped(t) : noneBetter(t)
+                      }
+                      note={against}
+                    />
+                    <Box sx={candidateListSx}>
+                      {closest.map((r, i) => row(r, i === 0))}
+                    </Box>
+                  </Box>
                 )}
               </>
             )}
@@ -586,6 +606,14 @@ export function YourRotation({
   )
 }
 
+const noneBetter = (t: TFunction<'page_team'>) =>
+  t('teamOpt.search.noneBetter', 'None of them beats yours.')
+const noneStopped = (t: TFunction<'page_team'>) =>
+  t(
+    'teamOpt.search.noneStopped',
+    'Stopped before it found a better rotation. Yours is unchanged.'
+  )
+
 /** Where the rotations found go, with none yet or none at the end */
 function NoneFound({
   running,
@@ -668,11 +696,8 @@ function NoneFound({
                 'Stopped before it found a rotation.'
               )
             : ended === 'cancelled'
-              ? t(
-                  'teamOpt.search.noneStopped',
-                  'Stopped before it found a better rotation. Yours is unchanged.'
-                )
-              : t('teamOpt.search.noneBetter', 'None of them beats yours.')}
+              ? noneStopped(t)
+              : noneBetter(t)}
       </Typography>
     </Box>
   )

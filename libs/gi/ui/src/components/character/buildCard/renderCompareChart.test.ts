@@ -21,6 +21,19 @@ describe('compareChartHeight', () => {
     expect(compareChartHeight(rows(51))).toBe(compareChartHeight(rows(20)))
   })
 
+  it('has every row where asked, smaller ones when they are many', () => {
+    const all = (n: number) => compareChartHeight(rows(n), true)
+    expect(all(20)).toBe(compareChartHeight(rows(20)))
+    // (the best 20 and the 100% after them)
+    expect(all(21) - all(20)).toBe(perRow)
+    // (shrinking to the smallest, not to a shorter picture than with fewer)
+    for (const n of [22, 25, 30, 32])
+      expect(Math.abs(all(n) / all(21) - 1)).toBeLessThan(0.03)
+    expect(all(40)).toBeGreaterThan(all(30))
+    expect(all(60)).toBeGreaterThan(all(40))
+    expect((all(61) - all(60)) * 1.3).toBeLessThan(perRow)
+  })
+
   it('is that of 20 rows before there are any', () => {
     expect(compareChartHeight()).toBe(compareChartHeight(rows(20)))
     expect(compareChartHeight([])).toBe(compareChartHeight(rows(20)))

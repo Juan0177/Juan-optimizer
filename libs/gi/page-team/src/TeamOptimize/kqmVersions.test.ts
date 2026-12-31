@@ -2,6 +2,7 @@
  * KQM versions: a team of its own with members swapped, compared with its original
  * under the original's KQM settings (the user's ask: apples to apples).
  */
+
 import { SandboxStorage } from '@genshin-optimizer/common/database'
 import {
   mainPart,
@@ -18,20 +19,22 @@ import {
   defaultTeamOptKqm,
   initTeamOpt,
 } from '@genshin-optimizer/gi/db'
+import {
+  comboIdentityKey,
+  generatePoolCombinations,
+  memberSetKey,
+  suggestedPoolAdditions,
+  swapsForCombo,
+} from '@genshin-optimizer/gi/team-play'
 import type { i18n } from 'i18next'
 import { describe, expect, it } from 'vitest'
 import {
   characterPartSuggestions,
   comboAutoRotation,
-  comboIdentityKey,
   comboMainMember,
   existingFamilyComboKeys,
   existingFamilyMemberSets,
   familyPartHints,
-  generatePoolCombinations,
-  memberSetKey,
-  suggestedPoolAdditions,
-  swapsForCombo,
 } from './kqmVersionCombos'
 import {
   createVersion,

@@ -1,5 +1,61 @@
 [
   {
+    "version": "2.10.0",
+    "date": "2026-12-31",
+    "new": [
+      "**KQM tab: compare all weapons.** The Weapons share picture can compare every weapon, not only the run's, and you choose how many weapons or artifact sets it shows."
+    ],
+    "improved": [
+      "**KQM tab: one investment comparison.** Share → Investments is now the same comparison as the one on the page, with the same pulls, options and results. For constellations only, turn off 5★ weapon refinements in its Options."
+    ],
+    "fixed": [
+      "**Rotations.** Some attack timings and one artifact set's bonus follow the game more closely, so the DPS of some teams changes slightly."
+    ]
+  },
+  {
+    "version": "2.9.0",
+    "date": "2026-12-31",
+    "new": [
+      "**AI agents: compare teammates.** Ask who fits best in your team, or how it does with other constellations or signature weapons. Each team gets builds of its own.",
+      "**AI agents: what to raise next.** How much one more substat roll, talent level or character level of each member adds to your team's DPS.",
+      "**AI agents: every attack.** What each attack hits for, every hit in order, and the DPS with some of them changed.",
+      "**AI agents: gcsim.** Get a team as a gcsim config, or have a config or a link to a sim played here."
+    ],
+    "improved": [
+      "**AI agents: fights and gear.** Answers say how long an enemy with HP lasts, builds can be found for levels 95 and 100, and artifacts you name are left out."
+    ]
+  },
+  {
+    "version": "2.8.2",
+    "date": "2026-12-31"
+  },
+  {
+    "version": "2.8.1",
+    "date": "2026-12-31"
+  },
+  {
+    "version": "2.8.0",
+    "date": "2026-12-31",
+    "new": [
+      "**AI agents: any fight.** Ask for a team's DPS, builds or a better rotation in Stygian Onslaught, against one of its bosses, or against an enemy with other resistances.",
+      "**AI agents: what to pull next.** Constellations and signature weapons ranked by how much DPS they add to your team.",
+      "**AI agents: share pictures.** Ask for a picture of a team, or of several compared, in any of the site's layouts and colors."
+    ],
+    "improved": [
+      "**AI agents: more settings.** Rotation searches of any length that change only the parts you name, better or worse artifacts, weapons to leave out, and limits on the sets, main stats and levels of your own artifacts."
+    ],
+    "fixed": [
+      "**AI agents: 4★ artifact sets.** A team calculated again keeps the 5★ piece worn beside a 4★ set: its DPS was told slightly too low."
+    ]
+  },
+  {
+    "version": "2.7.3",
+    "date": "2026-12-31",
+    "fixed": [
+      "**A rotation search lists the closest rotations too.** When none of the rotations beats yours, the closest ones are listed all the same, with how far behind each is, and can be used. Before, the list was empty."
+    ]
+  },
+  {
     "version": "2.7.2",
     "date": "2026-12-31",
     "fixed": [

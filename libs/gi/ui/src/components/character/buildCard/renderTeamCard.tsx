@@ -1,11 +1,11 @@
+// juanlab: CARD, the picture's colours follow the site's theme
+import { CARD, offscreen } from '@genshin-optimizer/gi/share-picture'
 import type { BuildCardData } from './buildCardData'
-import { CARD } from './cardTheme' // juanlab: the picture's colours follow the site's theme
 import {
   GOLD,
   MUTED,
   milkyWay,
   NIGHT,
-  offscreen,
   renderBuildCard,
   roundRect,
   SERIF,

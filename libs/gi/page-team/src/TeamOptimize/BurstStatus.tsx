@@ -1,5 +1,9 @@
 import type { BurstPlan } from '@genshin-optimizer/engine/optimizers/rotation'
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
+import {
+  isOther,
+  MOST_COMBINATIONS,
+} from '@genshin-optimizer/gi/rotation-search'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded'
 import PauseCircleOutlineRoundedIcon from '@mui/icons-material/PauseCircleOutlineRounded'
@@ -8,9 +12,7 @@ import { visuallyHidden } from '@mui/utils'
 import type { TFunction } from 'i18next'
 import { useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { isOther } from './burstBoard'
 import { cadenceText, changedBursts, planText } from './burstPlanView'
-import { MOST_COMBINATIONS } from './burstScenarioRun'
 import { MemberAvatar } from './MemberAvatar'
 import { ease, prefersReducedMotion, reducedMotion } from './motion'
 import { cutSx } from './RotationSearchRows'

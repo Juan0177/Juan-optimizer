@@ -14,6 +14,15 @@ export {
   planInvestments,
 } from './investmentPlan'
 export type { InvestResult } from './investmentResult'
+export type { InvestmentCap, MemberPoints } from './investmentRun'
+export {
+  comparisonScorer,
+  dpsOf,
+  FREE_FIVE_STARS,
+  investmentScope,
+  MAX_CONS,
+  startInvestment,
+} from './investmentRun'
 export { investmentWeapon } from './investmentWeapon'
 // (juanlab: `compareTeamKqm` too, for the search of the best teams)
 export { compareTeamKqm, optimizeTeamKqm } from './kqm'
@@ -103,6 +112,7 @@ export {
   KQM_WEAPON_LIST,
   kqmBuiltRefinement,
   kqmDefaultExcludedWeapons,
+  kqmEveryWeapon,
   kqmExcludedWeapons,
   kqmGroupRefinementKey,
   kqmGroupRefinements,
@@ -111,6 +121,7 @@ export {
   kqmWeaponData,
   kqmWeaponGroup,
   kqmWeapons,
+  kqmWithEveryWeapon,
 } from './kqmWeapons'
 export {
   backgroundSensitivity,

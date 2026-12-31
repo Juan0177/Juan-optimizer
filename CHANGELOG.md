@@ -4,6 +4,55 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.10.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.10.0) (2026-12-31)
+
+### New
+
+- **KQM tab: compare all weapons.** The Weapons share picture can compare every weapon, not only the run's, and you choose how many weapons or artifact sets it shows.
+
+### Improved
+
+- **KQM tab: one investment comparison.** Share → Investments is now the same comparison as the one on the page, with the same pulls, options and results. For constellations only, turn off 5★ weapon refinements in its Options.
+
+### Fixed
+
+- **Rotations.** Some attack timings and one artifact set's bonus follow the game more closely, so the DPS of some teams changes slightly.
+
+## [v2.9.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.9.0) (2026-12-31)
+
+### New
+
+- **AI agents: compare teammates.** Ask who fits best in your team, or how it does with other constellations or signature weapons. Each team gets builds of its own.
+- **AI agents: what to raise next.** How much one more substat roll, talent level or character level of each member adds to your team's DPS.
+- **AI agents: every attack.** What each attack hits for, every hit in order, and the DPS with some of them changed.
+- **AI agents: gcsim.** Get a team as a gcsim config, or have a config or a link to a sim played here.
+
+### Improved
+
+- **AI agents: fights and gear.** Answers say how long an enemy with HP lasts, builds can be found for levels 95 and 100, and artifacts you name are left out.
+
+## [v2.8.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.8.0) (2026-12-31)
+
+### New
+
+- **AI agents: any fight.** Ask for a team's DPS, builds or a better rotation in Stygian Onslaught, against one of its bosses, or against an enemy with other resistances.
+- **AI agents: what to pull next.** Constellations and signature weapons ranked by how much DPS they add to your team.
+- **AI agents: share pictures.** Ask for a picture of a team, or of several compared, in any of the site's layouts and colors.
+
+### Improved
+
+- **AI agents: more settings.** Rotation searches of any length that change only the parts you name, better or worse artifacts, weapons to leave out, and limits on the sets, main stats and levels of your own artifacts.
+
+### Fixed
+
+- **AI agents: 4★ artifact sets.** A team calculated again keeps the 5★ piece worn beside a 4★ set: its DPS was told slightly too low.
+
+## [v2.7.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.7.3) (2026-12-31)
+
+### Fixed
+
+- **A rotation search lists the closest rotations too.** When none of the rotations beats yours, the closest ones are listed all the same, with how far behind each is, and can be used. Before, the list was empty.
+
 ## [v2.7.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.7.2) (2026-12-31)
 
 ### Fixed

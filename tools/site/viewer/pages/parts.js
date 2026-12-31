@@ -129,6 +129,8 @@ export const SITES = {
   beta: 'Beta site',
   local: 'This machine',
 }
+/** Where errors come from: the MCP server on players' computers tells of its own too */
+export const PLACES = { ...SITES, mcp: 'MCP' }
 
 // Controls
 

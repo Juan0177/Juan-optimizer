@@ -160,7 +160,7 @@ ${code(commands.skill)}
 <h2>How right the numbers are</h2>
 <p>It is the same engine as the site's: frame data, cooldowns, Energy, buffs and reactions are all part of the result. Each answer names what was assumed: the enemy, constellations, weapons and where the rotation is from. Other calculators and videos use other rotations, enemies and builds, so compare numbers from the same tool only.</p>
 <h2>Where it runs</h2>
-<p>Nothing is calculated on our servers. The connector gets the names you ask about, answers from numbers it has, and keeps none of it; its card calculates on your device. The program runs on your own computer, and we don't see your teams or files. Only a UID goes online: the characters it shows in the game come from <a href="https://enka.network/">Enka.Network</a>, through this site.</p>
+<p>Nothing is calculated on our servers. The connector gets the names you ask about, answers from numbers it has, and keeps none of it; its card calculates on your device. The program runs on your own computer, and we don't see your teams or files. A UID goes online: the characters it shows in the game come from <a href="https://enka.network/">Enka.Network</a>, through this site. The program also counts which tools are used, never with what; <a href="../privacy/">how to turn that off</a>.</p>
 <p>Without an agent, the <a href="../${CALCULATOR_PATH}">team DPS calculator</a> does the same in your browser.</p>
 <h2>Agents in your browser</h2>
 <p>An agent that works in your browser finds the same tools on this site. It can calculate with your characters and saved teams, save a team, and put a build on your characters. While it calculates, a note at the top of the page shows it and has a Stop button. What it changes can be undone.</p>
@@ -271,10 +271,18 @@ const catalogOf = (opts: Options, { version, description }: Downloads) => ({
       capabilities: [
         'simulate_team',
         'rank_builds',
+        'rank_upgrades',
+        'compare_bursts',
+        'compare_teammates',
+        'stat_sensitivity',
+        'list_attacks',
+        'energy_recharge',
         'search_rotations',
         'find_teams',
         'optimize_artifacts',
         'get_game_data',
+        'export_gcsim',
+        'import_gcsim',
       ],
       representativeQueries: [
         ...QUESTIONS,

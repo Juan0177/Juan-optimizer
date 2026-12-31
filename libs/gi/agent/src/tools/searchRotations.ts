@@ -1,9 +1,10 @@
+import type { RotationEditKinds } from '@genshin-optimizer/engine/optimizers/rotation'
 import {
+  allRotationEdits,
   likelyMain,
   mainMember,
 } from '@genshin-optimizer/engine/optimizers/rotation'
 import { openerCounted, rotationWords } from '@genshin-optimizer/engine/sim'
-import { parseFrameData, parseTiming } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type {
   FoundRotation,
@@ -23,6 +24,7 @@ import type { AgentAnswer } from '../catalog/types'
 import { AgentError } from '../catalog/types'
 import type { AgentCall } from '../context'
 import { percentGain, thousands } from '../describe'
+import { tabRotation } from '../fight'
 import { equippedMember } from '../inventory'
 import { knownRotation } from '../knownTeams'
 import type { AgentNames } from '../names'
@@ -32,7 +34,7 @@ import { standardTeam, withStandardBuilds } from '../standardBuilds'
 import type { AskedTeam, RotationSource, WholeTeam } from '../team'
 import { askedTeam, isWhole, keysOf, rotationNames } from '../team'
 import { scratchTeam } from '../teamDatabase'
-import { assumptionsOf } from './simulateTeam'
+import { assumptionsOf, buildsNote } from './simulateTeam'
 
 const SECONDS = 30
 /** With fewer rotations tried than this, a longer search often finds a clearly better one */
@@ -136,6 +138,14 @@ const beside = (
     ? `. ${from[0]!.toUpperCase()}${from.slice(1)} takes ${time} s, longer than asked for, and does ${thousands(dps)}`
     : `, against ${thousands(dps)} for ${from}${short ? ', which is short of Energy' : ''} (${percentGain(best, dps)})`
 
+const editsOf = (kinds: readonly (keyof RotationEditKinds)[]) =>
+  Object.fromEntries(
+    Object.keys(allRotationEdits).map((kind) => [
+      kind,
+      kinds.includes(kind as keyof RotationEditKinds),
+    ])
+  ) as unknown as RotationEditKinds
+
 const rotationOf = ({ text, opener, dps, time }: FoundRotation) => ({
   dps: Math.round(dps),
   rotationSeconds: time,
@@ -156,6 +166,7 @@ export async function searchRotations(
     mainDps,
     seconds = SECONDS,
     longest,
+    onlyChange,
     ...input
   }: AgentInput<'search_rotations'>,
   call: AgentCall
@@ -173,6 +184,12 @@ export async function searchRotations(
   if (!keysOf(team).includes(main))
     throw new AgentError(`${names.characterName(main)} is not in the team.`)
 
+  const written = mainMember(rotationWords(team.rotation ?? '', members))
+  if (onlyChange && written !== main)
+    throw new AgentError(
+      `To change only a part of a rotation, give one with ${names.characterName(main)} as its main DPS${written ? ` (this one has ${names.characterName(written)})` : ''}.`
+    )
+
   let startedAt: number | undefined
   let best = 0
   let tried = 0
@@ -183,7 +200,7 @@ export async function searchRotations(
     report({ progress: startedAt ? 0.1 + 0.8 * share : 0.02, message })
   }
   tell('Finding builds to start with')
-  const timing = parseTiming(null)
+  const saved = tabRotation(team)
   let outcome: SearchOutcome
   try {
     outcome = await startRotationSearch({
@@ -191,15 +208,15 @@ export async function searchRotations(
       gender: host.database.gender,
       names: members,
       text: team.rotation ?? '',
-      counted: openerCounted(timing),
-      saved: {
-        opener: team.opener ?? '',
-        timing,
-        frameData: parseFrameData(null),
-      },
+      counted: openerCounted(saved.timing),
+      saved,
       main,
-      longest: longest ?? LONGEST_ROTATION,
-      asLongAsYours: longest === undefined,
+      ...(onlyChange
+        ? { only: editsOf(onlyChange) }
+        : longest !== 'any' && {
+            longest: longest ?? LONGEST_ROTATION,
+            asLongAsYours: longest === undefined,
+          }),
       seconds,
       isCancelled,
       isStopped: () => Date.now() - began > (seconds + MORE_SECONDS) * 1000,
@@ -221,7 +238,7 @@ export async function searchRotations(
       : error
   }
   const { found, yours, played, ended } = outcome
-  const toBeat = yoursToBeat(yours, false)
+  const toBeat = yoursToBeat(yours, !!onlyChange)
   const listed = listedRotations(
     found.filter(({ run }) => run),
     toBeat,
@@ -237,7 +254,11 @@ export async function searchRotations(
         : `Nothing was found in ${seconds} s: this computer needs longer. Try "seconds": ${longer(seconds)}.`
     )
   report({ progress: 0.95, message: 'Playing the best one' })
-  const shown = playedAnswer(teamOf(top, team), call)
+  const shown = await playedAnswer(
+    teamOf(top, team),
+    call,
+    buildsNote(input, asked)
+  )
   const { dps } = shown.outcome
   const others = isBetter ? listed.slice(1).map(rotationOf) : []
   const start = yours && rotationOf(yours)
@@ -289,5 +310,6 @@ export async function searchRotations(
         : []),
     ].join('\n'),
     link: shown.link,
+    picture: shown.picture,
   }
 }

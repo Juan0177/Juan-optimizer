@@ -1,13 +1,17 @@
+import {
+  artPlace,
+  betaMark,
+  loadImage,
+  offscreen,
+} from '@genshin-optimizer/gi/share-picture'
 import type { BuildCardData } from './buildCardData'
 import {
   elementIconUrl,
   FAINT,
   GOLD,
   HAIRLINE,
-  loadImage,
   MUTED,
   NIGHT,
-  offscreen,
   PERCENT_KEYS,
   percentIcon,
   RARITY,
@@ -19,8 +23,6 @@ import {
   TEXT,
   text,
 } from './renderBuildCard'
-import { artPlace } from './share/kit'
-import { betaMark } from './shareStyle'
 
 /** Everything the team builds picture shows: the members' build cards, as plain text and URLs */
 export type TeamBuildsData = {

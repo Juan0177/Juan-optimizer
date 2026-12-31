@@ -5,6 +5,7 @@ import { parseRotation } from '../../parse'
 import { rotationAttacks } from '../../rotationAttacks'
 import { simulateRotation } from '../../simulate'
 import type { KitModel } from '../../types'
+import { play } from '../kit'
 
 /**
  * Instructor 4pc (gcsim): the party's EM +120 for 8 s when the wearer triggers a reaction while it
@@ -211,5 +212,62 @@ describe('Epochal Advent Starsparks', () => {
     )
     // (82.6% as played on 2026-12-11: the rotation's opening hits land before the first Radiance)
     expect(radianceShare(attacks)).toBeCloseTo(0.826, 2)
+  })
+})
+
+/**
+ * Shimenawa's Reminiscence 4pc (gcsim): its 10 s, and the cooldown of the same length, run on the
+ * wearer's own clock, which hitlag holds.
+ */
+describe("Shimenawa's Reminiscence", () => {
+  /** The frames of the hits with the bonus, of two Skills `gap` frames apart, held `pause` frames */
+  const boosted = (pause: number, gap: number, hits: number[]) => {
+    let casts = 0
+    const kit: KitModel = {
+      characterKey: 'HuTao',
+      element: 'pyro',
+      source: 'test',
+      act(ctx) {
+        if (casts++) return { frames: 700 }
+        ctx.hit(100, {
+          path: ['_marker', 'hitlag'],
+          tag: 'other',
+          element: 'physical',
+          animationPause: pause,
+          label: 'Pause',
+        })
+        for (const t of hits)
+          ctx.hit(t, {
+            path: ['normal', '0'],
+            tag: 'normal',
+            element: 'pyro',
+            label: `${t}`,
+          })
+        return { frames: gap }
+      },
+    }
+    const sim = play('HuTao E E', ['HuTao'], {
+      kits: { HuTao: kit },
+      gear: { HuTao: { sets: { ShimenawasReminiscence: 4 } } },
+    })
+    return rotationAttacks(sim)
+      .HuTao!.filter((a) => a.path[0] === 'normal')
+      .filter((a) =>
+        a.states?.some((x) => x.path.at(-1) === 'usedEnergy' && x.value)
+      )
+      .map((a) => Number(a.description))
+      .sort((a, b) => a - b)
+  }
+
+  it('lasts 10 s, longer by the hitlag of the wearer', () => {
+    expect(boosted(0, 1400, [590, 610, 630])).toEqual([590])
+    expect(boosted(20, 1400, [590, 610, 630])).toEqual([590, 610])
+  })
+
+  it('a Skill gives it again once those 10 s are over', () => {
+    expect(boosted(0, 610, [605, 700])).toEqual([700])
+    // (610 frames later, 590 of them on the wearer's clock)
+    expect(boosted(20, 610, [605, 700])).toEqual([605])
+    expect(boosted(20, 630, [605, 700])).toEqual([605, 700])
   })
 })

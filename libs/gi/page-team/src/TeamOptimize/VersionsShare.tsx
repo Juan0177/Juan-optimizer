@@ -7,24 +7,23 @@ import { artifactDefIcon, weaponAsset } from '@genshin-optimizer/gi/assets'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { signatureWeapons } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
-import { giTokens } from '@genshin-optimizer/gi/theme'
 import type {
   VersionsCardData,
   VersionsCardTeam,
-} from '@genshin-optimizer/gi/ui'
+} from '@genshin-optimizer/gi/share-picture'
 import {
   BETA_LABEL,
-  currentRelease,
+  cardRotations,
   joinNotes,
   kqmCardFace,
-  VersionsPictureDialog,
-} from '@genshin-optimizer/gi/ui'
+} from '@genshin-optimizer/gi/share-picture'
+import { giTokens } from '@genshin-optimizer/gi/theme'
+import { currentRelease, VersionsPictureDialog } from '@genshin-optimizer/gi/ui'
 import IosShareRoundedIcon from '@mui/icons-material/IosShareRounded'
 import { alpha, Box, Button, Tooltip } from '@mui/material'
 import type { TFunction } from 'i18next'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cardRotations } from './cardTurns'
 import { formatRateFull, localizeDecimal, secondsText } from './format'
 import { KqmCardViewPicker, useKqmCardView } from './KqmCardViewPicker'
 import { kqmRunNotes } from './kqmRunNotes'

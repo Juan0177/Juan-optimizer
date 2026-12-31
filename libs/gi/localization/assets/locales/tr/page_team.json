@@ -1924,7 +1924,14 @@
         "teamDmg": "Takım hasarı",
         "tipBody": "Discord, Reddit veya X için resim olarak bir takım kartı ve silah, yadigar seti, takımyıldız grafikleri.",
         "tipOk": "Anladım",
-        "tipTitle": "Bu dizilimleri paylaş"
+        "tipTitle": "Bu dizilimleri paylaş",
+        "runWeapons": "Yalnızca çalıştırmanın silahları",
+        "everyWeapon": "Tüm silahları karşılaştır",
+        "everyWeaponAt": "Savaş Bileti ve 4★ dilek silahları R1 ve R5’te, ücretsiz 4★ R5’te, 5★ R1’de.",
+        "everyWeaponRunning": "Tüm silahlar karşılaştırılıyor…",
+        "show": "Göster",
+        "showTop": "İlk {{n}}",
+        "showAll": "Tümü ({{n}})"
       },
       "custom": {
         "close": "Kapat",

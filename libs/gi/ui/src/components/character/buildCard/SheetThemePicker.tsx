@@ -1,3 +1,4 @@
+import { GAME_ELEMENT } from '@genshin-optimizer/gi/share-picture'
 import { alpha, Box, ButtonBase, Tooltip } from '@mui/material'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -7,7 +8,6 @@ import {
   type KqmSheetTheme,
   type KqmSheetThemeId,
 } from './kqmSheetThemes'
-import { GAME_ELEMENT } from './share/elements'
 
 const storageKey = 'share_sheet_theme'
 /** A swatch's member cells */

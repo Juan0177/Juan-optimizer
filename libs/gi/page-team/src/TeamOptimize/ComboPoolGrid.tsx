@@ -5,6 +5,10 @@ import {
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
+import {
+  MAX_COMBO_POOL,
+  suggestedPoolAdditions,
+} from '@genshin-optimizer/gi/team-play'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import {
   CharacterSingleSelectionModal,
@@ -30,7 +34,6 @@ import {
 import { Suspense, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ComboPartPill } from './ComboPartPill'
-import { MAX_COMBO_POOL, suggestedPoolAdditions } from './kqmVersionCombos'
 import { MemberAvatar } from './MemberAvatar'
 import { ConstellationPill, SignaturePill } from './memberOptions'
 import {

@@ -3,6 +3,7 @@ import { likelyMain } from '@genshin-optimizer/engine/optimizers/rotation'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import type { VersionSwap } from '@genshin-optimizer/gi/team-play'
 import { CharacterSingleSelectionModal } from '@genshin-optimizer/gi/ui'
 import { useCounted } from '@genshin-optimizer/gi/usage'
 import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
@@ -20,7 +21,6 @@ import { Suspense, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { searchesSeconds } from './kqmVersionQueue'
 import type { VersionSearch } from './kqmVersionSearch'
-import type { VersionSwap } from './kqmVersions'
 import {
   keepsTeammates,
   pickVersionMember,

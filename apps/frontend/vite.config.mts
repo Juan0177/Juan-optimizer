@@ -22,6 +22,7 @@ import pkg from '../../package.json' with { type: 'json' }
 import { missingLocales } from './locales-missing.mts'
 import { NAMESPACE } from './src/app/agent/workerStart'
 import { importHelpers } from './src/app/importAgain'
+import { artListPlugin } from './vite-plugin-art-list.mts'
 import { bootProgressPlugin } from './vite-plugin-boot-progress.mts' // juanlab
 import {
   betaKeys,
@@ -63,6 +64,9 @@ const workerPlugins = () => [
   released && releasedOnlyPlugin(beta, { locales: false }),
   nxViteTsPaths(),
 ]
+const webp = webpAssets({
+  cacheDir: resolve(__dirname, '../../node_modules/.cache/go-webp'),
+})
 const workers = sharedWorkers(
   ['../../engine/packages', '../../libs', 'src'].map((dir) =>
     resolve(__dirname, dir)
@@ -455,9 +459,8 @@ export default defineConfig(({ command }) => ({
     released && releasedOnlyPlugin(beta),
     workers.plugin,
     // Production builds ship large PNG art as WebP (see vite-plugin-webp.mts).
-    webpAssets({
-      cacheDir: resolve(__dirname, '../../node_modules/.cache/go-webp'),
-    }),
+    webp,
+    artListPlugin(webp.originalsOf),
     coreStatsPlugin(),
     changelogSummaryPlugin(),
     bootLocalesPlugin(),

@@ -2008,7 +2008,14 @@
         "teamDmg": "DGT de l’équipe",
         "tipBody": "Une carte d’équipe et des graphiques d’armes, de sets d’artéfacts et de constellations, en images pour Discord, Reddit ou X.",
         "tipOk": "Compris",
-        "tipTitle": "Partager ces builds"
+        "tipTitle": "Partager ces builds",
+        "runWeapons": "Seulement les armes de la recherche",
+        "everyWeapon": "Comparer toutes les armes",
+        "everyWeaponAt": "Armes du Pass de bataille et armes 4★ des vœux à R1 et R5, 4★ gratuites à R5, 5★ à R1.",
+        "everyWeaponRunning": "Comparaison de toutes les armes…",
+        "show": "Afficher",
+        "showTop": "Top {{n}}",
+        "showAll": "Tout ({{n}})"
       },
       "custom": {
         "close": "Fermer",

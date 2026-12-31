@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import type { AgentToolDef } from '../catalog'
-import { agentInstructions, agentTools } from '../catalog'
+import { agentInstructions, agentTools, givenInput } from '../catalog'
 
 const tools = Object.values<AgentToolDef>(agentTools)
 
@@ -37,6 +37,17 @@ describe('what agents are told', () => {
     expect(schema).toMatchObject({ type: 'object' })
     for (const [at, text] of described(schema))
       expect(text.length, `${at}: ${text}`).toBeLessThanOrEqual(150)
+  })
+
+  it('is short of a team where simulate_team says it all, and still checked', () => {
+    const { search_rotations } = agentTools
+    const told = JSON.stringify(z.toJSONSchema(givenInput(search_rotations)))
+    expect(told.length).toBeLessThan(
+      JSON.stringify(z.toJSONSchema(search_rotations.input)).length - 500
+    )
+    const input = { members: [{ character: 'Raiden', constellation: 9 }] }
+    expect(givenInput(search_rotations).safeParse(input).success).toBe(true)
+    expect(search_rotations.input.safeParse(input).success).toBe(false)
   })
 
   it('names nothing unreleased', () => {

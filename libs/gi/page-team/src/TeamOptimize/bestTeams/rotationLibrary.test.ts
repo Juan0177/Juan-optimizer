@@ -1,5 +1,5 @@
+import { gcsimLinkOf } from '@genshin-optimizer/gi/team-play'
 import { describe, expect, it } from 'vitest'
-import { gcsimLinkOf } from '../gcsimLink'
 import type { PrydwenRotation } from './rotationLibrary'
 import { loadRotationLibrary, mergedLibrary } from './rotationLibrary'
 import { entry, libraryOf, libraryTeam, TEXT } from './testTeams'

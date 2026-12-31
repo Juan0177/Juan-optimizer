@@ -1,5 +1,9 @@
 import { onDemand } from '@genshin-optimizer/common/react-util'
 import { PageHeader } from '@genshin-optimizer/common/ui'
+import {
+  appliedStygianPreset,
+  stygianDifficulties,
+} from '@genshin-optimizer/engine/fight'
 import type {
   RotationMember,
   RotationStep,
@@ -26,7 +30,7 @@ import {
   teamLinkBuildTc,
 } from '@genshin-optimizer/gi/team-link'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
-import { CharacterName } from '@genshin-optimizer/gi/ui'
+import { CharacterName, stygianBossName } from '@genshin-optimizer/gi/ui'
 import { countUse } from '@genshin-optimizer/gi/usage'
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded'
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded'
@@ -1058,10 +1062,24 @@ function StepPill({
 
 /** What differs from the usual: an enemy other than level 100 at 10% RES, extra buffs, a note */
 function Facts({ team }: { team: TeamLinkTeam }) {
-  const { t } = useTranslation('page_team')
+  const { t } = useTranslation(['page_team', 'stygian'])
   const facts: string[] = []
   const e = team.enemy?.enemyOverride
-  if (e) {
+  const boss = team.enemy && appliedStygianPreset(team.enemy)
+  if (boss) {
+    const { level } = stygianDifficulties.find(
+      ({ key }) => key === boss.difficulty
+    )!
+    facts.push(
+      stygianBossName(t, boss.boss.id),
+      boss.difficulty === 'fearless'
+        ? t('enemy.fearless', {
+            defaultValue: 'Fearless · Lv. {{level}}',
+            level,
+          })
+        : t('enemy.dire', { defaultValue: 'Dire · Lv. {{level}}', level })
+    )
+  } else if (e) {
     const res = Object.entries(e)
       .filter(([k]) => k.endsWith('_enemyRes_'))
       .map(([, v]) => v)
@@ -1081,6 +1099,8 @@ function Facts({ team }: { team: TeamLinkTeam }) {
         })
       )
   }
+  if (!boss && team.energy?.enemyParticles === 0)
+    facts.push(t('enemy.gameModeStygian', 'Stygian Onslaught'))
   if (team.enemy?.freezeImmune === true)
     facts.push(t('teamLink.freezeImmune', 'Freeze-immune enemy'))
   if (team.enemy?.freezeImmune === false)

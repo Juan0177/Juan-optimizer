@@ -1,3 +1,4 @@
+import type { KqmCardData } from '@genshin-optimizer/gi/share-picture'
 import type { z } from 'zod'
 
 /** A tool as an agent sees it: no engine in here, so a list of them costs nothing to load */
@@ -11,6 +12,13 @@ export interface AgentToolDef<
   /** What the description ends with where the player's data has to be loaded first */
   needs?: string
   input: Input
+  /**
+   * For a tool that goes on from a team answered before: what an agent gives beside the team's name,
+   * which its host replaces by the team (`AnsweredTeams.inputOf`). `input` has all of it.
+   */
+  options?: z.ZodObject
+  /** …which it takes with the builds it was played with (absent: with only what was asked for) */
+  takesBuilds?: boolean
   /** It calculates for seconds, sometimes a minute: progress is worth showing */
   isHeavy?: boolean
   /** It shares its work between threads of its own: one such call runs at a time */
@@ -29,6 +37,12 @@ export type AgentGear = Record<
   { artifacts: Partial<Record<string, string>>; weapon?: string }
 >
 
+/** A team as the site's share pictures show it, and the number it is compared by */
+export interface AgentPicture {
+  card: KqmCardData
+  dps: number
+}
+
 /** What a tool answers: `data` for programs, `text` the same for a reader, short */
 export interface AgentAnswer {
   data: Record<string, unknown>
@@ -37,6 +51,8 @@ export interface AgentAnswer {
   link?: string
   /** What was found for the members to wear: for a host that can put it on them */
   gear?: AgentGear
+  /** The same team as a picture shows it: for a host that can draw one */
+  picture?: AgentPicture
 }
 
 export interface AgentProgress {

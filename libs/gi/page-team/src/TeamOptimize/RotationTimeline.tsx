@@ -15,6 +15,11 @@ import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { useSimText } from '@genshin-optimizer/gi/i18n'
 import { EnerRechIcon } from '@genshin-optimizer/gi/svgicons'
+import {
+  damagingHits,
+  hitReaction,
+  reactionElements,
+} from '@genshin-optimizer/gi/team-play'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
 import { CharacterName } from '@genshin-optimizer/gi/ui'
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
@@ -128,14 +133,11 @@ import {
   auraLanes,
   aurasAt,
   coveredRotations,
-  damagingHits,
   groupArrivals,
-  hitReaction,
   measuredPlay,
   measuredRange,
   momentBuffKey,
   onFieldAt,
-  reactionElements,
   stretchDamage,
   timelineTracks,
   trackTextAt,

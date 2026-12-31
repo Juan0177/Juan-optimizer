@@ -19,11 +19,14 @@ import type {
   WeaponKey,
 } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
-import type { ErShort } from '@genshin-optimizer/gi/rotation-search'
+import type {
+  BurstBoard,
+  ErShort,
+  PlanBuilds,
+  ReadyBuilds,
+} from '@genshin-optimizer/gi/rotation-search'
+import { isOther } from '@genshin-optimizer/gi/rotation-search'
 import type { TFunction } from 'i18next'
-import type { BurstBoard } from './burstBoard'
-import { isOther } from './burstBoard'
-import type { PlanBuilds, ReadyBuilds } from './burstScenarioRun'
 import { shortfallText } from './failureText'
 
 /** How often a Burst is used, within a sentence */

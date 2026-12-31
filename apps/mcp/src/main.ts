@@ -4,18 +4,23 @@ import { helpText, runCommand } from './cli'
 import { packagedFile } from './packaged'
 import { createServer } from './server'
 import { createNodePool } from './threads'
+import { createUsage } from './usage'
 
 const pool = createNodePool({ script: packagedFile('engine.mjs') })
+const usage = createUsage()
 const args = process.argv.slice(2)
 
 if (args.length)
-  void runCommand(args, pool).then((code) => {
+  void runCommand(args, pool, usage).then((code) => {
     process.exitCode = code
   })
 else if (process.stdin.isTTY) process.stdout.write(helpText())
 else
   serveStdio(() => {
-    const server = createServer(pool)
-    server.server.onclose = () => void pool.close()
+    const server = createServer(pool, usage)
+    server.server.onclose = () => {
+      void pool.close()
+      void usage.tell()
+    }
     return server
   })

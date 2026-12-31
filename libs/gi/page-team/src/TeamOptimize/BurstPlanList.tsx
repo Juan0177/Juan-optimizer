@@ -1,6 +1,11 @@
 import type { BurstPlan } from '@genshin-optimizer/engine/optimizers/rotation'
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
 import { rotationWords } from '@genshin-optimizer/engine/sim'
+import type {
+  KnownPlan,
+  PlanBuilds,
+} from '@genshin-optimizer/gi/rotation-search'
+import { isOther, isReadyPlan } from '@genshin-optimizer/gi/rotation-search'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
 import { alpha, Box, Button, ButtonBase, IconButton } from '@mui/material'
@@ -8,8 +13,6 @@ import type { ReactNode } from 'react'
 import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { WayTick } from './BurstTable'
-import type { KnownPlan } from './burstBoard'
-import { isOther, isReadyPlan } from './burstBoard'
 import {
   cadenceText,
   changedBursts,
@@ -17,7 +20,6 @@ import {
   planText,
   shortNeeds,
 } from './burstPlanView'
-import type { PlanBuilds } from './burstScenarioRun'
 import { formatGain, formatRateFull } from './format'
 import { MemberAvatar } from './MemberAvatar'
 import { workingSx } from './motion'

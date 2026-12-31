@@ -6,7 +6,8 @@ import type { AgentAnswer } from '../catalog/types'
 import { AgentError } from '../catalog/types'
 import { STAGES } from '../completeTeam'
 import type { AgentCall } from '../context'
-import { mainStatName } from '../describe'
+import { mainStatName, rotationText } from '../describe'
+import { rankedWith } from '../fill'
 import { weaponSource } from '../gameData'
 import { equippedMember } from '../inventory'
 import type { AgentNames } from '../names'
@@ -133,7 +134,7 @@ export async function rankBuilds(
       assumptions,
     },
     text: [
-      `${character} in ${keysOf(team).map(names.characterName).join(' / ')}, ranked by the team's DPS (100% = ${teamDps.toLocaleString('en-US')}). KQM-standard artifacts, limited 5★ weapons at R1. Differences under about 2% are ties.`,
+      `${character} in ${keysOf(team).map(names.characterName).join(' / ')}, ranked by the team's DPS (100% = ${teamDps.toLocaleString('en-US')}). ${rankedWith(given.fill ?? {})}. Differences under about 2% are ties.`,
       'Weapons, each with its best artifacts:',
       ...weapons.map(
         (option, i) =>
@@ -144,7 +145,7 @@ export async function rankBuilds(
         (option, i) =>
           `${i + 1}. ${option.sets}: ${option.percentOfBest}%${notes(option)}; ${option.mainStats}`
       ),
-      `Rotation: ${team.rotation}`,
+      ...rotationText(team),
       ...assumptions,
     ].join('\n'),
   }

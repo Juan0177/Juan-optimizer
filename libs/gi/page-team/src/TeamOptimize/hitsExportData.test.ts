@@ -6,10 +6,10 @@ import { rotationAttacks, type SimHit } from '@genshin-optimizer/engine/sim'
 import { attackHitData, simulateWritten } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
+import { hitRows } from '@genshin-optimizer/gi/team-play'
 import { getTeamDataCalc } from '@genshin-optimizer/gi/ui'
 import { describe, expect, it } from 'vitest'
 import { readHitStats, sourceText, timedBuffName } from './HitsExport'
-import { hitRows } from './hitsTable'
 import { replayTeam, withMemoryLocalStorage } from './tests/replayTeam'
 
 withMemoryLocalStorage()

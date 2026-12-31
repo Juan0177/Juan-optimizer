@@ -1,16 +1,21 @@
 // juanlab: what the pictures of the searches for teams share: the sheets' theme made flat, a member's
 // panel and gear, and the foot with the filters and the characters considered
+import {
+  BETA_GRAY,
+  betaMark,
+  FONT,
+  hexRgb,
+  loadImage,
+  loadShareFont,
+  offscreen,
+} from '@genshin-optimizer/gi/share-picture'
 import { type KqmSheetThemeId, kqmSheetTheme, mix } from './kqmSheetThemes'
 import {
   elementIconUrl,
-  hexRgb,
-  loadImage,
-  offscreen,
   roundRect,
   type TextOptions,
   text,
 } from './renderBuildCard'
-import { BETA_GRAY, betaMark, FONT, loadShareFont } from './shareStyle'
 
 type Face = {
   /** its icon's URL */

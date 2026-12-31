@@ -5,11 +5,12 @@ import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import { allWeaponTypeKeys } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
+import { kqmCardFace } from '@genshin-optimizer/gi/share-picture'
 import type {
   TeamsCardConsidered,
   TeamsCardMember,
 } from '@genshin-optimizer/gi/ui'
-import { compareChartArt, kqmCardFace } from '@genshin-optimizer/gi/ui'
+import { compareChartArt } from '@genshin-optimizer/gi/ui'
 import type { TFunction } from 'i18next'
 import { characterName } from './characterName'
 import type { Gear } from './memberGear'

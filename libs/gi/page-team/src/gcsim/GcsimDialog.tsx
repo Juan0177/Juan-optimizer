@@ -1,6 +1,6 @@
 import { useDataManagerValues } from '@genshin-optimizer/common/database-ui'
 import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
-import { GCSIM_ROSTER, rotationToGcsim } from '@genshin-optimizer/engine/sim'
+import { GCSIM_ROSTER } from '@genshin-optimizer/engine/sim'
 import {
   tabEnemy,
   tabEnemyFreezeImmune,
@@ -13,6 +13,14 @@ import type { BuildTc } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { useSimText } from '@genshin-optimizer/gi/i18n'
 import { weaponHasRefinement } from '@genshin-optimizer/gi/stats'
+import {
+  firstExportOption,
+  gcsimActions,
+  gcsimBuildFromTc,
+  gcsimBuildOf,
+  gcsimSettingsText,
+  gcsimTeamText,
+} from '@genshin-optimizer/gi/team-play'
 import { giCtaSx } from '@genshin-optimizer/gi/theme'
 import { WeaponName } from '@genshin-optimizer/gi/ui'
 import { useCounted } from '@genshin-optimizer/gi/usage'
@@ -56,13 +64,6 @@ import {
   type,
 } from '../TeamOptimize/ui'
 import { GcsimMark } from '../TeamOptimize/WriterToolbar'
-import {
-  firstExportOption,
-  gcsimBuildFromTc,
-  gcsimBuildOf,
-  gcsimSettingsText,
-  gcsimTeamText,
-} from './gcsimConfig'
 
 /** What the export takes in besides the builds (the last choice, for the next one) */
 let lastWithSettings = true
@@ -188,20 +189,8 @@ function GcsimContent({
       return build ? [build] : []
     }
   )
-  const petra = exported
-    .filter((b) => (b.sets.ArchaicPetra ?? 0) >= 4)
-    .map((b) => b.characterKey)
   const actions = written?.text.trim()
-    ? rotationToGcsim({
-        text: written.text,
-        opener: written.opener,
-        members: written.names,
-        petra,
-        constellations: Object.fromEntries(
-          exported.map((b) => [b.characterKey, b.character.constellation])
-        ),
-        gender,
-      })
+    ? gcsimActions(exported, written, gender)
     : undefined
   // (the enemy and how the fight starts: that tab's)
   const enemy = tabEnemy(database, teamId, kqm)

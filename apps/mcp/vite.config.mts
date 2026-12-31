@@ -3,11 +3,12 @@ import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin'
 import { defineConfig } from 'vite'
 import { testTier } from '../../engine/tools/testTier.mjs'
 import pkg from '../../package.json' with { type: 'json' }
+import { artNamesPlugin } from '../frontend/vite-plugin-art-list.mts'
 import {
   readBetaContent,
   releasedOnlyPlugin,
 } from '../frontend/vite-plugin-released.mts'
-import { SCRIPTS } from './manifests.mts'
+import { CANVAS, SCRIPTS } from './manifests.mts'
 import { packagePlugin } from './vite-plugin-package.mts'
 import { engineWorkersPlugin } from './vite-plugin-workers.mts'
 
@@ -23,6 +24,7 @@ export default defineConfig(() => ({
   plugins: [
     releasedOnlyPlugin(beta, { locales: false }),
     nxViteTsPaths(),
+    artNamesPlugin(),
     engineWorkersPlugin(),
     packagePlugin(beta),
   ],
@@ -38,7 +40,8 @@ export default defineConfig(() => ({
   },
 
   // everything goes into the scripts: npx then has one small package to fetch
-  ssr: { noExternal: true as const },
+  // (only the canvas stays a package of its own: it is made for each kind of computer)
+  ssr: { noExternal: true as const, external: [CANVAS] },
 
   build: {
     ssr: true,

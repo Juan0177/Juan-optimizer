@@ -17,6 +17,18 @@ import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { i18n } from '@genshin-optimizer/gi/i18n'
 import { yieldTask } from '@genshin-optimizer/gi/solver'
+import {
+  damagingHits,
+  type HitRow,
+  type HitStats,
+  type HitsAbout,
+  type HitWords,
+  hitRows,
+  hitsCsv,
+  hitsMarkdown,
+  playRotations,
+  titled,
+} from '@genshin-optimizer/gi/team-play'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
 import { GetCalcDisplay } from '@genshin-optimizer/gi/ui'
 import type { CalcResult, UIData } from '@genshin-optimizer/gi/uidata'
@@ -42,21 +54,10 @@ import type { TeamBuff } from './buffs'
 import { describeTimed } from './buffs'
 import { itemLabel, talentLabel } from './buffText'
 import { localHitLabel } from './hitLabel'
-import {
-  type HitRow,
-  type HitStats,
-  type HitsAbout,
-  type HitWords,
-  hitRows,
-  hitsCsv,
-  hitsMarkdown,
-  playRotations,
-  titled,
-} from './hitsTable'
 import { teammateTerms } from './hitTeammates'
 import { nodeText, type Translator, textNamespaces } from './nodeText'
 import { reactionName } from './reactions'
-import { damagingHits, measuredPlay, measuredRange } from './timelineModel'
+import { measuredPlay, measuredRange } from './timelineModel'
 import { focusSx, quickSx, tokens } from './ui'
 import { useTeamOpt } from './useTeamOpt'
 

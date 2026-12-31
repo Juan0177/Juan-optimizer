@@ -1,4 +1,3 @@
-import { hexRgb } from './renderBuildCard'
 import {
   BAR,
   BAR_TEXT,
@@ -10,6 +9,7 @@ import {
   figure,
   GROUND_BOTTOM,
   GROUND_TOP,
+  hexRgb,
   ink,
   loadImage,
   loadShareFont,
@@ -18,7 +18,7 @@ import {
   pale,
   rounded,
   TEXT,
-} from './shareStyle'
+} from '@genshin-optimizer/gi/share-picture'
 
 /** A cost's best constellations (and signature weapon refinements) for the team, and the team's DPS with them */
 export type InvestmentRow = {

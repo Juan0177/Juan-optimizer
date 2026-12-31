@@ -35,6 +35,104 @@ const simulate = async (team: object) =>
 
 const NATIONAL = named('Raiden', 'Xingqiu', 'Bennett', 'Xiangling')
 
+describe('what to pull next', () => {
+  it('ranks constellations and weapons, each with the DPS its team does', async () => {
+    const { data, text } = await agent.call('rank_upgrades', {
+      members: NATIONAL,
+      pulls: 1,
+    })
+    const { dps, byPulls, team } = data as unknown as {
+      dps: number
+      byPulls: { pulls: number; best: { pull: string[]; dps: number }[] }[]
+      team: TeamInput
+    }
+    expect(byPulls.map(({ pulls }) => pulls)).toEqual([1])
+    const pulled = byPulls[0]!.best.map(({ pull }) => pull.join())
+    expect(pulled.sort()).toEqual([
+      'Engulfing Lightning R1 (Raiden Shogun)',
+      'Raiden Shogun C1',
+    ])
+    expect(text).toContain('Best with 1 pull:')
+    const c1 = byPulls[0]!.best.find(({ pull }) => pull[0]!.endsWith('C1'))!
+    const { dps: simulated } = await simulate({
+      ...team,
+      members: NATIONAL.map((member, i) =>
+        i ? member : { ...member, constellation: 1 }
+      ),
+    })
+    expect(c1.dps).toBeGreaterThan(dps)
+    expect(Math.abs(c1.dps / simulated - 1)).toBeLessThan(0.005)
+  }, 90_000)
+
+  it('counts only who is asked for, and says when nothing is left', async () => {
+    await expect(
+      agent.call('rank_upgrades', { members: NATIONAL, pullFor: ['Bennett'] })
+    ).rejects.toThrow('There is nothing to pull for')
+    await expect(
+      agent.call('rank_upgrades', { members: NATIONAL, pullFor: ['Furina'] })
+    ).rejects.toThrow('Furina is not in the team')
+  }, 60_000)
+})
+
+describe('how often to use Bursts', () => {
+  const STARVED = {
+    members: named('Hu Tao', 'Yelan', 'Xingqiu', 'Zhongli'),
+    rotation:
+      'Zhongli hE Q -> Xingqiu E Q N1 -> Yelan E Q N1 -> Hu Tao E 5[N2 CA D] Q',
+    fight: { mode: 'stygian' },
+  }
+
+  it('tells the ways apart, and its rotations do what it says', async () => {
+    const { data, text } = await agent.call('compare_bursts', {
+      ...STARVED,
+      who: ['Hu Tao'],
+      seconds: 60,
+    })
+    const { dps, team, ways } = data as unknown as {
+      dps: number
+      team: TeamInput
+      ways: {
+        changes: { character: string; burst: string }[]
+        dps: number
+        rotation: string
+        isAtLeast?: true
+      }[]
+    }
+    expect(ways.map(({ changes }) => changes[0]?.burst)).toContain(
+      'every 2nd rotation'
+    )
+    for (const { changes } of ways)
+      for (const { character } of changes) expect(character).toBe('Hu Tao')
+    expect(ways[0]!.dps).toBe(dps)
+    expect(dps).toBeGreaterThan(ways.find((w) => !w.changes.length)!.dps * 1.1)
+    expect(text).toContain('Best use of Bursts: Hu Tao')
+    expect((await simulate(team)).dps).toBe(dps)
+    const second = ways.find((w) => w.changes[0]?.burst.includes('2nd'))!
+    expect(second.rotation).toContain('Q[every=2]')
+    const { dps: own } = await simulate({
+      ...STARVED,
+      rotation: second.rotation,
+    })
+    expect(own).toBeGreaterThan(second.dps * (second.isAtLeast ? 0.995 : 0.999))
+  }, 110_000)
+
+  it('says when somebody asked for has none', async () => {
+    await expect(
+      agent.call('compare_bursts', {
+        ...STARVED,
+        rotation: 'Zhongli hE -> Xingqiu E Q N1 -> Yelan E Q -> Hu Tao E N2 CA',
+        who: ['Hu Tao'],
+      })
+    ).rejects.toThrow('Hu Tao uses no Burst')
+    await expect(
+      agent.call('compare_bursts', {
+        ...STARVED,
+        rotation: 'Zhongli hE -> Hu Tao E N2 CA',
+      })
+    ).rejects.toThrow('Nobody uses their Burst')
+  }, 60_000)
+})
+
 describe('an answer to four names', () => {
   it('is whole: builds, rotation, Energy, and what was assumed', async () => {
     const steps: AgentProgress[] = []
@@ -198,6 +296,33 @@ describe('a rotation search', () => {
     expect((await simulate(team)).dps).toBe(dps)
     for (const other of found.otherRotations)
       expect(other.dps).toBeLessThanOrEqual(dps)
+  }, 60_000)
+
+  it('changes only what it may of a rotation, against the enemy given', async () => {
+    const rotation =
+      'Raiden E -> Xingqiu E Q N1 -> Bennett Q E -> Xiangling Q E -> Raiden Q N4C N4C'
+    const found = await search({
+      members: NATIONAL,
+      rotation,
+      onlyChange: ['attacks'],
+      fight: { mode: 'stygian' },
+    })
+    // (who comes when, for which Skills and Bursts)
+    const plan = (text: string) =>
+      text
+        .split(' -> ')
+        .map((step) => step.match(/^\w+|\b[a-z]*[EQ]\b/g)?.join(' '))
+    expect(plan(found.rotation)).toEqual(plan(rotation))
+    expect(found.text).toContain('Stygian Onslaught')
+    expect((await simulate(found.team)).dps).toBe(found.dps)
+    await expect(
+      search({
+        members: NATIONAL,
+        rotation,
+        onlyChange: ['order'],
+        mainDps: 'Bennett',
+      })
+    ).rejects.toThrow('give one with Bennett as its main DPS')
   }, 60_000)
 
   it('keeps builds given in full, and says when another main DPS leaves the rotation out', async () => {

@@ -162,7 +162,16 @@ export function StaleNote({
 }
 
 /** Over the rotations found: whose builds they have, and what their gains are against */
-export function FoundHead({ title, note }: { title: string; note: string }) {
+export function FoundHead({
+  title,
+  note,
+  isBelow = false,
+}: {
+  title: string
+  note: string
+  /** Over those that don't beat yours */
+  isBelow?: boolean
+}) {
   return (
     <Box
       sx={{
@@ -177,7 +186,9 @@ export function FoundHead({ title, note }: { title: string; note: string }) {
         color: 'text.secondary',
       }}
     >
-      <CheckCircleRoundedIcon sx={{ fontSize: 15, color: 'success.main' }} />
+      {!isBelow && (
+        <CheckCircleRoundedIcon sx={{ fontSize: 15, color: 'success.main' }} />
+      )}
       <Box component="span" sx={{ flexGrow: 1, minWidth: 0 }}>
         {title}
       </Box>

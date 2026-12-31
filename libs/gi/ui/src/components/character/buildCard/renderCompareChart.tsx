@@ -4,29 +4,30 @@ import {
   charSplashFace,
 } from '@genshin-optimizer/gi/char-cards'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
-import { CARD } from './cardTheme' // juanlab: the picture's colours follow the site's theme
-import { hexRgb, offscreen } from './renderBuildCard'
 import {
   BAR,
   BAR_TEXT,
   BAR_UNMET,
   BETA_GRAY,
   betaMark,
+  CARD,
   FONT,
   face,
   figure,
   GROUND_BOTTOM,
   GROUND_TOP,
   HAIRLINE,
+  hexRgb,
   ink,
   loadImage,
   loadShareFont,
   MUTED,
+  offscreen,
   page,
   pale,
   rounded,
   TEXT,
-} from './shareStyle'
+} from '@genshin-optimizer/gi/share-picture'
 
 /** A bar of a comparison: an option (a weapon, sets or a constellation) and the team's damage with it */
 export type CompareRow = {
@@ -53,6 +54,8 @@ export type CompareChartData = {
   title: string
   subtitle: string
   rows: CompareRow[]
+  /** every row, smaller the more they are; absent: the first 20 */
+  showsAll?: boolean
   /** the member compared: its face, its color */
   member: {
     face: string
@@ -93,6 +96,25 @@ const W = COMPARE_CHART_WIDTH
 const M = 56
 const MAX_ROWS = 20
 const ICON = 54
+/** A row's sizes (`pair`: each of two icons), and the smallest, of a long list */
+const LARGE = {
+  rowH: 66,
+  icon: ICON,
+  pair: 42,
+  barH: 50,
+  name: 25,
+  tag: 21,
+  figure: 29,
+}
+const SMALL: typeof LARGE = {
+  rowH: 44,
+  icon: 38,
+  pair: 30,
+  barH: 34,
+  name: 20,
+  tag: 17,
+  figure: 22,
+}
 const BAR_X = M + ICON + 16
 /** The longest bar beside art, and without any */
 const BAR_MAX_ART = 700
@@ -104,9 +126,31 @@ const FOOT_H = 104
 
 const SHADOW = `rgba(${CARD.shade}, 0.7)` // juanlab: per site theme (cardTheme.ts)
 
+/**
+ * The sizes of so many rows: past `MAX_ROWS` and the 100% after them they shrink so that together
+ * they stay about as tall, down to `SMALL`
+ */
+function rowSizes(count: number, dual: boolean): typeof LARGE {
+  if (dual) return { ...LARGE, rowH: 92, barH: 44, figure: 26 }
+  const least = SMALL.rowH / LARGE.rowH
+  const share = Math.min(1, Math.max(least, (MAX_ROWS + 1) / count))
+  const small = (1 - share) / (1 - least)
+  const between = (key: keyof typeof LARGE) =>
+    Math.round(LARGE[key] + (SMALL[key] - LARGE[key]) * small)
+  return {
+    rowH: between('rowH'),
+    icon: between('icon'),
+    pair: between('pair'),
+    barH: between('barH'),
+    name: between('name'),
+    tag: between('tag'),
+    figure: between('figure'),
+  }
+}
+
 /** The rows a chart shows (the 100% always, last if it did not make the list) and where */
-function chartLayout(all: CompareRow[]) {
-  const rows = all.slice(0, MAX_ROWS)
+function chartLayout(all: CompareRow[], showsAll?: boolean) {
+  const rows = showsAll ? [...all] : all.slice(0, MAX_ROWS)
   const base = all.find((r) => r.base)
   if (base && !rows.includes(base)) rows[rows.length - 1] = base
   const dual = rows.some((r) => r.personal !== undefined)
@@ -116,18 +160,20 @@ function chartLayout(all: CompareRow[]) {
     !dual && firstUnmet >= 0 && rows.slice(firstUnmet).every((r) => r.unmet)
       ? firstUnmet
       : rows.length
-  const rowH = dual ? 92 : 66
+  const size = rowSizes(rows.length, dual)
+  const { rowH } = size
   const top = RULE_Y + (dual ? 66 : 18)
   const rowTop = (i: number) =>
     top + i * rowH + (i >= unmetFrom && unmetFrom < rows.length ? GROUP_H : 0)
   const bottom = rowTop(rows.length - 1) + rowH
-  return { rows, base, dual, unmetFrom, rowH, rowTop, bottom }
+  return { rows, base, dual, size, unmetFrom, rowH, rowTop, bottom }
 }
 
 /** A chart's height at scale 1 (for placeholders); 20 rows while its data is not ready */
-export const compareChartHeight = (rows?: CompareRow[]) =>
-  (rows?.length ? chartLayout(rows).bottom : RULE_Y + 18 + MAX_ROWS * 66) +
-  FOOT_H
+export const compareChartHeight = (rows?: CompareRow[], showsAll?: boolean) =>
+  (rows?.length
+    ? chartLayout(rows, showsAll).bottom
+    : RULE_Y + 18 + MAX_ROWS * 66) + FOOT_H
 
 /**
  * Where the character is in a transparent splash, as fractions of it: the columns and rows that
@@ -271,9 +317,8 @@ export async function renderCompareChart(
   /** 1: 1500 px across, the splash art at about its own size (sharp); larger only enlarges it */
   scale = 1
 ): Promise<HTMLCanvasElement> {
-  const { rows, base, dual, unmetFrom, rowH, rowTop, bottom } = chartLayout(
-    data.rows
-  )
+  const { rows, base, dual, size, unmetFrom, rowH, rowTop, bottom } =
+    chartLayout(data.rows, data.showsAll)
   const font = loadShareFont()
   const team = data.team ?? []
   const [[faceImg, splash, ...icons], teamFaces] = await Promise.all([
@@ -386,13 +431,14 @@ export async function renderCompareChart(
     row.icons.forEach((_, k) => {
       const img = icons[iconIndex++]
       if (!img) return
-      const size = two ? 42 : ICON
-      const ix = two ? M - 8 + k * 26 : M
-      const iy = cy - size / 2 + (two ? (k ? 7 : -7) : 0)
-      ctx.drawImage(img, ix, iy, size, size)
+      const side = two ? size.pair : size.icon
+      const apart = size.pair / LARGE.pair
+      const ix = M + ICON - side + (two ? 6 - (1 - k) * 26 * apart : 0)
+      const iy = cy - side / 2 + (two ? (k ? 7 : -7) * apart : 0)
+      ctx.drawImage(img, ix, iy, side, side)
     })
 
-    const barH = dual ? 44 : 50
+    const { barH } = size
     const mid = dual ? cy - 14 : cy
     const w = Math.max(barH * 2, (row.value / best) * barMax)
     const outlined = dual && row.base
@@ -422,13 +468,13 @@ export async function renderCompareChart(
     ]
       .filter(Boolean)
       .join(' · ')
-    ctx.font = `600 21px ${FONT}`
+    ctx.font = `600 ${size.tag}px ${FONT}`
     const tagW = tag ? ctx.measureText(tag).width + 10 : 0
-    ctx.font = `700 19px ${FONT}`
+    ctx.font = `700 ${Math.round(size.name * 0.76)}px ${FONT}`
     const fits = ctx.measureText(row.label).width + tagW <= w - 36
     const name = (color: string) => {
-      const nameW = ink(ctx, row.label, BAR_X + 18, mid + 9, {
-        size: 25,
+      const nameW = ink(ctx, row.label, BAR_X + 18, mid + size.name * 0.36, {
+        size: size.name,
         weight: 700,
         color,
         maxWidth: (fits ? w : barMax) - 36 - tagW,
@@ -436,8 +482,8 @@ export async function renderCompareChart(
       })
       ctx.save()
       ctx.globalAlpha = 0.6
-      ink(ctx, tag, BAR_X + 28 + nameW, mid + 9, {
-        size: 21,
+      ink(ctx, tag, BAR_X + 28 + nameW, mid + size.name * 0.36, {
+        size: size.tag,
         weight: 600,
         color,
       })
@@ -459,8 +505,8 @@ export async function renderCompareChart(
       row.value / baseValue,
       dual || row.base ? 0 : 1,
       Math.max(BAR_X + w, fits ? 0 : nameEnd) + 14,
-      mid + 10,
-      dual ? 26 : 29,
+      mid + (dual ? 10 : Math.round(size.figure * 0.345)),
+      size.figure,
       row.unmet ? MUTED : TEXT,
       data.labels.decimal
     )

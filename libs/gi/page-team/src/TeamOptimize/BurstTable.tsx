@@ -2,6 +2,11 @@ import type { BurstPlan } from '@genshin-optimizer/engine/optimizers/rotation'
 import { singleKeys } from '@genshin-optimizer/engine/optimizers/rotation'
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type {
+  BurstBoard,
+  BurstCell,
+  PlanBuilds,
+} from '@genshin-optimizer/gi/rotation-search'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import CheckBoxOutlineBlankRoundedIcon from '@mui/icons-material/CheckBoxOutlineBlankRounded'
 import CheckBoxRoundedIcon from '@mui/icons-material/CheckBoxRounded'
@@ -10,7 +15,6 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BurstInstead } from './BurstInstead'
 import { CadenceDots } from './BurstSchedule'
-import type { BurstBoard, BurstCell } from './burstBoard'
 import {
   cadenceText,
   cadenceTitle,
@@ -18,7 +22,6 @@ import {
   shortNeeds,
   shownEr,
 } from './burstPlanView'
-import type { PlanBuilds } from './burstScenarioRun'
 import type { BurstTicks } from './burstSelection'
 import { formatDamage, formatGain } from './format'
 import { MemberAvatar } from './MemberAvatar'

@@ -1,14 +1,20 @@
+import type { FightEstimate, FightNote } from '@genshin-optimizer/engine/fight'
+import { FIGHT_LIMIT } from '@genshin-optimizer/engine/fight'
 import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
 import { uiInput } from '@genshin-optimizer/gi/wr'
+import { fightText } from './fight'
 import type { AgentNames } from './names'
 import type { PlayedTeam } from './play'
 import type { AskedMember, WholeTeam } from './team'
 import { keysOf } from './team'
 
-const rounded = (value: number, digits = 0) =>
+/** The Energy Recharge a Burst needs that none charges in time */
+export const NO_AMOUNT = 'more than any build has'
+
+export const rounded = (value: number, digits = 0) =>
   Math.round(value * 10 ** digits) / 10 ** digits
 
 /** "226,608" */
@@ -56,7 +62,7 @@ const KINDS: Record<string, string> = {
   nicole: "Nicole's Astral Projections",
 }
 
-const spaced = (key: string) =>
+export const spaced = (key: string) =>
   key.replace(/_/g, ' ').replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2')
 
 /** What an attack counts as in a breakdown */
@@ -89,17 +95,35 @@ function damageBySource(
     .map(([source, damage]) => ({ source, damage: rounded(damage) }))
 }
 
+/** What a reader should know of how the fight against a boss goes */
+const FIGHT_NOTES: Partial<Record<FightNote, string>> = {
+  mechanics: "Its HP divided by the team's DPS: its mechanics are not counted.",
+  opening:
+    'The fight starts with empty Energy, so its first rotation is weaker.',
+  noHornRemoval:
+    'No Hydro, Electro, Cryo, Anemo or Geo is applied: its horns never break.',
+  noHealer: 'No healer: the team stays in its Radiant Cocoon.',
+  noShield: 'No shield is up as its big attack lands.',
+}
+
+const fightOf = ({ seconds, notes }: FightEstimate) => ({
+  secondsToDefeat:
+    seconds === undefined ? `more than ${FIGHT_LIMIT}` : rounded(seconds, 1),
+  notes: notes.flatMap((note) => FIGHT_NOTES[note] ?? []),
+})
+
 /** What a played team comes to, for programs */
 export function outcomeOf(
   { members }: WholeTeam,
   played: PlayedTeam,
   names: AgentNames
 ) {
-  const { evaluation, seconds } = played
+  const { evaluation, seconds, fight } = played
   return {
     dps: rounded(evaluation.total / seconds),
     rotationSeconds: seconds,
     damagePerRotation: rounded(evaluation.total),
+    ...(fight && { enemyFight: fightOf(fight) }),
     members: members.map(({ characterKey: key }) => {
       const damage = evaluation.members[key] ?? 0
       const onScreen = statsOf(played.onScreen[key], key)
@@ -108,14 +132,13 @@ export function outcomeOf(
       return {
         character: names.characterName(key),
         dps: rounded(damage / seconds),
+        damagePerRotation: rounded(damage),
         sharePercent: rounded((100 * damage) / (evaluation.total || 1), 1),
         fieldSeconds: rounded(played.fieldTime[key] ?? 0, 1),
         energyRecharge: {
           has: onScreen?.enerRech_,
           ...(needs !== undefined && {
-            needs: Number.isFinite(needs)
-              ? rounded(needs, 1)
-              : 'more than any build has',
+            needs: Number.isFinite(needs) ? rounded(needs, 1) : NO_AMOUNT,
           }),
           ...(every && { burstEveryNthRotation: every }),
         },
@@ -182,16 +205,35 @@ export function outcomeText(
     warnings,
   }: { assumptions: readonly string[]; warnings: readonly string[] }
 ) {
-  const { level = 100, resistance = 10 } = team.enemy ?? {}
   return [
-    `${keysOf(team).map(names.characterName).join(' / ')}: ${thousands(outcome.dps)} DPS (${thousands(outcome.damagePerRotation)} damage per ${outcome.rotationSeconds} s rotation, one level ${level} enemy with ${resistance}% RES).`,
+    `${keysOf(team).map(names.characterName).join(' / ')}: ${thousands(outcome.dps)} DPS (${thousands(outcome.damagePerRotation)} damage per ${outcome.rotationSeconds} s rotation; ${fightText(team, names)}).`,
     ...outcome.members.map((member, i) => {
       const { has, needs } = member.energyRecharge
       return `- ${member.character}: ${thousands(member.dps)} DPS, ${member.sharePercent}% (${buildLine(team.members[i]!, names)}; ER ${has}%${needs === undefined ? '' : `, needs ${typeof needs === 'number' ? `${needs}%` : needs}`})`
     }),
-    `Rotation: ${team.rotation}`,
-    ...(team.opener ? [`First rotation: ${team.opener}`] : []),
+    ...(outcome.enemyFight
+      ? [
+          [
+            typeof outcome.enemyFight.secondsToDefeat === 'number'
+              ? `The enemy is defeated in about ${outcome.enemyFight.secondsToDefeat} s.`
+              : `The enemy is not defeated within ${FIGHT_LIMIT} s.`,
+            ...outcome.enemyFight.notes,
+          ].join(' '),
+        ]
+      : []),
+    ...rotationText(team),
     ...(assumptions.length ? [`Assumed: ${assumptions.join(' ')}`] : []),
     ...(warnings.length ? [`Notes: ${warnings.join(' ')}`] : []),
   ].join('\n')
 }
+
+export const rotationText = ({
+  rotation,
+  opener,
+}: {
+  rotation: string
+  opener?: string
+}) => [
+  `Rotation: ${rotation}`,
+  ...(opener ? [`First rotation: ${opener}`] : []),
+]

@@ -120,11 +120,14 @@ describe('a KQM run in a worker of its own', () => {
     expect(early.length).toBeGreaterThan(0)
 
     const previews: KqmResult[] = []
+    steps.length = 0
     const picked = await client.pickTeamKqm({
       ...run,
       ...pickOf(result),
       onPreview: (preview) => void previews.push(preview),
+      onStep: (step) => void steps.push(step),
     })
+    expect(steps.some((step) => step.stage === 'rank')).toBe(true)
     expect(picked).toEqual(await compareTeamKqm({ ...run, ...pickOf(onPage) }))
     expect(previews[0].after).toEqual(picked!.after)
     expect(LocalWorker.made).toHaveLength(1)

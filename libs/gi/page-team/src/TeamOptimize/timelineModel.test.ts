@@ -1,16 +1,15 @@
 import type { SimHit, SimulationResult } from '@genshin-optimizer/engine/sim'
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
+import { amplifiedBy, hitReaction } from '@genshin-optimizer/gi/team-play'
 import { describe, expect, it } from 'vitest'
 import { elementApplication } from './elementApplication'
 import type { TimelineTrack } from './timelineModel'
 import {
-  amplifiedBy,
   appliedElement,
   attackDamages,
   attackKey,
   coveredRotations,
   groupArrivals,
-  hitReaction,
   measuredPlay,
   measuredRange,
   rotationConditions,

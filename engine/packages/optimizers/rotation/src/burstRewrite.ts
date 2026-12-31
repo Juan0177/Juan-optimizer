@@ -22,6 +22,8 @@ export interface BurstChoice {
   cadence: BurstCadence
   /** "N4", "N2 CA"; '': nothing. Undefined: what is written for it ("Q/N4": "N4") */
   instead?: string
+  /** The text says the cadence too ("Q[every=2]/N4"): for who can't set it on the ER calculator */
+  isSaid?: boolean
 }
 
 /** What members' Bursts are changed to: the others' stay as they are */
@@ -56,11 +58,16 @@ export function validateInsteadAction(
 const plainBurst = (text: string) =>
   withoutMarks(text).replace(/\[\s*every\s*=[^\]]*\]/gi, '')
 
+/** The cadence as the text says it, where it has to */
+const saidOf = ({ cadence, isSaid }: BurstChoice) =>
+  isSaid && cadence > 1 ? `[every=${cadence}]` : ''
+
 /** One word (as the parser reads it) with its Bursts used as often as chosen */
 export function rewriteBurstWord(
   word: string,
   characterKey: CharacterKey,
-  choice: BurstChoice
+  choice: BurstChoice,
+  said = saidOf(choice)
 ): string[] {
   const chosen = cleanAlternative(choice.instead ?? '')
   const chosenWords = chosen ? chosen.split(' ') : []
@@ -78,9 +85,8 @@ export function rewriteBurstWord(
     if (choice.cadence === 1) return [plainBurst(text)]
     const words = insteadOf(own)
     if (choice.cadence === 0) return words
-    return [
-      words.length ? `${plainBurst(text)}/${oneWord(words)}` : plainBurst(text),
-    ]
+    const lead = `${plainBurst(text)}${said}`
+    return [words.length ? `${lead}/${oneWord(words)}` : lead]
   }
   /** A Skill or dash with what is left to play when it is not ready ("E/E" is "E") */
   const orElse = (lead: string, words: string[]) => {
@@ -188,7 +194,8 @@ export function rewriteBurstWord(
         inner(otherwise ?? []).flatMap((n) => rewrite(s, n))
       )
       if (choice.cadence === 0) return words
-      return [groupText(node.ternary, [head, ...restWords], words)]
+      const every = said && `${head}${node.ternary ? '?' : ''}${said}`
+      return [groupText(node.ternary, [every || head, ...restWords], words)]
     }
     const then = node.body.flatMap((n) => rewrite(s, n))
     const alt = inner(otherwise ?? []).flatMap((n) => rewrite(s, n))
@@ -230,11 +237,21 @@ function rewriteStep(
     const word = nodeWord(actions, node)
     const played = word === undefined ? [] : wordActions([word], characterKey)
     if (word === undefined || !anyBurst(played)) continue
-    if (gate && played[0].kind === 'burst' && played[0].optional) {
-      gate = false
-      continue
-    }
-    const next = rewriteBurstWord(word, characterKey, choice).join(' ')
+    const isGate = gate && played[0].kind === 'burst' && !!played[0].optional
+    if (isGate) gate = false
+    const said = saidOf(choice)
+    if (isGate && !said) continue
+    // (a block goes by a "?": its Burst keeps it, and what is written for it)
+    const next = (
+      isGate
+        ? rewriteBurstWord(
+            word,
+            characterKey,
+            { ...choice, instead: undefined },
+            `?${said}`
+          )
+        : rewriteBurstWord(word, characterKey, choice)
+    ).join(' ')
     if (next === word) continue
     // (never glued to the actions beside it: "EQN3" is "E Q/N4 N3")
     const before = out + actions.slice(at, node.from)

@@ -4,6 +4,7 @@ import {
   validateInsteadAction,
 } from '@genshin-optimizer/engine/optimizers/rotation'
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
+import type { BurstRow } from '@genshin-optimizer/gi/rotation-search'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
@@ -18,7 +19,6 @@ import {
 import type { ReactNode } from 'react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { BurstRow } from './burstBoard'
 import { mono } from './RotationInline'
 import { focusSx, hairline, quickSx, tokens, type } from './ui'
 

@@ -1842,7 +1842,14 @@
         "teamDmg": "팀 피해",
         "tipBody": "팀 카드와 무기, 성유물 세트, 운명의 자리 차트를 Discord, Reddit, X용 이미지로 만듭니다.",
         "tipOk": "확인",
-        "tipTitle": "이 빌드 공유"
+        "tipTitle": "이 빌드 공유",
+        "runWeapons": "실행한 무기만",
+        "everyWeapon": "모든 무기 비교",
+        "everyWeaponAt": "기행과 4★ 기원 무기는 R1과 R5, 무료 4★는 R5, 5★는 R1입니다.",
+        "everyWeaponRunning": "모든 무기 비교 중…",
+        "show": "표시",
+        "showTop": "상위 {{n}}개",
+        "showAll": "전체 ({{n}})"
       },
       "custom": {
         "close": "닫기",
