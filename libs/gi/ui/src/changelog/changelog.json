@@ -1,5 +1,15 @@
 [
   {
+    "version": "2.11.0",
+    "date": "2026-12-31",
+    "improved": [
+      "**Player skill: Normal and Casual.** Button timings are closer to real play, so the length and DPS of many rotations change, mostly at Casual. A Skill held a little too long is late only when letting go sets it off. Pro is unchanged."
+    ],
+    "fixed": [
+      "**Player skill: Normal and Casual.** Attack strings end when their stance does, and a Skill that won’t be ready soon is skipped instead of waited for."
+    ]
+  },
+  {
     "version": "2.10.0",
     "date": "2026-12-31",
     "new": [
