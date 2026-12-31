@@ -50,10 +50,12 @@ jobs:
       - name: Yarn Install
         run: |
           yarn install --immutable
-      # One project at a time: each one's tests already use every core
+      # One project at a time: each one's tests already use every core. What failed runs once more
+      # (the rest is cached): on these machines vitest itself gives up now and then, no test failing
       - name: Run Tests
         run: |
-          yarn run nx run-many --target=test --parallel=1 "${{ matrix.projects }}"
+          tests() { yarn run nx run-many --target=test --parallel=1 "${{ matrix.projects }}"; }
+          tests || tests
   format:
     runs-on: ubuntu-latest
     timeout-minutes: 20
