@@ -13,6 +13,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react'
 import { createRef, type ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -433,74 +434,164 @@ describe('TeamInvestment panel', () => {
     expect(screen.getByText(/C0 \S*Furina · C6 \S*Bennett/)).toBeTruthy()
   })
 
-  it('reuses the team plan for both exports and loads C0–C6 personal damage only on demand', async () => {
-    const ref = createRef<() => void>()
-    const result: KqmResult = {
-      builds: {
-        Furina: {
-          weapon: { key: 'SplendorOfTranquilWaters', refinement: 5 },
-          sets: {},
-          mains: { sands: 'hp_', goblet: 'hp_', circlet: 'critRate_' },
-          rolls: {},
-        },
-      },
-      constellations: { Furina: 4 },
+  describe('as a picture', () => {
+    const kqmResult = (
+      constellations: Partial<Record<CharacterKey, number>>
+    ): KqmResult => ({
+      builds: Object.fromEntries(
+        Object.keys(constellations).map((ck) => [
+          ck,
+          {
+            weapon: { key: 'SplendorOfTranquilWaters', refinement: 5 },
+            sets: {},
+            mains: { sands: 'hp_', goblet: 'hp_', circlet: 'critRate_' },
+            rolls: {},
+          },
+        ])
+      ),
+      constellations,
       energyRecharge: {},
       after: makeResult().after,
       rankings: {},
       assumed: {},
-      optimized: ['Furina'],
+      optimized: Object.keys(constellations) as CharacterKey[],
       rounds: 1,
+    })
+    const show = (
+      teamId: string,
+      constellations: Partial<Record<CharacterKey, number>>
+    ) => {
+      const ref = createRef<() => void>()
+      render(
+        <ThemeProvider theme={theme}>
+          <TeamInvestment
+            teamId={teamId}
+            members={(Object.keys(constellations) as CharacterKey[]).map(
+              makeMember
+            )}
+            mode="kqm"
+            setup={initTeamOpt()}
+            result={kqmResult(constellations)}
+            rotationTime={20}
+            shareRef={ref}
+          />
+        </ThemeProvider>
+      )
+      return { openFromMenu: () => act(() => ref.current?.()) }
     }
-    render(
-      <ThemeProvider theme={theme}>
-        <TeamInvestment
-          teamId="team_export"
-          members={[makeMember('Furina')]}
-          mode="kqm"
-          setup={initTeamOpt()}
-          result={result}
-          rotationTime={20}
-          shareRef={ref}
-        />
-      </ThemeProvider>
-    )
-    fireEvent.click(screen.getByRole('button', { name: 'Compare investments' }))
-    fireEvent.click(await screen.findByRole('button', { name: 'Share' }))
+    const inPicture = () => within(screen.getByRole('dialog'))
     const chart = async () =>
       JSON.parse((await screen.findByTestId('chart')).textContent!)
-    const team = await chart()
-    expect(team.investmentBaseCost).toBe(5)
-    expect(team.investment.map((row: { sig: number[] }) => row.sig)).toEqual([
-      [5],
-      [5],
-      [5],
-    ])
-    expect(calls).toHaveBeenCalledTimes(2)
-    fireEvent.click(screen.getByText('Close chart'))
-    act(() => ref.current?.())
-    fireEvent.click(screen.getByText('Generate chart'))
-    expect((await chart()).investment).toEqual(team.investment)
-    expect(calls).toHaveBeenCalledTimes(2)
-    fireEvent.click(screen.getByRole('tab', { name: /Furina/ }))
-    fireEvent.click(screen.getByText('Generate chart'))
-    const member = await chart()
-    expect(Object.keys(member.constellations.Furina)).toEqual([
-      '0',
-      '1',
-      '2',
-      '3',
-      '5',
-      '6',
-    ])
-    expect(member.constellations.Furina[0].point.members.Furina).toBe(1000000)
-    expect(calls).toHaveBeenCalledTimes(8)
-    fireEvent.click(screen.getByText('Close chart'))
-    act(() => ref.current?.())
-    fireEvent.click(screen.getByRole('tab', { name: /Furina/ }))
-    fireEvent.click(screen.getByText('Generate chart'))
-    expect((await chart()).constellations).toEqual(member.constellations)
-    expect(calls).toHaveBeenCalledTimes(8)
+    const close = () => fireEvent.click(screen.getByText('Close chart'))
+    const costs = (record: { investment: { cost: number }[] }) =>
+      record.investment.map((row) => row.cost)
+
+    it('is the same comparison from both Share buttons, and compares a member’s C0–C6 only when asked', async () => {
+      const { openFromMenu } = show('team_export', { Furina: 4 })
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Compare investments' })
+      )
+      fireEvent.click(await screen.findByRole('button', { name: 'Share' }))
+      const team = await chart()
+      expect(team.investmentBaseCost).toBe(5)
+      expect(team.investment.map((row: { sig: number[] }) => row.sig)).toEqual([
+        [5],
+        [5],
+        [5],
+      ])
+      expect(calls).toHaveBeenCalledTimes(2)
+      close()
+      openFromMenu()
+      expect((await chart()).investment).toEqual(team.investment)
+      expect(calls).toHaveBeenCalledTimes(2)
+
+      fireEvent.click(screen.getByRole('tab', { name: /Furina/ }))
+      fireEvent.click(screen.getByText('Generate chart'))
+      const member = await chart()
+      expect(Object.keys(member.constellations.Furina)).toEqual([
+        '0',
+        '1',
+        '2',
+        '3',
+        '5',
+        '6',
+      ])
+      expect(member.constellations.Furina[0].point.members.Furina).toBe(1000000)
+      expect(calls).toHaveBeenCalledTimes(8)
+      close()
+      openFromMenu()
+      fireEvent.click(screen.getByRole('tab', { name: /Furina/ }))
+      fireEvent.click(screen.getByText('Generate chart'))
+      expect((await chart()).constellations).toEqual(member.constellations)
+      expect(calls).toHaveBeenCalledTimes(8)
+    })
+
+    it('starts the comparison with the page’s own settings, and the page then shows it', async () => {
+      const { openFromMenu } = show('team_from_menu', { Furina: 0, Yelan: 0 })
+      openFromMenu()
+      expect(screen.queryByTestId('chart')).toBeNull()
+      fireEvent.click(inPicture().getByRole('button', { name: '+2' }))
+      fireEvent.click(
+        inPicture().getByRole('button', { name: 'Compare investments' })
+      )
+      expect(costs(await chart())).toEqual([0, 1, 2])
+      const evaluated = calls.mock.calls.length
+      close()
+      expect(screen.getByText('Top options for +2 pulls')).toBeTruthy()
+      fireEvent.click(screen.getByRole('button', { name: 'Share' }))
+      expect(costs(await chart())).toEqual([0, 1, 2])
+      expect(calls).toHaveBeenCalledTimes(evaluated)
+    })
+
+    it('goes up to the pulls picked over it: fewer at once, more by comparing on', async () => {
+      const { openFromMenu } = show('team_pulls', { Furina: 0, Yelan: 0 })
+      openFromMenu()
+      fireEvent.click(
+        inPicture().getByRole('button', { name: 'Compare investments' })
+      )
+      expect(costs(await chart())).toEqual([0, 1, 2, 3])
+      const evaluated = calls.mock.calls.length
+      fireEvent.click(inPicture().getByRole('button', { name: '+1' }))
+      expect(costs(await chart())).toEqual([0, 1])
+      expect(calls).toHaveBeenCalledTimes(evaluated)
+      fireEvent.click(inPicture().getByRole('button', { name: '+4' }))
+      await waitFor(async () =>
+        expect(costs(await chart())).toEqual([0, 1, 2, 3, 4])
+      )
+      expect(calls.mock.calls.length).toBeGreaterThan(evaluated)
+    })
+
+    it('closed while it compares: the pulls go on for the page, a member’s C0–C6 stop', async () => {
+      const { openFromMenu } = show('team_closed', { Furina: 0, Yelan: 0 })
+      openFromMenu()
+      fireEvent.click(
+        inPicture().getByRole('button', { name: 'Compare investments' })
+      )
+      close()
+      expect(screen.getByRole('button', { name: 'Stop' })).toBeTruthy()
+      expect(await screen.findByText('Top options for +3 pulls')).toBeTruthy()
+      await screen.findByRole('button', { name: 'Share' })
+
+      openFromMenu()
+      fireEvent.click(screen.getByRole('tab', { name: /Furina/ }))
+      fireEvent.click(screen.getByText('Generate chart'))
+      close()
+      expect(screen.queryByRole('button', { name: 'Stop' })).toBeNull()
+      expect(screen.getByRole('button', { name: 'Share' })).toBeTruthy()
+    })
+
+    it('closes for the rotations’ editor, at the member shown', async () => {
+      const { openFromMenu } = show('team_edit', { Flins: 0, Furina: 0 })
+      openFromMenu()
+      fireEvent.click(screen.getByRole('tab', { name: /Furina/ }))
+      fireEvent.click(
+        inPicture().getByRole('button', { name: /Cons rotations/ })
+      )
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(
+        screen.getByText('Conditional rotations for unlocked constellations')
+      ).toBeTruthy()
+    })
   })
 
   it('opens Options popover and inline Cons rotations editor with constellation hints and direct row focus', async () => {

@@ -57,8 +57,6 @@ import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import type { InvestmentChartData } from '@genshin-optimizer/gi/ui'
 import {
-  bentoActionTileSx,
-  bentoTileInSx,
   bentoTileSx,
   CharacterName,
   MemberArt,
@@ -83,8 +81,6 @@ import {
   Checkbox,
   FormControlLabel,
   IconButton,
-  LinearProgress,
-  Skeleton,
   Tooltip,
   Typography,
 } from '@mui/material'
@@ -134,6 +130,11 @@ import {
 import { useFailureText } from './failureText'
 import { formatGain, formatRateFull } from './format'
 import { InvestmentLimitCells, limitColumns } from './InvestmentMemberLimits'
+import {
+  InvestmentProgress,
+  InvestmentStart,
+  PullBudget,
+} from './InvestmentParts'
 import { betaOf, InvestmentPicture, shareStamp } from './KqmShareMenu'
 import { kqmStandardLine } from './kqmLevelsText'
 import { MemberAvatar } from './MemberAvatar'
@@ -151,12 +152,9 @@ import {
   numSx,
   Panel,
   quickSx,
-  smallLabelSx,
   tokens,
   type,
 } from './ui'
-
-const BUDGET_PRESETS = [1, 2, 3, 4, 6] as const
 
 const isPullableFiveStar = (ck: CharacterKey) =>
   getCharStat(ck).rarity === 5 && !FREE_FIVE_STARS.has(ck)
@@ -178,7 +176,6 @@ interface CachedInvestment {
   context?: string
   evals: Map<string, InvestmentEval>
   last?: SavedPlan
-  preset?: SavedPlan
 }
 
 const resultCache = new WeakMap<object, CachedInvestment>()
@@ -476,6 +473,7 @@ export const TeamInvestment = section(function TeamInvestment({
   const openConsEditor = useCallback((ck: CharacterKey, cons: number) => {
     setRotTab(ck)
     setFocusCons((prev) => ({ ck, cons, seq: (prev?.seq ?? 0) + 1 }))
+    setShare(undefined)
     setRotationsOpen(true)
     requestAnimationFrame(() => {
       rotEditorRef.current?.scrollIntoView?.({
@@ -744,12 +742,7 @@ export const TeamInvestment = section(function TeamInvestment({
   )
 
   const computeScope = useCallback(
-    (
-      inc: Set<CharacterKey>,
-      withSig: boolean,
-      with4: boolean,
-      withCaps = true
-    ) =>
+    (inc: Set<CharacterKey>, withSig: boolean, with4: boolean) =>
       investmentScope({
         keys,
         baseCons,
@@ -758,7 +751,7 @@ export const TeamInvestment = section(function TeamInvestment({
         included: inc,
         withSig,
         with4,
-        caps: withCaps ? caps : undefined,
+        caps,
       }),
     [keys, baseCons, baseSig, sigAvailable, caps]
   )
@@ -910,15 +903,17 @@ export const TeamInvestment = section(function TeamInvestment({
   const failureText = useFailureText()
   const [error, setError] = useState<RunFailure>()
   const [selectedBudget, setSelectedBudget] = useState(1)
+  /** Whose C0–C6 is compared for its picture; absent: the pulls */
+  const [memberRun, setMemberRun] = useState<CharacterKey>()
+  /** The comparison as a picture: up to how many pulls, and the members' C0–C6 asked for */
   const [share, setShare] = useState<{
-    preset: boolean
-    plan?: InvestmentPlan
+    budget: number | 'all'
     points: MemberPoints
   }>()
   useImperativeHandle(
     shareRef,
     () => () => {
-      if (!disabled) setShare({ preset: true, points: {} })
+      if (!disabled) setShare({ budget: 'all', points: {} })
     },
     [disabled]
   )
@@ -1087,7 +1082,8 @@ export const TeamInvestment = section(function TeamInvestment({
 
   const runComparison = async (overrides?: {
     verify?: boolean
-    chart?: CharacterKey | 'team'
+    /** only this member's C0–C6, for its picture */
+    member?: CharacterKey
     budget?: number
     included?: Set<CharacterKey>
     includeSig?: boolean
@@ -1096,24 +1092,20 @@ export const TeamInvestment = section(function TeamInvestment({
     rotationsOf?: Partial<Record<CharacterKey, ConsRotationTexts>>
     combos?: ComboRotation[]
   }) => {
-    const chart = overrides?.chart
+    const member = overrides?.member
     const nextAutoAdapt = overrides?.autoAdapt ?? autoAdapt
     const activeRotations = overrides?.rotationsOf ?? rotationsOf
     const activeCombos = overrides?.combos ?? combos
-    const scope = chart
-      ? computeScope(new Set(keys), false, true, false)
-      : computeScope(
-          overrides?.included ?? included,
-          overrides?.includeSig ?? includeSig,
-          overrides?.includeFourStars ?? includeFourStars
-        )
+    const scope = computeScope(
+      overrides?.included ?? included,
+      overrides?.includeSig ?? includeSig,
+      overrides?.includeFourStars ?? includeFourStars
+    )
     const desired =
       overrides?.budget ??
       (budgetChoice === 'all' ? scope.totalRoom : budgetChoice)
-    const runBudget = chart
-      ? scope.totalRoom
-      : Math.min(desired, scope.totalRoom)
-    if ((!chart && runBudget <= 0) || disabled) return
+    const runBudget = Math.min(desired, scope.totalRoom)
+    if ((!member && runBudget <= 0) || disabled) return
 
     cancelRef.current()
     let cancelled = false
@@ -1124,6 +1116,7 @@ export const TeamInvestment = section(function TeamInvestment({
     }
     const endRun = countRun('investment')
     setRunning(true)
+    setMemberRun(member)
     setError(undefined)
     setProgress(undefined)
 
@@ -1168,7 +1161,7 @@ export const TeamInvestment = section(function TeamInvestment({
       if (store.context !== context) {
         store.context = context
         store.evals = new Map()
-        store.last = store.preset = undefined
+        store.last = undefined
       }
       const { evaluate, onSingle, memberPoints } = comparisonScorer({
         run,
@@ -1196,12 +1189,12 @@ export const TeamInvestment = section(function TeamInvestment({
           runAutoRotations[ck] = { ...runAutoRotations[ck], [level]: text }
         },
       })
-      if (chart && chart !== 'team') {
+      if (member) {
         const points = await memberPoints(
-          chart,
+          member,
           (level) =>
             nextAutoAdapt &&
-            !!memberHintsMap[chart]?.some(
+            !!memberHintsMap[member]?.some(
               (h) => h.cons <= level && isAutoAdaptableHint(h)
             ),
           () => cancelled,
@@ -1217,15 +1210,15 @@ export const TeamInvestment = section(function TeamInvestment({
           )
         setShare(
           (prev) =>
-            prev && { ...prev, points: { ...prev.points, [chart]: points } }
+            prev && { ...prev, points: { ...prev.points, [member]: points } }
         )
         return
       }
-      const cached = [store.last, store.preset].find(
-        (entry) =>
-          entry?.configKey === runConfigKey &&
-          entry.plan.maxBudget === runBudget
-      )
+      const cached =
+        store.last?.configKey === runConfigKey &&
+        store.last.plan.maxBudget === runBudget
+          ? store.last
+          : undefined
       const nextPlan =
         (overrides?.verify ? undefined : cached?.plan) ??
         (await planInvestments({
@@ -1247,20 +1240,19 @@ export const TeamInvestment = section(function TeamInvestment({
           onProgress: progressOf,
           onSingle,
           evaluate,
-          onPartial:
-            chart || overrides?.verify
-              ? undefined
-              : (partial) => {
-                  if (cancelled) return
-                  startTransition(() => {
-                    setAutoRotations({ ...runAutoRotations })
-                    setPlan(partial)
-                    setPlanConfigKey(undefined)
-                    setSelectedBudget((b) =>
-                      Math.max(1, Math.min(b, partial.maxBudget))
-                    )
-                  })
-                },
+          onPartial: overrides?.verify
+            ? undefined
+            : (partial) => {
+                if (cancelled) return
+                startTransition(() => {
+                  setAutoRotations({ ...runAutoRotations })
+                  setPlan(partial)
+                  setPlanConfigKey(undefined)
+                  setSelectedBudget((b) =>
+                    Math.max(1, Math.min(b, partial.maxBudget))
+                  )
+                })
+              },
         }))
       if (cancelled || !nextPlan) return
       const saved =
@@ -1271,11 +1263,6 @@ export const TeamInvestment = section(function TeamInvestment({
               configKey: runConfigKey,
               autoRotations: runAutoRotations,
             }
-      if (chart) {
-        store.preset = saved
-        setShare((prev) => prev && { ...prev, plan: nextPlan })
-        return
-      }
       store.last = saved
       setAutoRotations({ ...saved.autoRotations })
       setPlan(nextPlan)
@@ -1295,6 +1282,12 @@ export const TeamInvestment = section(function TeamInvestment({
         setProgress(undefined)
       }
     }
+  }
+
+  const stopRun = () => {
+    cancelRef.current()
+    setRunning(false)
+    setProgress(undefined)
   }
 
   const sameNonBudgetConfig = !!plan && planConfigKey === configKey
@@ -1407,9 +1400,23 @@ export const TeamInvestment = section(function TeamInvestment({
     return undefined
   }, [plan, keys, baseCons, baseSig])
 
+  /** The comparison as the picture can show it: complete, and of the settings as they are */
+  const picturePlan =
+    share && sameNonBudgetConfig && !(running && !memberRun) ? plan : undefined
+  const pictureBudget =
+    picturePlan &&
+    (share?.budget === 'all' || !share
+      ? picturePlan.maxBudget
+      : Math.min(share.budget, picturePlan.maxBudget))
+  const picturePaths = useMemo(
+    () => picturePlan?.bestByCost.filter((path) => path.cost <= pictureBudget!),
+    [picturePlan, pictureBudget]
+  )
+  const withWeapons = maxSig.some((r, i) => r > baseSig[i])
+
   // Share PNG chart data (KQM mode)
-  const shareChartData = useMemo((): InvestmentChartData | undefined => {
-    if (!share?.plan || !kqmResult) return undefined
+  const pictureData = useMemo((): InvestmentChartData | undefined => {
+    if (!picturePaths || !kqmResult) return undefined
     const baseCost = keys.reduce((n, k, i) => n + copiesOf(k, baseCons[i]), 0)
     const standard = kqmStandardLine(t as never, setup.kqm, keys, charName)
     const beta = betaOf(
@@ -1418,17 +1425,14 @@ export const TeamInvestment = section(function TeamInvestment({
         return [
           k,
           ...(b ? [b.weapon.key, ...Object.keys(b.sets)] : []),
-          ...(pullWeaponOf(k) ? [pullWeaponOf(k)!] : []),
+          ...(withWeapons && pullWeaponOf(k) ? [pullWeaponOf(k)!] : []),
         ]
       })
     )
     return {
-      title: share.preset
-        ? t('teamOpt.kqm.share.investTitle', 'Constellation investment')
-        : t(
-            'page_team:teamOpt.invest.chartTitle',
-            'Team investment comparison'
-          ),
+      title: withWeapons
+        ? t('page_team:teamOpt.invest.chartTitle', 'Team investment comparison')
+        : t('teamOpt.kqm.share.investTitle', 'Constellation investment'),
       subtitle: t('teamOpt.invest.chartSubtitle', {
         defaultValue: 'Team {{unit}} at each cost · {{standard}}',
         unit: unitLabel,
@@ -1443,7 +1447,7 @@ export const TeamInvestment = section(function TeamInvestment({
         ...kqmCardFace(k, gender),
         name: charName(k),
       })),
-      rows: share.plan.bestByCost.map((row) => ({
+      rows: picturePaths.map((row) => ({
         cost: baseCost + row.cost,
         cons: row.cons,
         sig: row.sig,
@@ -1470,7 +1474,8 @@ export const TeamInvestment = section(function TeamInvestment({
       },
     }
   }, [
-    share,
+    picturePaths,
+    withWeapons,
     unitLabel,
     kqmResult,
     keys,
@@ -1516,100 +1521,6 @@ export const TeamInvestment = section(function TeamInvestment({
       : progress
         ? (100 * progress.done) / Math.max(1, progress.total)
         : 0
-
-  /** Reusable Pull Budget segmented selector */
-  const budgetSelector = totalRoom > 0 && (
-    <Box
-      role="group"
-      aria-label={t('teamOpt.invest.budgetLabel', 'Pull budget')}
-      sx={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        p: '2px',
-        borderRadius: tokens.radius.control,
-        bgcolor: tokens.inset,
-        border: hairline,
-      }}
-    >
-      <Typography
-        component="span"
-        sx={{
-          fontSize: 11.5,
-          fontWeight: 600,
-          color: 'text.secondary',
-          px: 1,
-          display: { xs: 'none', sm: 'inline' },
-        }}
-      >
-        {t('teamOpt.invest.pullsLabel', 'Pulls')}
-      </Typography>
-      {BUDGET_PRESETS.filter((b) => b <= Math.max(1, totalRoom)).map((b) => {
-        const active = plan
-          ? activeBudget === b && sameNonBudgetConfig
-          : budgetChoice === b
-        return (
-          <ButtonBase
-            key={b}
-            disabled={running}
-            onClick={() => pickBudget(b)}
-            sx={{
-              minWidth: 32,
-              height: 28,
-              px: 0.875,
-              borderRadius: 1,
-              fontSize: 12.5,
-              fontWeight: active ? 700 : 550,
-              ...numSx,
-              ...quickSx,
-              ...focusSx,
-              color: active ? giTokens.goldLight : 'text.secondary',
-              bgcolor: active ? alpha(tokens.gold, 0.18) : 'transparent',
-              '&:hover': {
-                color: active ? giTokens.goldLight : 'text.primary',
-                bgcolor: active
-                  ? alpha(tokens.gold, 0.22)
-                  : alpha(giTokens.parchment, 0.06),
-              },
-            }}
-          >
-            +{b}
-          </ButtonBase>
-        )
-      })}
-      {totalRoom > 6 &&
-        (() => {
-          const allActive = plan
-            ? activeBudget === totalRoom && sameNonBudgetConfig
-            : budgetChoice === 'all'
-          return (
-            <ButtonBase
-              disabled={running}
-              onClick={() => pickBudget('all')}
-              sx={{
-                height: 28,
-                px: 1,
-                borderRadius: 1,
-                fontSize: 12.5,
-                fontWeight: allActive ? 700 : 550,
-                ...numSx,
-                ...quickSx,
-                ...focusSx,
-                color: allActive ? giTokens.goldLight : 'text.secondary',
-                bgcolor: allActive ? alpha(tokens.gold, 0.18) : 'transparent',
-                '&:hover': {
-                  color: allActive ? giTokens.goldLight : 'text.primary',
-                  bgcolor: allActive
-                    ? alpha(tokens.gold, 0.22)
-                    : alpha(giTokens.parchment, 0.06),
-                },
-              }}
-            >
-              {t('teamOpt.invest.allShort', 'All')}
-            </ButtonBase>
-          )
-        })()}
-    </Box>
-  )
 
   /** Clean inline upgrade description (unmistakable `C0→C2` / `R1→R3` typography) */
   const renderUpgradeLine = (
@@ -1791,6 +1702,248 @@ export const TeamInvestment = section(function TeamInvestment({
     },
   }
 
+  const optionsButton = (
+    <Button
+      size="small"
+      color="inherit"
+      disabled={running}
+      startIcon={<TuneRoundedIcon sx={{ fontSize: 17 }} />}
+      onClick={(e) => {
+        optionsDirtyRef.current = false
+        setOptionsAnchor(e.currentTarget)
+      }}
+      sx={{
+        ...quietActionSx,
+        ...(customOptionsCount > 0 && { color: giTokens.goldLight }),
+      }}
+    >
+      {t('teamOpt.invest.options', 'Options')}
+      {customOptionsCount > 0 && ` (${customOptionsCount})`}
+    </Button>
+  )
+  const rotationsButton = (onClick: () => void) => (
+    <Tooltip
+      arrow
+      describeChild
+      title={t(
+        'teamOpt.invest.consRotationsTip',
+        'Customize or auto-adapt rotations for constellations that add extra skill casts or change combos'
+      )}
+    >
+      <Button
+        size="small"
+        color="inherit"
+        startIcon={<EditNoteRoundedIcon sx={{ fontSize: 18 }} />}
+        onClick={onClick}
+        sx={{
+          ...quietActionSx,
+          ...((rotationsOpen || altRotationCount > 0) && {
+            color: giTokens.goldLight,
+            bgcolor: rotationsOpen ? alpha(tokens.gold, 0.1) : undefined,
+          }),
+        }}
+      >
+        {altRotationCount > 0
+          ? t('teamOpt.invest.consRotationsCount', {
+              defaultValue: 'Cons rotations ({{count}})',
+              count: altRotationCount,
+            })
+          : t('teamOpt.invest.consRotations', 'Cons rotations')}
+        {altRotationCount === 0 && pendingHintCount > 0 && (
+          <Box
+            component="span"
+            aria-hidden
+            sx={{
+              width: 6,
+              height: 6,
+              borderRadius: '50%',
+              bgcolor: 'warning.main',
+              ml: 0.75,
+              flexShrink: 0,
+            }}
+          />
+        )}
+      </Button>
+    </Tooltip>
+  )
+  const stopButton = (
+    <Button
+      size="small"
+      variant="outlined"
+      color="inherit"
+      startIcon={<StopRoundedIcon sx={{ fontSize: 17 }} />}
+      onClick={stopRun}
+      sx={{
+        minHeight: 32,
+        px: 1.5,
+        borderRadius: tokens.radius.control,
+        textTransform: 'none',
+        fontWeight: 600,
+        fontSize: 13,
+        borderColor: tokens.hairlineStrong,
+      }}
+    >
+      {t('teamOpt.invest.stop', 'Stop')}
+    </Button>
+  )
+  const lineup = keys.map((ck, i) => ({
+    characterKey: ck,
+    constellation: baseCons[i],
+    included: !!effectiveIncluded[i],
+  }))
+  /** Before the first comparison, on the page and in the picture's window */
+  const start = (onPick: typeof pickBudget) => (
+    <InvestmentStart
+      label={t('teamOpt.invest.idleLabel', '5★ pulls')}
+      headline={t(
+        'teamOpt.invest.idleHeadline',
+        'Find your highest-value 5★ pulls'
+      )}
+      actions={
+        <>
+          <PullBudget
+            value={budgetChoice}
+            room={totalRoom}
+            disabled={running}
+            onPick={onPick}
+          />
+          <Button
+            size="small"
+            variant="contained"
+            disabled={disabled || totalRoom === 0}
+            startIcon={<PlayArrowRoundedIcon sx={{ fontSize: 18 }} />}
+            onClick={() => void runComparison()}
+            sx={{
+              ...giCtaSx,
+              minHeight: 36,
+              px: 2,
+              fontSize: 13.5,
+              borderRadius: tokens.radius.control,
+            }}
+          >
+            {t('teamOpt.invest.compare', 'Compare investments')}
+          </Button>
+        </>
+      }
+      members={lineup}
+    >
+      {/* (only when there is nothing to compare: what to change first) */}
+      {totalRoom === 0 && (
+        <Typography
+          sx={{
+            ...type.label,
+            mt: 0.75,
+            lineHeight: 1.5,
+            maxWidth: 520,
+            color: 'warning.main',
+          }}
+        >
+          {t(
+            'teamOpt.invest.noRoom',
+            'Select at least one member with available upgrades in Options.'
+          )}
+        </Typography>
+      )}
+      {inScopeHints.length > 0 &&
+        (() => {
+          const autoHints = inScopeHints.filter(
+            (h) =>
+              autoAdapt &&
+              !h.hasCustom &&
+              !h.isPinned &&
+              isAutoAdaptableHint(h) &&
+              h.hasSuggestions
+          )
+          const manualHints = inScopeHints.filter(
+            (h) =>
+              !h.hasCustom &&
+              !h.isPinned &&
+              !(autoAdapt && isAutoAdaptableHint(h) && h.hasSuggestions)
+          )
+          const lead = manualHints[0] ?? autoHints[0]
+          if (!lead) return null
+          return (
+            <Box
+              sx={{
+                mt: 0.75,
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                gap: 0.75,
+              }}
+            >
+              {autoHints.length > 0 && (
+                <Typography
+                  sx={{
+                    fontSize: 12,
+                    color: 'text.secondary',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 0.5,
+                  }}
+                >
+                  <AutoAwesomeRoundedIcon
+                    sx={{ fontSize: 13, color: tokens.gold }}
+                  />
+                  {t('teamOpt.invest.idleAutoHint', {
+                    defaultValue: 'Auto-adapts {{list}} during comparison',
+                    list: autoHints
+                      .slice(0, 2)
+                      .map((h) => `${charName(h.characterKey)} C${h.cons}`)
+                      .join(', '),
+                  })}
+                </Typography>
+              )}
+              {manualHints.length > 0 && (
+                <Typography
+                  sx={{
+                    fontSize: 12,
+                    color: 'warning.main',
+                  }}
+                >
+                  {t('teamOpt.invest.idleManualHint', {
+                    defaultValue:
+                      '{{name}} C{{cons}} alters rotation ({{cue}})',
+                    name: charName(manualHints[0].characterKey),
+                    cons: manualHints[0].cons,
+                    cue: simText(manualHints[0].cue),
+                  })}
+                </Typography>
+              )}
+              <ButtonBase
+                onClick={() => openConsEditor(lead.characterKey, lead.cons)}
+                sx={{
+                  fontSize: 12,
+                  fontWeight: 650,
+                  color: giTokens.goldLight,
+                  textDecoration: 'underline',
+                  textUnderlineOffset: '2px',
+                  borderRadius: 0.5,
+                  px: 0.25,
+                  ...focusSx,
+                }}
+              >
+                {manualHints.length > 0
+                  ? t('teamOpt.invest.setConsRotShort', {
+                      defaultValue: 'Set C{{cons}} rotation',
+                      cons: manualHints[0].cons,
+                    })
+                  : t('teamOpt.invest.customizeShort', 'Customize')}
+              </ButtonBase>
+            </Box>
+          )
+        })()}
+    </InvestmentStart>
+  )
+  const pickPictureBudget = (budget: number | 'all') => {
+    setShare((prev) => prev && { ...prev, budget })
+    pickBudget(budget)
+  }
+  const closePicture = () => {
+    setShare(undefined)
+    if (running && memberRun) stopRun()
+  }
+
   return (
     <Panel id={anchorId} sx={{ scrollMarginTop: 88, position: 'relative' }}>
       {/* ── Single clean Header Bar */}
@@ -1855,69 +2008,23 @@ export const TeamInvestment = section(function TeamInvestment({
             ml: 'auto',
           }}
         >
-          {(plan || running) && budgetSelector}
+          {(plan || running) && (
+            <PullBudget
+              value={
+                plan
+                  ? sameNonBudgetConfig
+                    ? activeBudget
+                    : undefined
+                  : budgetChoice
+              }
+              room={totalRoom}
+              disabled={running}
+              onPick={pickBudget}
+            />
+          )}
 
-          <Button
-            size="small"
-            color="inherit"
-            disabled={running}
-            startIcon={<TuneRoundedIcon sx={{ fontSize: 17 }} />}
-            onClick={(e) => {
-              optionsDirtyRef.current = false
-              setOptionsAnchor(e.currentTarget)
-            }}
-            sx={{
-              ...quietActionSx,
-              ...(customOptionsCount > 0 && { color: giTokens.goldLight }),
-            }}
-          >
-            {t('teamOpt.invest.options', 'Options')}
-            {customOptionsCount > 0 && ` (${customOptionsCount})`}
-          </Button>
-
-          <Tooltip
-            arrow
-            describeChild
-            title={t(
-              'teamOpt.invest.consRotationsTip',
-              'Customize or auto-adapt rotations for constellations that add extra skill casts or change combos'
-            )}
-          >
-            <Button
-              size="small"
-              color="inherit"
-              startIcon={<EditNoteRoundedIcon sx={{ fontSize: 18 }} />}
-              onClick={() => setRotationsOpen((o) => !o)}
-              sx={{
-                ...quietActionSx,
-                ...((rotationsOpen || altRotationCount > 0) && {
-                  color: giTokens.goldLight,
-                  bgcolor: rotationsOpen ? alpha(tokens.gold, 0.1) : undefined,
-                }),
-              }}
-            >
-              {altRotationCount > 0
-                ? t('teamOpt.invest.consRotationsCount', {
-                    defaultValue: 'Cons rotations ({{count}})',
-                    count: altRotationCount,
-                  })
-                : t('teamOpt.invest.consRotations', 'Cons rotations')}
-              {altRotationCount === 0 && pendingHintCount > 0 && (
-                <Box
-                  component="span"
-                  aria-hidden
-                  sx={{
-                    width: 6,
-                    height: 6,
-                    borderRadius: '50%',
-                    bgcolor: 'warning.main',
-                    ml: 0.75,
-                    flexShrink: 0,
-                  }}
-                />
-              )}
-            </Button>
-          </Tooltip>
+          {optionsButton}
+          {rotationsButton(() => setRotationsOpen((o) => !o))}
 
           {mode === 'kqm' && plan && !running && !rotationsChanged && (
             <Tooltip
@@ -1929,7 +2036,7 @@ export const TeamInvestment = section(function TeamInvestment({
                 size="small"
                 color="inherit"
                 startIcon={<IosShareRoundedIcon sx={{ fontSize: 16 }} />}
-                onClick={() => setShare({ preset: false, plan, points: {} })}
+                onClick={() => setShare({ budget: 'all', points: {} })}
                 sx={quietActionSx}
               >
                 {t('teamOpt.kqm.share.button', 'Share')}
@@ -1937,50 +2044,27 @@ export const TeamInvestment = section(function TeamInvestment({
             </Tooltip>
           )}
 
-          {running ? (
-            <Button
-              size="small"
-              variant="outlined"
-              color="inherit"
-              startIcon={<StopRoundedIcon sx={{ fontSize: 17 }} />}
-              onClick={() => {
-                cancelRef.current()
-                setRunning(false)
-                setProgress(undefined)
-              }}
-              sx={{
-                minHeight: 32,
-                px: 1.5,
-                borderRadius: tokens.radius.control,
-                textTransform: 'none',
-                fontWeight: 600,
-                fontSize: 13,
-                borderColor: tokens.hairlineStrong,
-              }}
-            >
-              {t('teamOpt.invest.stop', 'Stop')}
-            </Button>
-          ) : (
-            plan &&
-            rotationsChanged && (
-              <Button
-                size="small"
-                variant="contained"
-                disabled={disabled || totalRoom === 0}
-                startIcon={<PlayArrowRoundedIcon sx={{ fontSize: 18 }} />}
-                onClick={() => void runComparison()}
-                sx={{
-                  ...giCtaSx,
-                  minHeight: 32,
-                  px: 1.75,
-                  fontSize: 13,
-                  borderRadius: tokens.radius.control,
-                }}
-              >
-                {t('teamOpt.invest.update', 'Update')}
-              </Button>
-            )
-          )}
+          {running
+            ? stopButton
+            : plan &&
+              rotationsChanged && (
+                <Button
+                  size="small"
+                  variant="contained"
+                  disabled={disabled || totalRoom === 0}
+                  startIcon={<PlayArrowRoundedIcon sx={{ fontSize: 18 }} />}
+                  onClick={() => void runComparison()}
+                  sx={{
+                    ...giCtaSx,
+                    minHeight: 32,
+                    px: 1.75,
+                    fontSize: 13,
+                    borderRadius: tokens.radius.control,
+                  }}
+                >
+                  {t('teamOpt.invest.update', 'Update')}
+                </Button>
+              )}
         </Box>
       </Box>
 
@@ -2504,248 +2588,17 @@ export const TeamInvestment = section(function TeamInvestment({
 
       {/* ── Sleek live progress bar (non-blocking: keeps existing or streaming results visible!) */}
       {running && (
-        <Box
-          role="status"
-          aria-live="polite"
-          sx={{ mt: 1.5, display: 'grid', gap: 0.75 }}
-        >
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 1,
-            }}
-          >
-            <Typography
-              sx={{ fontSize: 13, fontWeight: 550, color: giTokens.goldLight }}
-            >
-              {progressText}
-            </Typography>
-            <Typography sx={{ ...type.label, ...numSx }}>
-              {Math.round(progressPct)}%
-            </Typography>
-          </Box>
-          <LinearProgress
-            variant="determinate"
-            value={progressPct}
-            sx={{
-              height: 3,
-              borderRadius: 1,
-              bgcolor: alpha(tokens.gold, 0.14),
-              '& .MuiLinearProgress-bar': {
-                bgcolor: tokens.gold,
-                borderRadius: 1,
-              },
-            }}
+        <Box sx={{ mt: 1.5 }}>
+          <InvestmentProgress
+            text={progressText}
+            percent={progressPct}
+            isFirst={!plan}
           />
-        </Box>
-      )}
-
-      {/* ── Initial skeleton during first run before first partial wave arrives */}
-      {running && !plan && (
-        <Box sx={{ mt: 2, display: 'grid', gap: 1 }}>
-          {[0, 1, 2].map((i) => (
-            <Skeleton
-              key={i}
-              variant="rounded"
-              height={46}
-              sx={{
-                borderRadius: tokens.radius.control,
-                bgcolor: alpha(giTokens.parchment, 0.05),
-              }}
-            />
-          ))}
         </Box>
       )}
 
       {/* ── Before the first comparison: what it does, the team as portraits, the budget and start */}
-      {!running && !plan && (
-        <Box
-          sx={{
-            ...bentoTileSx,
-            ...bentoTileInSx,
-            mt: 1.75,
-            overflow: 'hidden',
-            p: { xs: 2, sm: 2.5 },
-            display: 'grid',
-            gap: { xs: 2, md: 3 },
-            gridTemplateColumns: {
-              xs: 'minmax(0, 1fr)',
-              md: 'minmax(0, 1fr) auto',
-            },
-            alignItems: 'center',
-            backgroundImage: `radial-gradient(480px 220px at 0% 0%, ${alpha(giTokens.parchment, 0.06)}, transparent 70%)`,
-          }}
-        >
-          <Box sx={{ minWidth: 0 }}>
-            <Box sx={{ minWidth: 0 }}>
-              <Typography component="span" sx={smallLabelSx}>
-                {t('teamOpt.invest.idleLabel', '5★ pulls')}
-              </Typography>
-              <Typography
-                sx={{
-                  mt: 0.75,
-                  fontSize: { xs: 19, sm: 22 },
-                  fontWeight: 700,
-                  letterSpacing: '-0.02em',
-                  lineHeight: 1.2,
-                }}
-              >
-                {t(
-                  'teamOpt.invest.idleHeadline',
-                  'Find your highest-value 5★ pulls'
-                )}
-              </Typography>
-              {/* (only when there is nothing to compare: what to change first) */}
-              {totalRoom === 0 && (
-                <Typography
-                  sx={{
-                    ...type.label,
-                    mt: 0.75,
-                    lineHeight: 1.5,
-                    maxWidth: 520,
-                    color: 'warning.main',
-                  }}
-                >
-                  {t(
-                    'teamOpt.invest.noRoom',
-                    'Select at least one member with available upgrades in Options.'
-                  )}
-                </Typography>
-              )}
-              {inScopeHints.length > 0 &&
-                (() => {
-                  const autoHints = inScopeHints.filter(
-                    (h) =>
-                      autoAdapt &&
-                      !h.hasCustom &&
-                      !h.isPinned &&
-                      isAutoAdaptableHint(h) &&
-                      h.hasSuggestions
-                  )
-                  const manualHints = inScopeHints.filter(
-                    (h) =>
-                      !h.hasCustom &&
-                      !h.isPinned &&
-                      !(autoAdapt && isAutoAdaptableHint(h) && h.hasSuggestions)
-                  )
-                  const lead = manualHints[0] ?? autoHints[0]
-                  if (!lead) return null
-                  return (
-                    <Box
-                      sx={{
-                        mt: 0.75,
-                        display: 'flex',
-                        flexWrap: 'wrap',
-                        alignItems: 'center',
-                        gap: 0.75,
-                      }}
-                    >
-                      {autoHints.length > 0 && (
-                        <Typography
-                          sx={{
-                            fontSize: 12,
-                            color: 'text.secondary',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 0.5,
-                          }}
-                        >
-                          <AutoAwesomeRoundedIcon
-                            sx={{ fontSize: 13, color: tokens.gold }}
-                          />
-                          {t('teamOpt.invest.idleAutoHint', {
-                            defaultValue:
-                              'Auto-adapts {{list}} during comparison',
-                            list: autoHints
-                              .slice(0, 2)
-                              .map(
-                                (h) => `${charName(h.characterKey)} C${h.cons}`
-                              )
-                              .join(', '),
-                          })}
-                        </Typography>
-                      )}
-                      {manualHints.length > 0 && (
-                        <Typography
-                          sx={{
-                            fontSize: 12,
-                            color: 'warning.main',
-                          }}
-                        >
-                          {t('teamOpt.invest.idleManualHint', {
-                            defaultValue:
-                              '{{name}} C{{cons}} alters rotation ({{cue}})',
-                            name: charName(manualHints[0].characterKey),
-                            cons: manualHints[0].cons,
-                            cue: simText(manualHints[0].cue),
-                          })}
-                        </Typography>
-                      )}
-                      <ButtonBase
-                        onClick={() =>
-                          openConsEditor(lead.characterKey, lead.cons)
-                        }
-                        sx={{
-                          fontSize: 12,
-                          fontWeight: 650,
-                          color: giTokens.goldLight,
-                          textDecoration: 'underline',
-                          textUnderlineOffset: '2px',
-                          borderRadius: 0.5,
-                          px: 0.25,
-                          ...focusSx,
-                        }}
-                      >
-                        {manualHints.length > 0
-                          ? t('teamOpt.invest.setConsRotShort', {
-                              defaultValue: 'Set C{{cons}} rotation',
-                              cons: manualHints[0].cons,
-                            })
-                          : t('teamOpt.invest.customizeShort', 'Customize')}
-                      </ButtonBase>
-                    </Box>
-                  )
-                })()}
-            </Box>
-            <Box
-              sx={{
-                mt: 2,
-                display: 'flex',
-                alignItems: 'center',
-                flexWrap: 'wrap',
-                gap: 1.25,
-              }}
-            >
-              {budgetSelector}
-              <Button
-                size="small"
-                variant="contained"
-                disabled={disabled || totalRoom === 0}
-                startIcon={<PlayArrowRoundedIcon sx={{ fontSize: 18 }} />}
-                onClick={() => void runComparison()}
-                sx={{
-                  ...giCtaSx,
-                  minHeight: 36,
-                  px: 2,
-                  fontSize: 13.5,
-                  borderRadius: tokens.radius.control,
-                }}
-              >
-                {t('teamOpt.invest.compare', 'Compare investments')}
-              </Button>
-            </Box>
-          </Box>
-          <InvestLineup
-            members={keys.map((ck, i) => ({
-              characterKey: ck,
-              constellation: baseCons[i],
-              included: !!effectiveIncluded[i],
-            }))}
-          />
-        </Box>
-      )}
+      {!running && !plan && <Box sx={{ mt: 1.75 }}>{start(pickBudget)}</Box>}
 
       {/* ── Unified Overall View (stays visibly mounted while updating: zero layout jump!) */}
       {plan && plan.maxBudget > 0 && (
@@ -3893,126 +3746,53 @@ export const TeamInvestment = section(function TeamInvestment({
           characterKey={keys[0]}
           rotationTime={baseSeconds}
           basePoint={basePoint}
-          teamData={shareChartData}
-          plan={share.plan}
+          teamData={pictureData}
+          paths={picturePaths}
           points={share.points}
           rotationsOf={rotationsOf}
           combos={combos}
-          running={running}
-          progress={progressText}
-          error={error && failureText(error)}
-          onGenerate={(chart) => void runComparison({ chart })}
-          onEdit={(view) => {
-            setShare(undefined)
-            setRotTab(view === 'team' ? 'combos' : view)
-            setRotationsOpen(true)
-            requestAnimationFrame(() =>
-              rotEditorRef.current?.scrollIntoView?.({ behavior: 'smooth' })
+          lineup={lineup}
+          controls={(view) => (
+            <>
+              {view === 'team' && (
+                <>
+                  {(picturePlan || running) && (
+                    <PullBudget
+                      value={pictureBudget ?? budgetChoice}
+                      room={totalRoom}
+                      disabled={running}
+                      onPick={pickPictureBudget}
+                    />
+                  )}
+                  {optionsButton}
+                </>
+              )}
+              {rotationsButton(() => {
+                closePicture()
+                setRotTab(view === 'team' ? activeRotTab : view)
+                setRotationsOpen(true)
+                requestAnimationFrame(() =>
+                  rotEditorRef.current?.scrollIntoView?.({ behavior: 'smooth' })
+                )
+              })}
+              {running && stopButton}
+            </>
+          )}
+          start={start(pickPictureBudget)}
+          progress={
+            running && (
+              <InvestmentProgress
+                text={progressText}
+                percent={progressPct}
+                isFirst
+              />
             )
-          }}
-          onClose={() => {
-            setShare(undefined)
-            if (running) {
-              cancelRef.current()
-              setRunning(false)
-              setProgress(undefined)
-            }
-          }}
+          }
+          error={error && failureText(error)}
+          onGenerate={(member) => void runComparison({ member })}
+          onClose={closePicture}
         />
       )}
     </Panel>
   )
 })
-
-/**
- * The team as portraits beside the idle card's headline: their constellation now; the members
- * the comparison leaves out (no room, or not ticked in Options) dimmed
- */
-function InvestLineup({
-  members,
-}: {
-  members: {
-    characterKey: CharacterKey
-    constellation: number
-    included: boolean
-  }[]
-}) {
-  const { gender } = useDBMeta()
-  return (
-    <Box
-      aria-hidden
-      sx={{
-        display: 'grid',
-        gridTemplateColumns: `repeat(${members.length}, minmax(0, 1fr))`,
-        gap: 1,
-        width: { xs: '100%', md: 92 * members.length },
-      }}
-    >
-      {members.map(({ characterKey, constellation, included }, i) => (
-        <Box
-          key={characterKey}
-          sx={(theme) => ({
-            ...bentoActionTileSx(theme, false, 80 + i * 70),
-            borderRadius: '12px',
-            height: { xs: 96, sm: 116 },
-            cursor: 'default',
-            opacity: included ? 1 : 0.4,
-            filter: included ? undefined : 'grayscale(.8)',
-            '&:active': { transform: 'none' },
-          })}
-        >
-          <MemberArt
-            characterKey={characterKey}
-            zoom={5.2}
-            byHeight
-            anchorX={0.5}
-            anchorY={0.4}
-            sizes="600px"
-            className="member-art"
-          />
-          <Box
-            sx={{
-              position: 'absolute',
-              inset: 0,
-              background: `linear-gradient(180deg, transparent 40%, ${alpha(TILE, 0.92)} 100%)`,
-            }}
-          />
-          <Box
-            sx={{
-              position: 'absolute',
-              left: 8,
-              right: 8,
-              bottom: 6,
-              display: 'flex',
-              alignItems: 'baseline',
-              justifyContent: { xs: 'center', sm: 'space-between' },
-              gap: 0.5,
-            }}
-          >
-            <Typography
-              noWrap
-              sx={{
-                display: { xs: 'none', sm: 'block' },
-                fontSize: 11.5,
-                fontWeight: 600,
-                minWidth: 0,
-              }}
-            >
-              <CharacterName characterKey={characterKey} gender={gender} />
-            </Typography>
-            <Typography
-              sx={{
-                fontSize: 11.5,
-                fontWeight: 700,
-                color: 'text.secondary',
-                ...numSx,
-              }}
-            >
-              C{constellation}
-            </Typography>
-          </Box>
-        </Box>
-      ))}
-    </Box>
-  )
-}

@@ -2434,7 +2434,7 @@ export function KqmResults({
   onDiscard,
   actions,
   onCompareInvestments,
-  onShareConstellations,
+  onShareInvestments,
   onView,
   teamData,
   timeline,
@@ -2477,7 +2477,7 @@ export function KqmResults({
   actions?: ReactNode
   /** Scroll to / focus the interactive Investment comparison panel */
   onCompareInvestments?: () => void
-  onShareConstellations?: () => void
+  onShareInvestments?: () => void
   /** The team with other equipment picked here (undefined: the run's own), once a pick has settled */
   onView?: (view: KqmResult | undefined) => void
 }) {
@@ -2758,7 +2758,7 @@ export function KqmResults({
             </Tooltip>
           )}
           <KqmShareMenu
-            onShareConstellations={onShareConstellations}
+            onShareInvestments={onShareInvestments}
             teamId={teamId}
             result={result}
             shown={view}

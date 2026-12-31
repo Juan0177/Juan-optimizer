@@ -2074,7 +2074,7 @@ export default memo(function TeamBuildWorkspace({
             kqm.clear()
             rotationOpen.set(true)
           }}
-          onShareConstellations={() => investmentShare.current?.()}
+          onShareInvestments={() => investmentShare.current?.()}
         />
       )}
       {/* the run's result, below what it was run with (the rotation) */}

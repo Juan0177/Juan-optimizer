@@ -341,7 +341,7 @@ export const KqmRunResults = section(function KqmRunResults({
   applications,
   onView,
   onDiscard,
-  onShareConstellations,
+  onShareInvestments,
 }: {
   teamId: string
   members: TeamOptMember[]
@@ -368,13 +368,13 @@ export const KqmRunResults = section(function KqmRunResults({
   applications?: FightApplications
   onView: (view: KqmResult | undefined) => void
   onDiscard: () => void
-  onShareConstellations: () => void
+  onShareInvestments: () => void
 }) {
   const settings = found.runTeamOpt ?? found.teamOpt
   return (
     <Box sx={{ ...revealSx, ...stepSurfaceSx(), p: 0 }}>
       <KqmResults
-        onShareConstellations={onShareConstellations}
+        onShareInvestments={onShareInvestments}
         teamId={teamId}
         running={isRunning}
         improving={isImproving}
