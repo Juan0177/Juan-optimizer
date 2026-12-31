@@ -109,6 +109,26 @@ describe('KQM ER: the same settings, as computed and as saved', () => {
     ).toBeUndefined()
   })
 
+  it('is written again where the same rotation was saved measured otherwise', () => {
+    const teamOpt = {
+      ...initTeamOpt(),
+      kqm: {
+        ...defaultTeamOptKqm,
+        energySource: 'calculator' as const,
+        energyRotation: 'the rotation',
+        energyCalculator: defaultEnergyCalculator([], 30.9),
+      },
+    }
+    const update = kqmEnergyUpdate({
+      members: [],
+      teamOpt,
+      written: 'the rotation',
+      ready: true,
+      playedTime: 19.4,
+    })
+    expect(update?.kqm.energyCalculator?.rotationTime).toBe(19.4)
+  })
+
   // (each run started by saving the team again, and drawing its whole page)
   it('is the same text for a calculator read back, without what is never saved', () => {
     const trace: TeamEnergyTrace = {

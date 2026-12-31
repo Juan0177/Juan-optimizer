@@ -79,9 +79,7 @@ export function createKqmRunPlays(
     bare.value = !withGear
     played.value = next
     if (!changed) return false
-    calculator.value = calculatorFor(
-      played.value.energyRotationTime ?? rotationTimeNow()
-    )
+    calculator.value = calculatorFor(rotationTimeNow())
     conditionals.value = ruleConditionals()
     // (problems and searches were for the attacks before: a comparison takes its run's for
     // these, if any)

@@ -47,7 +47,7 @@ describe('what a player skill means', () => {
   it('says how much longer a rotation usually gets, at Pro nothing', () => {
     expect(playerSkillNote(t, 'pro')).not.toContain('longer')
     expect(playerSkillNote(t, 'normal')).toMatch(/\. Usually about 6% longer$/)
-    expect(playerSkillNote(t, 'casual')).toMatch(/\. Usually about 11% longer$/)
+    expect(playerSkillNote(t, 'casual')).toMatch(/\. Usually about 10% longer$/)
   })
 })
 

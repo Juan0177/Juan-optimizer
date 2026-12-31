@@ -169,9 +169,6 @@ function useTeamEnergyAuto(
     (!played || (ready && teamOpt.energyRotation !== written))
   const energy = ready ? worked?.energy : undefined
   const playedTime = ready ? worked?.rotationTime : undefined
-  const sacrificialRotationTime = ready
-    ? worked?.sacrificialRotationTime
-    : undefined
 
   // The Favonius hits' CRIT chances for the members' builds as they are, after the play
   const arts = useDataManagerValues(database.arts)
@@ -336,7 +333,6 @@ function useTeamEnergyAuto(
     automatic,
     automaticOf,
     calculatorOf,
-    sacrificialRotationTime,
   }
 }
 
@@ -381,7 +377,6 @@ export function useTeamEnergy(
     automatic,
     automaticOf,
     calculatorOf,
-    sacrificialRotationTime,
   } = useTeamEnergyAuto(teamId, members, teamOpt, setTeamOpt)
   // the weapons a member may hold in a run: its own, or (weapons chosen too) those it may wield
   const gear = useMemo<EnergyGear>(() => {
@@ -647,12 +642,6 @@ export function useTeamEnergy(
     setTeamOpt((o) => {
       o.energySource = 'manual'
     })
-  // (Automatic ER's targets are its saved calculator's: its length, played without the resets)
-  const savedTime = teamOpt.energyCalculator?.rotationTime
-  const sacrificialTimes =
-    calculated && savedTime !== undefined && sacrificialRotationTime
-      ? { seconds: savedTime, withResets: sacrificialRotationTime }
-      : undefined
   return {
     calculated,
     targets,
@@ -660,8 +649,6 @@ export function useTeamEnergy(
     erHints,
     gear,
     fromRotation: ready,
-    sacrificialRotationTime,
-    sacrificialTimes,
     updating,
     draft,
     updateDraft,
@@ -760,7 +747,6 @@ export function TeamEnergyDrawer({
             kqm={undefined}
             gear={energy.gear}
             fromRotation={energy.fromRotation}
-            sacrificialRotationTime={energy.sacrificialRotationTime}
             readOnly={energy.calculated}
             mode={{
               automatic: energy.calculated,

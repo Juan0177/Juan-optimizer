@@ -171,13 +171,17 @@ export interface TeamQuestion extends Rotation {
 
 /** A team's DPS in words, and what the card in the chat shows it from */
 export async function teamDps(
-  { team: name, members, rotation }: TeamQuestion,
+  { team: name, members, rotation, opener }: TeamQuestion,
   site: Site,
   hasCard: boolean
 ): Promise<{ text: string; reply: TeamReply }> {
   const index = await site.index()
   if (!members && !name)
     throw new QuestionError("Ask with the team's members, or with its name.")
+  if (opener && !rotation)
+    throw new QuestionError(
+      'Give the loop that follows the opener too, in "rotation".'
+    )
   const [called, ...sameName] = members ? [] : teamsCalled(name!, index)
   const asked: AskedMember[] = members
     ? membersCalled(members, index)
@@ -207,7 +211,7 @@ export async function teamDps(
   const upgrade =
     team && !rotation && upgradeText(asked, team, await site.ranking())
   const close = closeTeams(asked, index)
-  const calculator = `${site.url}/${CALCULATOR_PATH}${teamQuery(asked, { rotation })}`
+  const calculator = `${site.url}/${CALCULATOR_PATH}${teamQuery(asked, { rotation, opener })}`
   const text = [
     upgrade ||
       'There is no ready-made number for exactly this team: its DPS is not known yet.',
@@ -219,6 +223,10 @@ export async function teamDps(
   ]
   return {
     text: text.filter(Boolean).join('\n'),
-    reply: { members: asked, ...(rotation && { rotation }) },
+    reply: {
+      members: asked,
+      ...(rotation && { rotation }),
+      ...(opener && { opener }),
+    },
   }
 }

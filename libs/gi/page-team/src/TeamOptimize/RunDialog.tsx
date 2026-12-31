@@ -64,7 +64,6 @@ import { ActiveBuildLine } from '../BuildSwitcher'
 import MainStatSelectionCard from '../CharacterDisplay/Tabs/TabOptimize/Components/MainStatSelectionCard'
 import { AutoRankToggle } from './AutoRankToggle'
 import { formatDamage } from './format'
-import { sacrificialTimeNote } from './KqmEnergyCalculator'
 import { MemberAvatar } from './MemberAvatar'
 import { AnimatedNumber } from './motion'
 import { DialogHead } from './OptionTile'
@@ -898,7 +897,6 @@ function MemberRunRow({
                           ? (energy.targets[characterKey] ?? 100)
                           : Number.NaN
                     }
-                    sacrificialTimes={energy.sacrificialTimes}
                   />
                 </Box>
                 <ErWeaponHint
@@ -1161,28 +1159,15 @@ export function MinErField({
   optConfigId,
   statFilters,
   calculated,
-  sacrificialTimes,
 }: {
   characterName: string
   optConfigId: string
   statFilters: StatFilters
   /** Automatic ER: the calculator's target for it, shown (not typed); NaN: it has none */
   calculated?: number
-  /**
-   * Automatic ER: the calculator's rotation length, played without Sacrificial Skill resets, and
-   * the rotation's with them
-   */
-  sacrificialTimes?: { seconds: number; withResets: number }
 }) {
   const { t } = useTranslation('page_team')
   const database = useDatabase()
-  const sacrificialNote =
-    sacrificialTimes &&
-    sacrificialTimeNote(
-      t,
-      sacrificialTimes.seconds,
-      sacrificialTimes.withResets
-    )
   const saved = statFilters[ER_PATH]?.find((f) => !f.disabled)?.value
   // (every character has 100% ER: no minimum reads as 100)
   const shown =
@@ -1216,11 +1201,6 @@ export function MinErField({
               {t(
                 'teamOpt.energy.autoTarget',
                 'Worked out by the ER calculator for the weapons each build holds. Choose Manual to set your own.'
-              )}
-              {sacrificialNote && (
-                <Box component="span" sx={{ display: 'block', mt: 0.5 }}>
-                  {sacrificialNote}
-                </Box>
               )}
             </>
           )

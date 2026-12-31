@@ -59,7 +59,7 @@ const isSame = (as: PlayedAtSwaps, own: PlayedAtSwaps | undefined) =>
 
 /**
  * `playedAtSwaps`, the rotation written without what its player leaves out each time for being late
- * where it plays about the same so
+ * (a string they never finish as far as it goes) where it plays about the same so
  */
 export async function playedInTime(
   player: Pick<RotationSearchPlayer, 'play'>,
@@ -68,8 +68,9 @@ export async function playedInTime(
   objective?: RotationObjective
 ): Promise<PlayedAtSwaps | undefined> {
   const as = await playedAtSwaps(player, { text, opener }, objective)
+  const { cut, leftOut = [] } = as?.score ?? {}
   const written =
-    as?.score.leftOut && withoutActions(text, as.score.leftOut, members)
+    (leftOut.length || cut) && withoutActions(text, leftOut, members, cut)
   if (!as || !written) return as
   const own = await playedAtSwaps(player, { text: written, opener }, objective)
   return isSame(as, own) ? own : as

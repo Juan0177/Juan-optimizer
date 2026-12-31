@@ -1,6 +1,7 @@
 import type { SimContext } from '../types'
 import { defineKit } from '../types'
 import {
+  AIMED_CHARGE,
   delayed,
   flatEnergy,
   GCSIM,
@@ -224,7 +225,7 @@ export const kit = defineKit({
   // (his Melee Stance's; out of it, an aimed shot)
   chargeFollows: 'normal',
   chargesFreely: (_ctx, s: TartagliaState) => !s.melee,
-  chargeLetGo: (s: TartagliaState) => !s.melee,
+  chargeLetGo: (s: TartagliaState) => (s.melee ? undefined : AIMED_CHARGE),
   init: (): TartagliaState => ({
     melee: false,
     eCast: -1,

@@ -23,6 +23,8 @@ export interface RotationScore {
   waits?: RotationWait[]
   /** What its player leaves out each time for being late (`neverPlayed`) */
   leftOut?: number[]
+  /** …and what is played of the strings they never finish for it (`neverWhole`) */
+  cut?: Record<number, string>
   /** How it spends its time and damage, member by member */
   profile?: RotationProfile
   /** It deals too little to matter (`RotationPlayOptions.least`): no Energy needs nor profile */

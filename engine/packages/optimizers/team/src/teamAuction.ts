@@ -12,6 +12,7 @@ import { TeamOptCancelled } from './solveTypes'
 import { createCombos } from './teamCombos'
 import { settleOffers } from './teamDeals'
 import { createLooks } from './teamLooks'
+import { meetNeeds } from './teamNeeds'
 import type { Option, Options } from './teamOffers'
 import {
   bestOptions,
@@ -44,6 +45,8 @@ const WITHIN = 0.02
 /** ... and the rounds then, and the choices of each member (its change fixed) */
 const COMBO_ROUNDS = 2
 const COMBO_CHOICES = 4
+/** Weapons a team that misses a requirement is dealt the pieces again with */
+const MEETING = 6
 /** Teams replayed with their own builds each time, when those change the play */
 const REPLAYED = 8
 /** What a play of a setup, and a round of going on, is taken for of what is left of its step */
@@ -170,6 +173,8 @@ export function createTeamAuction(
       pieces,
       scoreOf,
     } = whole
+    const shortOf = (team: Pick<FoundTeam, 'team' | 'arms'>) =>
+      whole.needsBy(team).short.reduce((sum, x) => sum + x, 0)
     const wearers = createWearers(whole)
     const ranks = createPieceRanks(wearers)
     const looks = createLooks(ranks, () => whole.columns.size)
@@ -332,6 +337,31 @@ export function createTeamAuction(
       return false
     }
 
+    /**
+     * Gives a team no change helped to meet its requirements the pieces that do, with the weapons
+     * found so far that leave the least to them: whether some do
+     */
+    const meetAll = () => {
+      if (!(best.miss > 0 && isWorn(best))) return false
+      const from = best
+      const arms = new Set([
+        from.arms,
+        armsNow,
+        armsAtStart,
+        ...[...teams.values()].map((found) => found.arms),
+      ])
+      const leastFirst = [...arms]
+        .map((arms) => ({ arms, short: shortOf({ team: from.team, arms }) }))
+        .sort((a, b) => a.short - b.short)
+      for (const { arms } of leastFirst.slice(0, MEETING)) {
+        const met = meetNeeds(whole, { team: from.team, arms })
+        if (!met) continue
+        keep(met)
+        keep(climb(met))
+      }
+      return best.miss < 1e-12
+    }
+
     /** The last look at the team, with what each member could do beside it */
     let last: { stand: Stand; options: readonly Options[] } | undefined
     for (let look = 0; look < LOOKS; look++) {
@@ -363,7 +393,7 @@ export function createTeamAuction(
         break
       }
       if (next) await goOn(next, options, ROUNDS)
-      else if (!(await combine(stand, options))) break
+      else if (!(await combine(stand, options)) && !meetAll()) break
       if (onBest && isWorn(best)) {
         const state = stateOf(best)
         if (state) onBest(state)

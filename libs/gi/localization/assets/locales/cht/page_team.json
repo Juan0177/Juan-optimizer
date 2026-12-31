@@ -1240,7 +1240,6 @@
         "methodCadence": "在編寫的循環符合爆發安排之前，使用循環平均。",
         "methodSkippedBurst": "編寫的循環包含標為未使用的爆發，因此使用循環平均。",
         "methodUseRotation": "使用循環的數值",
-        "noSacrificialResets": "充能計算假設祭禮武器不重置戰技：循環為 {{seconds}} 秒（有重置時為 {{withResets}} 秒）。",
         "withFavoniusMethod": "裝備西風武器（精{{r}}）· {{method}}：",
         "source": "基於 ERC 7.3 · 來源試算表",
         "intro": "請確認一次循環的戰技次數、接球方式與站場時間。充能會以整隊計算後套用到 KQM。能力或效果提供的額外能量請填入「額外固定能量」。",

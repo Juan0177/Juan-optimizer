@@ -38,7 +38,7 @@ export const playerSkillNote = (t: TFunction, skill: PlayerSkill) =>
     ? playerSkillHow(t, skill)
     : `${playerSkillHow(t, skill)}. ${t('teamOpt.timing.skillUsually', {
         defaultValue: 'Usually about {{percent}}% longer',
-        percent: skill === 'normal' ? 6 : 11,
+        percent: skill === 'normal' ? 6 : 10,
       })}`
 
 /** How late an action or a swap was pressed, and why; undefined when it was in time */

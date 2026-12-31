@@ -5,6 +5,7 @@ import {
   type NormalHit,
   normalString,
   rotationBuffsOf,
+  SHORTEST_HOLD,
   templateJump,
   turretParticles,
   turretReady,
@@ -121,6 +122,7 @@ export const kit = defineKit({
   characterKey: 'Nahida',
   element: 'dendro',
   source: `${GCSIM}/nahida`,
+  skillLetGo: () => SHORTEST_HOLD,
   simOnlyBuffs: rotationBuffsOf('Nahida', { c2QSA: 2 }),
   init: (): NahidaState => ({
     particles: new Map(),

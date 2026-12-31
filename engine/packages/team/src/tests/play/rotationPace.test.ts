@@ -10,7 +10,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum, TeamOpt } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
-import { joinedKqmPlay, kqmPlayParts } from '../../kqmPlayed'
+import { kqmPlayParts } from '../../kqmPlayed'
 import { writtenKqmReplay } from '../../kqmReplay'
 import { teamOptMembers } from '../../members'
 import { rotationPace, writtenPace } from '../../rotationPace'
@@ -136,7 +136,9 @@ describe('how long the rotations counted from the start take', () => {
       expect(sum(fieldTime)).toBeCloseTo(exactTime!, 6)
     }
   })
-  it('a play in parts tells the same', () => {
+  // (juanlab: since 2.11.1 only a random kit's samples are played in parts, and this team has none:
+  // its play is whole, with the Sacrificial resets; the parts' pace is in writtenPlay.test's)
+  it('a team without a random kit is played whole, a Sacrificial weapon worn too', () => {
     const s = setup(first6)
     const gear = {
       ...simTeamOf(s.members, s.database).gear,
@@ -144,10 +146,7 @@ describe('how long the rotations counted from the start take', () => {
     }
     const input = { constellations: {}, gear, overrides: {} }
     const replay = writtenKqmReplay(s)!
-    const parts = kqmPlayParts(input, members).map((part) =>
-      replay({ ...input, part })
-    )
-    expect(parts.length).toBeGreaterThan(1)
-    expect(joinedKqmPlay(parts).pace).toEqual(replay(input).pace)
+    expect(kqmPlayParts(input, members)).toEqual([])
+    expect(replay(input).pace).toBeDefined()
   })
 })

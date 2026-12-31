@@ -6,6 +6,7 @@ import type {
 } from '../types'
 import { defineKit, SPECIAL_NORMAL } from '../types'
 import {
+  AIMED_CHARGE,
   atkSpdAdjust,
   flatEnergy,
   GCSIM,
@@ -255,6 +256,9 @@ function tapString(
   return joined(ctx, lead, count - taps, (c, n) => groundString(c, n, 5))
 }
 
+/** When each of the six shells is loaded, from the end of the windup */
+const LOAD = [21, 38, 56, 70, 91, 108]
+
 /**
  * The charged attack in the blessing: a Shadowhunt (six bullets loaded, or `count`: "CA[bullets=4]",
  * then fired from the back)
@@ -285,7 +289,7 @@ function aimInBlessing(
     ? [1, 2, 2, 3, 3, 4]
     : c >= 6
       ? [14, 28, 42, 55, 69, 83]
-      : [21, 38, 56, 70, 91, 108]
+      : LOAD
   const full = load[count - 1] + windup
   // the blessing ending while she loads, what is loaded 10 frames later is fired then
   const left = s.blessingEnd! - now
@@ -388,6 +392,13 @@ export const kit = defineKit({
     a1InMultitarget: 0,
     c6FatalRounds: 6,
   }),
+  // (all six loaded, they go off by themselves)
+  chargeLetGo: (s: ChascaState, action, at) =>
+    s.blessingEnd === undefined || at >= s.blessingEnd
+      ? AIMED_CHARGE
+      : action.bullets && action.bullets < 6
+        ? LOAD[action.bullets - 1]
+        : undefined,
   init: (): ChascaState => ({
     blessingEnd: undefined,
     gen: 0,

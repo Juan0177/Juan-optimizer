@@ -9,7 +9,6 @@ import type { GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import type { TeamDataOverrides } from './data'
 import {
-  energyPlaysApart,
   KQM_SAMPLES,
   type KqmPlayed,
   type KqmReplayInput,
@@ -170,29 +169,16 @@ export function writtenKqmReplay({
         play,
         opening
       )
-    const playEnergy = () => {
-      const own = playWritten({
-        ...playArgs,
-        sacrificial: false,
-        timelineOnly: true,
-      })
-      const seconds = own.played.sim!.frames / 60 / own.counted
-      return {
-        energy: energyOf(own),
-        energyRotationTime: Math.round(seconds * 10) / 10,
-        ...own.asked(),
-      }
-    }
-    if (part === 'energy') return { attacks: {}, ...playEnergy() }
     // (half of a random kit's samples, where another worker plays the others)
-    const halved =
-      !!part &&
-      kqmPlayParts({ constellations, gear, samples }, keys).includes('again')
+    // (juanlab: in parts only where `kqmPlayParts` splits them, at `KQM_SAMPLES`)
+    const inParts = !!kqmPlayParts({ constellations, gear, samples }, keys)
+      .length
+    const halved = !!part && inParts
     const whole = playWritten({
       ...playArgs,
       ...(halved && { batch: part === 'again' ? 1 : 0 }),
     })
-    const { played, play, counted } = whole
+    const { played, counted } = whole
     warnings?.push(...played.rotation.warnings, ...played.sim.warnings)
     // (per rotation: the hits and time of the 2 counted, averaged, each of them `loops` written
     // rotations, or of those counted from the start; members the simulation has no kit for keep
@@ -234,11 +220,15 @@ export function writtenKqmReplay({
           },
         },
       }),
-      ...(play || !energyPlaysApart(gear)
-        ? { energy: energyOf(whole), ...whole.asked() }
-        : part
-          ? whole.asked()
-          : playEnergy()),
+      // (from the first half of the samples either way: the parts have it from there)
+      ...(part !== 'again' && {
+        energy: energyOf(
+          !halved && inParts && resetsCame
+            ? playWritten({ ...playArgs, batch: 0, timelineOnly: true })
+            : whole
+        ),
+      }),
+      ...whole.asked(),
     }
   }
 }

@@ -7,6 +7,7 @@ import {
   type NormalHit,
   normalString,
   renewedBuff,
+  SHORTEST_HOLD,
 } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/traveler/geo/lumine (Lumine's female frames), main as of 2026-11-10. */
@@ -109,6 +110,7 @@ export const kit = defineKit({
   characterKey: 'TravelerGeo',
   element: 'geo',
   source: `${GCSIM}/traveler/geo`,
+  skillLetGo: () => SHORTEST_HOLD,
   init: (): GeoState => ({
     stones: [],
     wallsEnd: -1,

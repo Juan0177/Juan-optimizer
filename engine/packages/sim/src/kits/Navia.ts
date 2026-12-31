@@ -153,6 +153,7 @@ export const kit = defineKit({
   characterKey: 'Navia',
   element: 'geo',
   source: `${GCSIM}/navia`,
+  skillLetGo: () => 30,
   meters: (ctx, s: NaviaState) => [
     {
       name: 'Crystal Shrapnel',

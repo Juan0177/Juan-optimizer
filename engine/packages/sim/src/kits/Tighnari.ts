@@ -52,6 +52,8 @@ export const kit = defineKit({
     },
   ],
   simOnlyBuffs: rotationBuffsOf('Tighnari', { p1AfterWreath: 0 }),
+  chargeLetGo: (s: TighnariState, _action, at) =>
+    at < s.suffusionUntil && s.arrows > 0 ? 33 : 175,
   init: (): TighnariState => ({ suffusionUntil: -1, arrows: 0, burstHit: -1 }),
   // In Vijnana Suffusion his charged attack is the Wreath Arrow (its own frames, a shorter charge)
   variant(ctx, s: TighnariState, action) {

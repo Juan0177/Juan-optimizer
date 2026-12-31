@@ -79,6 +79,7 @@ export const kit = defineKit({
   characterKey: 'Jean',
   element: 'anemo',
   source: `${GCSIM}/jean`,
+  skillLetGo: () => HOLD,
   init: (): JeanState => ({ a1Chance: 0, particles: particleWatch() }),
   onHit(ctx, s: JeanState, hit) {
     // A1: her Normal Attack hits heal the party for 15% of her ATK at a 50% chance; the expected

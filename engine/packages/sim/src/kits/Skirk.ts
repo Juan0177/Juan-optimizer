@@ -8,6 +8,7 @@ import {
   type NormalHit,
   particleMarker,
   rotationBuffsOf,
+  SHORTEST_HOLD,
   templateJump,
   withHitlag,
 } from './common'
@@ -375,6 +376,7 @@ export const kit = defineKit({
   characterKey: 'Skirk',
   element: 'cryo',
   source: `${GCSIM}/skirk`,
+  skillLetGo: () => SHORTEST_HOLD,
   chargeFollows: 'nothing',
   meters: (ctx, s: SkirkState) => [
     {

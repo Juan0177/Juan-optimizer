@@ -1240,7 +1240,6 @@
         "methodCadence": "Dùng trung bình rotation cho đến khi rotation đã viết khớp với lịch dùng Nộ.",
         "methodSkippedBurst": "Dùng trung bình rotation khi rotation đã viết có một lần Nộ được đánh dấu là không dùng.",
         "methodUseRotation": "Dùng giá trị của rotation",
-        "noSacrificialResets": "HQ Nạp giả định Tế Lễ không làm mới Kỹ Năng: rotation {{seconds}} s (nếu có làm mới thì là {{withResets}} s).",
         "withFavoniusMethod": "Với Tây Phong (R{{r}}) · {{method}}:",
         "source": "Dựa trên ERC 7.3 · Bảng nguồn",
         "intro": "Xác nhận số lần Kỹ Năng, việc hứng hạt và thời gian trên sân cho một rotation. HQ Nạp được tính cho cả đội rồi áp dụng vào KQM. Năng Lượng thêm từ kỹ năng hoặc hiệu quả ghi ở Năng Lượng thêm.",

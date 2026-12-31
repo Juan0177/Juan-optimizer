@@ -128,6 +128,7 @@ export const kit = defineKit({
   element: 'electro',
   source: `${GCSIM}/sethos`,
   simOnlyBuffs: rotationBuffsOf('Sethos', { a4Sandshade: 0 }),
+  chargeLetGo: () => SHADOW_FIRE,
   init: (): SethosState => ({
     burstEnd: -1,
     c2: { consuming: -1, regaining: -1, burst: -1 },

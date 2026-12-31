@@ -36,7 +36,7 @@ describe('what comes too late', () => {
           { text: 'N2', index: 28 },
           { text: 'CA', index: 29 },
         ],
-        t: 670,
+        t: 677,
         rotation: 0,
       },
     ])
@@ -59,13 +59,48 @@ describe('what comes too late', () => {
 
   it('not what is written past the stance even frame by frame', () => {
     const text = 'Wanderer E N1 CA 4[N2 D N2 CA]'
-    const pro = play(text, ['Wanderer'])
-    expect(pro.actions.at(-1)?.variant).toBeUndefined()
-    for (const playerSkill of ['normal', 'casual'] as const) {
-      const sim = play(text, ['Wanderer'], { playerSkill })
+    const at = (playerSkill: PlayerSkill) =>
+      play(text, ['Wanderer'], { playerSkill })
+    expect(at('pro').actions.at(-1)?.variant).toBeUndefined()
+    expect(at('normal').leftOut).toBeUndefined()
+    expect(texts(at('normal').actions)).toBe(texts(at('pro').actions))
+    // (he falls during the N2 before it)
+    expect(leftOut(at('casual'))).toEqual(['Windfavored: N2→N1 D'])
+    expect(from(at('casual'), 15)).toBe('N1 N2 CA')
+  })
+
+  describe('the last hits of a string', () => {
+    const raiden = (playerSkill: PlayerSkill, more?: PlayOptions) =>
+      play('RaidenShogun Q 4[N4 D] N3', ['RaidenShogun'], {
+        playerSkill,
+        ...more,
+      })
+
+    it('once people see that the stance is over, with what goes on from them', () => {
+      expect(raiden('normal').leftOut).toBeUndefined()
+      const sim = raiden('casual')
+      expect(sim.leftOut?.map((o) => [o.stance, o.actions])).toEqual([
+        [
+          'Musou Isshin',
+          [
+            { text: 'N4→N3', index: 7, hits: 3 },
+            { text: 'D', index: 8 },
+          ],
+        ],
+      ])
+      // (the N3 is written past the Burst)
+      expect(from(sim, 6)).toBe('D N3 N3')
+      const [cut, after] = sim.actions.slice(-2)
+      expect(cut).toMatchObject({ index: 7, variant: { mode: 'Musou Isshin' } })
+      expect(sim.leftOut?.[0].t).toBeGreaterThan(cut.start)
+      expect(after.variant).toBeUndefined()
+    })
+
+    it('not where the frames are the player’s own', () => {
+      const sim = raiden('casual', { frameOverrides: { 7: 99 } })
       expect(sim.leftOut).toBeUndefined()
-      expect(sim.actions).toHaveLength(pro.actions.length)
-    }
+      expect(from(sim, 7)).toBe('N4 D N3')
+    })
   })
 
   it('a Skill of the stance that is on cooldown by then, not waited for', () => {
@@ -74,6 +109,29 @@ describe('what comes too late', () => {
     })
     expect(leftOut(sim)).toEqual(['Night Vigil: E N3'])
     expect(from(sim, 10)).toBe('N3 Q N1')
+  })
+
+  it.each<[string, CharacterKey[], PlayOptions?]>([
+    ['Dehya E -> Xilonen N3 W9.5 -> Dehya E N1', ['Dehya', 'Xilonen']],
+    ['Fischl E Q W13.4 E N1', ['Fischl'], { cons: 6 }],
+  ])('a Skill used again on what it left on the field, once that is gone: %s', (text, members, more) => {
+    const at = (playerSkill: PlayerSkill) =>
+      play(text, members, { playerSkill, ...more })
+    const pro = at('pro')
+    expect(pro.stallSpans ?? []).toEqual([])
+    for (const playerSkill of ['normal', 'casual'] as const) {
+      const sim = at(playerSkill)
+      expect(leftOut(sim)).toEqual(['undefined: E'])
+      expect(texts(sim.actions)).toBe(texts(pro.actions).replace(/E N1$/, 'N1'))
+      expect(sim.stallSpans ?? []).toEqual([])
+    }
+  })
+
+  it('a Skill of a stance that has just ended, after an attack still in time', () => {
+    const dehya = (playerSkill: PlayerSkill) =>
+      play('Dehya Q 5[N1 E]', ['Dehya'], { playerSkill })
+    expect(dehya('normal').leftOut).toBeUndefined()
+    expect(leftOut(dehya('casual'))).toEqual(['Blazing Lioness: E N1 E'])
   })
 
   it('not a Skill that is waited for frame by frame too', () => {
@@ -130,7 +188,12 @@ describe('what comes too late', () => {
     ],
     // (her bike's dash too: it would only take time on foot)
     ['Mavuika-Bennett-Citlali-Rosaria', 'normal', ['Flamestrider: D']],
-    ['RaidenShogun-Bennett-Xingqiu-Xiangling', 'casual', []],
+    ['RaidenShogun-Bennett-Xingqiu-Xiangling', 'normal', []],
+    [
+      'RaidenShogun-Bennett-Xingqiu-Xiangling',
+      'casual',
+      ['Musou Isshin: N4→N3'],
+    ],
     ['Neuvillette-Furina-Zhongli-KaedeharaKazuha', 'casual', []],
   ] as [
     string,

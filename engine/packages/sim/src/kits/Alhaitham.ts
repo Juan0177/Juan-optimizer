@@ -6,6 +6,7 @@ import {
   normalString,
   particleMarker,
   rotationBuffsOf,
+  SHORTEST_HOLD,
   templateJump,
   withHitlag,
 } from './common'
@@ -137,6 +138,7 @@ export const kit = defineKit({
   characterKey: 'Alhaitham',
   element: 'dendro',
   source: `${GCSIM}/alhaitham`,
+  skillLetGo: () => SHORTEST_HOLD,
   meters(ctx, s: AlhaithamState) {
     // (settle's losses, read without settling)
     const losses =

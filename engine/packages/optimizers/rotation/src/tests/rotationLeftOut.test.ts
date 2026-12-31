@@ -2,7 +2,7 @@ import type { SimulationResult } from '@genshin-optimizer/engine/sim'
 import { parseRotation } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
-import { neverPlayed, withoutActions } from '../rotationLeftOut'
+import { neverPlayed, neverWhole, withoutActions } from '../rotationLeftOut'
 
 const members = (['Bennett', 'HuTao'] as CharacterKey[]).map(
   (characterKey) => ({ characterKey, name: characterKey })
@@ -44,6 +44,30 @@ describe('what is never played', () => {
   })
 })
 
+describe('a string that is never played whole', () => {
+  const sim = (cuts: number[], played: string[]) =>
+    ({
+      leftOut: cuts.map((hits) => ({
+        actions: [
+          { text: `N5→N${hits}`, index: 2, hits },
+          { text: 'D', index: 3 },
+        ],
+      })),
+      actions: [
+        { text: 'E', index: 1 },
+        ...played.map((text) => ({ text, index: 2 })),
+      ],
+    }) as unknown as SimulationResult
+  it('is as long as it gets at most', () => {
+    expect(neverWhole(sim([1, 3], ['N1', 'N3']))).toEqual({ 2: 'N3' })
+  })
+  it('is none that is played whole once, or not at all', () => {
+    expect(neverWhole(sim([1], ['N1', 'N5']))).toEqual({})
+    expect(neverWhole(sim([], ['N5', 'N5']))).toEqual({})
+    expect(neverPlayed(sim([1, 3], ['N1', 'N3']))).toEqual([3])
+  })
+})
+
 describe('a rotation without some of its actions', () => {
   it.each<[string, number, number, string]>([
     [
@@ -75,6 +99,16 @@ describe('a rotation without some of its actions', () => {
   ])('%s', (text, step, count, expected) => {
     expect(withoutActions(text, lastOf(text, step, count), members)).toBe(
       expected
+    )
+  })
+
+  it('has a string that is never whole as long as it gets', () => {
+    const text = 'Bennett E Q -> HuTao E 3[N4 D] N3 -> Bennett'
+    expect(withoutActions(text, [8], members, { 7: 'N2' })).toBe(
+      'Bennett E Q -> HuTao E 2[N4 D] N2 N3 -> Bennett'
+    )
+    expect(withoutActions(text, [], members, { 9: 'N1' })).toBe(
+      'Bennett E Q -> HuTao E 3[N4 D] N1 -> Bennett'
     )
   })
 

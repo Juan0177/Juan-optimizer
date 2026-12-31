@@ -20,6 +20,7 @@ import type {
   TeamOpt,
 } from '@genshin-optimizer/gi/db'
 import { yieldBetweenSteps } from './pageTurns'
+import { nearlyCharged, withWholeNeeds } from './requirements'
 import { createRunFailures } from './runFailures'
 import { createBestSoFar, createRunProgress, type OnTurn } from './runProgress'
 import { sessionOf } from './session'
@@ -35,7 +36,7 @@ import type {
   TeamOptSolver,
   TeamOptStep,
 } from './solveTypes'
-import { TeamOptCancelled } from './solveTypes'
+import { TeamOptCancelled, TeamOptRequirementsUnmet } from './solveTypes'
 import { createTeamAuction } from './teamAuction'
 import { checkFreeArtifacts } from './teamFinalCheck'
 import { createTeamRounds } from './teamRounds'
@@ -82,6 +83,8 @@ export interface OptimizeTeamRequest {
   onGearComparisons?: (comparisons: TeamOptGearComparison[]) => void
   /** Given the team found, to try other equipment on (`TeamOptSession`) */
   onSession?: (session: TeamOptSession) => void
+  /** Members whose Automatic ER no build reaches, but nearly: builds a little short of it will do */
+  easedEr?: readonly CharacterKey[]
   /** Start from these builds and weapons (a saved result's: with `maxRounds` 0, its session) */
   from?: Pick<TeamOptResult, 'builds' | 'weapons'> &
     Partial<Pick<TeamOptResult, 'optimized'>>
@@ -147,34 +150,59 @@ export interface OptimizeTeamRequest {
  * when a member's weapon would change another member's requirement, that member is re-optimized
  * with it before the weapon is judged, so the weapon is worth what the team gains (or loses).
  */
-export async function optimizeTeam({
-  database,
-  teamId,
-  gender,
-  teamOpt,
-  solve: solveRaw,
-  onStep: reportStep,
-  isCancelled = () => false,
-  maxRounds = 4,
-  builds = 1,
-  attackStates,
-  rankingBonusStats,
-  onResult,
-  onOptions,
-  onSetOptions,
-  onGearComparisons,
-  skipRankings,
-  onSession,
-  from,
-  skipProvisional,
-  maxExchanges = 2,
-  weaponFilter,
-  rotationForWeapons,
-  rotationKey,
-}: OptimizeTeamRequest): Promise<TeamOptResult | undefined> {
+export async function optimizeTeam(
+  request: OptimizeTeamRequest
+): Promise<TeamOptResult | undefined> {
+  const easedEr = new Set(request.easedEr)
+  for (;;)
+    try {
+      return await searchTeam({ ...request, easedEr: [...easedEr] })
+    } catch (error) {
+      if (!(error instanceof TeamOptRequirementsUnmet)) throw error
+      const whole = withWholeNeeds(error, [...easedEr])
+      const near = nearlyCharged(whole.shortfalls, request.teamOpt)
+      if (
+        near.length < Object.keys(whole.shortfalls).length ||
+        near.every((k) => easedEr.has(k))
+      )
+        throw easedEr.size ? whole : error
+      for (const k of near) easedEr.add(k)
+    }
+}
+
+async function searchTeam(
+  request: OptimizeTeamRequest
+): Promise<TeamOptResult | undefined> {
+  const {
+    database,
+    teamId,
+    gender,
+    teamOpt,
+    solve: solveRaw,
+    onStep: reportStep,
+    isCancelled = () => false,
+    maxRounds = 4,
+    builds = 1,
+    attackStates,
+    rankingBonusStats,
+    onResult,
+    onOptions,
+    onSetOptions,
+    onGearComparisons,
+    skipRankings,
+    onSession,
+    from,
+    skipProvisional,
+    maxExchanges = 2,
+    weaponFilter,
+    rotationForWeapons,
+    rotationKey,
+    easedEr,
+  } = request
   const setup = createTeamSetup({
     attackStates,
     database,
+    easedEr,
     from,
     gender,
     maxRounds,
@@ -210,6 +238,11 @@ export async function optimizeTeam({
     weaponsIn,
     worn,
   } = setup
+  // (a result's builds, tried other equipment on: what the run that found them took as enough)
+  if (!maxRounds && !easedEr?.length) {
+    const near = nearlyCharged(before.shortfalls, teamOpt)
+    if (near.length) return searchTeam({ ...request, easedEr: near })
+  }
   const progressAt = createRunProgress()
   const bestSoFar = createBestSoFar(setup)
   const onStep: OnTurn =

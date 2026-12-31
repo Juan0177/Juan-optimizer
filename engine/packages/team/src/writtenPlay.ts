@@ -44,7 +44,8 @@ function openingOf(sim: SimulationResult): SimulationResult {
 /**
  * The written rotation played (`simulateWritten`) and, where the same simulation gives them, the
  * plays `writtenEnergy` would make of its own (`play`, `opening`); otherwise those are undefined.
- * The energy's play notices no Sacrificial Skill reset, so neither may this one.
+ * The energy's play has the likeliest Sacrificial Skill resets: so must this one's first sample,
+ * which the ways without a random kit begin with (`resetWays`).
  */
 export function simulateWrittenWithPlay(args: WrittenOptions): {
   played?: WrittenRotation
@@ -86,7 +87,7 @@ export function simulateWrittenWithPlay(args: WrittenOptions): {
     )
     return {
       played: finish(keptRotations(play, rotations - kept)),
-      play: mayReset && play.samples ? undefined : play,
+      play: sampleCount > 1 && play.resetsCame ? undefined : play,
       tracked,
     }
   }

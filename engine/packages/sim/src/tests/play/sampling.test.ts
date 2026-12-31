@@ -77,6 +77,29 @@ describe('sampled plays (random hits and procs)', () => {
     expect(alone.frames).toBe(samples![0].result.frames)
   })
 
+  it.each([
+    [5, true],
+    [1, false],
+  ])('has a Sacrificial weapon’s resets fall as they most likely do in a play of one sample (R%i)', (refinement, resets) => {
+    const input = {
+      ...options,
+      members: ['Mona' as const, 'Sucrose' as const],
+      kits: { ...kitModels, Mona: probe },
+      elements: { Mona: 'hydro' as const, Sucrose: 'anemo' as const },
+      rotation: parseRotation('Mona N1 -> Sucrose E E', [
+        { characterKey: 'Mona', name: 'Mona' },
+        { characterKey: 'Sucrose', name: 'Sucrose' },
+      ]),
+      gear: {
+        Sucrose: { weapon: 'SacrificialFragments' as const, refinement },
+      },
+    }
+    const frames = (sacrificial?: boolean) =>
+      simulateRotationSamples({ ...input, sacrificial, firstOnly: true }, 8)
+        .frames
+    expect(frames() < frames(false)).toBe(resets)
+  })
+
   describe('Sacrificial resets', () => {
     const xingqiu = (text: string, refinement: number, repeats = 1) => ({
       rotation: parseRotation(text, [

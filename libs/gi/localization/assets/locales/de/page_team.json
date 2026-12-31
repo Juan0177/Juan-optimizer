@@ -1308,7 +1308,6 @@
         "methodCadence": "Rotationsdurchschnitt, bis die geschriebene Rotation zum Burst-Plan passt.",
         "methodSkippedBurst": "Rotationsdurchschnitt, solange die geschriebene Rotation einen als ungenutzt markierten Burst enthält.",
         "methodUseRotation": "Angaben der Rotation nutzen",
-        "noSacrificialResets": "Die ER rechnet ohne Zurücksetzen der Fähigkeit durch Opfer-Waffen: eine Rotation von {{seconds}} s (mit ihnen dauert sie {{withResets}} s).",
         "withFavoniusMethod": "Mit Favonius (R{{r}}) · {{method}}:",
         "source": "Beruht auf ERC 7.3 · Ausgangstabelle",
         "intro": "Prüfe Fähigkeitseinsätze, Teilchenfang und Feldzeit für eine Rotation. Die ER wird für das ganze Team berechnet und dann in KQM übernommen. Zusätzliche Energie aus Talenten oder Effekten gehört in „Bonusenergie“.",

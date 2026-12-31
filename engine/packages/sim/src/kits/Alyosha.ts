@@ -130,6 +130,7 @@ export const kit = defineKit({
   characterKey: 'Alyosha',
   element: 'electro',
   source: `${GCSIM}/alyosha`,
+  skillLetGo: () => 95,
   simOnlyBuffs: rotationBuffsOf('Alyosha', { a0StellarRadianceSc: 0 }),
   init: (): AlyoshaState => ({
     markUntil: -1,

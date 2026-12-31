@@ -331,7 +331,6 @@ describe('the "What raises team damage" jobs in a worker (sensitivityJobs on a s
       {
         rotationTime: 24,
         exactTime: 24.02,
-        energyRotationTime: 24,
         energy: { members: { [shenhe]: { burstEvery: 5 } } },
       },
     ],

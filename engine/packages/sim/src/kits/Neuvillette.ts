@@ -21,6 +21,8 @@ const neuvNormals: NormalHit[] = [
 const DROPLET_LIFE = 878
 /** Equitable Judgment's legal evaluation (frames) by the droplets it picks up: 0 to 3 */
 const LEGAL_EVAL = [209, 152, 98, 0]
+/** …which are those in reach this long after its windup */
+const PICKS_UP = 3
 /** The judgment lasts 173 frames (C6: +60 per droplet absorbed while it lasts) */
 const JUDGMENT = 173
 
@@ -70,6 +72,9 @@ function a4State(c: SimContext) {
   c.state('Neuvillette', ['Neuvillette', 'a4Hp'], state >= 1 ? `${state}` : '')
 }
 
+const dropletsAt = (s: NeuvilletteState, t: number) =>
+  s.droplets.filter((d) => d.at <= t && t < d.end)
+
 /** A droplet absorbed: it heals him 16% of his Max HP 5 frames later */
 function absorbDroplet(c: SimContext, delay: number) {
   c.at(delay + 5, (c2) => c2.healPercent('Neuvillette', 0.16, ['Neuvillette']))
@@ -106,7 +111,8 @@ export const kit = defineKit({
     if (change.kind === 'heal' && change.amount + change.overheal > 0)
       c4Droplet(ctx, s)
   },
-  chargeLetGo: () => true,
+  chargeLetGo: (s: NeuvilletteState, _action, at) =>
+    LEGAL_EVAL[Math.min(3, dropletsAt(s, at + PICKS_UP).length)],
   staminaCost: (_ctx, _s: NeuvilletteState, action) =>
     action.kind === 'charged' ? 0 : undefined,
   act(ctx, s: NeuvilletteState, action, previous) {
@@ -143,12 +149,10 @@ export const kit = defineKit({
             ? 14
             : 0
         const c = ctx.constellation('Neuvillette')
-        // the legal evaluation starts 3 frames after the windup and picks up to 3 droplets alive
-        const start = windup + 3
+        // the legal evaluation picks up to 3 droplets alive
+        const start = windup + PICKS_UP
         const alive = (t: number) =>
-          s.droplets
-            .filter((d) => d.at <= ctx.now + t && ctx.now + t < d.end)
-            .sort((x, y) => x.end - y.end)
+          dropletsAt(s, ctx.now + t).sort((x, y) => x.end - y.end)
         const picked = alive(start).slice(0, 3)
         s.droplets = s.droplets.filter((d) => !picked.includes(d))
         for (const _droplet of picked) absorbDroplet(ctx, start)

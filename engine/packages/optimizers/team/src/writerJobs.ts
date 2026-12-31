@@ -1,8 +1,4 @@
-import {
-  parseRotation,
-  STEADY_REPEATS,
-  WornGear,
-} from '@genshin-optimizer/engine/sim'
+import { parseRotation, STEADY_REPEATS } from '@genshin-optimizer/engine/sim'
 import type {
   AssumedRotation,
   Snapshot,
@@ -130,31 +126,6 @@ export function teamEnergyOf(
   }
 }
 
-/**
- * For an Energy play made without Sacrificial Skill resets: the rotation's seconds with them, as
- * the writer and a run's DPS play it, when they change it
- */
-async function withResetsTime(
-  args: WrittenOptions,
-  burstEvery: WrittenOptions['burstEvery'],
-  rotationTime: number,
-  cancelled: () => boolean
-) {
-  const gear = WornGear.of(args.team.gear)
-  if (
-    args.sacrificial !== false ||
-    !args.team.members.some((member) => gear.sacrificial(member))
-  )
-    return undefined
-  const played = await simulateWrittenAsync(
-    { ...args, burstEvery, sacrificial: true, timelineOnly: true },
-    cancelled
-  )
-  if (cancelled() || !played?.sim || played.sim.frames <= 0) return undefined
-  const seconds = secondsOf(played, played.sim.frames)
-  return seconds === rotationTime ? undefined : seconds
-}
-
 export async function runWriterJob(
   database: ArtCharDatabase,
   job: WriterJob,
@@ -221,20 +192,8 @@ export async function runWriterJob(
           job.fixed
         )
     if (!measured) return { type: job.type, result: measured }
-    const { burstEvery, ...result } = measured
-    const sacrificialRotationTime = await withResetsTime(
-      args,
-      burstEvery,
-      result.rotationTime,
-      cancelled
-    )
-    return {
-      type: job.type,
-      result:
-        sacrificialRotationTime === undefined
-          ? result
-          : { ...result, sacrificialRotationTime },
-    }
+    const { burstEvery: _, ...result } = measured
+    return { type: job.type, result }
   }
   if (job.type === 'replay') {
     const result = await replayWithEnergy(args, job.energy, cancelled)
