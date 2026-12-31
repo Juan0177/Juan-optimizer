@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.13.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.13.2) (2027-01-01)
+
+### Improved
+
+- **Stygian Onslaught: Primo Geovishap.** Its fight now has two Geovishaps, each followed by a Primordial Shower, so the time to defeat it and the fight timeline change. When they come is still an estimate. DPS and builds stay the same.
+
 ## [v2.13.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.13.1) (2027-01-01)
 
 ### Improved
