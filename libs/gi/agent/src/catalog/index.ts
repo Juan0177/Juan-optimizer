@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { en } from 'zod/locales'
 import {
   artifactsInput,
+  energyInput,
   limitsInput,
   MOST_SEARCH_SECONDS,
   memberInput,
@@ -80,12 +81,12 @@ export const agentTools = {
     }),
     isHeavy: true,
   }),
-  rank_upgrades: tool({
+  rank_upgrades: teamTool({
     name: 'rank_upgrades',
     title: 'Rank constellations and signature weapons',
     description:
-      'Use this when someone asks what to pull next for a Genshin Impact team: a constellation or a signature weapon, for whom, and how much DPS it adds. Ranks every way to spend one pull, then two and so on, each with KQM-standard builds found again for it. Give the constellations and weapons they have now. Takes a minute or more: tell the player.',
-    input: standardTeamInput.extend({
+      'Use this when someone asks what to pull next for a Genshin Impact team: a constellation or a signature weapon, for whom, and how much DPS it adds. For a team simulated here with the constellations and weapons they have now: ranks every way to spend one pull, then two and so on, each with KQM-standard builds found again for it. Takes a minute or more: tell the player.',
+    options: {
       pulls: z
         .int()
         .min(1)
@@ -113,7 +114,7 @@ export const agentTools = {
         .describe(
           'A weapon to pull for a member in place of its signature: {"Hu Tao": "Staff of the Scarlet Sands"}'
         ),
-    }),
+    },
     isHeavy: true,
     sharesWork: true,
   }),
@@ -140,11 +141,19 @@ export const agentTools = {
     isHeavy: true,
     sharesWork: true,
   }),
+  energy_recharge: tool({
+    name: 'energy_recharge',
+    title: 'How much Energy Recharge is needed',
+    description:
+      'Use this when someone asks only how much Energy Recharge (ER) a Genshin Impact character or team needs, or what a Favonius weapon would save. Plays the rotation for its Energy, usually in a second: what each member needs for every Burst to be ready, and where the Energy comes from. Give weapons only where known. simulate_team has the same needs beside the DPS.',
+    input: energyInput,
+    isHeavy: true,
+  }),
   search_rotations: tool({
     name: 'search_rotations',
     title: 'Search for a better rotation',
     description:
-      "Use this when someone asks for the best or a better rotation for a Genshin Impact team, or how much another way to play it would add. Plays thousands of rotations, finds the good ones builds of their own that meet everyone's Energy needs, and returns the best with their DPS, beside the rotation it started from. It searches for a set time: tell the player it is running. For the DPS of one rotation use simulate_team.",
+      "Use this when someone asks for the best or a better rotation for a Genshin Impact team, or how much another way to play it would add. Plays thousands of rotations as a pro, normal or casual player would (fight.playerSkill), finds the good ones builds of their own that meet everyone's Energy needs, and returns the best beside the one it started from. It searches for a set time: tell the player it is running. For the DPS of one rotation use simulate_team.",
     input: sameTeamInput.extend({
       mainDps: z
         .string()
@@ -388,8 +397,9 @@ export const agentInstructions = `Stellar Optimizer calculates Genshin Impact te
 - "My team" with no builds given: answer with the standard builds first, say so, and offer the exact number from their UID or GOOD file. Never search their computer for files.
 - Compare by calling simulate_team once per variant with one thing changed. Start from the "team" of the last answer. Differences under about 2% are ties.
 - For a better rotation: search_rotations. It takes about 40 seconds: tell the player before you call it.
-- What to pull next, a constellation or a weapon: rank_upgrades, with the constellations and weapons they have.
-- Too much Energy Recharge needed, or a Burst that may not be worth it: compare_bursts.
+- What to pull next, a constellation or a weapon: simulate the team with the constellations and weapons they have, then rank_upgrades.
+- Only Energy Recharge asked: energy_recharge. Too much of it needed, or a Burst that may not be worth it: compare_bursts.
+- How an average player does, or a rotation that is easy to play: "fight": {"playerSkill": "normal"}, or "casual". It changes both the DPS and which rotation is best.
 - Stygian Onslaught, a boss, or another fight: "enemy" and "fight", which every tool for a team takes.
 - Use its numbers rather than remembered ones, and say they are for a standard single-target fight unless an enemy was given.
 - For a player's own gear: load_inventory, then optimize_artifacts or members with "equipped": true.`

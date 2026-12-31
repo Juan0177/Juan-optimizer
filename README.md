@@ -131,6 +131,7 @@ npx -y stellar-optimizer help simulate_team    # one tool's input, as JSON Schem
 | `rank_builds` | The best weapons and artifact sets for a character in a team |
 | `rank_upgrades` | What to pull next: constellations and signature weapons ranked by the DPS they add |
 | `compare_bursts` | Whether each Burst is worth its Energy: every rotation, every 2nd or 3rd, or never, each with builds of its own |
+| `energy_recharge` | How much Energy Recharge a team or a character needs, and what Favonius weapons save, in about a second |
 | `search_rotations` | A better rotation for a team |
 | `find_teams` | Known teams and rotations for a character, with their sources |
 | `search_game_data`, `get_game_data` | Talents, constellations, weapons and artifact sets, with the exact numbers |

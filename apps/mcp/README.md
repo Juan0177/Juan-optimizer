@@ -84,6 +84,7 @@ chat that calculates any other one on your device.
 | `rank_builds` | The best weapons and artifact sets for a character in a team, and where each weapon comes from |
 | `rank_upgrades` | What to pull next: every constellation and signature weapon ranked by the DPS it adds to the team, for one pull and more |
 | `compare_bursts` | Whether each Burst is worth its Energy Recharge: used every rotation, every 2nd or 3rd, or never, and combinations of these, each with builds of its own |
+| `energy_recharge` | How much Energy Recharge everyone needs, in about a second: for a team and its rotation, or for a character in each team they are known in. Also where the Energy comes from, and what Favonius weapons would save |
 | `search_rotations` | A better rotation for a team: plays thousands of them for half a minute, or as long as you say, and gives the good ones builds of their own |
 | `find_teams` | Known teams and rotations for a character, with their sources |
 | `search_game_data`, `get_game_data` | Characters, talents, constellations, weapons and sets, with the exact numbers |
@@ -96,7 +97,7 @@ chat that calculates any other one on your device.
 
 Every tool for teams takes the enemy (a level and resistances, or a Stygian Onslaught boss), the fight
 (Spiral Abyss or Stygian Onslaught, starting Energy and HP, the first rotations or the steady pace,
-how exactly it is played), extra buffs such as food, and how builds you leave out are chosen (artifact
+played as a pro, a normal or a casual player), extra buffs such as food, and how builds you leave out are chosen (artifact
 quality, refinements, limited weapons or not, what nobody gets). `optimize_artifacts` keeps to the sets,
 main stats and minimum stats you name for a member.
 

@@ -273,6 +273,7 @@ const catalogOf = (opts: Options, { version, description }: Downloads) => ({
         'rank_builds',
         'rank_upgrades',
         'compare_bursts',
+        'energy_recharge',
         'search_rotations',
         'find_teams',
         'optimize_artifacts',

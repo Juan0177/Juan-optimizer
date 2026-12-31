@@ -9,7 +9,10 @@ import type { PlayedTeam } from './play'
 import type { AskedMember, WholeTeam } from './team'
 import { keysOf } from './team'
 
-const rounded = (value: number, digits = 0) =>
+/** The Energy Recharge a Burst needs that none charges in time */
+export const NO_AMOUNT = 'more than any build has'
+
+export const rounded = (value: number, digits = 0) =>
   Math.round(value * 10 ** digits) / 10 ** digits
 
 /** "226,608" */
@@ -115,9 +118,7 @@ export function outcomeOf(
         energyRecharge: {
           has: onScreen?.enerRech_,
           ...(needs !== undefined && {
-            needs: Number.isFinite(needs)
-              ? rounded(needs, 1)
-              : 'more than any build has',
+            needs: Number.isFinite(needs) ? rounded(needs, 1) : NO_AMOUNT,
           }),
           ...(every && { burstEveryNthRotation: every }),
         },

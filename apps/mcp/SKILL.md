@@ -31,7 +31,8 @@ rotation search about a minute, or longer where you give it more `"seconds"`. Gi
 |---|---|
 | A team's DPS, or two teams, weapons or constellations compared | `simulate_team`, once per variant with one thing changed |
 | The best weapon, artifact set or main stats for someone | `rank_builds` with `"rankFor"` |
-| What to pull next: a constellation or a weapon | `rank_upgrades`, with the constellations and weapons they have |
+| What to pull next: a constellation or a weapon | `rank_upgrades`, for the team with the constellations and weapons they have |
+| Only how much Energy Recharge someone needs | `energy_recharge`, with the team where they named one; it takes about a second |
 | Whether a Burst is worth its Energy Recharge, or how often to use it | `compare_bursts`; tell them it takes up to a minute |
 | A better rotation for a team | `search_rotations` |
 | A picture of a team to post | the tool that calculated it, with `--picture <folder>` |
@@ -57,6 +58,8 @@ special about each character.
   their rotations, enemies and builds differ.
 - For Stygian Onslaught give `"fight": {"mode": "stygian"}`, or its boss in `"enemy"`: Bursts start empty
   and no Energy comes from enemies, so the best rotation and builds are other ones.
+- `"fight": {"playerSkill": "normal"}` (or `"casual"`) plays and searches rotations as most people press them;
+  the default is a pro who presses everything as early as it can be.
 - `"fill"` says how builds they left out are chosen: `{"artifacts": "casual"}` for an average player's,
   `{"limitedWeapons": true}`, `{"leaveOut": ["Emblem"]}`.
 - With `--inventory`, ask for the file or UID. Do not look for one on their computer.

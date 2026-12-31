@@ -45,6 +45,7 @@ const client = await connected()
 const { tools } = await client.listTools()
 assert.deepEqual(tools.map(({ name }) => name).sort(), [
   'compare_bursts',
+  'energy_recharge',
   'find_teams',
   'get_game_data',
   'get_guide',
@@ -69,14 +70,23 @@ const national = await call('simulate_team', { members })
 assert(national.dps > 60_000, `Raiden National does ${national.dps} DPS`)
 done(`Raiden National: ${national.dps} DPS`)
 
-const [again, homa, ranking] = await Promise.all([
+const [again, homa, energy, ranking] = await Promise.all([
   call('simulate_team', national.team),
   call('get_game_data', { name: 'Staff of Homa' }),
+  call('energy_recharge', national.team),
   call('rank_builds', { ...national.team, rankFor: 'Raiden', top: 3 }),
 ])
 assert.equal(again.dps, national.dps, 'the same team does the same DPS')
 assert.match(JSON.stringify(homa), /HP increased by 20%/)
 assert.equal(ranking.weapons.length, 3)
+national.members.forEach(({ character, energyRecharge }, i) => {
+  const { needs } = energy.members[i]
+  // (a Favonius weapon's holder is taken to CRIT half of the time, whatever they wear)
+  assert(
+    Math.abs(needs / energyRecharge.needs - 1) < 0.1,
+    `${character} needs ${energyRecharge.needs}% ER, or ${needs}%?`
+  )
+})
 done('played again, looked up and ranked side by side')
 
 const found = await call('search_rotations', { members, seconds: 10 })

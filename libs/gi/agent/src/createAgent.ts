@@ -7,6 +7,7 @@ import type { AgentCall, AgentHost } from './context'
 import type { AgentNames } from './names'
 import { loadNames } from './names'
 import { compareBurstUse } from './tools/compareBursts'
+import { energyRecharge } from './tools/energyRecharge'
 import { findTeams } from './tools/findTeams'
 import { getGameData, searchGameData } from './tools/gameData'
 import { getGuide } from './tools/guide'
@@ -28,6 +29,7 @@ const tools: { [Name in AgentToolName]: AgentTool<Name> } = {
   rank_builds: rankBuilds,
   rank_upgrades: rankUpgrades,
   compare_bursts: compareBurstUse,
+  energy_recharge: energyRecharge,
   search_rotations: searchRotations,
   find_teams: findTeams,
   search_game_data: searchGameData,

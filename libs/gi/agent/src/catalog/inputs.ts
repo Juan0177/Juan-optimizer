@@ -194,7 +194,7 @@ export const fightInput = z.object({
     .enum(['pro', 'normal', 'casual'])
     .optional()
     .describe(
-      'How exactly the buttons are pressed. Default pro: every input as early as it can be'
+      'Who plays. Default pro: every input as early as it can be; normal and casual press them later, as most players do'
     ),
   ping: z.int().min(0).max(500).optional().describe('ms. Default 100'),
   enemyParticles: z
@@ -348,6 +348,33 @@ export const standardTeamInput = sameTeamInput.extend({
   ).describe(
     'As simulate_team explains it, but the substats are always standard ones'
   ),
+})
+
+const energyFight = fightInput.pick({
+  mode: true,
+  startingEnergy: true,
+  enemyParticles: true,
+  clearTime: true,
+  particleLuck: true,
+  playerSkill: true,
+  ping: true,
+})
+const energyMember = memberInput
+  .pick({ character: true, constellation: true, weapon: true })
+  .extend({
+    artifacts: artifactsInput.pick({ sets: true }).optional(),
+    critRate: z.number().min(0).max(100).optional(),
+  })
+/** …for `energy_recharge`: of a build only what gives or takes Energy */
+export const energyInput = z.object({
+  members: (
+    bare(z.array(energyMember).min(1).max(4)) as z.ZodArray<typeof energyMember>
+  ).describe(
+    'Fewer than four without a rotation: answered for each known team with them. critRate: of who holds a Favonius weapon, default 50'
+  ),
+  rotation: sameTeamInput.shape.rotation,
+  opener: sameTeamInput.shape.opener,
+  fight: (bare(energyFight) as typeof energyFight).optional(),
 })
 
 /** What `optimize_artifacts` finds a member's artifacts within */
