@@ -13,6 +13,7 @@ import {
   healEffects,
   markerEffects,
   reactionEffects,
+  shredSwirled,
 } from './gear/hitEffects'
 import { hpGear } from './gear/hpGear'
 import { shieldedAt, swapEffects, takeShards } from './gear/swapEffects'
@@ -104,7 +105,10 @@ export function gearEffects(
         reactionEffects(g, ctx, hit)
         return
       }
-      if (hit.path[0] === 'reaction') return
+      if (hit.path[0] === 'reaction') {
+        if (hit.onGadget) shredSwirled(g, ctx, hit, 1)
+        return
+      }
       markerEffects(g, ctx, hit)
       if (hit.path[0].startsWith('_')) return
       damageEffects(g, ctx, hit)

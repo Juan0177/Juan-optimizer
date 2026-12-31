@@ -130,6 +130,8 @@ export interface SimHit {
   reactionSource?: { path: string[]; label: string }
   /** A Freeze marker on an enemy that can't be frozen: the reaction, but no Frozen aura */
   noFrozen?: true
+  /** A reaction on a party gadget (Guoba), not on the enemy: its marker, or the DMG it spreads */
+  onGadget?: true
   /**
    * gcsim's snapshotDelay: the attacker's own stats are taken this many frames after the hit is
    * queued (0: at the cast), not when it lands; enemy debuffs still count at impact.

@@ -1,4 +1,5 @@
-import type { SimContext } from '../types'
+import { reactionMark } from '../reactionTables'
+import type { SimContext, SimHit } from '../types'
 import { defineKit } from '../types'
 
 import {
@@ -57,9 +58,61 @@ const xianglingNormals: NormalHit[] = [
   },
 ]
 
+/** Guoba's flames, in frames after the Skill */
+const FLAMES = [126, 226, 326, 426]
+/** Guoba has Pyro on itself from this long before each flame, for `PYRO_FRAMES` (gcsim) */
+const PYRO_BEFORE = 10
+const PYRO_FRAMES = 31
+/** It stays 438 frames, from frame 13 of the Skill on */
+const GUOBA_ENDS = 13 + 438
+
 interface XianglingState {
   /** C2: Oil Meets Fire is on the enemy */
   c2Pending: boolean
+  /** The Skills' Guobas: when each was cast, and from when a Swirl on it deals DMG again */
+  guobas: { cast: number; swirlReady: number }[]
+}
+
+/** The two attacks that Swirl the Pyro on Guoba (gcsim; other Anemo passes it by) */
+const swirlsGuoba = ({ characterKey, path }: SimHit) =>
+  path[0] === 'skill' &&
+  ((characterKey === 'Sucrose' && path[1] === 'press') ||
+    (characterKey === 'Faruzan' && path[1] === 'vortexDmg'))
+
+/**
+ * A Swirl on Guoba deals its DMG to the enemy beside it and leaves Pyro there, as any Swirl spreads
+ * (gcsim's guoba.go and swirl.go: 50 durability on Guoba's 20, 0.1 s between two that deal DMG)
+ */
+function swirlGuoba(ctx: SimContext, s: XianglingState, hit: SimHit) {
+  const swirl = {
+    characterKey: hit.characterKey,
+    tag: 'other',
+    element: 'pyro',
+    onGadget: true,
+  } as const
+  for (const guoba of s.guobas) {
+    const age = hit.t - guoba.cast
+    const hasPyro = FLAMES.some(
+      (t) => age >= t - PYRO_BEFORE && age <= t - PYRO_BEFORE + PYRO_FRAMES
+    )
+    if (!hasPyro) continue
+    ctx.hit(0, {
+      ...swirl,
+      path: reactionMark('pyroSwirl'),
+      reactionSource: { path: hit.path, label: hit.label },
+      label: 'pyroSwirl',
+    })
+    if (hit.t < guoba.swirlReady) continue
+    guoba.swirlReady = hit.t + 6
+    ctx.hit(5, {
+      ...swirl,
+      path: ['reaction', 'pyroSwirl'],
+      applies: true,
+      durability: 48.75,
+      icd: 'none',
+      label: 'Swirl (Pyro)',
+    })
+  }
 }
 
 function oilMeetsFire(ctx: SimContext, s: XianglingState) {
@@ -82,11 +135,14 @@ export const kit = defineKit({
   element: 'pyro',
   source: `${GCSIM}/xiangling`,
   dropsUnledCharge: true,
-  init: (): XianglingState => ({ c2Pending: false }),
+  init: (): XianglingState => ({ c2Pending: false, guobas: [] }),
   // the timeline turns off the sheet's anti-C6 correction on Pyronado: its own snapshot (before
   // C6's buff starts) already leaves C6 out
   onStart(ctx) {
     ctx.state('Xiangling', ['Xiangling', 'timeline'], 'on')
+  },
+  onHit(ctx, s: XianglingState, hit) {
+    if (swirlsGuoba(hit)) swirlGuoba(ctx, s, hit)
   },
   act(ctx, s: XianglingState, action, previous) {
     switch (action.kind) {
@@ -128,9 +184,13 @@ export const kit = defineKit({
         }
       }
       case 'skill': {
+        s.guobas = [
+          ...s.guobas.filter(({ cast }) => ctx.now - cast < GUOBA_ENDS),
+          { cast: ctx.now, swirlReady: 0 },
+        ]
         // Guoba's flames: the first at frame 126, then every 100 frames while it lasts, all with
         // the stats Guoba snapshotted when it appeared (frame 13)
-        for (const t of [126, 226, 326, 426]) {
+        for (const t of FLAMES) {
           ctx.hit(t, {
             path: ['skill', 'press'],
             tag: 'skill',

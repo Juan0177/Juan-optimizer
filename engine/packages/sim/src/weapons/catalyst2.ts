@@ -160,9 +160,10 @@ export const catalyst2: WeaponModule[] = [
         onHit(_ctx, hit) {
           const k = hit.characterKey
           if (!holders.includes(k) || hit.onField !== k) return
-          if (hit.path[0] === '_reaction' && SWIRLS.has(hit.path[1] ?? ''))
-            up.open(k, path('swirl'), hit.t, 360)
-          else if (ownDamage(hit, k) && hit.tag === 'skill')
+          if (hit.path[0] === '_reaction') {
+            if (SWIRLS.has(hit.path[1] ?? '') && !hit.onGadget)
+              up.open(k, path('swirl'), hit.t, 360)
+          } else if (ownDamage(hit, k) && hit.tag === 'skill')
             up.open(k, path('afterSkill'), hit.t + 1, 540)
           else if (ownDamage(hit, k) && hit.tag === 'burst')
             up.open(k, path('afterBurst'), hit.t + 1, 1800)
