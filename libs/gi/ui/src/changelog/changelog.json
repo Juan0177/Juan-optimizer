@@ -1,5 +1,18 @@
 [
   {
+    "version": "2.10.0",
+    "date": "2026-12-31",
+    "new": [
+      "**KQM tab: compare all weapons.** The Weapons share picture can compare every weapon, not only the run's, and you choose how many weapons or artifact sets it shows."
+    ],
+    "improved": [
+      "**KQM tab: one investment comparison.** Share → Investments is now the same comparison as the one on the page, with the same pulls, options and results. For constellations only, turn off 5★ weapon refinements in its Options."
+    ],
+    "fixed": [
+      "**Rotations.** Some attack timings and one artifact set's bonus follow the game more closely, so the DPS of some teams changes slightly."
+    ]
+  },
+  {
     "version": "2.9.0",
     "date": "2026-12-31",
     "new": [

@@ -4,6 +4,20 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.10.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.10.0) (2026-12-31)
+
+### New
+
+- **KQM tab: compare all weapons.** The Weapons share picture can compare every weapon, not only the run's, and you choose how many weapons or artifact sets it shows.
+
+### Improved
+
+- **KQM tab: one investment comparison.** Share → Investments is now the same comparison as the one on the page, with the same pulls, options and results. For constellations only, turn off 5★ weapon refinements in its Options.
+
+### Fixed
+
+- **Rotations.** Some attack timings and one artifact set's bonus follow the game more closely, so the DPS of some teams changes slightly.
+
 ## [v2.9.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.9.0) (2026-12-31)
 
 ### New
