@@ -6,7 +6,7 @@ export type ShareMember = {
   name: string
   constellation: number
   /** its level, when below the cap */
-  level?: number
+  level?: string
   /** its element's color */
   hue: string
   face?: HTMLImageElement

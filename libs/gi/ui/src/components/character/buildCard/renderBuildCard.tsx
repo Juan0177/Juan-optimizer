@@ -1,3 +1,8 @@
+import {
+  hexRgb,
+  loadImage,
+  offscreen,
+} from '@genshin-optimizer/gi/share-picture'
 import { ElementIcon, StatIcon } from '@genshin-optimizer/gi/svgicons'
 import type { ReactElement } from 'react'
 import { flushSync } from 'react-dom'
@@ -110,26 +115,6 @@ export function percentIcon(icon: HTMLImageElement, color: string) {
   return off
 }
 
-const loadedImages = new Map<string, Promise<HTMLImageElement | undefined>>()
-
-export function loadImage(src: string): Promise<HTMLImageElement | undefined> {
-  if (!src) return Promise.resolve(undefined)
-  const cached = loadedImages.get(src)
-  if (cached) return cached
-  const pending = new Promise<HTMLImageElement | undefined>((resolve) => {
-    const img = new Image()
-    img.decoding = 'async'
-    img.onload = () => resolve(img)
-    img.onerror = () => {
-      loadedImages.delete(src)
-      resolve(undefined)
-    }
-    img.src = src
-  })
-  loadedImages.set(src, pending)
-  return pending
-}
-
 export function roundRect(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -229,19 +214,6 @@ export function seeded(seed: string) {
     h ^= h >>> 16
     return (h >>> 0) / 4294967296
   }
-}
-
-/** "#61dbbb" → "97, 219, 187" */
-export function hexRgb(hex: string) {
-  const v = Number.parseInt(hex.slice(1, 7), 16)
-  return `${(v >> 16) & 255}, ${(v >> 8) & 255}, ${v & 255}`
-}
-
-export function offscreen(w: number, h: number) {
-  const off = document.createElement('canvas')
-  off.width = w
-  off.height = h
-  return off
 }
 
 /**

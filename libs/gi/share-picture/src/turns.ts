@@ -1,7 +1,7 @@
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
 import { parseRotation, rotationWords } from '@genshin-optimizer/engine/sim'
-import type { ShareRotation, ShareTurn } from '@genshin-optimizer/gi/ui'
-import type { ShownRotation } from './shownRotation'
+import type { ShareRotation, ShareTurn } from './parts'
+import type { CardOpener } from './teamPicture'
 
 /**
  * Turns as a share picture draws them: whose each one is (its place among `members`, in the
@@ -45,7 +45,7 @@ export function cardTurns(
 /** A tab's rotations for a share picture: the first one, if it is its own, then the one that goes
  * round, without the swap back at their end (a name alone). `members` in the picture's order. */
 export const cardRotations = (
-  { turns, opener }: ShownRotation,
+  { turns, opener }: { turns: readonly string[]; opener?: CardOpener },
   members: readonly RotationMember[],
   label: string
 ): ShareRotation[] =>

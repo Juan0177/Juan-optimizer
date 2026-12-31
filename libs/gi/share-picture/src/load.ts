@@ -1,12 +1,10 @@
-import type { KqmCardData, KqmCardMember } from '../renderKqmCard'
-import type {
-  VersionsCardData,
-  VersionsCardMember,
-} from '../renderVersionsCard'
-import { loadImage, loadShareFont } from '../shareStyle'
+import { loadImage } from './canvas'
 import { elementHue } from './elements'
 import type { TeamPictureModel, VersionsPictureModel } from './model'
 import { joinNotes } from './notes'
+import { loadShareFont } from './shareStyle'
+import type { KqmCardData, KqmCardMember } from './teamPicture'
+import type { VersionsCardData, VersionsCardMember } from './versionsPicture'
 
 /** The members whose splash art a layout draws, `small`: from its small copy */
 export type ArtNeed = { art?: 'main' | 'all'; small?: boolean }
@@ -35,7 +33,7 @@ const loadMember = async <M extends KqmCardMember | VersionsCardMember>(
 const ready = () =>
   Promise.all([loadImage('/favicon.svg'), loadShareFont()]).then(
     async ([mark]) => {
-      await document.fonts?.ready
+      await globalThis.document?.fonts?.ready
       return mark
     }
   )

@@ -7,14 +7,13 @@ import {
 } from '@genshin-optimizer/gi/char-cards'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
-import { cardElementColor } from './buildCardData'
-import { elementHue, GAME_ELEMENT } from './share/elements'
-import { TEAM_LAYOUTS } from './share/layouts'
-import { mainOf, teamModel } from './share/load'
-import { sharePalette } from './share/palettes'
-import type { ShareRotation } from './share/parts'
-import { drawPicture } from './share/picture'
-import { DEFAULT_SHARE_STYLE, type ShareStyle } from './share/style'
+import { elementHue, GAME_ELEMENT } from './elements'
+import { TEAM_LAYOUTS } from './layouts'
+import { mainOf, teamModel } from './load'
+import { sharePalette } from './palettes'
+import type { ShareRotation } from './parts'
+import { drawPicture } from './picture'
+import { DEFAULT_SHARE_STYLE, type ShareStyle } from './style'
 
 /** A member's art and color, for every share picture (`kqmCardFace`) */
 export type CardFace = {
@@ -42,8 +41,8 @@ export type KqmCardMember = CardFace &
   CardGear & {
     name: string
     constellation: number
-    /** its level, when below the cap */
-    level?: number
+    /** its level ("Lv. 80"), when below the cap */
+    level?: string
     /** its damage per rotation, formatted */
     damage: string
     /** its share of the team's damage, 0…1 */
@@ -103,7 +102,7 @@ export function kqmCardFace(characterKey: CharacterKey, gender: GenderKey) {
   const element = getCharEle(characterKey)
   return {
     element,
-    elementColor: GAME_ELEMENT[element] ?? cardElementColor(element),
+    elementColor: GAME_ELEMENT[element]!,
     face: characterAsset(characterKey, 'icon', gender) ?? '',
     splash:
       charSplash(characterKey, gender) ?? charIllustration(characterKey) ?? '',

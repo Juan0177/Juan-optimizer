@@ -3,10 +3,9 @@ import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import { initTeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
+import { BETA_KEYS, BETA_LABEL } from '@genshin-optimizer/gi/share-picture'
 import type { TeamBuildsData } from '@genshin-optimizer/gi/ui'
 import {
-  BETA_KEYS,
-  BETA_LABEL,
   CardImageDialog,
   makeBuildCardData,
   PictureWords,

@@ -1,27 +1,23 @@
+import {
+  KQM_CARD_RATIO,
+  type KqmCardData,
+  renderKqmCard,
+  renderVersionsCard,
+  TEAM_LAYOUT_IDS,
+  type TeamLayoutId,
+  teamCardHue,
+  VERSIONS_LAYOUT_IDS,
+  type VersionsCardData,
+  type VersionsLayoutId,
+  versionsCardHue,
+} from '@genshin-optimizer/gi/share-picture'
 import type { UseName } from '@genshin-optimizer/gi/usage'
 import { Box } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useCallback, useMemo } from 'react'
 import { CardImageDialog, safeName } from './BuildCardButton'
 import { PictureWords, usePictureNotes } from './PictureWords'
-import {
-  KQM_CARD_RATIO,
-  type KqmCardData,
-  renderKqmCard,
-  teamCardHue,
-} from './renderKqmCard'
-import {
-  renderVersionsCard,
-  type VersionsCardData,
-  versionsCardHue,
-} from './renderVersionsCard'
 import { ShareStylePicker, useShareStyle } from './ShareStylePicker'
-import {
-  TEAM_LAYOUT_IDS,
-  type TeamLayoutId,
-  VERSIONS_LAYOUT_IDS,
-  type VersionsLayoutId,
-} from './share/style'
 
 type PictureDialogProps = {
   /** which picture it is, for the site's usage counts */

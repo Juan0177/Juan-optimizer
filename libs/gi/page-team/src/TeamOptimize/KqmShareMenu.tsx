@@ -11,26 +11,29 @@ import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { dateLocale, i18n } from '@genshin-optimizer/gi/i18n'
+import type { KqmCardData } from '@genshin-optimizer/gi/share-picture'
+import {
+  BETA_KEYS,
+  BETA_LABEL,
+  cardRotations,
+  joinNotes,
+  kqmCardFace,
+  readShareStyle,
+} from '@genshin-optimizer/gi/share-picture'
 import { getWeaponStat } from '@genshin-optimizer/gi/stats'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import type {
   CompareChartData,
   CompareRow,
   InvestmentChartData,
-  KqmCardData,
 } from '@genshin-optimizer/gi/ui'
 import {
-  BETA_KEYS,
-  BETA_LABEL,
   CardImageDialog,
   COMPARE_CHART_WIDTH,
   compareChartArt,
   compareChartHeight,
   currentRelease,
   enemyDetails,
-  joinNotes,
-  kqmCardFace,
-  readShareStyle,
   renderCompareChart,
   renderInvestmentChart,
   safeName,
@@ -55,7 +58,6 @@ import type { TFunction } from 'i18next'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { picturedGameMode } from '../Enemy/gameMode'
-import { cardRotations } from './cardTurns'
 import { type ComparedKind, optionId, usualBase } from './compareBase'
 import type { ConsPoint, InvestmentPlan, MemberPoints } from './consInvestment'
 import {

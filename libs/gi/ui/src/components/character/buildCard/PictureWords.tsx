@@ -1,3 +1,4 @@
+import { cleanNotes } from '@genshin-optimizer/gi/share-picture'
 import UndoRoundedIcon from '@mui/icons-material/UndoRounded'
 import {
   Box,
@@ -10,7 +11,6 @@ import {
 } from '@mui/material'
 import { useEffect, useReducer, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cleanNotes } from './share/notes'
 
 /** Edited notes, while the page is open: by whose they are and the ones they were made from */
 const editedNotes = new Map<string, string>()

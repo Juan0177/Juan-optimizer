@@ -1,7 +1,7 @@
 /** A share picture shows whose turn each one is by its face: the turns are read as the parser does. */
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
 import { describe, expect, it } from 'vitest'
-import { cardRotations, cardTurns } from './cardTurns'
+import { cardRotations, cardTurns } from './turns'
 
 const members: RotationMember[] = [
   { characterKey: 'Mavuika', name: 'Mavuika' },

@@ -2,7 +2,7 @@ import { Fold } from '@genshin-optimizer/common/ui'
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
 import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
 import type { FoundRotation } from '@genshin-optimizer/gi/rotation-search'
-import { gainOver } from '@genshin-optimizer/gi/rotation-search'
+import { firstTold, gainOver } from '@genshin-optimizer/gi/rotation-search'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
 import EditRoundedIcon from '@mui/icons-material/EditRounded'
@@ -23,7 +23,6 @@ import { ChangeTags, useChangeSummary } from './RotationChangeTags'
 import {
   ErLine,
   FirstRotation,
-  firstTold,
   playedKey,
   RotationView,
 } from './RotationSearchRows'

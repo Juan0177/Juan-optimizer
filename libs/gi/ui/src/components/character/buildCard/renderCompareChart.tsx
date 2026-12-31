@@ -4,7 +4,6 @@ import {
   charSplashFace,
 } from '@genshin-optimizer/gi/char-cards'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
-import { hexRgb, offscreen } from './renderBuildCard'
 import {
   BAR,
   BAR_TEXT,
@@ -17,15 +16,17 @@ import {
   GROUND_BOTTOM,
   GROUND_TOP,
   HAIRLINE,
+  hexRgb,
   ink,
   loadImage,
   loadShareFont,
   MUTED,
+  offscreen,
   page,
   pale,
   rounded,
   TEXT,
-} from './shareStyle'
+} from '@genshin-optimizer/gi/share-picture'
 
 /** A bar of a comparison: an option (a weapon, sets or a constellation) and the team's damage with it */
 export type CompareRow = {

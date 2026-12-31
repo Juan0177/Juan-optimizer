@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
+
+import { TEAM_LAYOUT_IDS } from '@genshin-optimizer/gi/share-picture'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { ShareStylePicker, useShareStyle } from './ShareStylePicker'
-import { TEAM_LAYOUT_IDS } from './share/style'
 
 function Picker() {
   const [style, setStyle] = useShareStyle('team')

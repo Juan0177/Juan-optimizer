@@ -1,43 +1,29 @@
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
-import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
 import type { Team } from '@genshin-optimizer/gi/db'
-import type { CardOpener } from '@genshin-optimizer/gi/ui'
+import {
+  firstPlayed,
+  rotationTurns,
+} from '@genshin-optimizer/gi/rotation-search'
+import type { CardOpener } from '@genshin-optimizer/gi/share-picture'
 import type { TFunction } from 'i18next'
-import { firstTold } from './RotationSearchRows'
-
-/** The written rotation, its members' turns apart */
-export const rotationTurns = (text: string | undefined) =>
-  (text ?? '')
-    .split(/\s*(?:->|→|\n)+\s*/)
-    .map((turn) => turn.replace(/^>\s*/, '').trim())
-    .filter(Boolean)
-
-/**
- * A rotation's first one as it is told apart from it: what it is called, and its text as it was
- * typed (without what only repeats the rotation after a setup). Absent: the fight starts with the
- * rotation itself
- */
+/** A rotation's first one, with its label in the player's language */
 export function shownFirst(
   text: string,
   opener: string,
   names: readonly RotationMember[],
   t: TFunction
-): { label: string; text: string } | undefined {
-  const first = text.trim()
-    ? firstTold(opener, rotationWords(text, names), names)
-    : undefined
-  if (!first) return undefined
-  const isWhole = first.steps.length >= rotationWords(opener, names).length
-  return {
-    label:
-      first.kind === 'setup'
+) {
+  const first = firstPlayed(text, opener, names)
+  return (
+    first && {
+      label: first.isSetup
         ? t('page_team:teamOpt.search.firstSetup', 'Setup')
         : t('page_team:teamOpt.search.firstRotation', 'First rotation'),
-    text: isWhole ? opener : wordsRotationText(first.steps),
-  }
+      text: first.text,
+    }
+  )
 }
 
-/** A tab's written rotation as a sheet or picture shows it */
 export interface ShownRotation {
   turns: string[]
   /** Absent: the fight starts with the rotation itself */

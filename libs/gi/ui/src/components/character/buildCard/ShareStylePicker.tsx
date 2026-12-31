@@ -1,3 +1,14 @@
+import {
+  readShareStyle,
+  type SavedShareStyle,
+  SHARE_COLOR_IDS,
+  type ShareColorId,
+  type ShareStyle,
+  saveShareStyle,
+  sharePalette,
+  type TeamLayoutId,
+  type VersionsLayoutId,
+} from '@genshin-optimizer/gi/share-picture'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import { alpha, Box, ButtonBase, Tooltip, Typography } from '@mui/material'
 import type { TFunction } from 'i18next'
@@ -12,19 +23,6 @@ import {
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  SHARE_COLOR_IDS,
-  type ShareColorId,
-  sharePalette,
-} from './share/palettes'
-import {
-  readShareStyle,
-  type SavedShareStyle,
-  type ShareStyle,
-  saveShareStyle,
-  type TeamLayoutId,
-  type VersionsLayoutId,
-} from './share/style'
 
 /** How a share picture looks, kept on this device: a layout a picture, the rest for both */
 export function useShareStyle<P extends 'team' | 'versions'>(picture: P) {

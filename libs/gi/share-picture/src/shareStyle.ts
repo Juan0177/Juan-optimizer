@@ -1,4 +1,4 @@
-import { hexRgb, loadImage, offscreen } from './renderBuildCard'
+import { hexRgb, offscreen, ownFont } from './canvas'
 
 /*
  * The share pictures' look (the KQM sheet, the comparisons): a light page of white panels and
@@ -61,6 +61,8 @@ export function onLateShareFont(redraw: () => void) {
  */
 export function loadShareFont(): Promise<void> {
   fontLoading ??= (async () => {
+    const own = ownFont()
+    if (own) return own()
     if (typeof FontFace === 'undefined' || !globalThis.document?.fonts) return
     try {
       const faces = FONT_FILES.map(
@@ -238,8 +240,6 @@ export function page(W: number, H: number, scale: number) {
   ctx.fillRect(0, 0, W, H)
   return { canvas, ctx }
 }
-
-export { loadImage }
 
 declare const __GO_BETA_KEYS__: string[]
 declare const __GO_BETA_LABEL__: string

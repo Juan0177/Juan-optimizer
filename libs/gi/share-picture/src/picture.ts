@@ -1,7 +1,7 @@
-import { offscreen } from '../renderBuildCard'
-import { betaMark, page } from '../shareStyle'
+import { offscreen } from './canvas'
 import { type ShareLayout, shareKit } from './kit'
 import type { SharePalette } from './palettes'
+import { betaMark, page } from './shareStyle'
 
 /**
  * A picture's pixels at most: more are slow to make a file of, too many for some browsers, and

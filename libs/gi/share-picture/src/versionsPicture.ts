@@ -1,15 +1,15 @@
-import type { CardFace, CardGear } from './renderKqmCard'
-import { elementHue, GAME_ELEMENT } from './share/elements'
-import { VERSIONS_LAYOUTS } from './share/layouts'
-import { mainOf, versionsModel } from './share/load'
-import { sharePalette } from './share/palettes'
-import type { ShareRotation } from './share/parts'
-import { drawPicture } from './share/picture'
+import { elementHue, GAME_ELEMENT } from './elements'
+import { VERSIONS_LAYOUTS } from './layouts'
+import { mainOf, versionsModel } from './load'
+import { sharePalette } from './palettes'
+import type { ShareRotation } from './parts'
+import { drawPicture } from './picture'
 import {
   DEFAULT_SHARE_STYLE,
   type ShareStyle,
   type VersionsLayoutId,
-} from './share/style'
+} from './style'
+import type { CardFace, CardGear } from './teamPicture'
 
 /** A member of a team on the versions picture */
 export type VersionsCardMember = CardFace &

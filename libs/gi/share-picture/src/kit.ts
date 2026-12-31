@@ -1,5 +1,5 @@
-import { FONT } from '../shareStyle'
 import { fade, mix, type SharePalette } from './palettes'
+import { FONT } from './shareStyle'
 
 export type Picture = HTMLImageElement | undefined
 

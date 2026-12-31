@@ -1,10 +1,10 @@
+import { offscreen } from '@genshin-optimizer/gi/share-picture'
 import type { BuildCardData } from './buildCardData'
 import {
   GOLD,
   MUTED,
   milkyWay,
   NIGHT,
-  offscreen,
   renderBuildCard,
   roundRect,
   SERIF,

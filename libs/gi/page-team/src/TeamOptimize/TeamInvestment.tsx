@@ -52,16 +52,15 @@ import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { useSimText } from '@genshin-optimizer/gi/i18n'
 import type { RunFailure } from '@genshin-optimizer/gi/rotation-search'
 import { loggedFailure, whyOf } from '@genshin-optimizer/gi/rotation-search'
+import { BETA_LABEL, kqmCardFace } from '@genshin-optimizer/gi/share-picture'
 import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import type { InvestmentChartData } from '@genshin-optimizer/gi/ui'
 import {
-  BETA_LABEL,
   bentoActionTileSx,
   bentoTileInSx,
   bentoTileSx,
   CharacterName,
-  kqmCardFace,
   MemberArt,
   TILE,
   WeaponName,

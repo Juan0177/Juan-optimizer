@@ -1,6 +1,7 @@
 import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
 import { fileTime } from '@genshin-optimizer/common/util'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
+import { onLateShareFont } from '@genshin-optimizer/gi/share-picture'
 import type { UseName } from '@genshin-optimizer/gi/usage'
 import { countUse, useCounted } from '@genshin-optimizer/gi/usage'
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
@@ -31,7 +32,6 @@ import { useTranslation } from 'react-i18next'
 import { SubstatToggle } from '../../artifact/SubstatToggle'
 import { useBuildCardData } from './buildCardData'
 import { CARD_HEIGHT, CARD_WIDTH, renderBuildCard } from './renderBuildCard'
-import { onLateShareFont } from './shareStyle'
 import { embedWatermark, pngWithRecord } from './shareWatermark'
 
 const canCopyImage = () =>

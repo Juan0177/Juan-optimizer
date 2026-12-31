@@ -1,4 +1,3 @@
-import { levelText } from '../../../../util/statName'
 import type { ShareMember, ShareRotation } from './parts'
 
 /** What a member holds */
@@ -54,10 +53,9 @@ export type TeamPictureModel = {
 
 export const pct = (share: number) =>
   `${(share * 100).toFixed(share >= 0.9995 ? 0 : 1)}%`
-export const consName = (m: ShareMember) =>
-  `${m.level !== undefined ? `${levelText(m.level)} · ` : ''}C${m.constellation} ${m.name}`
+export const consName = (m: ShareMember) => `${consLine(m)} ${m.name}`
 export const consLine = (m: ShareMember) =>
-  `${m.level !== undefined ? `${levelText(m.level)} · ` : ''}C${m.constellation}`
+  `${m.level ? `${m.level} · ` : ''}C${m.constellation}`
 export const refinement = (m: Gear) => `R${m.weapon.refinement}`
 export const weaponName = (m: Gear) => `${m.weapon.name} ${refinement(m)}`
 export const setsName = (m: Gear) => m.sets.map((s) => s.name).join(' + ')

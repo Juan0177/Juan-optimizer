@@ -18,21 +18,26 @@ import type {
 import { allArtifactSlotKeys, maxLevel } from '@genshin-optimizer/gi/consts'
 import type { ICachedWeapon, TeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
+import type { KqmCardData } from '@genshin-optimizer/gi/share-picture'
+import {
+  BETA_LABEL,
+  cardRotations,
+  joinNotes,
+  kqmCardFace,
+} from '@genshin-optimizer/gi/share-picture'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { giTokens } from '@genshin-optimizer/gi/theme'
-import type { KqmCardData, RunEnemy } from '@genshin-optimizer/gi/ui'
+import type { RunEnemy } from '@genshin-optimizer/gi/ui'
 import {
   ArtifactCardPico,
   ArtifactSetName,
   ArtifactSetTooltip,
-  BETA_LABEL,
   bentoTileInSx,
   bentoTileSx,
   CharacterName,
   EnemySummary,
   enemyDetails,
-  joinNotes,
-  kqmCardFace,
+  levelText,
   quickTooltipProps,
   TeamPictureDialog,
   tcPieces,
@@ -54,7 +59,6 @@ import type { MouseEvent, ReactNode } from 'react'
 import { Fragment, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { picturedGameMode } from '../Enemy/gameMode'
-import { cardRotations } from './cardTurns'
 import { formatRateFull, mainStatCaption } from './format'
 import { betaOf, shareStamp } from './KqmShareMenu'
 import { memberLevel, NewDot } from './memberBadges'
@@ -1143,7 +1147,7 @@ export function SheetPictureDialog({
       ...kqmCardFace(row.characterKey, gender),
       name: name.get(row.characterKey) ?? row.characterKey,
       constellation: row.constellation ?? 0,
-      level: row.levelBelowCap,
+      ...(row.levelBelowCap && { level: levelText(row.levelBelowCap) }),
       weapon: row.weapon
         ? {
             name: t(`weaponNames_gen:${row.weapon.key}`),

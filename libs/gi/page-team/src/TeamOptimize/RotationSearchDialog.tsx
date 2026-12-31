@@ -15,6 +15,7 @@ import type {
   ShownPlay,
 } from '@genshin-optimizer/gi/rotation-search'
 import {
+  firstTold,
   listedRotations,
   loggedFailure,
   MOST_LISTED,
@@ -38,7 +39,6 @@ import { SearchNow } from './RotationSearchNow'
 import { SearchSettingsPane, SearchSetup } from './RotationSearchPanes'
 import {
   FirstRotation,
-  firstTold,
   playedKey,
   RotationView,
   reducedMotion,

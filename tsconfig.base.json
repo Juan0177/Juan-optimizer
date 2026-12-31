@@ -81,6 +81,9 @@
       "@genshin-optimizer/gi/agent/catalog": [
         "./libs/gi/agent/src/catalog/index.ts"
       ],
+      "@genshin-optimizer/gi/agent/testing": [
+        "./libs/gi/agent/src/tests/englishText.ts"
+      ],
       "@genshin-optimizer/gi/agent/threads": [
         "./libs/gi/agent/src/threads/index.ts"
       ],
@@ -112,9 +115,7 @@
       "@genshin-optimizer/gi/localization": [
         "./libs/gi/localization/src/index.ts"
       ],
-      "@genshin-optimizer/gi/page-mcp": [
-        "./libs/gi/page-mcp/src/index.tsx"
-      ],
+      "@genshin-optimizer/gi/page-mcp": ["./libs/gi/page-mcp/src/index.tsx"],
       "@genshin-optimizer/gi/page-archive": [
         "./libs/gi/page-archive/src/index.tsx"
       ],
@@ -156,6 +157,9 @@
       ],
       "@genshin-optimizer/gi/schema": [
         "./engine/packages/model/schema/src/index.ts"
+      ],
+      "@genshin-optimizer/gi/share-picture": [
+        "./libs/gi/share-picture/src/index.ts"
       ],
       "@genshin-optimizer/gi/sheets": ["./libs/gi/sheets/src/index.ts"],
       "@genshin-optimizer/gi/solver": [
