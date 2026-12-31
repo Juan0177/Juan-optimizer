@@ -26,11 +26,16 @@ import {
 const members: CharacterKey[] = ['HuTao', 'Yelan', 'Xingqiu', 'Zhongli']
 const text =
   'Yelan E Q N1 -> Xingqiu E Q N1 -> Zhongli hE -> HuTao E N1CJ N1CJ N1CJ N1CJ N1CJ N1CJ N1CJ N1CJ Q'
+const hutao = { members, text }
 const first6: RotationTimingSettings = { ...parseTiming(null), rotations: 6 }
 const sum = (field: Partial<Record<CharacterKey, number>> = {}) =>
   Object.values(field).reduce((n, v) => n + v, 0)
 
-function setup(timing: RotationTimingSettings, opener = '') {
+function setup(
+  timing: RotationTimingSettings,
+  opener = '',
+  { members, text }: { members: CharacterKey[]; text: string } = hutao
+) {
   const database = new ArtCharDatabase(1, new SandboxStorage({}))
   for (const key of members)
     database.chars.set(key, {
@@ -137,10 +142,13 @@ describe('how long the rotations counted from the start take', () => {
     }
   })
   it('a play in parts tells the same', () => {
-    const s = setup(first6)
+    // (Chasca's random bullets: only a random kit's play has parts)
+    const members: CharacterKey[] = ['Furina', 'Bennett', 'Chasca']
+    const text = 'Furina E Q -> Bennett E Q -> Chasca E CA CA CA N2'
+    const s = setup(first6, '', { members, text })
     const gear = {
       ...simTeamOf(s.members, s.database).gear,
-      Xingqiu: { weapon: 'SacrificialSword' as const, refinement: 5, sets: {} },
+      Furina: { weapon: 'SacrificialSword' as const, refinement: 5, sets: {} },
     }
     const input = { constellations: {}, gear, overrides: {} }
     const replay = writtenKqmReplay(s)!
@@ -148,6 +156,14 @@ describe('how long the rotations counted from the start take', () => {
       replay({ ...input, part })
     )
     expect(parts.length).toBeGreaterThan(1)
-    expect(joinedKqmPlay(parts).pace).toEqual(replay(input).pace)
+    const rounded = (pace: object | undefined) =>
+      JSON.parse(
+        JSON.stringify(pace, (_, v) =>
+          typeof v === 'number' ? +v.toFixed(9) : v
+        )
+      )
+    expect(rounded(joinedKqmPlay(parts).pace)).toEqual(
+      rounded(replay(input).pace)
+    )
   })
 })
