@@ -10,6 +10,8 @@ interface RateLimit {
 }
 interface Env {
   LIMITER?: RateLimit
+  /** juanlab: another site's own Worker (juanlab.toml) serves that site only */
+  SITE?: string
 }
 interface Context {
   waitUntil(promise: Promise<unknown>): void
@@ -36,12 +38,15 @@ const MAX_CONFIG = 200_000
 /** Hard cap on upstream JSON body bytes to protect Worker memory */
 const MAX_UPSTREAM_BYTES = 8 * 1024 * 1024
 
-const allowed = (origin: string | null) =>
+const allowed = (origin: string | null, { SITE }: Env) =>
   !!origin &&
-  (ORIGINS.includes(origin) || BETA.test(origin) || LOCAL.test(origin))
+  (SITE
+    ? origin === new URL(SITE).origin
+    : ORIGINS.includes(origin) || BETA.test(origin) || LOCAL.test(origin))
 function cors(origin: string | null) {
   return {
-    'Access-Control-Allow-Origin': allowed(origin) ? origin! : ORIGINS[0],
+    // (`fetch` below has refused any other origin)
+    'Access-Control-Allow-Origin': origin ?? ORIGINS[0],
     'Access-Control-Allow-Methods': 'GET, OPTIONS',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
@@ -120,7 +125,7 @@ async function readLimitedText(
 export default {
   async fetch(request: Request, env: Env, ctx: Context): Promise<Response> {
     const origin = request.headers.get('Origin')
-    if (origin && !allowed(origin)) return fail(403, 'forbidden', null)
+    if (origin && !allowed(origin, env)) return fail(403, 'forbidden', null)
     const match = PATH.exec(new URL(request.url).pathname)
     if (!match) return fail(404, 'not_found', origin)
     if (request.method === 'OPTIONS')
@@ -134,7 +139,7 @@ export default {
 
     const cache = (caches as unknown as { default: Cache }).default
     const cacheKey = new Request(
-      `https://stellaroptimizer.com/api/gcsim/${site}/${key}`
+      `${new URL(request.url).origin}/api/gcsim/${site}/${key}`
     )
     const hit = await cache.match(cacheKey)
     if (hit) {
@@ -156,7 +161,12 @@ export default {
     let response: Response
     try {
       response = await fetch(SHARES[site] + encodeURIComponent(key), {
-        headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' },
+        headers: {
+          'User-Agent': env.SITE
+            ? `Juan-optimizer/1.0 (+${env.SITE})`
+            : USER_AGENT,
+          Accept: 'application/json',
+        },
         redirect: 'error',
         signal: AbortSignal.timeout(20_000),
       })

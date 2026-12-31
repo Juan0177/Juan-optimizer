@@ -7,10 +7,11 @@
 export const TEAM_SHARE_PATH = '/t'
 
 const WORKER = /^(localhost|127\.0\.0\.1)$/.test(
-  globalThis.location?.hostname ?? ''
+  globalThis.location?.hostname ?? 'localhost'
 )
   ? 'http://localhost:8795/api/share'
-  : 'https://stellaroptimizer.com/api/share'
+  : // juanlab: no short links of our own yet, and nothing goes to Stellar Optimizer's Worker
+    undefined
 const ID = '[1-9A-HJ-NP-Za-km-z]{7,12}'
 /** How long to wait for the Worker */
 const TIMEOUT = 20_000
@@ -24,6 +25,7 @@ export class TeamShareError extends Error {
 }
 
 async function ask(path = '', init?: RequestInit) {
+  if (!WORKER) throw new TeamShareError('failed')
   const answer = await fetch(`${WORKER}${path}`, {
     ...init,
     signal: AbortSignal.timeout(TIMEOUT),

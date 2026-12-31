@@ -1,10 +1,19 @@
 import type { EnkaShowcase } from '@genshin-optimizer/gi/good'
 import type { TFunction } from 'i18next'
+import { ENKA_PROXY } from '../juanlab/enkaToGood'
 
 const uidKey = 'GOEnkaUid'
-const production = 'https://stellaroptimizer.com/api/enka/'
+// juanlab: our own Worker, never Stellar Optimizer's (it would get the UID, and answers only its sites)
+const production = ENKA_PROXY
 const development = 'http://127.0.0.1:8788/enka/'
 const uidPattern = /^[1-9]\d{8,9}$/
+/** juanlab: our Worker passes on Enka's own statuses */
+const errorOf: Record<number, string> = {
+  400: 'wrong_uid',
+  404: 'not_found',
+  424: 'maintenance',
+  429: 'busy',
+}
 
 export function readEnkaUid() {
   try {
@@ -36,8 +45,7 @@ export async function fetchEnkaShowcase(
       | null
     if (!response.ok)
       return {
-        error:
-          body?.error ?? (response.status === 429 ? 'busy' : 'upstream_fail'),
+        error: errorOf[response.status] ?? 'upstream_fail',
       }
     if (!Array.isArray(body?.avatarInfoList) || !body.avatarInfoList.length)
       return { error: 'empty' }

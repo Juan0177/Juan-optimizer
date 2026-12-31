@@ -12,6 +12,8 @@ import { viteStaticCopy } from 'vite-plugin-static-copy'
 // biome-ignore lint/style/noRestrictedImports: the build plugin below must run the exact derivation used at runtime
 import { deriveCoreStats } from '../../engine/packages/data/stats/src/coreStats/derive'
 import { testTier } from '../../engine/tools/testTier.mjs'
+// biome-ignore lint/style/noRestrictedImports: juanlab: the switch the app has too
+import { DRIVE_SYNC } from '../../libs/gi/drive-sync/src/juanlab'
 // biome-ignore lint/style/noRestrictedImports: put into the page as text
 import { siteLanguage } from '../../libs/gi/i18n/src/siteLanguage'
 // biome-ignore lint/style/noRestrictedImports: as above
@@ -20,6 +22,7 @@ import * as changelog from '../../libs/gi/ui/src/changelog/types'
 import * as early from '../../libs/gi/usage/src/early'
 import pkg from '../../package.json' with { type: 'json' }
 import { missingLocales } from './locales-missing.mts'
+import { juanlabPrivacyPage } from './seo/juanlabPrivacy.mts'
 import { NAMESPACE } from './src/app/agent/workerStart'
 import { importHelpers } from './src/app/importAgain'
 import { bootProgressPlugin } from './vite-plugin-boot-progress.mts' // juanlab
@@ -476,8 +479,8 @@ export default defineConfig(({ command }) => ({
       englishTexts: `assets/locales/en/${NAMESPACE}.json?v=${hashLocales()}`,
       // juanlab: niente pagine in altre lingue (né home né pagine dei numeri): la home è già in italiano
       languagePages: false,
-      // juanlab: niente pagina Privacy di Stellar (Google Drive spento, niente conteggi, Feedback come issue)
-      privacyPage: false,
+      // juanlab: la nostra pagina Privacy, insieme a Google Drive (niente conteggi, Feedback come issue)
+      privacyPage: DRIVE_SYNC && juanlabPrivacyPage,
       // juanlab: niente Termini di Stellar (parlano del suo sito, del suo connettore e del suo programma)
       termsPage: false,
       // juanlab: niente pagina /mcp/ di Stellar: il suo programma per gli agenti AI apre i team su stellaroptimizer.com

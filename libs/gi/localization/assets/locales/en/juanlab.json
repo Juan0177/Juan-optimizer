@@ -141,6 +141,25 @@
     "entries": [
       {
         "date": "2026-12-31",
+        "title": "Import from Enka and gcsim links",
+        "summary": "The **Import from Enka** buttons go through our own server.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "The **Import from Enka** buttons on Home, Characters, Weapons and Artifacts and the one for direct stats now go through JuanLab's Worker, like the import by UID in Settings. They called Stellar Optimizer's server, which answers only its own sites."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The site no longer contacts any server of Stellar Optimizer: shared links of gcsim.app and sim.kqm.gg go through a Worker of ours too."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-31",
         "title": "Update to Stellar Optimizer 2.7.2",
         "summary": "New site pages with a team DPS calculator, a DPS ranking, Energy Recharge, weapons and sets; Team optimize can count artifacts as already leveled; KQM builds at level 95 or 100; actions written for every Nth rotation only; and fixes to Energy (Baizhu, fallback Bursts) and to several kits.",
         "sections": [

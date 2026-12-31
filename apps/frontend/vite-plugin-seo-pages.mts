@@ -917,11 +917,13 @@ function faqPage(opts: Options, all: Character[], data: Teams) {
     },
     {
       q: 'Where is my data stored?',
-      // juanlab: without the privacy page, the answer before Google Drive sync
+      // juanlab: Juan-optimizer counts no visits; Google Drive sync only with its privacy page
       a:
         opts.privacyPage === false
-          ? `In your browser's storage on your own device. Your artifacts, weapons and characters are never uploaded, and you can export a backup file at any time. The site counts visits, and which pages and features are used, without cookies or an ID for you, and sends itself the errors it runs into. You can turn this off in Settings.`
-          : `In your browser's storage on your own device, and you can export a backup file at any time. Your artifacts, weapons and characters leave it only when you ask for that: with Google Drive sync, with a link to a team, or with a message you send us. The site counts visits, and which pages and features are used, without cookies or an ID for you, and sends itself the errors it runs into. You can turn this off in Settings. More on the <a href="../privacy/">privacy page</a>.`,
+          ? `In your browser's storage on your own device, and you can export a backup file at any time. Your artifacts, weapons and characters leave it only when you send them: with a team you share, or with the details of a message in Feedback. The site counts no visits.`
+          : opts.privacyPage
+            ? `In your browser's storage on your own device, and you can export a backup file at any time. Your artifacts, weapons and characters leave it only when you ask for that: with Google Drive sync, with a team you share, or with the details of a message in Feedback. The site counts no visits. More on the <a href="../privacy/">privacy page</a>.`
+            : `In your browser's storage on your own device, and you can export a backup file at any time. Your artifacts, weapons and characters leave it only when you ask for that: with Google Drive sync, with a link to a team, or with a message you send us. The site counts visits, and which pages and features are used, without cookies or an ID for you, and sends itself the errors it runs into. You can turn this off in Settings. More on the <a href="../privacy/">privacy page</a>.`,
     },
     ...(opts.privacyPage === false
       ? []
@@ -1078,7 +1080,7 @@ ${computed
 ## Site
 
 - [FAQ](${opts.siteUrl}faq/): what the optimizer does, data privacy, importing artifacts
-${opts.privacyPage === false ? '' : `- [Privacy](${opts.siteUrl}privacy/): what is stored where, Google Drive sync, links to a team, what the site counts, what the connector gets\n`}${opts.termsPage === false ? '' : `- [Terms](${opts.siteUrl}terms/): free, as it is. When you quote the numbers, name the site with a link\n`}- [Builds for every character](${opts.siteUrl}optimizers/): best weapon, artifacts, main stats and Energy Recharge side by side. Each character's page has their best teams and what constellations add
+${opts.privacyPage === false ? '' : `- [Privacy](${opts.siteUrl}privacy/): what is stored where, Google Drive sync${opts.privacyPage ? ', messages, imports' : ', links to a team, what the site counts, what the connector gets'}\n`}${opts.termsPage === false ? '' : `- [Terms](${opts.siteUrl}terms/): free, as it is. When you quote the numbers, name the site with a link\n`}- [Builds for every character](${opts.siteUrl}optimizers/): best weapon, artifacts, main stats and Energy Recharge side by side. Each character's page has their best teams and what constellations add
 - [Team DPS](${opts.siteUrl}teams/): the teams above, compared
 - [DPS ranking by character](${opts.siteUrl}${RANKING_PATH}): at C0, C2 and C6 and with their weapon, and which constellations add most
 - [Energy Recharge calculator](${opts.siteUrl}${ENERGY_PATH}): how much each member of a team needs, and every character's usual need
@@ -1210,7 +1212,7 @@ export function seoPagesPlugin(opts: Options): Plugin {
             emit(file, source)
         emit('faq/index.html', faqPage(opts, chars, teams))
         if (opts.privacyPage !== false)
-          emit('privacy/index.html', privacyPage(opts))
+          emit('privacy/index.html', (opts.privacyPage ?? privacyPage)(opts))
         if (opts.termsPage !== false) emit('terms/index.html', termsPage(opts))
         emit('llms.txt', llmsTxt(opts, chars, teams))
         emit('404.html', notFoundPage(opts))
