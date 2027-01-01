@@ -9,21 +9,42 @@
  * characters, all of theirs again. `around` has whom to play around, where that is not (only) the
  * main DPS. Each is tried, and what the tools write by themselves for a new team: the best rotation
  * stays. teams.mjs then computes the teams' pages.
+ *
+ * With --beta: the beta site's, with the unreleased characters and kits (foundTeamsBeta.json). It
+ * can have known teams too, which are only kept there when another rotation does more now.
  */
 import { writeFileSync } from 'node:fs'
-import { FOUND_TEAMS, lackingEnergy, readJson, startAgent } from './agent.mjs'
+import {
+  FOUND_TEAMS,
+  FOUND_TEAMS_BETA,
+  isBeta,
+  lackingEnergy,
+  readJson,
+  startAgent,
+  TEMPLATES,
+} from './agent.mjs'
 
 const SECONDS = 30
 /** What each percent of Energy Recharge a team lacks costs a rotation, a share of its DPS */
 const LACKING_COSTS = 0.002
+/** A known rotation stays where another does less than this many times as much: that is a tie */
+const WORTH = 1.02
 
-const mains = process.argv.slice(2)
-const known = readJson(FOUND_TEAMS)
+const FILE = isBeta ? FOUND_TEAMS_BETA : FOUND_TEAMS
+const mains = process.argv.slice(2).filter((arg) => !arg.startsWith('--'))
+const known = readJson(FILE)
+const idOf = (members) => [...members].sort().join()
+const released = new Set(
+  [TEMPLATES, FOUND_TEAMS]
+    .flatMap((file) => Object.values(readJson(file)))
+    .flatMap(Object.values)
+    .map(({ members }) => idOf(members))
+)
 
 // (a line for each team, so that a change shows which teams it is in)
 const save = () =>
   writeFileSync(
-    FOUND_TEAMS,
+    FILE,
     `{\n${Object.entries(known)
       .map(
         ([main, teams]) =>
@@ -60,7 +81,9 @@ for (const [main, teams] of Object.entries(known))
     if (mains.length ? !mains.includes(main) : team.text) continue
     const { kind, members: keys, around } = team
     const members = keys.map((character) => ({ character }))
-    let best = await played(members)
+    const own = await played(members)
+    const isKnown = isBeta && released.has(idOf(keys))
+    let best = isKnown ? { ...own, worth: WORTH * own.worth } : own
     for (const mainDps of around ?? [main]) {
       const found = await call('search_rotations', {
         members,
@@ -71,14 +94,16 @@ for (const [main, teams] of Object.entries(known))
       if (answer.worth > best.worth) best = answer
     }
     const { text, opener, seconds } = best
-    teams[id] = {
-      kind,
-      members: keys,
-      ...(around && { around }),
-      text,
-      ...(opener && { opener }),
-      seconds,
-    }
+    if (isKnown && text === own.text) delete teams[id]
+    else
+      teams[id] = {
+        kind,
+        members: keys,
+        ...(around && { around }),
+        text,
+        ...(opener && { opener }),
+        seconds,
+      }
     save()
   }
 await close()

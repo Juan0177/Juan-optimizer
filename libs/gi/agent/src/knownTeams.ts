@@ -1,11 +1,14 @@
 import {
+  betaKits,
   type RotationTemplate,
   rotationTemplateKinds,
   rotationTemplates,
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
 import foundTeams from './foundTeams.json'
+import foundTeamsBeta from './foundTeamsBeta.json'
 import otherRotations from './otherRotations.json'
+import otherRotationsBeta from './otherRotationsBeta.json'
 import type { AskedMember } from './team'
 
 const KINDS = {
@@ -81,21 +84,30 @@ const knownTeam = (
   source: team.source,
 })
 const ofGuides = rotationTemplates.map(knownTeam)
-/** Teams no guide has, and those where ours does more than the guide's */
-const ours = Object.entries(
-  foundTeams as Record<string, Record<string, FoundTeam>>
-).flatMap(([main, teams]) =>
-  Object.values(teams)
-    // (one without is still to be searched)
-    .filter(({ text }) => text)
-    .map((team) =>
-      knownTeam({
-        ...team,
-        characterKey: main as CharacterKey,
-        source: OUR_SEARCH,
-      })
-    )
-)
+type FoundTeams = Record<string, Record<string, FoundTeam>>
+/**
+ * Teams no guide has, and those where ours does more than the guide's. In the beta, a team both
+ * files have is played as the beta's says.
+ */
+const ours = [
+  ...new Map(
+    [foundTeams as FoundTeams, betaKits ? (foundTeamsBeta as FoundTeams) : {}]
+      .flatMap(Object.entries<FoundTeams[string]>)
+      .flatMap(([main, teams]) =>
+        Object.values(teams)
+          // (one without is still to be searched)
+          .filter(({ text }) => text)
+          .map((team) =>
+            knownTeam({
+              ...team,
+              characterKey: main as CharacterKey,
+              source: OUR_SEARCH,
+            })
+          )
+      )
+      .map((team) => [`${team.characterKey} ${idOf(team.members)}`, team])
+  ).values(),
+]
 
 export const knownTeams: readonly KnownTeam[] = [...ofGuides, ...ours]
 
@@ -131,12 +143,13 @@ interface OtherRotations {
   withWeapon?: RotationFrom[]
 }
 const others = new Map(
-  Object.entries(otherRotations as Record<string, OtherRotations>).map(
-    ([members, rotations]) => [
-      idOf(members.split('-') as CharacterKey[]),
-      rotations,
-    ]
-  )
+  Object.entries<OtherRotations>({
+    ...(otherRotations as Record<string, OtherRotations>),
+    ...(betaKits && (otherRotationsBeta as Record<string, OtherRotations>)),
+  }).map(([members, rotations]) => [
+    idOf(members.split('-') as CharacterKey[]),
+    rotations,
+  ])
 )
 
 type Rotation = Pick<KnownTeam, 'text' | 'opener' | 'source'>

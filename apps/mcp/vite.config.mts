@@ -5,6 +5,7 @@ import { testTier } from '../../engine/tools/testTier.mjs'
 import pkg from '../../package.json' with { type: 'json' }
 import { artNamesPlugin } from '../frontend/vite-plugin-art-list.mts'
 import {
+  type BetaContent,
   readBetaContent,
   releasedOnlyPlugin,
 } from '../frontend/vite-plugin-released.mts'
@@ -12,9 +13,20 @@ import { CANVAS, SCRIPTS } from './manifests.mts'
 import { packagePlugin } from './vite-plugin-package.mts'
 import { engineWorkersPlugin } from './vite-plugin-workers.mts'
 
-const beta = readBetaContent(
+/** GO_BETA=1: with the unreleased content, for the numbers of the beta site's pages (tools/seo-builds) */
+const isBeta = process.env.GO_BETA === '1'
+const unreleased = readBetaContent(
   resolve(import.meta.dirname, '../frontend/beta-content.json')
 )
+const leftOut: BetaContent = isBeta
+  ? {
+      characters: [],
+      weapons: [],
+      artifactSets: [],
+      pageSlugs: [],
+      leakNames: [],
+    }
+  : unreleased
 
 export default defineConfig(() => ({
   root: import.meta.dirname,
@@ -22,16 +34,16 @@ export default defineConfig(() => ({
 
   // (players install it: unreleased content stays out, as on stellaroptimizer.com)
   plugins: [
-    releasedOnlyPlugin(beta, { locales: false }),
+    !isBeta && releasedOnlyPlugin(leftOut, { locales: false }),
     nxViteTsPaths(),
     artNamesPlugin(),
     engineWorkersPlugin(),
-    packagePlugin(beta),
+    packagePlugin(leftOut),
   ],
 
   define: {
     __VERSION__: JSON.stringify(pkg.version),
-    __GO_BETA_KITS__: 'false',
+    __GO_BETA_KITS__: String(isBeta),
     // (`giveWorkers`; Bun's and Deno's own can't run the engine's scripts)
     Worker: 'globalThis.EngineWorker',
     // (Node's own asks for a file to keep it in)
@@ -45,7 +57,7 @@ export default defineConfig(() => ({
 
   build: {
     ssr: true,
-    outDir: '../../dist/apps/mcp',
+    outDir: isBeta ? '../../dist/apps/mcp-beta' : '../../dist/apps/mcp',
     emptyOutDir: true,
     target: 'node18',
     minify: true,
