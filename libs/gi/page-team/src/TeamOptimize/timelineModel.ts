@@ -376,6 +376,61 @@ export function measuredRange(
   return { total, members, frames, share: all > 0 ? total / all : 0 }
 }
 
+/** The play the strip's DPS figures measure (`measuredPlay`), with each moment's point in it */
+export interface MeasuredStrip {
+  play: MeasuredPlay
+  /** The strip shows one rotation of several counted: every one of them, folded onto it */
+  fold: boolean
+  /** Undefined before the counted rotations (a warm-up shown) */
+  pointAt: (frame: number) => MeasuredPoint | undefined
+}
+type Play = {
+  sim: SimulationResult
+  damage: (hit: SimHit) => number | undefined
+}
+/**
+ * The counted play, by the moments of the play shown: how far each is through its rotation. Shown
+ * with its Energy, a counted rotation can be another than the one counted (`skips`: optional
+ * Bursts left out short of it): what is shown is measured then, or a Burst's wait for its Energy
+ * would have damage of the play that doesn't wait.
+ */
+export function measuredStrip(
+  counted: Play,
+  shown: Play,
+  { start, length }: { start: number; length: number },
+  skips?: Partial<Record<CharacterKey, number[]>>
+): MeasuredStrip | undefined {
+  const { sim } = shown
+  let play = measuredPlay(counted.sim, counted.damage)
+  const starts = sim.rotationStarts?.length ? sim.rotationStarts : [start]
+  const fold = starts.length === 1 && play.rotations > 1
+  const offset = fold ? 0 : starts.length - play.rotations
+  if (!play.rotations || offset < 0) return undefined
+  const end = start + length
+  const from = starts[offset]
+  if (
+    sim.stallSpans?.some((w) => w.energy && w.t >= from && w.t < end) ||
+    sim.actions.some((a) => a.energySkill && a.start >= from) ||
+    Object.values(skips ?? {}).some((left) => left.length)
+  ) {
+    const own = measuredPlay({ ...sim, samples: undefined }, shown.damage)
+    const [sample] = own.samples
+    const rotations = sample.rotations.slice(offset)
+    play = { samples: [{ ...sample, rotations }], rotations: rotations.length }
+  }
+  return {
+    play,
+    fold: fold && play.rotations > 1,
+    pointAt: (frame) => {
+      let i = starts.length - 1
+      while (i > 0 && frame < starts[i]) i--
+      const span = Math.max(1, (starts[i + 1] ?? end) - starts[i])
+      const through = Math.min(1, Math.max(0, (frame - starts[i]) / span))
+      return i < offset ? undefined : { rotation: i - offset, through }
+    },
+  }
+}
+
 /**
  * The rotations a stretch covers exactly, from one's start to another's (or the strip's `end`):
  * the first and the last of them, by their marks' labels (the opener's, or a rotation's number)
