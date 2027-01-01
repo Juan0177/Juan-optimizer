@@ -4,6 +4,13 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.13.5](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.13.5) (2027-01-01)
+
+### Fixed
+
+- **Search rotations.** For characters who attack by themselves during their Skill, it no longer suggests jumps, dashes or attacks that only wait for the Skill to end. Waits in a row are written as one.
+- **gcsim.** Time spent out of range ("OUT0.8") is exported in a way gcsim accepts, and it is kept when you import a config that has it.
+
 ## [v2.13.4](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.13.4) (2027-01-01)
 
 ### Fixed
