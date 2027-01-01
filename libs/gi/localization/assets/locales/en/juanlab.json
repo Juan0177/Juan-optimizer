@@ -141,6 +141,30 @@
     "entries": [
       {
         "date": "2027-01-01",
+        "title": "Update to Stellar Optimizer 2.13.6",
+        "summary": "Fixes: rotation search works again after replacing the main DPS and no longer suggests useless waits during Skills that attack by themselves; Mizuki's time out of range goes to gcsim and comes back; copying a share picture in Safari no longer shows an error.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "**Search rotations**: it works again after you replace a team's main DPS.",
+              "**Search rotations**: for characters who attack by themselves during their Skill, it no longer suggests jumps, dashes or attacks that only wait for the Skill to end; waits in a row are written as one.",
+              "**gcsim**: time out of range (\"OUT0.8\", Yumemizuki Mizuki) is exported in a way gcsim accepts, and it is kept when you import a config that has it.",
+              "**Share pictures**: copying one in Safari no longer shows an error after it worked; if a picture couldn't be made, you can try again.",
+              "**Google Drive sync**: what the browser cut off is read once more, and its error is shown.",
+              "**Error reports**: time a computer spent asleep no longer counts toward the app's start-up limits, and messages a Safari extension sends to itself are no longer reported."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The 2 new Italian texts (gcsim export notes for Mizuki's clouds) come from Stellar."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2027-01-01",
         "title": "Update to Stellar Optimizer 2.13.3",
         "summary": "In a rotation search choose who uses their Burst every rotation and who every other one; Export team takes the team variants along; the game mode sets the enemy's level; Bursts used when ready (\"Q?\") are played as often as their Energy is counted; measured timings for Qingping (7.4 beta) and a new fight for the Primo Geovishap.",
         "sections": [

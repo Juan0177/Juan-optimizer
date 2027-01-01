@@ -1,5 +1,27 @@
 [
   {
+    "version": "2.13.6",
+    "date": "2027-01-01",
+    "fixed": [
+      "**Share pictures.** Copying one in Safari no longer shows an error after it worked. If a picture couldn't be made, you can try again."
+    ]
+  },
+  {
+    "version": "2.13.5",
+    "date": "2027-01-01",
+    "fixed": [
+      "**Search rotations.** For characters who attack by themselves during their Skill, it no longer suggests jumps, dashes or attacks that only wait for the Skill to end. Waits in a row are written as one.",
+      "**gcsim.** Time spent out of range (\"OUT0.8\") is exported in a way gcsim accepts, and it is kept when you import a config that has it."
+    ]
+  },
+  {
+    "version": "2.13.4",
+    "date": "2027-01-01",
+    "fixed": [
+      "**Search rotations.** It works again after you replace a team's main DPS."
+    ]
+  },
+  {
     "version": "2.13.3",
     "date": "2027-01-01",
     "improved": [

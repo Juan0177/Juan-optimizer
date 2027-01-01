@@ -284,6 +284,31 @@ describe('what a search keeps to', () => {
         mainMember(own('Odette E W9 -> Anastasya N1 -> YumemizukiMizuki E W3'))
       ).toBe('YumemizukiMizuki')
     })
+    it('gets no dash or jump that cancels nothing, and may drop a written one', () => {
+      const turns = (words: string) =>
+        rotationEdits(own(`Odette E E -> YumemizukiMizuki ${words}`), {
+          YumemizukiMizuki: ['N1', 'D', 'J'],
+        }).map((steps) => steps[1].words.join(' '))
+      const idle = /(E|Q\??|W[\d.]+|OUT[\d.]+) [DJ]( |$)/
+      const plain = turns('E W0.5 Q? W8')
+      expect(plain.length).toBeGreaterThan(5)
+      expect(plain.filter((turn) => idle.test(turn))).toEqual([])
+      expect(turns('E W8 N1')).toContain('E W8 N1 D')
+      const written = turns('E W0.8 OUT0.8 D W4.5')
+      expect(written).toContain('E W0.8 OUT0.8 W4.5')
+      expect(written).toContain('N1 E W0.8 OUT0.8 D W4.5')
+    })
+    it('may wait anywhere after its Skill: a Burst later in it', () => {
+      const steps = own('Odette E E -> YumemizukiMizuki E Q? W8')
+      const vocabulary = rotationVocabulary(steps)
+      expect(vocabulary.YumemizukiMizuki).toContain('W0.5')
+      expect(vocabulary.Odette).not.toContain('W0.5')
+      const turns = rotationEdits(steps, vocabulary).map((next) =>
+        next[1]?.words.join(' ')
+      )
+      expect(turns).toContain('E W0.5 Q? W8')
+      expect(turns).not.toContain('W0.5 E Q? W8')
+    })
     it('keeps at least half its time in it', () => {
       const keeps = rotationGuard(own(text))
       expect(keeps(own(text.replace('W7.5', 'W5')))).toBe(true)

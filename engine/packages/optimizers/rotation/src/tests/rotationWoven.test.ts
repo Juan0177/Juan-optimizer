@@ -37,7 +37,18 @@ describe('a visit written the shortest way', () => {
       'CA[cancel] D CA[cancel] D',
       '2[CA[cancel] D]',
     ],
+    [
+      'waits in a row are one',
+      'E W4.5 W0.25 Q? W1 W12f W8f',
+      'E W4.75 Q? W1 W20f',
+    ],
   ])('%s: "%s"', (_, text, as) => expect(short(text)).toBe(as))
+
+  it('has times out of range in a row as one, apart from waits', () => {
+    expect(
+      wrapped(['E', 'OUT0.8', 'OUT0.8', 'W5', 'OUT12f', 'OUT0.2']).join(' ')
+    ).toBe('E OUT1.6 W5 OUT12f OUT0.2')
+  })
 
   it('is the same however it was written, and plays the same', () => {
     const ways = ['2[N1 CA E] N1 CA E', 'N1 CA E 2[N1 CA E]', '3[N1 CA E]']
