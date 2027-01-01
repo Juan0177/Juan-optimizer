@@ -4,6 +4,17 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.16.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.16.0) (2027-01-01)
+
+### New
+
+- **Guides.** A new tab opens guides for every character: their best teams, weapons and artifacts by DPS, and their talents. Every character card has a button that opens its guide.
+- **DPS and support.** The guide of a character who can play both shows each role by itself, with its own teams, builds and rotation.
+
+### Improved
+
+- **Guides.** All weapons and artifact sets ranked, the same tooltips as in the app, 33 more teams, and filters to find a character.
+
 ## [v2.15.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.15.0) (2027-01-01)
 
 ### New

@@ -1,5 +1,16 @@
 [
   {
+    "version": "2.16.0",
+    "date": "2027-01-01",
+    "new": [
+      "**Guides.** A new tab opens guides for every character: their best teams, weapons and artifacts by DPS, and their talents. Every character card has a button that opens its guide.",
+      "**DPS and support.** The guide of a character who can play both shows each role by itself, with its own teams, builds and rotation."
+    ],
+    "improved": [
+      "**Guides.** All weapons and artifact sets ranked, the same tooltips as in the app, 33 more teams, and filters to find a character."
+    ]
+  },
+  {
     "version": "2.15.0",
     "date": "2027-01-01",
     "new": [
