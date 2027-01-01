@@ -12,7 +12,7 @@ const search = async (input: object) => {
 }
 
 /** What a text must not hold: markup, a value left unfilled, a number that is none */
-const BROKEN = /\{\{|\}\}|<\/?[a-z]+>|undefined|NaN|\[object|\\n/
+const BROKEN = /\{\{|\}\}|<\/?[a-z]+>|undefined|NaN|\[object|\\n|\?%/
 
 describe('game data', () => {
   it('finds by name, effect and kind', async () => {
@@ -61,6 +61,58 @@ describe('game data', () => {
       expect(text, name).not.toMatch(BROKEN)
       expect(text.length, name).toBeGreaterThan(30)
     }
+  })
+
+  // the game's tables count parameters that are always 0, which our stats leave out
+  it('reads the numbers of a talent from the right place', async () => {
+    const numbersOf = async (name: string, talent: string) => {
+      const { data } = await agent.call('get_game_data', {
+        name,
+        kind: 'character',
+      })
+      const { talents } = data as {
+        talents: { talent: string; numbers: Record<string, string> }[]
+      }
+      return talents.find((t) => t.talent === talent)!.numbers
+    }
+    expect(await numbersOf('Ayaka', 'auto')).toMatchObject({
+      '4-Hit DMG': '44.8%×3',
+      '5-Hit DMG': '154.5%',
+      'Charged Attack Stamina Cost': '20',
+      'Low/High Plunge DMG': '253%/316%',
+    })
+    expect(await numbersOf('Mona', 'burst')).toMatchObject({
+      'DMG Bonus': '60%',
+      'Energy Cost': '60',
+    })
+    expect(await numbersOf('Clorinde', 'auto')).toMatchObject({
+      '5-Hit DMG': '177.9%',
+      'Charged Attack Stamina Cost': '20',
+    })
+  })
+
+  it('has a likely number in every line of every talent', async () => {
+    const items = await allItems(await loadNames(englishText), englishText)
+    const odd: string[] = []
+    for (const { name, kind } of items.filter((i) => i.kind === 'character')) {
+      const { data } = await agent.call('get_game_data', { name, kind })
+      const { talents } = data as {
+        talents: { talent: string; numbers: Record<string, string> }[]
+      }
+      for (const { talent, numbers } of talents)
+        for (const [line, number] of Object.entries(numbers)) {
+          const value = Number.parseFloat(number)
+          const isLikely = /Stamina Cost$/.test(line)
+            ? value >= 5 && value <= 60
+            : /^CD$/.test(line)
+              ? value >= 1 && value <= 60
+              : /^Energy Cost$/.test(line)
+                ? value >= 20 && value <= 90
+                : !/^\d+(?:\.\d+)?%/.test(number) || value < 1950
+          if (!isLikely) odd.push(`${name}, ${talent}: ${line} ${number}`)
+        }
+    }
+    expect(odd).toEqual([])
   })
 
   it('names the closest ones when there is none', async () => {

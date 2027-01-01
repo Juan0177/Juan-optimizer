@@ -42,10 +42,30 @@ import {
   weaponIdMap,
 } from '@genshin-optimizer/gi/dm'
 import { mapHashData, mapHashDataOverride } from './lib/Data'
-import { parsingFunctions, preprocess } from './lib/parseUtil'
+import { countFilled, parsingFunctions, preprocess } from './lib/parseUtil'
 import type { GenLocaleExecutorSchema } from './schema'
 
 export default async function runExecutor(_options: GenLocaleExecutorSchema) {
+  const paramLists: Record<string, number[][]> = {}
+  function assignTable(keys: string[], skill: number) {
+    const levels =
+      proudSkillExcelConfigData[
+        avatarSkillExcelConfigData[skill].proudSkillGroupId
+      ]
+    const lines = levels[0].paramDescList
+    layeredAssignment(
+      mapHashData,
+      [...keys, 'skillParams'],
+      lines.map((id) => [id, 'skillParam'])
+    )
+    layeredAssignment(
+      mapHashData,
+      [...keys, 'skillParamsEncoding'],
+      lines.map((id) => [id, 'skillParamEncoding'])
+    )
+    paramLists[keys.join('/')] = levels.map(({ paramList }) => paramList)
+  }
+
   //generate the MapHashes for localization for characters
   Object.entries(avatarExcelConfigData).forEach(([charid, charData]) => {
     const {
@@ -107,20 +127,7 @@ export default async function runExecutor(_options: GenLocaleExecutorSchema) {
           'autoFields',
         ]
       )
-      layeredAssignment(
-        mapHashData,
-        [...keys, 'auto', 'skillParams'],
-        proudSkillExcelConfigData[
-          avatarSkillExcelConfigData[normal].proudSkillGroupId
-        ][0].paramDescList.map((id) => [id, 'skillParam'])
-      )
-      layeredAssignment(
-        mapHashData,
-        [...keys, 'auto', 'skillParamsEncoding'],
-        proudSkillExcelConfigData[
-          avatarSkillExcelConfigData[normal].proudSkillGroupId
-        ][0].paramDescList.map((id) => [id, 'skillParamEncoding'])
-      )
+      assignTable([...keys, 'auto'], normal)
 
       layeredAssignment(
         mapHashData,
@@ -137,20 +144,7 @@ export default async function runExecutor(_options: GenLocaleExecutorSchema) {
         [...keys, 'skill', 'upgradedDescription'],
         [avatarSkillExcelConfigData[skill].upgradedDescTextMapHash, 'paragraph']
       )
-      layeredAssignment(
-        mapHashData,
-        [...keys, 'skill', 'skillParams'],
-        proudSkillExcelConfigData[
-          avatarSkillExcelConfigData[skill].proudSkillGroupId
-        ][0].paramDescList.map((id) => [id, 'skillParam'])
-      )
-      layeredAssignment(
-        mapHashData,
-        [...keys, 'skill', 'skillParamsEncoding'],
-        proudSkillExcelConfigData[
-          avatarSkillExcelConfigData[skill].proudSkillGroupId
-        ][0].paramDescList.map((id) => [id, 'skillParamEncoding'])
-      )
+      assignTable([...keys, 'skill'], skill)
 
       layeredAssignment(
         mapHashData,
@@ -170,20 +164,7 @@ export default async function runExecutor(_options: GenLocaleExecutorSchema) {
           'paragraph',
         ]
       )
-      layeredAssignment(
-        mapHashData,
-        [...keys, 'burst', 'skillParams'],
-        proudSkillExcelConfigData[
-          avatarSkillExcelConfigData[burst!].proudSkillGroupId
-        ][0].paramDescList.map((id) => [id, 'skillParam'])
-      )
-      layeredAssignment(
-        mapHashData,
-        [...keys, 'burst', 'skillParamsEncoding'],
-        proudSkillExcelConfigData[
-          avatarSkillExcelConfigData[burst!].proudSkillGroupId
-        ][0].paramDescList.map((id) => [id, 'skillParamEncoding'])
-      )
+      assignTable([...keys, 'burst'], burst!)
 
       if (sprint) {
         layeredAssignment(
@@ -496,11 +477,13 @@ export default async function runExecutor(_options: GenLocaleExecutorSchema) {
         }
         // Skip encoding strings for non EN languages
         if (processing === 'skillParamEncoding' && lang !== 'en') return
-        const string = parsingFunctions[processing](
+        let string = parsingFunctions[processing](
           lang as Language,
           preprocess(rawString, `${keys[0]}_${keys[1]}_gen`),
           keys
         )
+        if (processing === 'skillParamEncoding')
+          string = countFilled(string, paramLists[keys.slice(0, -2).join('/')])
         if (string === undefined)
           throw `Invalid string in ${keys}, for lang:${lang} (${stringID}:${processing})`
         // Skip empty upgraded descriptions

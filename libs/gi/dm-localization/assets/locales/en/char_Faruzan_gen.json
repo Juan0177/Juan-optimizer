@@ -102,8 +102,8 @@
     "skillParamsEncoding": {
       "0": "{{0, percent(fixed: 1)}}%",
       "1": "{{1, percent(fixed: 1)}}%",
-      "2": "{{3, fixed(fixed: 1)}}s",
-      "3": "{{4, fixed(fixed: 1)}}s",
+      "2": "{{2, fixed(fixed: 1)}}s",
+      "3": "{{3, fixed(fixed: 1)}}s",
       "4": "",
       "5": "",
       "6": "",
