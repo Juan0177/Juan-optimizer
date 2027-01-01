@@ -4,7 +4,10 @@ import { homedir } from 'node:os'
 import { extname, resolve } from 'node:path'
 import { parentPort, workerData } from 'node:worker_threads'
 import { createEngine } from '@genshin-optimizer/gi/agent'
-import type { EngineCall } from '@genshin-optimizer/gi/agent/threads'
+import type {
+  EngineCall,
+  EngineReply,
+} from '@genshin-optimizer/gi/agent/threads'
 import { packagedFile } from './packaged'
 import { SITE_URL } from './site'
 import type { Machine } from './workers'
@@ -36,16 +39,22 @@ const readTexts = async () =>
     unknown
   >
 
-const answer = createEngine(
-  {
-    siteUrl: SITE_URL,
-    readFile: readInventoryFile,
-    text: async (namespace) => {
-      texts ??= readTexts()
-      return (await texts)[namespace]
+/** The engine on the thread it is asked for: what it answers a call goes to `reply` */
+export const startEngine = (reply: (reply: EngineReply) => void) =>
+  createEngine(
+    {
+      siteUrl: SITE_URL,
+      readFile: readInventoryFile,
+      text: async (namespace) => {
+        texts ??= readTexts()
+        return (await texts)[namespace]
+      },
     },
-  },
-  (reply) => parentPort?.postMessage(reply)
-)
+    reply
+  )
 
-parentPort?.on('message', (call: EngineCall) => void answer(call))
+if (parentPort) {
+  const port = parentPort
+  const answer = startEngine((reply) => port.postMessage(reply))
+  port.on('message', (call: EngineCall) => void answer(call))
+}
