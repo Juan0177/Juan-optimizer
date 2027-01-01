@@ -2,18 +2,22 @@ import {
   bar,
   chart,
   columnsOf,
+  compared,
+  folded,
   KNOWN,
   legend,
   NEW,
   padded,
   ranking,
+  rankingCard,
   sortable,
   split,
   topOf,
 } from './charts.js'
-import { usageOf } from './data.js'
+import { game, usageOf } from './data.js'
+import { guidesPart } from './guides.js'
 import { insightsOf, isFeatures, pathOf } from './insights.js'
-import { isMetric, metricCard, tiles } from './metrics.js'
+import { metricCard, tiles } from './metrics.js'
 import { ENDS, endsOf, insightList } from './overview.js'
 import {
   card,
@@ -24,18 +28,19 @@ import {
   dayName,
   duration,
   el,
+  few,
   fill,
-  flagOf,
   icon,
   keepChoices,
   languageName,
+  namedCountries,
   nothing,
   number,
   percent,
-  regionName,
   SITES,
   segmented,
   select,
+  sourceName,
   waiting,
 } from './parts.js'
 
@@ -308,7 +313,7 @@ const GROUP_ICONS = {
   ...{ Data: 'data', Teams: 'team', 'Team page': 'page' },
   ...{ 'Google Drive sync': 'cloud', 'Google Drive sync: problems': 'load' },
   ...{ Rotations: 'rejection', KQM: 'trend', 'Team optimize': 'timer' },
-  ...{ 'Share pictures': 'image', Site: 'language' },
+  ...{ 'Share pictures': 'image', Guides: 'guide', Site: 'language' },
 }
 /** The short links to teams: how many there are, and in how many visits one was opened */
 function linksPart({ links, pages }) {
@@ -409,38 +414,17 @@ function features(numbers) {
 /** How visits on each kind of device compare */
 function devicesPart({ devices }) {
   const its = devices.filter((x) => x.visits)
-  const line = (name, show) =>
-    el(
-      'tr',
-      {},
-      el('td.text', {}, name),
-      its.map((x) => el('td', {}, show(x)))
-    )
-  const names = { phone: 'phone', tablet: 'tablet', desktop: 'desktop' }
   return card(
     { title: 'Devices compared' },
-    el(
-      'table.numbers.compared',
-      {},
-      el(
-        'thead',
-        {},
-        el(
-          'tr',
-          {},
-          el('th'),
-          its.map((x) => el('th', {}, icon(names[x.name], 18), x.label))
-        )
-      ),
-      el(
-        'tbody',
-        {},
-        line('Visits', (x) => number(x.visits)),
-        line('Of all', (x) => percent(x.share)),
-        line('Usual visit', (x) => duration(x.seconds)),
-        line('Ran something', (x) => percent(x.ran)),
-        line('Broke', (x) => percent(x.broke))
-      )
+    compared(
+      its.map((x) => [[icon(x.name, 18), x.label], x]),
+      [
+        ['Visits', (x) => number(x.visits)],
+        ['Of all', (x) => percent(x.share)],
+        ['Usual visit', (x) => duration(x.seconds)],
+        ['Ran something', (x) => percent(x.ran)],
+        ['Broke', (x) => percent(x.broke)],
+      ]
     )
   )
 }
@@ -504,15 +488,6 @@ function families(list) {
     }))
     .sort((a, b) => b.visits - a.visits)
 }
-const folded = (title, ...content) =>
-  el(
-    'details.folded.after',
-    {},
-    el('summary', {}, icon('expand', 16), title),
-    content
-  )
-const sourceName = (name) =>
-  ({ '': 'No link', 'same day': 'Came back the same day' })[name] ?? name
 
 /** What the newcomers from each site do in their first visit */
 function newcomersPart({ newcomersFrom: sources }) {
@@ -552,16 +527,6 @@ function newcomersPart({ newcomersFrom: sources }) {
 }
 function visitorsPart(numbers) {
   const { facts } = numbers
-  const list = (title, found, most = 10) =>
-    card(
-      { title },
-      ranking(found.slice(0, most)),
-      found.length > most &&
-        folded(
-          `${found.length - most} more`,
-          ranking(found.slice(most), found[0].visits)
-        )
-    )
   const named = (fact, nameOf) =>
     facts[fact].map((x) => ({ ...x, name: nameOf(x.name) }))
   return [
@@ -573,22 +538,14 @@ function visitorsPart(numbers) {
         'div.stack',
         {},
         devicesPart(numbers),
-        list('Where they come from', named('source', sourceName))
+        rankingCard('Where they come from', named('source', sourceName))
       )
     ),
     newcomersPart(numbers),
     el(
       'div.cards',
       {},
-      list(
-        'Countries',
-        facts.country.map(({ name, visits }) => ({
-          name: name ? regionName(name) : 'Not told',
-          picture: el('span.flag', {}, flagOf(name)),
-          visits,
-        })),
-        20
-      ),
+      rankingCard('Countries', namedCountries(facts.country), 20),
       el(
         'div.stack',
         {},
@@ -597,9 +554,9 @@ function visitorsPart(numbers) {
           ranking(families(facts.browser)),
           folded('By version', ranking(facts.browser))
         ),
-        list('Systems', facts.os)
+        rankingCard('Systems', facts.os)
       ),
-      list(
+      rankingCard(
         'Versions of the site',
         named('version', (x) => (x ? `v${x}` : 'Not told')),
         20
@@ -616,9 +573,6 @@ const figure = (name, label, value, note) =>
     el('span.value', {}, el('b', {}, value)),
     el('small', {}, note || ' ')
   )
-
-/** A number of people a day: of few, half a person matters */
-const few = (n) => (n < 10 ? n.toFixed(1).replace('.0', '') : number(n))
 
 /** Who uses the MCP server, on their computers and in chats, and what for */
 function mcpPart({ mcp, isAll }, choices) {
@@ -803,14 +757,21 @@ const TABS = [
   ['runs', 'Runs', runs],
   ['features', 'Features', features],
   ['visitors', 'Visitors', visitorsPart],
+  ['guides', 'Guides', guidesPart],
   ['mcp', 'MCP', mcpPart],
 ]
+/** Those that tell of other visits than the app's */
+const isOnItsOwn = (tab) => ['guides', 'mcp'].includes(tab)
 
 export function openUsage(root) {
   let choices = choicesFrom(DEFAULTS)
   let numbers
+  let facts
   let end = () => {}
-  if (!isMetric(choices.chart)) choices.chart = 'visits'
+  void game.then((found) => {
+    facts = found
+    draw()
+  })
   const tabs = el('div')
   const controls = el('div.filters.on-own-line')
   const shown = el('div.stack')
@@ -879,13 +840,14 @@ export function openUsage(root) {
     )
   }
   const draw = () => {
-    if (!numbers) return
-    const [, , parts] = TABS.find(([name]) => name === choices.tab) ?? TABS[0]
+    if (!numbers || !facts) return
+    const { tab } = choices
+    const [, , parts] = TABS.find(([name]) => name === tab) ?? TABS[0]
     fill(
       shown,
-      numbers.step && hoursNote(numbers),
-      choices.tab === 'mcp' || numbers.headline.visits
-        ? parts(numbers, choices, choose)
+      numbers.step && tab !== 'guides' && hoursNote(numbers),
+      isOnItsOwn(tab) || numbers.headline.visits
+        ? parts(numbers, choices, choose, facts)
         : card({}, nothing('usage', 'No visits in this choice yet'))
     )
   }

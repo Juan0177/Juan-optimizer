@@ -18,6 +18,7 @@ import {
   dayName,
   duration,
   el,
+  few,
   icon,
   number,
   percent,
@@ -26,13 +27,14 @@ import {
 const one = (name, color = KNOWN.color) => [{ name, color }]
 const topShare = (highest) => Math.min(1, topOf(highest * 100, 1) / 100)
 /** `of`: a day's value, or its parts; `now`: the period's, where it goes by another name */
-const METRICS = {
+const VISITS = {
   visits: {
     ...{ label: 'Visits', icon: 'usage', format: number },
     series: [KNOWN, NEW],
     of: (x) => [x.visits - x.newcomers, x.newcomers],
-    sub: ({ visits, began }, days) =>
+    sub: ({ visits, newcomers, began }, days, step) =>
       (began !== undefined && `${number(began)} began in this time`) ||
+      (step && `${number(newcomers)} new`) ||
       (days.length > 1
         ? `${number(visits / days.length)} a day`
         : 'today so far'),
@@ -74,15 +76,43 @@ const METRICS = {
     sub: () => 'crashed or never started',
   },
 }
-export const isMetric = (name) => name in METRICS
+/** …and of the visits to the guides */
+export const GUIDE_METRICS = {
+  ...{ visits: VISITS.visits, visitors: VISITS.visitors },
+  pages: {
+    ...{ label: 'Pages a visit', icon: 'guide', format: few },
+    series: one('Pages a visit'),
+    of: (x) => [x.pages],
+    sub: ({ pages, visits }) => `${number(pages * visits)} in all`,
+  },
+  seconds: {
+    ...VISITS.seconds,
+    ...{ label: 'Time a visit', series: one('Time a visit') },
+    sub: () => 'in use, on average',
+  },
+  left: {
+    ...{ label: 'Left at once', icon: 'leave', format: percent },
+    ...{ isShare: true, topOf: topShare, isBad: true },
+    series: one('Left at once', 'var(--bad)'),
+    of: (x) => [x.left],
+    sub: () => 'within 10 seconds',
+  },
+  toApp: {
+    ...{ label: 'On to the app', icon: 'external', format: percent },
+    ...{ isShare: true, topOf: topShare },
+    series: one('On to the app'),
+    of: (x) => [x.toApp],
+    sub: () => 'of the visits',
+  },
+}
 /** (who of some hours' visitors came earlier that day is not known) */
-const metricsOf = ({ step }) =>
-  Object.entries(METRICS).filter(([name]) => !step || name !== 'visitors')
+const metricsOf = ({ step }, metrics) =>
+  Object.entries(metrics).filter(([name]) => !step || name !== 'visitors')
+/** (a tab's address may have a figure of another one's) */
+const chosenOf = (metrics, name) => (name in metrics ? name : 'visits')
 
 /** How a figure changed on the days before */
-function change(metric, now, before, step) {
-  const old = before?.[metric]
-  const { isShare, isBad } = METRICS[metric]
+function change({ isShare, isBad }, now, old, step) {
   if (!old || now === undefined) return undefined
   const by = isShare ? (now - old) * 100 : (now / old - 1) * 100
   const size = isShare ? Math.abs(by).toFixed(1) : number(Math.abs(by))
@@ -102,12 +132,15 @@ function change(metric, now, before, step) {
 }
 
 /** A tile for each figure; `linkOf(name)`: where it leads, or `choose(name)`: what it picks */
-export const tiles = (numbers, { linkOf, chosen, choose }) => {
+export const tiles = (
+  numbers,
+  { linkOf, chosen, choose, metrics = VISITS }
+) => {
   const { headline, before, days, step } = numbers
   return el(
     'div.tiles',
     {},
-    metricsOf(numbers).map(([name, metric]) => {
+    metricsOf(numbers, metrics).map(([name, metric]) => {
       const now = headline[metric.now ?? name]
       const old = before && { ...before, visitors: before.perDay }
       const values = days.map((x) => metric.of(x).reduce((a, b) => a + b, 0))
@@ -118,7 +151,7 @@ export const tiles = (numbers, { linkOf, chosen, choose }) => {
           ? { href: linkOf(name) }
           : {
               type: 'button',
-              'aria-pressed': String(name === chosen),
+              'aria-pressed': String(name === chosenOf(metrics, chosen)),
               onclick: () => choose(name),
             },
         el('span.label', {}, icon(metric.icon, 16), metric.label),
@@ -126,9 +159,9 @@ export const tiles = (numbers, { linkOf, chosen, choose }) => {
           'span.value',
           {},
           el('b', {}, now === undefined ? '–' : metric.format(now)),
-          change(name, now, old, step)
+          change(metric, now, old?.[name], step)
         ),
-        el('small', {}, metric.sub(headline, days) || ' '),
+        el('small', {}, metric.sub(headline, days, step) || ' '),
         days.length > 2 &&
           spark(values.slice(-30), name === 'visits' ? KNOWN.color : color)
       )
@@ -145,10 +178,15 @@ const stepsOf = ({ days, step }) =>
   }))
 
 /** A figure over the days; `count`: how many days the period has */
-export function metricCard(numbers, name, count, link) {
-  const known = Object.fromEntries(metricsOf(numbers))
-  if (!(name in known)) return metricCard(numbers, 'visits', count, link)
-  const metric = known[name]
+export function metricCard(
+  numbers,
+  chosen,
+  count,
+  { metrics = VISITS, label, link } = {}
+) {
+  const known = metricsOf(numbers, metrics)
+  const name = chosenOf(Object.fromEntries(known), chosen)
+  const metric = metrics[name]
   const { days, step } = numbers
   const columns = step ? stepsOf(numbers) : columnsOf(padded(days, count))
   const isWeeks = columns[0].isWeek
@@ -160,9 +198,8 @@ export function metricCard(numbers, name, count, link) {
       .map((x) => metric.of(x).reduce((a, b) => a + b, 0))
   )
   const top = (metric.topOf ?? topOf)(highest)
-  const title = step
-    ? `${metric.label}, ${every}`
-    : `${metric.label} ${metric.now ? '' : `per ${isWeeks ? 'week' : 'day'}`}`
+  const by = metric.now ? '' : ` by ${isWeeks ? 'week' : 'day'}`
+  const title = `${label ?? metric.label}${step ? `, ${every}` : by}`
   const drawChart = () =>
     chart({
       ...{ label: title, columns, series: metric.series, of: metric.of },
@@ -178,7 +215,7 @@ export function metricCard(numbers, name, count, link) {
           of: (x) => x.at ?? x.day,
           show: (x) => x.name,
         },
-        ...metricsOf(numbers).map(([name, { label, format }]) => ({
+        ...known.map(([name, { label, format }]) => ({
           name: label,
           of: (x) => x[name],
           show: (x) => (x[name] === undefined ? '–' : format(x[name])),

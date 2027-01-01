@@ -10,7 +10,7 @@ export interface EarlyProblem {
 }
 
 export interface Early {
-  /** Where the counts go; none on a page that is not counted (a local one, a test's) */
+  /** `usageUrl` */
   url: string
   /** The app has started: it watches from here on, and gets what was seen so far */
   take: () => EarlyProblem[]
@@ -81,6 +81,19 @@ export function replaceBlockedStorage() {
   }
 }
 
+/** Where the counts go; none from a page that is not counted (a local one, a test's) */
+export function usageUrl() {
+  const { hostname } = location
+  if (/^(www\.)?stellaroptimizer\.com$|^gi-beta\d+\.github\.io$/.test(hostname))
+    return navigator.webdriver ? '' : 'https://stellaroptimizer.com/api/usage'
+  try {
+    // (to test a build with a local Worker)
+    if (/^(localhost|127\.0\.0\.1)$/.test(hostname))
+      return localStorage.getItem('stellar-usage-url') || ''
+  } catch {}
+  return ''
+}
+
 /**
  * Keeps the errors from before the app's scripts run, and tells of them itself when the app never
  * starts: a browser too old for it, a script that did not load. The visitor is told as well, instead
@@ -91,23 +104,12 @@ export function replaceBlockedStorage() {
 export function watchStart(
   /** By the site's code for a language */
   words: { [language: string]: StartWords; en: StartWords },
-  siteLanguage: (tag: string) => string
+  siteLanguage: (tag: string) => string,
+  urlOf: typeof usageUrl
 ) {
   const problems: EarlyProblem[] = []
   let isOver = false
-
-  let url = ''
-  if (
-    /^(www\.)?stellaroptimizer\.com$|^gi-beta\d+\.github\.io$/.test(
-      location.hostname
-    )
-  )
-    url = navigator.webdriver ? '' : 'https://stellaroptimizer.com/api/usage'
-  else if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname))
-    try {
-      // (to test a build with a local Worker)
-      url = localStorage.getItem('stellar-usage-url') || ''
-    } catch {}
+  const url = urlOf()
 
   const RELOADED = 'go-start-reload'
   /** Loads the page anew, once: not again while the app hasn't started since */

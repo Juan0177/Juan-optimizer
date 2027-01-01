@@ -1,8 +1,10 @@
 import { readStored, store } from './browser'
 import { dayOf, firstsOf } from './firsts'
-import type { FirstOf, StepName } from './names'
+import type { FirstOf, GuestName, StepName } from './names'
 
 const KEY = 'stellar-usage'
+/** …and of the guides (guides.ts) */
+const GUIDES_KEY = 'stellar-guides'
 
 /**
  * What this browser remembers for the counts, and never sends: the days (UTC) of its first and last
@@ -16,7 +18,9 @@ interface Seen {
 
 const read = () => readStored<Seen>('localStorage', KEY)
 const write = (seen: Seen) => store('localStorage', KEY, seen)
-export const forgetSeen = () => store('localStorage', KEY, undefined)
+export function forgetSeen() {
+  for (const key of [KEY, GUIDES_KEY]) store('localStorage', key, undefined)
+}
 
 /** Notes a visit: what it is this browser's first one of */
 export function noteVisit(hadData: boolean): FirstOf[] {
@@ -46,4 +50,15 @@ export function noteStep(step: StepName) {
   if (!seen || seen.done.includes(step)) return false
   write({ ...seen, done: [...seen.done, step] })
   return true
+}
+
+/** Who looks at the guides, and whether for the first time today; `begins`: a visit does with it */
+export function noteGuest(begins: boolean) {
+  const today = dayOf()
+  const seen = readStored<Omit<Seen, 'done'>>('localStorage', GUIDES_KEY)
+  const first = seen?.first ?? today
+  if (begins) store('localStorage', GUIDES_KEY, { first, last: today })
+  const who: GuestName =
+    (read() && 'player') || (first === today ? 'new' : 'back')
+  return { who, isFirstToday: begins && seen?.last !== today }
 }

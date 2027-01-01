@@ -22,6 +22,8 @@ export type StepName = keyof Names['steps']
 /** This browser's first visit of the (UTC) day, week or month, or its first one ever */
 export type FirstOf = keyof Names['firsts']
 export type Device = keyof Names['devices']
+/** Who looks at the guides: `player` has been in the app with this browser */
+export type GuestName = keyof Names['guests']
 /** What the MCP server (apps/mcp) runs on */
 export type HostName = keyof Names['hosts']
 /** A tool of the MCP server (apps/mcp), and why a call of one gave nothing */

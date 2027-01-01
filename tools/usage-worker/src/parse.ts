@@ -4,6 +4,9 @@ import { GAME_NAMES } from '../../../libs/gi/usage/src/gameNames'
 import names from '../../../libs/gi/usage/src/names.json'
 import {
   cleanText,
+  GUIDE_NUMBERS,
+  type GuideNumber,
+  type GuideText,
   hash,
   languageOf,
   MAX_MESSAGE,
@@ -70,6 +73,7 @@ const WHYS = known(names.whys)
 const KINDS = known(names.problems)
 const STEPS = known(names.steps)
 const FIRSTS = known(names.firsts)
+const GUESTS = known(names.guests)
 const DEVICES = known(names.devices)
 const HOSTS = known(names.hosts)
 const TOOLS = known(names.tools)
@@ -149,6 +153,10 @@ function runOf(value: unknown, whys = WHYS): Run | undefined {
   return run.started || run.done || run.stopped || run.failed ? run : undefined
 }
 
+const LANGUAGE = /^[a-z]{2,3}(-[a-z\d]{1,8}){0,3}$/i
+/** A site, or an app's name for itself */
+const SOURCE = /^[a-z\d][a-z\d.-]{2,80}(:\d+)?$/
+
 /** What a page told of its visit, with nothing in it but known names, numbers and short codes */
 export function visitOf(value: unknown): Visit | undefined {
   if (!isRecord(value)) return undefined
@@ -161,11 +169,11 @@ export function visitOf(value: unknown): Visit | undefined {
     n,
     version: formed(value['version'], /^[\w.-]{1,20}$/),
     build: formed(value['build'], /^[\w.-]{1,40}$/),
-    lang: languageOf(formed(value['lang'], /^[a-z]{2,3}(-[a-z\d]{1,8}){0,3}$/)),
+    lang: languageOf(formed(value['lang'], LANGUAGE)),
     shown: formed(value['shown'], /^[a-z]{2,3}$/),
     isTranslated: value['isTranslated'] === true,
     device: listed([value['device']], DEVICES)[0] ?? '',
-    source: formed(value['from'], /^[a-z\d][a-z\d.-]{2,80}(:\d+)?$/),
+    source: formed(value['from'], SOURCE),
     ...(typeof hadData === 'boolean' && { hadData }),
     firsts: listed(value['firsts'], FIRSTS),
     steps: listed(value['steps'], STEPS),
@@ -173,6 +181,34 @@ export function visitOf(value: unknown): Visit | undefined {
     pages: byName(value['pages'], PAGES, pageOf),
     uses: byName(value['uses'], USES, timesOf),
     runs: byName(value['runs'], RUNS, (run) => runOf(run)),
+  }
+}
+
+/** Somewhere on the site, or near it: `hu-tao`, `teams/…`, `missing/huttao` */
+const ADDRESS = /^(?=.{1,96}$)[a-z\d-]+(\/[a-z\d-]+){0,3}$/
+
+export type Guide = Record<
+  Exclude<GuideText, 'site' | 'country' | 'browser' | 'os'>,
+  string
+> &
+  Record<GuideNumber, number>
+
+/** What a guide told of a look at it */
+export function guideOf(value: unknown): Guide | undefined {
+  if (!isRecord(value)) return undefined
+  const page = formed(value['page'], ADDRESS)
+  const [who] = listed([value['who']], GUESTS)
+  if (!page || !who) return undefined
+  return {
+    ...{ page, who },
+    shown: formed(value['shown'], LANGUAGE),
+    lang: languageOf(formed(value['lang'], LANGUAGE)),
+    source: formed(value['from'], SOURCE),
+    device: listed([value['device']], DEVICES)[0] ?? '',
+    entry: value['isEntry'] === true ? 'yes' : '',
+    ...(Object.fromEntries(
+      GUIDE_NUMBERS.map((name) => [name, amount(value[name], DAY)])
+    ) as Record<GuideNumber, number>),
   }
 }
 

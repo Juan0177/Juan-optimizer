@@ -223,6 +223,73 @@ describe('takes what a page tells', () => {
   })
 })
 
+describe('a look at a guide', () => {
+  const guide = {
+    ...{ page: 'teams/hu-tao-furina-xilonen-yelan', lang: 'pt-BR' },
+    ...{ shown: 'zh-Hans', device: 'phone', who: 'new' },
+    ...{ from: 'google.com', isEntry: true },
+    ...{ views: 1, visitors: 1, stayed: 1, seconds: 10 },
+  }
+  const told = async (body: unknown, headers = {}) => {
+    const writeDataPoint = vi.fn()
+    const answer = await send(body, headers, { GUIDES: { writeDataPoint } })
+    expect(rows('SELECT * FROM visit')).toEqual([])
+    return [answer.status, ...writeDataPoint.mock.calls.flat()]
+  }
+
+  it('is kept apart from the visits, in the order the viewer reads', async () => {
+    expect(await told({ guide })).toEqual([
+      204,
+      {
+        indexes: [guide.page],
+        blobs: [
+          ...['released', guide.page, 'zh-Hans', 'pt', 'google.com', 'IN'],
+          ...['phone', 'Chrome 159', 'Windows', 'new', 'yes'],
+        ],
+        doubles: [1, 1, 1, 10, 0, 0],
+      },
+    ])
+    const { from, isEntry, views, visitors, ...later } = guide
+    const [, { blobs, doubles }] = await told({
+      guide: { ...later, toApp: 1, calculated: 2 },
+    })
+    expect(blobs.slice(-2)).toEqual(['new', ''])
+    expect(doubles).toEqual([0, 0, 1, 10, 1, 2])
+  })
+
+  it('has no text in it but names, codes and a page’s address', async () => {
+    const [, { blobs, doubles }] = await told({
+      guide: {
+        ...{ page: 'missing/hutao', lang: '<b>', shown: 'my name' },
+        ...{ device: 'toaster', who: 'back', from: 'https://a.b/?c=d' },
+        ...{ isEntry: 'yes', views: '3', seconds: 1e12, mail: 'someone' },
+      },
+    })
+    expect(blobs).toEqual([
+      ...['released', 'missing/hutao', '', '', '', 'IN', ''],
+      ...['Chrome 159', 'Windows', 'back', ''],
+    ])
+    expect(doubles).toEqual([0, 0, 0, 86_400, 0, 0])
+  })
+
+  it.each([
+    ['an address that is none', { ...guide, page: 'teams/Hu Tao?' }],
+    ['one that is too long', { ...guide, page: 'a'.repeat(97) }],
+    ['nobody we know', { ...guide, who: 'someone' }],
+  ])('refuses %s', async (_, wrong) => {
+    expect(await told({ guide: wrong })).toEqual([400])
+  })
+
+  it('is none when it is a machine’s', async () => {
+    const agent = `${CHROME} (compatible; Google-InspectionTool/1.0;)`
+    expect(await told({ guide }, { 'User-Agent': agent })).toEqual([204])
+  })
+
+  it('needs no dataset to be answered', async () => {
+    expect((await send({ guide })).status).toBe(204)
+  })
+})
+
 describe('errors', () => {
   it('leaves out a file an ad blocker stopped, but none of the site’s', async () => {
     const files = ['beacon.min.js', 'page', 'index-Ab_1-2.js', 'index-Ab12.css']

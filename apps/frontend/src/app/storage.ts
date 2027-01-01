@@ -12,6 +12,7 @@ const KEEP_LOCAL_KEYS = new Set([
   'i18nextLng',
   'stellar-notrack',
   'stellar-usage',
+  'stellar-guides',
   'stellar-usage-url',
   'GOGettingStartedHidden',
   'GOEnkaUid',

@@ -5,9 +5,28 @@ export function device(): Device {
   return Math.min(screen.width, screen.height) < 600 ? 'phone' : 'tablet'
 }
 
+/** On a browser that is not counted: by the switch in Settings, or an address with `?notrack` */
+export const OFF_KEY = 'stellar-notrack'
+/** Whether this browser is counted (Settings) */
+export function isCounted() {
+  return readStored('localStorage', OFF_KEY) === undefined
+}
+
 /** This tab's source, from a page of the site before the app (`KEEP_SOURCE` in the SEO pages) */
-const FROM_KEY = 'stellar-from'
-const withoutWww = (host: string) => host.replace(/^www\./, '')
+export const FROM_KEY = 'stellar-from'
+export const withoutWww = (host: string) => host.replace(/^www\./, '')
+/** The app's own page, in any language: every other address of the site is a static page */
+export const isApp = (path: string) =>
+  /^\/(([a-z]{2}|zh-han[st])\/)?$/.test(path)
+
+/** The page whose link was followed here, if it is one of this site's */
+export function ownReferrer() {
+  const { referrer } = document
+  const isHere = referrer.startsWith(`${location.origin}/`)
+  return isHere && navigationType() === 'navigate'
+    ? new URL(referrer).pathname
+    : undefined
+}
 
 /** The site whose link was followed here: its name, not the page. Each is told once */
 export function takeSource() {
@@ -21,12 +40,14 @@ export function takeSource() {
   }
 }
 
-export const isReload = () =>
+/** How the page was opened: `navigate`, `reload` or `back_forward` */
+export const navigationType = () =>
   (
     performance.getEntriesByType?.('navigation')[0] as
       | PerformanceNavigationTiming
       | undefined
-  )?.type === 'reload'
+  )?.type
+export const isReload = () => navigationType() === 'reload'
 
 /** JavaScript memory in use, in MB (Chrome only) */
 export function heapNow() {

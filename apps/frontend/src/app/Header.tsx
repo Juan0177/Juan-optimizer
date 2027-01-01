@@ -15,6 +15,7 @@ import { DriveSyncIcon } from '@genshin-optimizer/gi/drive-sync'
 import { htmlLang } from '@genshin-optimizer/gi/i18n'
 import { FlowerIcon } from '@genshin-optimizer/gi/svgicons'
 import { giTokens, isHolidaySeason } from '@genshin-optimizer/gi/theme'
+import { countUse } from '@genshin-optimizer/gi/usage'
 import ArticleIcon from '@mui/icons-material/Article'
 import BookIcon from '@mui/icons-material/Book'
 import ConstructionIcon from '@mui/icons-material/Construction'
@@ -317,7 +318,10 @@ const GuidesLink = memo(function GuidesLink({
       href={folderOf(htmlLang(i18n.resolvedLanguage ?? 'en')) + GUIDES_PATH}
       target="_blank"
       rel="noopener"
-      onClick={onClick}
+      onClick={() => {
+        countUse('guides')
+        onClick?.()
+      }}
       aria-label={showLabel ? undefined : label}
       sx={[navItemSx(false), block && drawerItemSx]}
     >

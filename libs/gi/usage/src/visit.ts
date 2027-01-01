@@ -2,7 +2,11 @@ import {
   device,
   hardware,
   heapNow,
+  isApp,
+  isCounted,
   isReload,
+  OFF_KEY,
+  ownReferrer,
   randomId,
   readStored,
   send,
@@ -25,18 +29,13 @@ import {
   problemKey,
 } from './post'
 import { forgetSeen, isBack, noteStep, noteVisit } from './seen'
+import { IN_USE, VISIT_ENDS } from './visitTimes'
 
-/** On a browser that is not counted: by the switch in Settings, or an address with `?notrack` */
-const OFF_KEY = 'stellar-notrack'
 /** This tab's visit, for the page after a reload */
 const VISIT_KEY = 'stellar-visit'
 
 const SECOND = 1000
 const MINUTE = 60 * SECOND
-/** A visit ends after this long without a click, key or scroll */
-const VISIT_ENDS = 30 * MINUTE
-/** A page nobody touches counts as in use for this long */
-const IN_USE = 2 * MINUTE
 /** How often a page on screen says it is alive (in the tab's storage) */
 const BEAT = 5 * SECOND
 /** When a page on screen tells its counts: early once, in case it never gets to say more */
@@ -112,10 +111,6 @@ let beat: ReturnType<typeof setInterval> | undefined
 let soon: ReturnType<typeof setTimeout> | undefined
 let unlisten: (() => void) | undefined
 
-/** Whether this browser is counted (Settings) */
-export function isCounted() {
-  return readStored('localStorage', OFF_KEY) === undefined
-}
 /** Counts this browser, or stops and forgets what it kept for the counts */
 export function setCounted(on: boolean) {
   store('localStorage', OFF_KEY, on ? undefined : 1)
@@ -131,7 +126,10 @@ export function startVisits(next: UsageOptions) {
   options = next
   openedAt = Date.now()
   listen()
-  if (isCounted()) resume()
+  if (!isCounted()) return
+  resume()
+  const page = ownReferrer()
+  if (page && !isApp(page)) countUse('from-guide')
 }
 
 export function stopVisits() {

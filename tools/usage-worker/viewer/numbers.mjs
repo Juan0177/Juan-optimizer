@@ -386,6 +386,7 @@ export function usageNumbers(
       ? lastHours({ wanted, addsIn }, hours, readAt)
       : lastDays({ wanted, addsIn, ofSite, daily }, { days, site }, now)
   const totals = new Totals(adds)
+  const figuresIn = (its) => figuresOf(new Totals(its.flatMap(addsIn)), its)
 
   const count = totals.of('visit').visits
   const named = (kind, labels) =>
@@ -410,6 +411,8 @@ export function usageNumbers(
     languages: languagesOf(own, languages),
     path: pathOf(own),
     newcomersFrom: newcomersFrom(own),
+    /** What those did who came over from a guide */
+    fromGuides: figuresIn(own.filter(({ uses }) => uses['from-guide'])),
     /** What visits are like on each kind of device */
     devices: Object.entries(names.devices).map(([name, label]) => {
       const its = own.filter((visit) => visit.device === name)

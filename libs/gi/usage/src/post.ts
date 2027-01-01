@@ -1,6 +1,7 @@
 import type {
   Device,
   FirstOf,
+  GuestName,
   HostName,
   PageName,
   ProblemKind,
@@ -80,6 +81,42 @@ export interface ProblemPost {
   memory?: number
   cores?: number
 }
+
+/**
+ * What a guide, any of the site's static pages (apps/frontend/seo), tells of a look at it: each post
+ * only what is new since the one before. Nothing in them ties a visit's pages together.
+ */
+export interface GuidePost {
+  guide: {
+    /** Its address in English: `hu-tao`, `teams/…` */
+    page: string
+    /** The browser's language, and the page's */
+    lang: string
+    shown: string
+    device: Device
+    who: GuestName
+    /** Where the visit came from: another site, or the `app` */
+    from?: string
+    /** The visit began with this page */
+    isEntry: boolean
+  } & Partial<Record<GuideNumber, number>>
+}
+/**
+ * How the Worker keeps it, and the owner's viewer reads it: the texts of a row in this order, then its
+ * numbers. Of those, `visitors` are browsers, each once a day, `stayed` the looks of over ten seconds
+ * and those that went on to another page here, `toApp` those that went on to the app, and `calculated`
+ * the answers of a calculator.
+ */
+export const GUIDE_TEXTS = [
+  ...(['site', 'page', 'shown', 'lang', 'source', 'country'] as const),
+  ...(['device', 'browser', 'os', 'who', 'entry'] as const),
+] as const
+export const GUIDE_NUMBERS = [
+  ...(['views', 'visitors', 'stayed', 'seconds'] as const),
+  ...(['toApp', 'calculated'] as const),
+] as const
+export type GuideText = (typeof GUIDE_TEXTS)[number]
+export type GuideNumber = (typeof GUIDE_NUMBERS)[number]
 
 /**
  * What the MCP server on a player's computer (apps/mcp) tells of a session: which tools were used,

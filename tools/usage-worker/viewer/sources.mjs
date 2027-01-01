@@ -12,6 +12,13 @@ const FAMILIES = [
 export const familyOf = (source) =>
   FAMILIES.find(([, hosts]) => hosts.test(source))?.[0] ?? source
 
+const SEARCH =
+  /(^|\.)(google|bing|duckduckgo|yandex|ya|yahoo|baidu|sogou|so|naver|daum|ecosia|qwant|startpage|seznam|coccoc|petalsearch)\.[a-z.]+$|^search\.brave\.com$|^com\.google\.android\.googlequicksearchbox$/
+/** A search engine, none of its other services: gemini.google.com is a chat */
+export const isSearch = (source) =>
+  SEARCH.test(source) &&
+  !/^(gemini|docs|mail|accounts|classroom|sites|translate)\./.test(source)
+
 export const isNew = (visit) => visit.firsts.includes('ever')
 /** (of a page that never started nobody knows) */
 const isSameDay = ({ source, had_data, firsts }) =>

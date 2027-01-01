@@ -24,6 +24,7 @@ import {
 } from '@genshin-optimizer/gi/stats'
 import { ElementIcon, StatIcon } from '@genshin-optimizer/gi/svgicons'
 import { giTokens } from '@genshin-optimizer/gi/theme'
+import { countUse } from '@genshin-optimizer/gi/usage'
 import FavoriteRoundedIcon from '@mui/icons-material/FavoriteRounded'
 import MenuBookRoundedIcon from '@mui/icons-material/MenuBookRounded'
 import type { Theme } from '@mui/material'
@@ -110,6 +111,7 @@ export function CharacterCard({
           href={guidePath(characterKey)}
           target="_blank"
           rel="noopener"
+          onClick={() => countUse('guide')}
         >
           <MenuBookRoundedIcon />
           {t('card.guide', 'Guide')}
