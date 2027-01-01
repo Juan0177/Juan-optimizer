@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.14.0",
+    "date": "2027-01-01",
+    "new": [
+      "**Three more languages.** The site is now in Arabic, Polish and Ukrainian, with Arabic laid out from right to left. Names of characters, weapons and artifact sets stay in English, as in the game. Pick your language in Settings."
+    ]
+  },
+  {
     "version": "2.13.8",
     "date": "2027-01-01",
     "fixed": [
