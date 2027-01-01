@@ -4,6 +4,16 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.17.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.17.0) (2027-01-01)
+
+### Improved
+
+- **Guides.** 56 more teams, most of them with Stellar Swirl and Stellar-Conduct. Every character's page shows their best team of each kind, and links to all teams with them.
+
+### Fixed
+
+- **Energy Recharge.** Energy from a constellation was counted twice in some teams, so the Energy Recharge they need was too low.
+
 ## [v2.16.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.16.0) (2027-01-01)
 
 ### New
