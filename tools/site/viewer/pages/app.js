@@ -108,7 +108,8 @@ show()
 feedback.follow(({ items }) =>
   counted('/feedback', items.filter((x) => x.status === 'new').length)
 )
-allErrors.follow(({ errors }) =>
+// (only watched: the errors are in the database, which the Feedback page does without)
+allErrors.watch(({ errors }) =>
   counted(
     '/errors',
     errors.filter((x) => ['new', 'back'].includes(x.status)).length

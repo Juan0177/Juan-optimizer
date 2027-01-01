@@ -270,7 +270,7 @@ describe('A Day Carved From Rising Winds', () => {
 })
 
 describe('Crimson Witch of Flames', () => {
-  it('a stack per Skill, all of them 10 s from the last', () => {
+  it('a stack per Skill, all of them 10 s from the last (the newest window counts)', () => {
     const { sim, start } = play(
       ['HuTao', 'Bennett'],
       'HuTao E N1 N1 N1 N1 E',
@@ -280,7 +280,7 @@ describe('Crimson Witch of Flames', () => {
     const on = windowsOf(sim, start, 'CrimsonWitchOfFlames.stack').on
     const second = sim.actions.filter((a) => a.characterKey === 'HuTao')[5]
     expect(on).toEqual([
-      [0, second.start - start, '1'],
+      [0, 600, '1'],
       [second.start - start, 600, '2'],
     ])
   })

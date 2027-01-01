@@ -2904,7 +2904,15 @@
       "yoursShortMember": "{{name}}需要{{needs}}%，现有{{reached}}%",
       "yoursShortNever": "{{name}}的爆发无法及时就绪",
       "yoursShortTweaks": "其DPS计入了无法就绪的爆发，此处列出的修改也是如此。选择“任意”可找到你的配装能够维持的循环。",
-      "minutes": "{{n}}分钟"
+      "minutes": "{{n}}分钟",
+      "bursts": "元素爆发",
+      "burstsAuto": "自动",
+      "burstsEvery": "每轮循环",
+      "burstsOther": "隔轮一次",
+      "burstsTip": "搜索到的循环中，各角色使用元素爆发的频率。自动：以伤害最高的频率使用。",
+      "burstsFixed": "已在充能计算器中手动设置",
+      "yoursOtherBursts": "你的循环没有按本次搜索的设置使用元素爆发，因此不与此处列出的循环比较。",
+      "noneWithBursts": "没有找到符合所设元素爆发频率的循环。请延长搜索时间，或将更多角色设为“自动”。"
     },
     "directStats": {
       "close": "关闭",

@@ -10,19 +10,35 @@ import { MAX_LOOPS } from './rotationTokens'
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a)
 
-/** Each member's Burst cadence as played: every Nth rotation from 2, else every rotation */
+/**
+ * A Burst cadence of its own: of a member's Bursts used when ready ("Q?"), every second one is
+ * left out, for a rotation that holds more than one ("Q?" in both of its two laps). Just above
+ * every rotation, which is what it is wherever cadences are read as whole rotations
+ */
+export const EVERY_OTHER_BURST = 1 + 2 ** -10
+
+/** A Burst cadence as it is played: every Nth rotation from 2, `EVERY_OTHER_BURST`, else every one */
+export function cadencePlayed(every: number | undefined) {
+  if (every === EVERY_OTHER_BURST) return every
+  const n = Math.round(every ?? 1)
+  return n >= 2 ? n : 1
+}
+
+/** A Burst used when ready ("Q?", "Q/N3") with no cadence of its own written ("Q?[every=2]") */
+export const isUnpacedBurst = (
+  a: Pick<RotationAction, 'every' | 'optional' | 'text'>
+) => (a.optional || /\?$/.test(a.text)) && !a.every
+
 const everyOf =
-  (burstEvery: Partial<Record<CharacterKey, number>>) => (ck: CharacterKey) => {
-    const n = Math.round(burstEvery[ck] ?? 1)
-    return n >= 2 ? n : 1
-  }
+  (burstEvery: Partial<Record<CharacterKey, number>>) => (ck: CharacterKey) =>
+    cadencePlayed(burstEvery[ck])
 
 /**
  * How often an action comes round: every Nth rotation as written ("Q[every=2]"), a Burst as its
  * member's cadence has it when that is every 2nd or rarer
  */
 const turnOf = (a: RotationAction, every: number) =>
-  a.kind === 'burst' && every > 1 ? every : (a.every ?? 1)
+  a.kind === 'burst' && every >= 2 ? every : (a.every ?? 1)
 
 /** `turnOf` of the actions, and of their fallbacks ("E?/Q", "[E? N1 : Q]") */
 const turnsOf = (actions: readonly RotationAction[], every: number): number[] =>
@@ -30,6 +46,31 @@ const turnsOf = (actions: readonly RotationAction[], every: number): number[] =>
     turnOf(a, every),
     ...turnsOf(a.otherwise ?? [], every),
   ])
+
+/** The Bursts used when ready among the actions and their fallbacks, in the order written */
+const unpacedBursts = (actions: readonly RotationAction[]): RotationAction[] =>
+  actions.flatMap((a) => [
+    ...(a.kind === 'burst' && isUnpacedBurst(a) ? [a] : []),
+    ...unpacedBursts(a.otherwise ?? []),
+  ])
+
+/** The place of each Burst `EVERY_OTHER_BURST` alternates in, and how many each member has */
+function alternatingBursts(
+  steps: readonly RotationStep[],
+  every: (ck: CharacterKey) => number
+) {
+  const place = new Map<RotationAction, number>()
+  const count = new Map<CharacterKey, number>()
+  for (const { characterKey, actions } of steps) {
+    if (every(characterKey) !== EVERY_OTHER_BURST) continue
+    for (const burst of unpacedBursts(actions)) {
+      const n = count.get(characterKey) ?? 0
+      place.set(burst, n)
+      count.set(characterKey, n + 1)
+    }
+  }
+  return { place, count }
+}
 
 /**
  * The action in one copy, marked where it doesn't come round: a Burst "short only", anything else
@@ -96,19 +137,22 @@ function stepPlays(
 /**
  * The written rotations a cadence repeats over (`everyNthBursts`' `loops`): the members' every-Nth
  * Bursts and the actions written so together (every 2nd and 3rd: 6), the longest one past
- * `MAX_LOOPS`; 1 when everything in the rotation comes round every time
+ * `MAX_LOOPS`; 2 for an odd number of Bursts of which every second one is left out; 1 when
+ * everything in the rotation comes round every time
  */
 export function burstCycle(
   rotation: Pick<ParsedRotation, 'steps'>,
   burstEvery: Partial<Record<CharacterKey, number>>
 ) {
   const every = everyOf(burstEvery)
+  const alternating = [...alternatingBursts(rotation.steps, every).count]
   const ns = [
-    ...new Set(
-      rotation.steps
+    ...new Set([
+      ...rotation.steps
         .flatMap((s) => turnsOf(s.actions, every(s.characterKey)))
-        .filter((n) => n > 1)
-    ),
+        .filter((n) => n > 1),
+      ...(alternating.some(([, n]) => n % 2) ? [2] : []),
+    ]),
   ]
   if (!ns.length) return 1
   const cycle = ns.reduce((l, n) => (l * n) / gcd(l, n), 1)
@@ -161,7 +205,9 @@ export function everyNthBursts(
       (s) => s.characterKey === ck && s.actions.some((a) => a.kind === kind)
     )
   const cycle = burstCycle(rotation, burstEvery)
-  if (cycle < 2 || (copies !== undefined && copies < 1)) return undefined
+  const { place, count } = alternatingBursts(rotation.steps, every)
+  if ((cycle < 2 && !place.size) || (copies !== undefined && copies < 1))
+    return undefined
   const loops = copies ?? cycle
   const steps: RotationStep[] = []
   const index: number[] = []
@@ -178,17 +224,16 @@ export function everyNthBursts(
         // Varesa's Kablam or Flins' Symphony, and leaves the full ones out)
         actions.push(
           inCopy(
-            inTurn(
-              action,
-              every(step.characterKey),
-              ({ kind }, n) =>
-                (k +
-                  (kind === 'burst'
-                    ? offsetOf(step.characterKey)
-                    : +isOpened(step.characterKey, kind))) %
-                  n ===
-                0
-            ),
+            inTurn(action, every(step.characterKey), (a, n) => {
+              const at = place.get(a)
+              const offset =
+                a.kind === 'burst'
+                  ? offsetOf(step.characterKey)
+                  : +isOpened(step.characterKey, a.kind)
+              return at === undefined
+                ? (k + offset) % n === 0
+                : (k * count.get(step.characterKey)! + at + offset) % 2 === 0
+            }),
             k
           )
         )

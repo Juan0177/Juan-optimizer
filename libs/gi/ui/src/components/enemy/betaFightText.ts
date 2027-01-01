@@ -17,27 +17,34 @@ const hpOf = (event: FightEvent) =>
     maximumFractionDigits: 1,
   })
 
+const summonsOf = (
+  t: TFunction,
+  { count, defeatedAt }: Extract<FightPart, { key: 'summon' }>
+) => ({
+  count,
+  defeated: defeatedAt.length,
+  times: defeatedAt.map((at) => formatDuration(t, at)).join(', '),
+})
+
 function part(t: TFunction, part: FightPart): string | undefined {
   switch (part.key) {
     case 'summon':
-      if (!part.defeated)
+      if (!part.defeatedAt.length)
         return t('enemyEditor.fight.summonKept', {
           defaultValue:
-            'The Geovishap from its scales (20% of its Max HP) isn’t defeated before it self-destructs at {{time}}: the team stays on the boss, all its RES +200% until then',
-          time: formatDuration(t, part.goneAt),
+            'Geovishaps from its scales (20% of its Max HP each): none defeated before its Primordial Shower makes it self-destruct. The team stays on the boss, all its RES +200% while one is up',
         })
-      return part.revealedAt !== undefined
+      return part.hp
         ? t('enemyEditor.fight.summon', {
             defaultValue:
-              'The Geovishap from its scales (20% of its Max HP) first: at {{revealed}} an Enlightened character’s hit with Grand Accord takes half its HP and lowers its RES by 50%, defeated at {{time}}: {{hp}} of the boss’s HP',
-            revealed: formatDuration(t, part.revealedAt),
-            time: formatDuration(t, part.goneAt),
+              'Geovishaps from its scales (20% of its Max HP each): {{defeated}} of {{count}} defeated in time, at {{times}}. After an Enlightened character’s hit with Grand Accord (half its HP off, −50% RES), each takes 12% off the boss: {{hp}} of its HP in all',
+            ...summonsOf(t, part),
             hp: pct(part.hp),
           })
         : t('enemyEditor.fight.summonPlain', {
             defaultValue:
-              'The Geovishap from its scales (20% of its Max HP) first, defeated at {{time}} without Grand Accord: nothing off the boss’s HP',
-            time: formatDuration(t, part.goneAt),
+              'Geovishaps from its scales (20% of its Max HP each): {{defeated}} of {{count}} defeated in time, at {{times}}, without Grand Accord: nothing off the boss’s HP',
+            ...summonsOf(t, part),
           })
     case 'showers':
       if (!part.count) return ''
@@ -91,15 +98,15 @@ function part(t: TFunction, part: FightPart): string | undefined {
 const notes = (t: TFunction): Partial<Record<FightNote, string>> => ({
   attacksEstimated: t(
     'enemyEditor.fight.note.attacksEstimated',
-    'When its scales and Primordial Showers come is an estimate (its AI’s cooldowns; they also depend on how far the team stands)'
+    'When its scales and Primordial Showers come is an estimate, a few seconds off at times (it also depends on how far the team stands)'
   ),
   accordAssumed: t(
     'enemyEditor.fight.note.accordAssumed',
-    'No written rotation: Grand Accord taken to be up 3 s after the Geovishap appears'
+    'No written rotation: Grand Accord taken to be up 3 s after a Geovishap appears'
   ),
   noAccord: t(
     'enemyEditor.fight.note.noAccord',
-    'No Grand Accord hit on the Geovishap in time: it keeps its full HP and RES'
+    'No Grand Accord hit on a Geovishap in time: it keeps its full HP and RES'
   ),
   shieldAssumed: t(
     'enemyEditor.fight.note.shieldAssumed',
@@ -188,12 +195,18 @@ function meter(t: TFunction, key: string | undefined): string | undefined {
 /** A boss's mechanics in a few words */
 function line(t: TFunction, part: FightPart): string | undefined {
   if (part.key === 'summon')
-    return part.defeated
-      ? t('enemy.summonLine', {
-          defaultValue: 'Its Geovishap defeated at {{time}}',
-          time: formatDuration(t, part.goneAt),
-        })
-      : t('enemy.summonKeptLine', 'Its Geovishap not defeated in time')
+    return !part.defeatedAt.length
+      ? t('enemy.summonKeptLine', 'No Geovishap defeated in time')
+      : part.count === 1
+        ? t('enemy.summonLine', {
+            defaultValue: 'Its Geovishap defeated at {{time}}',
+            time: formatDuration(t, part.defeatedAt[0]),
+          })
+        : t('enemy.summonsLine', {
+            defaultValue:
+              '{{defeated}} of {{count}} Geovishaps defeated in time',
+            ...summonsOf(t, part),
+          })
   if (part.key === 'layers')
     return part.count
       ? t('enemy.layersLine', {

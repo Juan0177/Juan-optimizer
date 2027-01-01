@@ -3142,7 +3142,15 @@
       "yoursShortMember": "{{name}} necesita {{needs}}% y tiene {{reached}}%",
       "yoursShortNever": "{{name}} no puede tener una Definitiva lista a tiempo",
       "yoursShortTweaks": "Su DPS cuenta Definitivas que no estarán listas, y también el de los cambios de esta lista. Cualquier rotación encuentra las que tus builds pueden mantener.",
-      "minutes": "{{n}} min"
+      "minutes": "{{n}} min",
+      "bursts": "Definitivas",
+      "burstsAuto": "Auto",
+      "burstsEvery": "Cada rotación",
+      "burstsOther": "Una sí, una no",
+      "burstsTip": "Con qué frecuencia usa cada personaje su Definitiva en las rotaciones que encuentra. Auto: tan a menudo como haga más daño.",
+      "burstsFixed": "Ajustado a mano en la calculadora de RE",
+      "yoursOtherBursts": "Tu rotación no usa sus Definitivas como se ha ajustado en esta búsqueda, así que las rotaciones de esta lista no se comparan con ella.",
+      "noneWithBursts": "No encontró ninguna rotación con las Definitivas tal como las ajustaste. Dale más tiempo, o pon más de ellas en Auto."
     },
     "directStats": {
       "close": "Cerrar",

@@ -170,13 +170,18 @@ describe('a Burst that is another action’s fallback ("E?/Q")', () => {
   // (about 18 s: Fischl's Skill is ready every other rotation)
   const written = (bennett: string) =>
     `Fischl E?/Q N3 -> Bennett E ${bennett} N3 W12`
-  const measured = (bennett: string) => {
-    const { energy } = measuredEnergy(pair, replayOf(written(bennett)))!
+  const measured = (bennett: string, text = written(bennett)) => {
+    const { energy } = measuredEnergy(pair, replayOf(text))!
     return pair.map((k) => energy!.members[k]!.burstEvery)
   }
 
   it('is counted as often as it plays', () => {
     expect(measured('Q')).toEqual([2, 1])
+  })
+
+  it('and one used when ready too: it comes every other time already', () => {
+    const text = written('Q')
+    expect(measured('Q', text.replace('E?/Q', 'E?/Q?'))).toEqual([2, 1])
   })
 
   it('and beside a Burst counted every 2nd', () => {
@@ -187,6 +192,10 @@ describe('a Burst that is another action’s fallback ("E?/Q")', () => {
     written('Q'),
     written('Q?'),
     '{Fischl N1 E? | Fischl N2 Q} -> Bennett E Q? N3 W12',
+    'Fischl E?/Q? N3 -> Bennett E Q N3 W12',
+    'Fischl E?/Q? N3 -> Bennett E Q? N3 W12',
+    '{Fischl N1 E? | Fischl N2 Q?} -> Bennett E Q N3 W12',
+    'Fischl [E]?/[N1 Q?/N1] -> Bennett E Q N3 W12',
   ])('and plays the same from the saved calculator: %s', (text) => {
     const play = replayOf(text)
     const kept = measuredEnergy(pair, play)!

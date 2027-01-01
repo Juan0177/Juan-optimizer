@@ -1,6 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
-import { everyNthBursts } from '../../everyNth'
+import { burstCycle, EVERY_OTHER_BURST, everyNthBursts } from '../../everyNth'
 import { parseRotation } from '../../parse'
 import { simulateRotation } from '../../simulate'
 
@@ -80,6 +80,42 @@ describe('a Burst every Nth rotation (KQM ER calculator)', () => {
     )
     // (still bursting, every other rotation)
     expect(bursts.length).toBeGreaterThan(0)
+  })
+  it('leaves out every second "Q?" of a rotation that holds more than one', () => {
+    const other = { Sucrose: EVERY_OTHER_BURST }
+    const twoLaps = parse(
+      'Sucrose E Q? -> Flins E Q -> Sucrose E Q? -> Flins Q'
+    )
+    expect(burstCycle(twoLaps, other)).toBe(1)
+    const nth = everyNthBursts(twoLaps, other)!
+    expect(nth.loops).toBe(1)
+    expect(written(nth.rotation)).toEqual([
+      'Sucrose E Q?',
+      'Flins E Q',
+      'Sucrose E (Q?)',
+      'Flins Q',
+    ])
+    // an odd number of them: which ones come changes from one rotation to the next
+    const withPlainOne = parse('Sucrose Q -> Flins E -> Sucrose E Q?')
+    expect(burstCycle(withPlainOne, other)).toBe(2)
+    expect(written(everyNthBursts(withPlainOne, other)!.rotation)).toEqual([
+      'Sucrose Q',
+      'Flins E',
+      'Sucrose E Q?',
+      'Sucrose Q',
+      'Flins E',
+      'Sucrose E (Q?)',
+    ])
+    // one with a cadence of its own, and none written optional: as written
+    expect(
+      everyNthBursts(parse('Sucrose Q -> Flins E -> Sucrose Q'), other)
+    ).toBeUndefined()
+    // a Burst before the rotation: the first one in it is left out
+    expect(
+      written(
+        everyNthBursts(twoLaps, other, undefined, { Sucrose: 1 })!.rotation
+      )
+    ).toEqual(['Sucrose E (Q?)', 'Flins E Q', 'Sucrose E Q?', 'Flins Q'])
   })
   it('supports per-member starting phase so only members that spent Q in an opener skip copy 0', () => {
     const rotation = parse('Sucrose E Q -> Flins E Q')

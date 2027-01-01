@@ -128,7 +128,7 @@ export interface FightSettings {
   healSeconds?: number
   /** The fight starts with full energy (default: none, as Stygian Onslaught does) */
   fullEnergy?: boolean
-  /** Whether the monster a boss summons is defeated in time (absent: as the rotation has it) */
+  /** Whether the monsters a boss summons are defeated in time (absent: as the rotation has it) */
   summonDefeated?: boolean
   /** The shield up as a boss's big attack lands (absent: the rotation's) */
   blastShield?: FightShield | 'none'
@@ -252,12 +252,11 @@ export type FightPart =
       hp: number
       rage: number
     }
-  /** A monster it summons: whether it was defeated, when it was revealed and gone, the HP that took */
+  /** The monsters it summons: how many, when those defeated in time were, the HP that took */
   | {
       key: 'summon'
-      defeated: boolean
-      revealedAt?: number
-      goneAt: number
+      count: number
+      defeatedAt: number[]
       hp: number
     }
   /** Its big attack: how often, how often into a shield (Geo or Electro), the HP that took */

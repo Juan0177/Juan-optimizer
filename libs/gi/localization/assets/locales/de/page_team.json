@@ -3023,7 +3023,15 @@
       "yoursShortMember": "{{name}} braucht {{needs}}% und hat {{reached}}%",
       "yoursShortNever": "{{name}}: Burst kann nicht rechtzeitig bereit sein",
       "yoursShortTweaks": "Ihre DPS zählen Bursts, die nicht bereit sein werden, und die der hier aufgelisteten Änderungen ebenso. „Alle“ findet welche, die deine Builds durchhalten.",
-      "minutes": "{{n}} min"
+      "minutes": "{{n}} min",
+      "bursts": "Bursts",
+      "burstsAuto": "Auto",
+      "burstsEvery": "Jede Rotation",
+      "burstsOther": "Jede zweite",
+      "burstsTip": "Wie oft jede Figur ihren Burst in den gefundenen Rotationen einsetzt. Auto: so oft, wie es den meisten Schaden macht.",
+      "burstsFixed": "Im ER-Rechner von Hand eingestellt",
+      "yoursOtherBursts": "Deine Rotation setzt ihre Bursts nicht so ein, wie es für diese Suche eingestellt ist, darum werden die Rotationen hier nicht mit ihr verglichen.",
+      "noneWithBursts": "Es wurde keine Rotation mit den so eingestellten Bursts gefunden. Gib der Suche mehr Zeit oder stelle mehr davon auf Auto."
     },
     "directStats": {
       "close": "Schließen",

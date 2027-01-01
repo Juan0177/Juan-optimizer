@@ -140,6 +140,45 @@
     },
     "entries": [
       {
+        "date": "2027-01-01",
+        "title": "Aggiornamento a Stellar Optimizer 2.13.3",
+        "summary": "Nella ricerca di rotazioni scegli chi usa il Tripudio a ogni rotazione e chi una sì e una no; Esporta squadra porta con sé le varianti; la modalità di gioco imposta il livello del nemico; i Tripudi usati appena pronti («Q?») si giocano quante volte ne conta l'energia; tempi misurati per Qingping (beta 7.4) e un nuovo combattimento per il Primo Geovishap.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Ricerca di rotazioni, Tripudi**: scegli chi usa il suo Tripudio a ogni rotazione e chi una sì e una no (o lascia Auto); le rotazioni trovate lo rispettano.",
+              "**Esporta squadra con le varianti**: una squadra esportata porta con sé le sue varianti, e importandola tornano anche quelle."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Livello del nemico**: cambiare la modalità di gioco imposta il livello del nemico (110 per l'Assalto Stigio, 100 per l'Abisso a spirale). Si può ancora cambiare a mano, e un boss stigio scelto tiene il livello della sua difficoltà.",
+              "**Auto-rank**: attivarlo ordina anche l'equipaggiamento del risultato già sullo schermo, non solo del prossimo.",
+              "**Immagini da condividere**: la nota per l'Assalto Stigio dice cosa cambia la modalità.",
+              "**Assalto Stigio, Primo Geovishap**: il suo combattimento ha due Geovishap, ognuno seguito da una Pioggia primordiale, quindi cambiano il tempo per sconfiggerlo e la timeline. DPS e build restano uguali.",
+              "**Beta 7.4, Qingping**: abilità, Tripudio, attacchi normali e caricati durano come nelle registrazioni del gioco, quindi la durata e il DPS delle sue squadre cambiano.",
+              "**Agenti AI**: a una ricerca di rotazioni si può dire quanto spesso ogni membro usa il Tripudio."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Tripudi usati appena pronti («Q?»)**: con la RE automatica si usano tante volte quante ne conta la Ricarica di energia: niente più lunghe attese, Tripudi mai usati o Tripudi gratis. Cambiano RE e DPS di queste squadre: rifai l'ottimizzazione per avere build adatte.",
+              "**Rotazioni**: Strega cremisi delle fiamme e Marzialista durano anche durante l'hitlag, come in gcsim, e il DPS di alcune squadre cambia di poco.",
+              "**Cosa aumenta il danno della squadra**: manufatti migliori non risultano più una perdita per le squadre con un'arma Favonius."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "I nuovi testi in italiano (8, quelli della ricerca dei Tripudi) arrivano da Stellar; uno è stato riformulato."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-31",
         "title": "Aggiornamento a Stellar Optimizer 2.12.0",
         "summary": "Tempi dei tasti più vicini al gioco reale per le abilità Normale e Casual; la RE automatica con le armi sacrificali si misura sulla rotazione giocata, con i ripristini dell'abilità; le celle di «Cosa aumenta il danno della squadra» mostrano il DPS; meno ricerche di Team optimize che finiscono con un minimo irraggiungibile.",

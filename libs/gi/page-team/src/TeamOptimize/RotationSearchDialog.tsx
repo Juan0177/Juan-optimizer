@@ -288,6 +288,9 @@ function SearchDialog({
             length={settings.length}
             lengths={LENGTHS}
             onLength={search.setLength}
+            bursts={settings.bursts}
+            fixedBursts={settings.fixedBursts}
+            onBursts={search.setBursts}
             kinds={settings.kinds}
             kindList={kindList}
             onKinds={search.setKinds}
@@ -425,6 +428,14 @@ function SearchDialog({
                     })}
                   </Alert>
                 )}
+                {own?.hasOtherBursts && !own.short && !own.isLong && (
+                  <Alert severity="info" variant="outlined" sx={{ py: 0 }}>
+                    {t(
+                      'teamOpt.search.yoursOtherBursts',
+                      'Your rotation doesn’t use its Bursts the way this search is set to, so the rotations listed here aren’t compared with it.'
+                    )}
+                  </Alert>
+                )}
                 {notUsed && (
                   <Alert
                     severity={notUsed.failure ? 'error' : 'warning'}
@@ -468,10 +479,12 @@ function SearchDialog({
                       (running &&
                         settings.canKeep &&
                         !own?.short &&
-                        !own?.isLong)
+                        !own?.isLong &&
+                        !own?.hasOtherBursts)
                     }
                     short={!!own?.short}
                     longest={searched?.longest}
+                    withBursts={!!searched?.bursts}
                   />
                 )}
                 {!!closest.length && (
@@ -621,6 +634,7 @@ function NoneFound({
   yours,
   short,
   longest,
+  withBursts,
 }: {
   running: boolean
   ended?: SearchOutcome['ended']
@@ -630,6 +644,8 @@ function NoneFound({
   short: boolean
   /** The longest it looked for (s) */
   longest?: number
+  /** It was told how often members use their Bursts */
+  withBursts: boolean
 }) {
   const { t } = useTranslation('page_team')
   if (running)
@@ -661,7 +677,8 @@ function NoneFound({
         </Typography>
       </Box>
     )
-  const isDry = !yours && ended !== 'cancelled' && (short || !!longest)
+  const isDry =
+    !yours && ended !== 'cancelled' && (short || withBursts || !!longest)
   return (
     <Box
       sx={{
@@ -685,11 +702,16 @@ function NoneFound({
                 'teamOpt.search.noneReached',
                 'It found no rotation that your builds have enough Energy Recharge for. Give it more time, or more Energy Recharge to the characters above.'
               )
-            : t('teamOpt.search.noneThatShort', {
-                defaultValue:
-                  'It found no rotation of {{longest}} s or less. Give it more time, or allow longer ones.',
-                longest,
-              })
+            : withBursts
+              ? t(
+                  'teamOpt.search.noneWithBursts',
+                  'It found no rotation with the Bursts as you set them. Give it more time, or set more of them to Auto.'
+                )
+              : t('teamOpt.search.noneThatShort', {
+                  defaultValue:
+                    'It found no rotation of {{longest}} s or less. Give it more time, or allow longer ones.',
+                  longest,
+                })
           : !yours
             ? t(
                 'teamOpt.search.stoppedEmpty',

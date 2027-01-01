@@ -1,4 +1,7 @@
-import type { RotationEditKinds } from '@genshin-optimizer/engine/optimizers/rotation'
+import type {
+  BurstPaces,
+  RotationEditKinds,
+} from '@genshin-optimizer/engine/optimizers/rotation'
 import {
   allRotationEdits,
   likelyMain,
@@ -24,7 +27,7 @@ import type { AgentAnswer } from '../catalog/types'
 import { AgentError } from '../catalog/types'
 import type { AgentCall } from '../context'
 import { percentGain, thousands } from '../describe'
-import { tabRotation } from '../fight'
+import { memberNamed, tabRotation } from '../fight'
 import { equippedMember } from '../inventory'
 import { knownRotation } from '../knownTeams'
 import type { AgentNames } from '../names'
@@ -130,12 +133,12 @@ function leftOut(
 
 /** How the best one stands beside the one the search started from */
 const beside = (
-  { dps, time, isLong, short }: FoundRotation,
+  { dps, time, isLong, hasOtherBursts, short }: FoundRotation,
   best: number,
   from: string
 ) =>
-  isLong
-    ? `. ${from[0]!.toUpperCase()}${from.slice(1)} takes ${time} s, longer than asked for, and does ${thousands(dps)}`
+  isLong || hasOtherBursts
+    ? `. ${from[0]!.toUpperCase()}${from.slice(1)} ${isLong ? `takes ${time} s, longer than asked for,` : 'uses its Bursts otherwise than asked for'} and does ${thousands(dps)}`
     : `, against ${thousands(dps)} for ${from}${short ? ', which is short of Energy' : ''} (${percentGain(best, dps)})`
 
 const editsOf = (kinds: readonly (keyof RotationEditKinds)[]) =>
@@ -145,6 +148,19 @@ const editsOf = (kinds: readonly (keyof RotationEditKinds)[]) =>
       kinds.includes(kind as keyof RotationEditKinds),
     ])
   ) as unknown as RotationEditKinds
+
+/** How often members are to use their Bursts; none: as the search finds best */
+function pacesOf(
+  asked: AgentInput<'search_rotations'>['bursts'],
+  members: readonly CharacterKey[],
+  names: AgentNames
+): BurstPaces | undefined {
+  const paces = Object.entries(asked ?? {}).map(([name, pace]) => [
+    memberNamed(name, members, names, 'bursts'),
+    pace,
+  ])
+  return paces.length ? Object.fromEntries(paces) : undefined
+}
 
 const rotationOf = ({ text, opener, dps, time }: FoundRotation) => ({
   dps: Math.round(dps),
@@ -167,6 +183,7 @@ export async function searchRotations(
     seconds = SECONDS,
     longest,
     onlyChange,
+    bursts,
     ...input
   }: AgentInput<'search_rotations'>,
   call: AgentCall
@@ -188,6 +205,12 @@ export async function searchRotations(
   if (onlyChange && written !== main)
     throw new AgentError(
       `To change only a part of a rotation, give one with ${names.characterName(main)} as its main DPS${written ? ` (this one has ${names.characterName(written)})` : ''}.`
+    )
+
+  const paces = pacesOf(bursts, keysOf(team), names)
+  if (onlyChange && paces)
+    throw new AgentError(
+      '"bursts" is for new rotations: leave "onlyChange" out, or write the Bursts into the rotation ("Q" every rotation, "Q?" every other one).'
     )
 
   let startedAt: number | undefined
@@ -217,6 +240,7 @@ export async function searchRotations(
             longest: longest ?? LONGEST_ROTATION,
             asLongAsYours: longest === undefined,
           }),
+      bursts: paces,
       seconds,
       isCancelled,
       isStopped: () => Date.now() - began > (seconds + MORE_SECONDS) * 1000,
@@ -250,7 +274,7 @@ export async function searchRotations(
   if (!top)
     throw new AgentError(
       ended === 'converged'
-        ? `None of the ${thousands(played)} rotations tried can be used: each is too long, or has moves that are not calculated yet. Give a "rotation" to start from.`
+        ? `None of the ${thousands(played)} rotations tried can be used: each is too long${paces ? ', cannot use the Bursts as asked for' : ''}, or has moves that are not calculated yet. Give a "rotation" to start from.`
         : `Nothing was found in ${seconds} s: this computer needs longer. Try "seconds": ${longer(seconds)}.`
     )
   report({ progress: 0.95, message: 'Playing the best one' })

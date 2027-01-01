@@ -1,4 +1,5 @@
 import type {
+  BurstPaces,
   FightStart,
   OpenerPlay,
   RotationEditKinds,
@@ -6,6 +7,7 @@ import type {
 } from '@genshin-optimizer/engine/optimizers/rotation'
 import {
   climbThread,
+  keepsPaces,
   loopKey,
 } from '@genshin-optimizer/engine/optimizers/rotation'
 import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
@@ -2040,6 +2042,86 @@ describe('how long a rotation may be', () => {
     })
     expect(outcome.yours).toMatchObject({ time: 50.6, isLong: true })
     expect(outcome.found[0].time).toBe(25.3)
+  })
+})
+
+describe('how often members use their Bursts', () => {
+  const bursts: BurstPaces = { Furina: 'other', Neuvillette: 'every' }
+  const keeps = (text: string, paces = bursts) =>
+    keepsPaces(rotationWords(text, names), paces)
+  /** Furina's Burst every rotation deals a lot more, and so does Neuvillette's left out */
+  const score: ScoreOf = ({ text }) =>
+    scoreOf(
+      dealt(text) +
+        (keeps(text, { Furina: 'every' }) ? 400 : 0) +
+        (wordsOf(text, 'Neuvillette').some((w) => /Q/.test(w)) ? 0 : 400)
+    )
+
+  it('as told in all it finds, builds and shows, whatever deals more', async () => {
+    const free = await search({ score })
+    expect(keeps(free.outcome.found[0].text)).toBe(false)
+    const { outcome, views, asked } = await search({ score, bursts })
+    expect(outcome.found.length).toBeGreaterThan(1)
+    for (const { text } of [
+      ...outcome.found,
+      ...asked,
+      ...views.flatMap((v) => v.found),
+    ])
+      expect(keeps(text)).toBe(true)
+    // (it is no less of a search: the attacks are as many)
+    expect(wordsOf(outcome.found[0].text, 'Neuvillette').length).toBe(12)
+  })
+
+  it('one written with others is shown, but is not to beat', async () => {
+    const { outcome } = await search({ score, bursts, from: { text: written } })
+    const { found, yours } = outcome
+    expect(yours).toMatchObject({ text: written, hasOtherBursts: true })
+    expect(yoursToBeat(yours, false)).toBeUndefined()
+    expect(found.length).toBeGreaterThan(1)
+    expect(found[0].dps).toBeLessThan(yours!.dps)
+    for (const { text } of found) expect(keeps(text)).toBe(true)
+  })
+
+  it('one written with those is to beat', async () => {
+    const own = written.replace('Furina E Q', 'Furina E Q?')
+    const { outcome } = await search({ score, bursts, from: { text: own } })
+    expect(outcome.yours).toMatchObject({ text: own, hasOtherBursts: false })
+    expect(yoursToBeat(outcome.yours, false)).toBe(outcome.yours)
+    expect(outcome.found[0].dps).toBeGreaterThan(outcome.yours!.dps)
+  })
+
+  it('has no say where only the one written is changed', async () => {
+    const { outcome } = await search({
+      score,
+      bursts,
+      from: { text: written },
+      only: nothingBut({ attacks: true }),
+    })
+    expect(outcome.yours!.hasOtherBursts).toBe(false)
+    expect(outcome.found.length).toBeGreaterThan(0)
+    for (const { text } of outcome.found)
+      expect(keeps(text, { Furina: 'every' })).toBe(true)
+  })
+
+  it('no builds charge it every rotation: begins with those for less, and lists none of them', async () => {
+    const every: BurstPaces = { Furina: 'every' }
+    const needs = 260
+    const builds = buildsOf(score, {
+      find: (found, { text }) =>
+        keeps(text, every)
+          ? { short: { Furina: { needs, reached: 200 } } }
+          : found,
+    })
+    const { outcome, asked } = await search({
+      score: (play) => {
+        const own = score(play)!
+        return keeps(play.text, every) ? { ...own, er: { Furina: needs } } : own
+      },
+      builds,
+      bursts: every,
+    })
+    expect(asked.some(({ text }) => !keeps(text, every))).toBe(true)
+    expect(outcome.found).toEqual([])
   })
 })
 

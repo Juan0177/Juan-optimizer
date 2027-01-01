@@ -81,7 +81,7 @@ function askedEnemy(
 }
 
 /** A member of the team by the name an input has it under */
-function memberNamed(
+export function memberNamed(
   name: string,
   members: readonly CharacterKey[],
   names: AgentNames,

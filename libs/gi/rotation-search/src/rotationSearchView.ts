@@ -30,6 +30,8 @@ export interface FoundRotation extends RotationPlayed {
   short?: ErShort
   /** Longer than the search's may be: others needn't beat it */
   isLong?: boolean
+  /** Its members don't use their Bursts as often as the search was told: others needn't beat it */
+  hasOtherBursts?: boolean
 }
 
 /** What a search is at */
@@ -78,12 +80,15 @@ export const gainOver = (
 
 /**
  * The rotation of yours that others have to beat: none where its builds can't charge it or it is
- * longer than they may be, unless only that one is changed (`tweaks`)
+ * none they may be, unless only that one is changed (`tweaks`)
  */
 export const yoursToBeat = (
   yours: FoundRotation | undefined,
   tweaks: boolean
-) => ((yours?.short || yours?.isLong) && !tweaks ? undefined : yours)
+) =>
+  (yours?.short || yours?.isLong || yours?.hasOtherBursts) && !tweaks
+    ? undefined
+    : yours
 
 /** Rotations listed of a search at most, and of those below yours */
 export const MOST_LISTED = 25

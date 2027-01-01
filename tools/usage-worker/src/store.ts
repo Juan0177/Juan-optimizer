@@ -85,7 +85,7 @@ export function storeVisit(
         ),
       db
         .prepare(
-          `${inserted('problem_visit', ['problem', 'visit', 'day', 'kind', 'times', 'page', 'running', 'trail', 'heap', 'memory', 'cores'])} ON CONFLICT (problem, visit) DO UPDATE SET kind = excluded.kind, times = excluded.times WHERE excluded.times >= problem_visit.times`
+          `${inserted('problem_visit', ['problem', 'visit', 'day', 'kind', 'times', 'page', 'running', 'trail', 'heap', 'heap_limit', 'memory', 'cores'])} ON CONFLICT (problem, visit) DO UPDATE SET kind = excluded.kind, times = excluded.times WHERE excluded.times >= problem_visit.times`
         )
         .bind(
           problem.id,
@@ -97,6 +97,7 @@ export function storeVisit(
           JSON.stringify(problem.running),
           JSON.stringify(problem.trail),
           problem.heap ?? null,
+          problem.limit ?? null,
           problem.memory ?? null,
           problem.cores ?? null
         ),

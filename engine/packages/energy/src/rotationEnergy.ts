@@ -1,7 +1,9 @@
 import type { SimHit, SimulationResult } from '@genshin-optimizer/engine/sim'
 import {
   ELECTRO_RESONANCE_REACTIONS,
+  EVERY_OTHER_BURST,
   energyCalcData,
+  isUnpacedBurst,
   PARTICLE_MARKED,
   particleDelay,
   particlesMarked,
@@ -20,9 +22,10 @@ import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 import { attackEnergyFromRotation } from './attackEnergy'
 import {
   averageBurstEvery,
+  burstsAlternate,
+  burstsComeSeldom,
   copyBurstCadence,
   hasCountedOpener,
-  isUnpacedBurst,
 } from './burstCadence'
 import { burstEnergyFrames } from './burstEnergyFrames'
 import {
@@ -296,7 +299,10 @@ export function energyFromRotation(
       }
   const members: RotationEnergy['members'] = {}
   const cadence: Partial<Record<CharacterKey, number>> = {}
-  const copyCount = hasCountedOpener(sim) ? Math.max(0, per - 1) : per
+  const openers = hasCountedOpener(sim) ? 1 : 0
+  const copyCount = Math.max(0, per - openers)
+  /** Those of the span given: a run tracked whole holds more than it counts */
+  const copiesHeld = Math.max(per, sim.rotationStarts?.length ?? 0) - openers
   for (const key of keys) {
     const data = energyCalcData[key]
     if (!data) continue
@@ -427,10 +433,12 @@ export function energyFromRotation(
     const skippedInWindow = (sim.skippedOptionalBursts ?? []).filter(
       (s) => s.characterKey === key && s.t >= start && s.t < end
     )
-    const skippedOptional = skippedInWindow.length
+    const isHalved =
+      optionalBursts > 0 &&
+      !skippedInWindow.length &&
+      !burstsComeSeldom(fullBurstActions, copiesHeld)
     if (trace) {
-      if (optionalBursts > 0 && skippedOptional === 0)
-        trace.pendingOptional.push(key)
+      if (isHalved) trace.pendingOptional.push(key)
       const cost = Math.max(0, data.burstCost - data.burstDiscount)
       for (const action of burstActions) {
         const partial =
@@ -458,11 +466,8 @@ export function energyFromRotation(
       }
     }
     const bursts =
-      mandatoryBursts +
-      (optionalBursts > 0 && skippedOptional === 0
-        ? optionalBursts / 2
-        : optionalBursts)
-    cadence[key] = copyBurstCadence(
+      mandatoryBursts + (isHalved ? optionalBursts / 2 : optionalBursts)
+    const copyCadence = copyBurstCadence(
       key,
       fullBurstActions,
       skippedInWindow,
@@ -470,6 +475,15 @@ export function energyFromRotation(
       copyCount,
       playedCadence
     )
+    cadence[key] = burstsAlternate(
+      key,
+      fullBurstActions,
+      skippedInWindow,
+      copyCount,
+      playedCadence
+    )
+      ? EVERY_OTHER_BURST
+      : copyCadence
     const member: Partial<TeamOptEnergyMember> = {
       fieldTime:
         total > 0 ? Math.round(((field.get(key) ?? 0) / total) * 1000) / 10 : 0,
@@ -477,7 +491,7 @@ export function energyFromRotation(
       skillUses: (modes[0]?.[1] ?? 0) / per,
       secondaryMode: modes[1]?.[0] ?? modes[0]?.[0] ?? base,
       secondaryUses: (modes[1]?.[1] ?? 0) / per,
-      burstEvery: averageBurstEvery(bursts, per, copyCount, cadence[key]!),
+      burstEvery: averageBurstEvery(bursts, per, copyCount, copyCadence),
     }
     // (Emilie: her Burst replaces her Lumidouce Case, the sheet's "Burst" option)
     const burstOption = data.skills.findIndex((s) => s.label === 'Burst')

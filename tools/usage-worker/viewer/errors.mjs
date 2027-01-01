@@ -146,7 +146,8 @@ export function errorList(
         ...{ day: x.day, version: x.version, site: x.site, times: x.times },
         ...{ browser: x.browser, os: x.os, country: x.country },
         ...{ device: names.devices[x.device], page: names.pages[x.page] },
-        ...{ heap: x.heap, memory: x.memory, cores: x.cores },
+        ...{ heap: x.heap, limit: x.heap_limit },
+        ...{ memory: x.memory, cores: x.cores },
         steps: x.trail.map(stepOf),
       })),
     }

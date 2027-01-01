@@ -1,5 +1,50 @@
 [
   {
+    "version": "2.13.3",
+    "date": "2027-01-01",
+    "improved": [
+      "**7.4 beta: Qingping.** Her Burst, Normal Attacks and Charged Attacks now take as long as in recordings from the game, so the rotation length and DPS of her teams change."
+    ]
+  },
+  {
+    "version": "2.13.2",
+    "date": "2027-01-01",
+    "improved": [
+      "**Stygian Onslaught: Primo Geovishap.** Its fight now has two Geovishaps, each followed by a Primordial Shower, so the time to defeat it and the fight timeline change. When they come is still an estimate. DPS and builds stay the same."
+    ]
+  },
+  {
+    "version": "2.13.1",
+    "date": "2027-01-01",
+    "improved": [
+      "**Enemy level.** Changing the game mode sets the enemy's level: 110 for Stygian Onslaught, 100 for the Spiral Abyss. You can still change it by hand, and a Stygian boss you picked keeps the level of its difficulty."
+    ]
+  },
+  {
+    "version": "2.13.0",
+    "date": "2027-01-01",
+    "new": [
+      "**Search rotations: Bursts.** Choose who uses their Burst every rotation and who every other one. The rotations it finds keep to that.",
+      "**Export team: team variants.** An exported team takes its team variants along, and importing it brings them back."
+    ],
+    "improved": [
+      "**Auto-rank.** Turning it on also ranks the equipment of the result on screen, not only the next one's.",
+      "**Share pictures.** The note for Stygian Onslaught says what the mode changes.",
+      "**AI agents.** A rotation search can be told how often each member uses their Burst."
+    ],
+    "fixed": [
+      "**Bursts used when ready (\"Q?\").** With Automatic ER they are used as often as the Energy Recharge is worked out for: no more long waits, Bursts that are never used, or Bursts for free. The ER and DPS of such teams change: optimize again for builds that fit.",
+      "**Rotations.** Two artifact sets' bonuses and one Skill's timing follow the game more closely, so the DPS of some teams changes slightly."
+    ]
+  },
+  {
+    "version": "2.12.1",
+    "date": "2027-01-01",
+    "fixed": [
+      "**What raises team damage.** Better artifacts no longer show as a loss for teams with a Favonius weapon."
+    ]
+  },
+  {
     "version": "2.12.0",
     "date": "2026-12-31",
     "improved": [

@@ -1,4 +1,5 @@
 import type {
+  BurstPaces,
   RotationEditKinds,
   RotationSearchResult,
 } from '@genshin-optimizer/engine/optimizers/rotation'
@@ -37,6 +38,7 @@ import type {
   TriedNow,
 } from '@genshin-optimizer/gi/rotation-search'
 import {
+  fixedBursts,
   kqmSearchSource,
   LONGEST_ROTATION,
   loggedFailure,
@@ -150,11 +152,14 @@ interface RememberedSearch {
     scope: SearchScope
     /** The longest one it looked for (s); none: any length */
     longest?: number
+    /** How often it was told members use their Bursts; none: it was not */
+    bursts?: BurstPaces
     saved: TabRotation
   }
-  /** The main DPS and scope picked for the next one */
+  /** The main DPS, scope and Bursts picked for the next one */
   main: CharacterKey
   scope: SearchScope
+  bursts: BurstPaces
   /** Where the tab has no first rotation: whether those found are to be counted (as by default) */
   countsFirst: boolean
 }
@@ -312,6 +317,7 @@ export function useRotationSearch({
   const [searched, setSearched] = useRemembered(memory, 'searched')
   const [pickedMain, setMain] = useRemembered(memory, 'main')
   const [pickedScope, setScope] = useRemembered(memory, 'scope')
+  const [pickedBursts, setBursts] = useRemembered(memory, 'bursts')
   const { budget = 120, length = LONGEST_ROTATION } = last
   const [kinds, setKindsNow] = useState(lastKinds)
   /** The rotations just played, newest first, shown while it searches */
@@ -330,6 +336,17 @@ export function useRotationSearch({
   // (another main DPS's rotation is another rotation)
   const canKeep = !!ownMain && ownMain === main
   const scope: SearchScope = canKeep ? (pickedScope ?? 'any') : 'any'
+  const fixed = useMemo(() => fixedBursts(tab, teamOpt), [tab, teamOpt])
+  const bursts = useMemo<BurstPaces>(
+    () =>
+      Object.fromEntries(
+        names.flatMap(({ characterKey: key }) => {
+          const pace = pickedBursts?.[key]
+          return pace && fixed?.[key] === undefined ? [[key, pace]] : []
+        })
+      ),
+    [names, pickedBursts, fixed]
+  )
 
   /** The builds shown, when they are for the rotation as it is written now */
   const current =
@@ -427,7 +444,9 @@ export function useRotationSearch({
     setStage(undefined)
     setRecent([])
     const longest = scope === 'yours' ? undefined : length || undefined
-    setSearched({ main, scope, longest, saved })
+    const paces =
+      scope === 'any' && Object.keys(bursts).length ? bursts : undefined
+    setSearched({ main, scope, longest, bursts: paces, saved })
     setRun({ start: Date.now() })
     setRunning(true)
     keepBuilds(memory)
@@ -450,6 +469,7 @@ export function useRotationSearch({
       main,
       only: scope === 'yours' ? kinds : undefined,
       longest,
+      bursts: paces,
       source,
       buildSeconds: current?.seconds,
       seconds: budget,
@@ -591,10 +611,13 @@ export function useRotationSearch({
       isFull: shown.isFull,
       budget,
       length,
+      bursts,
+      fixedBursts: fixed,
       kinds,
     },
     setMain,
     setScope,
+    setBursts,
     /** Counts and plays rotations otherwise, in the tab too */
     setTiming: useCallback(
       (next: RotationTimingSettings) => latest.current.setTiming(next),

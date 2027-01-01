@@ -1514,7 +1514,7 @@ describe('TeamOptResults ER requirement display', () => {
     })
   })
 
-  it('persists the Auto-rank after optimize toggle in GearRankingControls', () => {
+  it('keeps the Auto-rank switch, and ranks the shown result when it is turned on', () => {
     setAutoRankEquipment(false)
     const onStart = vi.fn()
     render(
@@ -1538,7 +1538,33 @@ describe('TeamOptResults ER requirement display', () => {
     fireEvent.click(toggle)
     expect(toggle.checked).toBe(true)
     expect(readAutoRankEquipment()).toBe(true)
+    expect(onStart).toHaveBeenCalledTimes(1)
+
+    fireEvent.click(toggle)
+    expect(readAutoRankEquipment()).toBe(false)
+    expect(onStart).toHaveBeenCalledTimes(1)
+  })
+
+  it('leaves a ranking that already runs alone when Auto-rank is turned on', () => {
+    setAutoRankEquipment(false)
+    const onStart = vi.fn()
+    const onStop = vi.fn()
+    render(
+      <ThemeProvider theme={theme}>
+        <GearRankingControls
+          done={1}
+          total={2}
+          running
+          onStart={onStart}
+          onStop={onStop}
+        />
+      </ThemeProvider>
+    )
+    fireEvent.click(screen.getByRole('checkbox', { name: /Auto-rank/i }))
+    expect(readAutoRankEquipment()).toBe(true)
     expect(onStart).not.toHaveBeenCalled()
+    expect(onStop).not.toHaveBeenCalled()
+    setAutoRankEquipment(false)
   })
 
   it('saves in one click using the persisted format and lets the user customize via the split caret', () => {

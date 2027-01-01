@@ -395,6 +395,86 @@ describe('team versions (versionOf)', () => {
     expect(imported).not.toBe('')
     expect(database.teams.get(imported)?.versionOf).toBeUndefined()
   })
+  it('goes along with its original’s export when asked for, and is linked to it in another database', () => {
+    const database = new ArtCharDatabase(1, new SandboxStorage())
+    const root = team(database, ['Mavuika', 'Bennett'])
+    const [mavuika] = database.teams.get(root)!.loadoutData
+    const build = (name: string) =>
+      database.buildTcs.new({
+        ...initCharTC('Mavuika', 'AThousandBlazingSuns'),
+        characterKey: 'Mavuika',
+        name,
+      } as never)
+    const on = (buildTcId: string) =>
+      ({ ...mavuika, buildType: 'tc', buildTcId }) as LoadoutDatum
+    const [first, second] = [build('first'), build('second')]
+    database.teams.set(root, (t) => {
+      t.name = 'Mavuika'
+      t.loadoutData[0] = on(first)
+    })
+    const version = (buildTcId: string, more: object) => {
+      const id = team(database, ['Xilonen'])
+      const [xilonen] = database.teams.get(id)!.loadoutData
+      database.teams.set(id, {
+        versionOf: root,
+        loadoutData: [on(buildTcId), xilonen],
+        ...more,
+      } as never)
+      return id
+    }
+    const versions = [
+      version(second, { name: 'C2', versionCons: { Mavuika: 2 } }),
+      version(first, { name: 'Shown', showInTeams: true }),
+    ]
+    const settings = (id: string) =>
+      database.teams.get(id)!.loadoutData.map((datum) => ({
+        ...defLoadoutExportSetting(),
+        convertTcBuilds: datum?.buildTcId ? [datum.buildTcId] : [],
+      }))
+    const file = JSON.parse(
+      JSON.stringify(
+        database.teams.export(
+          root,
+          settings(root),
+          versions.map((teamId) => ({ teamId, settings: settings(teamId) }))
+        )
+      )
+    )
+    const other = new ArtCharDatabase(1, new SandboxStorage())
+    const imported = other.teams.import(file)
+    const family = other.teams.keys.filter((id) => id !== imported)
+    expect(other.teams.get(imported)?.name).toBe('Mavuika (Imported)')
+    expect(family.map((id) => other.teams.get(id))).toMatchObject([
+      { name: 'C2', versionOf: imported, versionCons: { Mavuika: 2 } },
+      { name: 'Shown', versionOf: imported, showInTeams: true },
+    ])
+    const played = [imported, ...family].map(
+      (id) => other.teams.get(id)!.loadoutData[0]!
+    )
+    // (one loadout, as they share it here, with each build once)
+    expect(new Set(played.map((d) => d.teamCharId)).size).toBe(1)
+    expect(played.map((d) => other.buildTcs.get(d.buildTcId)?.name)).toEqual([
+      'first',
+      'second',
+      'first',
+    ])
+    expect(other.buildTcs.keys).toHaveLength(2)
+    expect(other.teamChars.keys).toHaveLength(database.teamChars.keys.length)
+  })
+  it('a version that can’t be read leaves the rest of its file', () => {
+    const database = new ArtCharDatabase(1, new SandboxStorage())
+    const root = team(database, ['Mavuika', 'Bennett'])
+    const exported = database.teams.export(root, [
+      defLoadoutExportSetting(),
+      defLoadoutExportSetting(),
+    ])
+    const count = database.teams.keys.length
+    const versions = [null, 5, {}, { loadoutData: [{ key: 'Nobody' }] }]
+    expect(database.teams.import({ ...exported, versions })).not.toBe('')
+    expect(database.teams.keys).toHaveLength(count + 1)
+    expect(database.teams.import({ versions: [exported] })).toBe('')
+    expect(database.teams.keys).toHaveLength(count + 1)
+  })
   it('a duplicated version is a version of the same original', () => {
     const database = new ArtCharDatabase(1, new SandboxStorage())
     const root = team(database, ['Sandrone', 'Anastasya'])

@@ -194,6 +194,9 @@ function placesPart(places) {
 const block = (title, ...content) =>
   el('section.block', {}, el('h3', {}, title), content)
 
+/** About 1 GB for a page on a device with plenty: a 64-bit browser gives it 2 GB and more */
+const isLittle = ({ limit, memory }) => limit < 1200 && memory >= 8
+
 function casePart(its, isOpen) {
   const { day, browser, os, country, version, page, steps, times } = its
   const last = steps.at(-1)?.at
@@ -216,7 +219,9 @@ function casePart(its, isOpen) {
           `v${version}`,
           dayName(day),
           times > 1 && `${times} times`,
-          its.heap && `${number(its.heap)} MB in use`,
+          its.heap &&
+            `${number(its.heap)} MB in use${its.limit ? ` of ${number(its.limit)}` : ''}`,
+          isLittle(its) && 'probably a 32-bit browser',
         ]
           .filter(Boolean)
           .join(' · ')

@@ -373,17 +373,25 @@ export class TeamCharacterDataManager extends DataManager<
     )
       return undefined
 
-    const buildTcIds = (Array.isArray(buildTcs) ? buildTcs : []).map((obj) =>
-      obj && typeof obj === 'object'
-        ? this.database.buildTcs.import({
-            ...obj,
-            characterKey,
-            srcTeamCharId: id,
-            origin: 'import',
-          })
-        : ''
+    const buildTcIds = (Array.isArray(buildTcs) ? buildTcs : []).map((build) =>
+      this.importBuildTc(build, characterKey, id)
     )
     return { teamCharId: id, buildTcIds }
+  }
+  /** An exported theorycraft build of a character, added to its loadout: its id, or '' */
+  importBuildTc(
+    build: unknown,
+    characterKey: CharacterKey,
+    srcTeamCharId: string
+  ): string {
+    return build && typeof build === 'object'
+      ? this.database.buildTcs.import({
+          ...build,
+          characterKey,
+          srcTeamCharId,
+          origin: 'import',
+        })
+      : ''
   }
   followChar(teamCharId: string, callback: DataManagerCallback<CharacterKey>) {
     const teamChar = this.database.teamChars.get(teamCharId)

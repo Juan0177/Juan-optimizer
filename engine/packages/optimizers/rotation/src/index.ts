@@ -1,5 +1,7 @@
 export type { BurstResults, NextPlanOptions } from './burstComparison'
 export { burstEstimates, burstWorth, nextBurstPlan } from './burstComparison'
+export type { BurstPace, BurstPaces } from './burstPaces'
+export { keepsPaces } from './burstPaces'
 export type {
   BurstEvery,
   BurstMember,

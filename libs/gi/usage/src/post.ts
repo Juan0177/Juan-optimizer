@@ -70,8 +70,12 @@ export interface ProblemPost {
   running?: RunName[]
   /** The last pages opened, parts used and runs, each with the seconds since the visit began */
   trail?: string[]
-  /** JavaScript memory in use (MB) and the device's memory (GB) and threads, where the browser tells */
+  /**
+   * JavaScript memory in use and the most the browser gives a page (MB; about 1,000 in a 32-bit
+   * browser, 2,000 and more in others), the device's memory (GB) and threads: where the browser tells
+   */
   heap?: number
+  limit?: number
   memory?: number
   cores?: number
 }

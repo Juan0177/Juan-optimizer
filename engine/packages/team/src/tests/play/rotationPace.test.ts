@@ -10,7 +10,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum, TeamOpt } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
-import { kqmPlayParts } from '../../kqmPlayed'
+import { joinedKqmPlay, kqmPlayParts } from '../../kqmPlayed'
 import { writtenKqmReplay } from '../../kqmReplay'
 import { teamOptMembers } from '../../members'
 import { rotationPace, writtenPace } from '../../rotationPace'
@@ -26,11 +26,16 @@ import {
 const members: CharacterKey[] = ['HuTao', 'Yelan', 'Xingqiu', 'Zhongli']
 const text =
   'Yelan E Q N1 -> Xingqiu E Q N1 -> Zhongli hE -> HuTao E N1CJ N1CJ N1CJ N1CJ N1CJ N1CJ N1CJ N1CJ Q'
+const hutao = { members, text }
 const first6: RotationTimingSettings = { ...parseTiming(null), rotations: 6 }
 const sum = (field: Partial<Record<CharacterKey, number>> = {}) =>
   Object.values(field).reduce((n, v) => n + v, 0)
 
-function setup(timing: RotationTimingSettings, opener = '') {
+function setup(
+  timing: RotationTimingSettings,
+  opener = '',
+  { members, text }: { members: CharacterKey[]; text: string } = hutao
+) {
   const database = new ArtCharDatabase(1, new SandboxStorage({}))
   for (const key of members)
     database.chars.set(key, {
@@ -136,17 +141,29 @@ describe('how long the rotations counted from the start take', () => {
       expect(sum(fieldTime)).toBeCloseTo(exactTime!, 6)
     }
   })
-  // (juanlab: since 2.11.1 only a random kit's samples are played in parts, and this team has none:
-  // its play is whole, with the Sacrificial resets; the parts' pace is in writtenPlay.test's)
-  it('a team without a random kit is played whole, a Sacrificial weapon worn too', () => {
-    const s = setup(first6)
+  it('a play in parts tells the same', () => {
+    // (Chasca's random bullets: only a random kit's play has parts)
+    const members: CharacterKey[] = ['Furina', 'Bennett', 'Chasca']
+    const text = 'Furina E Q -> Bennett E Q -> Chasca E CA CA CA N2'
+    const s = setup(first6, '', { members, text })
     const gear = {
       ...simTeamOf(s.members, s.database).gear,
-      Xingqiu: { weapon: 'SacrificialSword' as const, refinement: 5, sets: {} },
+      Furina: { weapon: 'SacrificialSword' as const, refinement: 5, sets: {} },
     }
     const input = { constellations: {}, gear, overrides: {} }
     const replay = writtenKqmReplay(s)!
-    expect(kqmPlayParts(input, members)).toEqual([])
-    expect(replay(input).pace).toBeDefined()
+    const parts = kqmPlayParts(input, members).map((part) =>
+      replay({ ...input, part })
+    )
+    expect(parts.length).toBeGreaterThan(1)
+    const rounded = (pace: object | undefined) =>
+      JSON.parse(
+        JSON.stringify(pace, (_, v) =>
+          typeof v === 'number' ? +v.toFixed(9) : v
+        )
+      )
+    expect(rounded(joinedKqmPlay(parts).pace)).toEqual(
+      rounded(replay(input).pace)
+    )
   })
 })

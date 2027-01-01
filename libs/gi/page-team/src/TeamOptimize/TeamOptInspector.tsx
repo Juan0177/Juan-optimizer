@@ -883,7 +883,7 @@ export function TeamOptInspector({
                   flexShrink: 0,
                 }}
               >
-                <AutoRankToggle />
+                <AutoRankToggle onTurnOn={onRank} />
                 <Button
                   size="small"
                   variant="contained"

@@ -17,6 +17,7 @@ import { tabStartsWithoutEnergy } from '@genshin-optimizer/engine/team'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
+import { handSetCadences } from './rotationEnergy'
 import type { RotationSearchRun } from './rotationSearchRun'
 import { runRotationSearch } from './rotationSearchRun'
 import type { RotationSearchBase, TabRotation } from './rotationSearchSource'
@@ -56,6 +57,14 @@ export const searchSettings = (
       }
     : teamOpt
 
+/** The Burst cadences a tab's rotations are played with whatever they write, set by hand */
+export function fixedBursts(tab: RotationSearchBase['tab'], teamOpt: TeamOpt) {
+  const own = tab === 'kqm' ? teamOpt.kqm : teamOpt
+  return own?.energySource === 'manual'
+    ? undefined
+    : handSetCadences(own?.energyCalculator)
+}
+
 /**
  * How a search's threads are shared while builds are found: the KQM run's few have their own cores,
  * Team optimize's take what `plays` leaves; where there is not room for both, nothing is played
@@ -90,6 +99,7 @@ export interface RotationSearchStart
     | 'only'
     | 'longest'
     | 'asLongAsYours'
+    | 'bursts'
     | 'source'
     | 'buildSeconds'
     | 'seconds'

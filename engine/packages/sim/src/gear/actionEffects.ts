@@ -148,7 +148,7 @@ export function actionEffects(
   // Crimson Witch of Flames (gcsim): a stack per skill, up to 3, all of them 10 s from the
   // last skill
   if (action.kind === 'skill' && g.opens(actor, 'CrimsonWitchOfFlames'))
-    g.stack(actor, ['CrimsonWitchOfFlames', 'stack'], ctx.now, 600, 3)
+    g.heldStack(ctx, actor, ['CrimsonWitchOfFlames', 'stack'], 600, 3)
   // Shimenawa's Reminiscence (kqmsim reminiscence.go): the wearer's Skill on the field (with 15
   // Energy to spend: assumed, as the sim keeps no Energy) gives Normal, Charged and Plunging DMG
   // +50% for 10 s of the wearer's own clock (hitlag extends it), not again while it lasts, and
@@ -176,7 +176,9 @@ export function actionEffects(
   }
   // Martial Artist (gcsim): Normal and Charged Attack DMG +25% for 8 s after the Skill
   if (action.kind === 'skill' && g.opens(actor, 'MartialArtist'))
-    ctx.buff(actor, ['MartialArtist', 'state'], 'on', 0, 480)
+    ctx.buff(actor, ['MartialArtist', 'state'], 'on', 0, 480, {
+      hitlag: 'recipient',
+    })
   // Maiden Beloved: the party's healing received +20% for 10 s after the Skill or Burst
   if (
     (action.kind === 'skill' || action.kind === 'burst') &&

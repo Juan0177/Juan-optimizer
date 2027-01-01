@@ -3023,7 +3023,15 @@
       "yoursShortMember": "{{name}}: gereken %{{needs}}, mevcut %{{reached}}",
       "yoursShortNever": "{{name}} bir Patlamayı zamanında hazır edemiyor",
       "yoursShortTweaks": "DPS’i hazır olmayacak Patlamaları sayıyor; burada listelenen değişikliklerinki de öyle. “Herhangi bir rotasyon”, dizilimlerinin kaldırabileceklerini bulur.",
-      "minutes": "{{n}} dk"
+      "minutes": "{{n}} dk",
+      "bursts": "Patlamalar",
+      "burstsAuto": "Otomatik",
+      "burstsEvery": "Her rotasyon",
+      "burstsOther": "İkide bir",
+      "burstsTip": "Bulunan rotasyonlarda her karakterin Patlamasını ne sıklıkta kullandığı. Otomatik: en çok hasarı verecek sıklıkta.",
+      "burstsFixed": "ER hesaplayıcıda elle ayarlandı",
+      "yoursOtherBursts": "Rotasyonun Patlamalarını bu aramada ayarlandığı gibi kullanmıyor, bu yüzden burada listelenen rotasyonlar onunla karşılaştırılmıyor.",
+      "noneWithBursts": "Patlamaları senin ayarladığın gibi kullanan bir rotasyon bulamadı. Ona daha çok zaman ver veya daha fazlasını Otomatik yap."
     },
     "directStats": {
       "close": "Kapat",
