@@ -252,6 +252,11 @@ describe('left out', () => {
     const wrapped = errorAt('Failed to fetch', 'moz-extension://abc/fetch.js')
     wrapped.stack += `\n    at check (${own}:6:22914)`
     rejected(wrapped)
+    const toItself = new Error(
+      'Invalid call to runtime.sendMessage(). Tab not found.'
+    )
+    toItself.stack = ''
+    rejected(toItself)
     uncaught({ message: 'Script error.' })
     uncaught({ message: 'ResizeObserver loop completed with undelivered' })
     rejected(new DOMException('The user aborted a request.', 'AbortError'))

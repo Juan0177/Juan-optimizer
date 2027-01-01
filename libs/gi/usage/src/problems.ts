@@ -13,10 +13,10 @@ const counted = new WeakMap<Error, string>()
 /**
  * Nothing to fix: cancelled on purpose, a layout the browser finishes later, a browser without
  * IndexedDB (an iPhone in Lockdown Mode) or that denies it (Safari with cookies blocked too): the
- * data go elsewhere then
+ * data go elsewhere then. An extension's message to itself, which Safari tells the page of
  */
 const HARMLESS =
-  /^AbortError|ResizeObserver loop|^Error: IndexedDB is not available|^UnknownError: The user denied permission|^SecurityError: IDBFactory\.open\(\) called in an invalid security context/
+  /^AbortError|ResizeObserver loop|^Error: IndexedDB is not available|^UnknownError: The user denied permission|^SecurityError: IDBFactory\.open\(\) called in an invalid security context|^Error: Invalid call to runtime\.sendMessage\(\)/
 const NOT_LOADED =
   /dynamically imported module|Importing a module script failed|Unable to preload CSS/
 /**
