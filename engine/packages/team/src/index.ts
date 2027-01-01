@@ -105,6 +105,7 @@ export {
 export {
   countedSwitches,
   isRotationBuff,
+  storySwitches,
   withOwnStates,
 } from './rotationBuffs'
 export type { ArtifactAmounts } from './rotationCalculation'

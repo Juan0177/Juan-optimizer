@@ -3,6 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
+- 2027-01-02 05:22 +05:30 · pending · team, optimizers/team: a stat asked of the Traveler in a team with a written rotation has the story bonuses the rotation takes as unlocked (`storySwitches`; 20 % Energy Recharge, 10 % CRIT Rate), and so do the stats as its character screen shows them (`teamOptSheetUIData`). The rotation lists them with the buffs it times, and those count for no requirement: a run looked for builds with that much more than asked. storySwitches.test.ts, sheetStats.test.ts
 - 2027-01-02 14:00 +05:30 · d177c7db · optimizers/rotation: a search over changes of a written rotation begins each where that does (`beginsLike`): supports that play before the main DPS aren’t put after it. That was the same loop with a worse first round, listed as better where its DPS came out higher by chance.
 - 2027-01-02 13:46 +05:30 · f013fb2a · formulas: Goldbound Pact adds its Max HP (16% to 32%). It was only in the weapon’s data, so nobody had it; a test now checks the fixed stat of every weapon.
 - 2027-01-02 13:46 +05:30 · f013fb2a · sim: Yelan’s C6 counts each arrow as it is shot, as the game files do: five Breakthrough Barbs each Burst. N4 shoots two and was decided once, so a sixth came when one was left; an arrow shot after the 20 s is a Normal Attack.
