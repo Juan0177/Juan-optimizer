@@ -1,104 +1,127 @@
-/** `/optimizers/`: every character's best build side by side, linked to their pages */
-import { bestBuild, energyRange } from './characterTeams.mts'
-import type { RankedWeapon } from './facts'
-import type { Language } from './language.mts'
+/** `/optimizers/`: everyone's page, the newest first, with what they play and wear in their best team */
+// biome-ignore lint/style/noRestrictedImports: build-time Node code, in the order of the app's character picker
+import * as release from '../../../libs/gi/ui/src/components/character/characterRelease'
+import { bestBuild, rolesOf } from './characterTeams.mts'
+import { ENGLISH, type Language, readGameText } from './language.mts'
 import { icon } from './markup'
 import {
   alsoCalled,
-  beside,
-  characterTiles,
-  face,
-  finder,
-  mainStats,
+  at,
+  filters,
   type Site,
   setTiles,
+  tipsOf,
   type View,
   viewIn,
   weaponTile,
 } from './parts.mts'
-import {
-  ARTIFACTS_PATH,
-  BUILDS_PATH,
-  ELEMENTS,
-  ENERGY_PATH,
-  esc,
-  fmtInt,
-  page,
-  RANKING_PATH,
-  TEAMS_PATH,
-  WEAPONS_PATH,
-} from './shell.mts'
-import { type SiteCharacter, teamPath } from './teams.mts'
+import { BUILDS_PATH, ELEMENTS, esc, page } from './shell.mts'
+import type { SiteCharacter } from './teams.mts'
 import { fill } from './texts'
 
-function buildsTable(view: View, characters: readonly SiteCharacter[]) {
-  const { language, to, data } = view
-  const { texts, character: nameOf, weapon: weaponName } = language
-  const { builds: t, words, shell } = texts
-  const refined = ({ weapon, refinement }: RankedWeapon) =>
-    `${weaponName(weapon)} ${language.refinement(refinement)}`
-  const rows = characters.flatMap(({ name, path }) => {
-    const best = bestBuild(name, data)
-    if (!best) return []
-    const { own, team, weapon, freeWeapon, sets } = best
-    const other =
-      freeWeapon && freeWeapon !== weapon
-        ? `<small>${esc(fill(t.or, { weapon: refined(freeWeapon), percent: language.percent(freeWeapon.percentOfBest) }))}</small>`
-        : ''
-    return [
-      `<tr data-also="${alsoCalled(view, [name])}"><td class="whom">${beside(
-        `<a href="${to(path)}" tabindex="-1">${face(view, name, { size: 52, isNamed: true })}</a>`,
-        `<a href="${to(path)}"><b>${esc(nameOf(name))}</b></a><small><a href="${to(teamPath(team))}">${fmtInt(team.dps)}&nbsp;DPS</a></small>`
-      )}</td><td>${beside(
-        weaponTile(view, weapon.weapon, 44),
-        `${esc(refined(weapon))}${other}`
-      )}</td><td>${beside(
-        setTiles(view, sets.sets, 44),
-        `${esc(language.sets(sets.sets))}<small>${mainStats(language.mainStats(sets.mainStats).split(' / '))}</small>`
-      )}</td><td class="n" data-at="${esc(shell.energy)}">${energyRange(own, language)}</td></tr>`,
-    ]
-  })
-  return `<table class="builds-of"><thead><tr><th>${words.character}</th><th>${t.bestWeapon}</th><th>${words.artifacts}</th><th class="n">${shell.energy}</th></tr></thead><tbody>
-${rows.join('\n')}
-</tbody></table>`
+const WEAPON_TYPES = ['sword', 'claymore', 'polearm', 'bow', 'catalyst']
+const RARITIES = [5, 4]
+const ROLES = ['dps', 'subDps', 'support'] as const
+
+type Released = keyof typeof release.characterRelease
+const releaseOf = ({ key }: SiteCharacter) =>
+  release.characterRelease[key as Released]
+const newestFirst = (a: SiteCharacter, b: SiteCharacter) =>
+  release.compareRelease(a.key as Released, b.key as Released, false) ||
+  b.rarity - a.rarity ||
+  a.name.localeCompare(b.name)
+
+const KINDS = {
+  DPS: 'dps',
+  'sub-DPS': 'subDps',
+  driver: 'driver',
+  support: 'support',
+} as const
+
+function card(view: View, character: SiteCharacter) {
+  const { language, to, data, art } = view
+  const { elements, weapons, builds: t } = language.texts
+  const { key, name, path, element, weaponType, rarity, isUpcoming } = character
+  const kinds = rolesOf(name, data).map(({ kind }) => KINDS[kind])
+  const best = bestBuild(name, data)
+  const banner = art.namecard(key)
+  const isOfType = (type: string): type is keyof typeof weapons.types =>
+    type in weapons.types
+  const gear = best && [best.weapon.weapon, best.sets.sets]
+  const has = [
+    elements[element],
+    isOfType(weaponType) ? weapons.types[weaponType] : '',
+    ...(language === ENGLISH
+      ? []
+      : [ENGLISH.texts.elements[element], ...(gear ?? [])]),
+  ]
+  // (who is on the field for the reactions is found as a DPS: the team is built around them)
+  const roles = kinds.map((kind) => (kind === 'driver' ? 'dps' : kind))
+  return `<li class="${element}" data-is="${[element, weaponType, rarity, ...roles].join(' ')}" data-also="${alsoCalled(view, [name])}" data-has="${esc(has.join(' '))}"><a href="${to(path)}">${banner ? `<img class="banner" src="${to(banner)}" alt="" loading="lazy" decoding="async" />` : ''}<img class="face" src="${to(art.face(key))}" alt="" width="104" height="104" loading="lazy" decoding="async" />
+<span><b>${icon(element, elements[element])}<span>${esc(language.character(name))}</span></b>
+<small>${kinds.map((kind) => t.roles[kind]).join(' · ')}</small>
+${best ? `<span class="wearing">${weaponTile(view, { name: best.weapon.weapon, refinement: best.weapon.refinement }, 34, language.weapon)}${setTiles(view, best.sets.sets, 34, language.setName)}</span>` : ''}</span>
+<i${isUpcoming ? ' class="beta"' : ''}>${releaseOf(character)}${isUpcoming ? ' <span>beta</span>' : ''}</i></a></li>`
 }
 
 export function hubPage(site: Site, language: Language) {
-  const { opts, data, characters } = site
+  const { opts, data, characters, art } = site
   const view = viewIn(site, language)
-  const { texts, html, to } = language
-  const { builds: t, elements } = texts
+  const { texts } = language
+  const { builds: t, elements, weapons, words, shell } = texts
   const { game } = data
-  const count = data.teams.length
-  const isBuilt = ({ name }: SiteCharacter) => !!bestBuild(name, data)
-  const upcoming = characters.filter(({ isUpcoming }) => isUpcoming)
-  const pages = [
-    RANKING_PATH,
-    TEAMS_PATH,
-    ENERGY_PATH,
-    WEAPONS_PATH,
-    ARTIFACTS_PATH,
-  ]
-  const body = `<section class="opening plain">
-<h1>${html(t.heading)}</h1>
-<p class="lead">${html(t.lead, { game })}</p>
-<p class="go"><a class="cta" href="${to('')}">${html(t.own)}</a></p>
+  const { picker } = readGameText<{ picker: Record<string, string> }>(
+    'page_character',
+    language.code
+  )
+  const { sortMap } = readGameText<{ sortMap: Record<string, string> }>(
+    'ui',
+    language.code
+  )
+  const body = `<section class="opening plain short">
+<h1>${esc(t.short)}</h1>
 </section>
-${finder(view, `<nav class="jump">${ELEMENTS.map((element) => `<a class="${element}" href="#${element}">${icon(element)}${elements[element]}</a>`).join('')}</nav>`)}
-${upcoming.length ? `<section data-group>\n<h2>${html(t.upcoming)}</h2>\n${characterTiles(view, upcoming)}\n</section>` : ''}
-${ELEMENTS.map((element) => {
-  const all = characters.filter((c) => c.element === element)
-  const rest = all.filter((c) => !isBuilt(c))
-  return `<section class="${element}" id="${element}" data-group>
-<h2 class="with-icon">${icon(element)}${elements[element]}</h2>
-${buildsTable(view, all)}
-${rest.length ? characterTiles(view, rest) : ''}
-</section>`
-}).join('\n')}
-<p class="note">${html(t.note)}</p>
-<h2>${html(t.more)}</h2>
-<ul>
-${t.links.map((text, i) => `<li>${html(text, { count }, [to(pages[i])])}</li>`).join('\n')}
+${filters(view, {
+  none: picker.noResults,
+  clear: picker.clear,
+  groups: [
+    {
+      name: picker.element,
+      options: ELEMENTS.map((element) => ({
+        is: element,
+        name: elements[element],
+        shown: icon(element),
+        kind: element,
+      })),
+    },
+    {
+      name: words.weapon,
+      options: WEAPON_TYPES.map((type) => ({
+        is: type,
+        name: weapons.types[type as keyof typeof weapons.types],
+        shown: `<img src="${at(view, art.weaponType(type))}" alt="" width="23" height="23" />`,
+      })),
+    },
+    {
+      name: sortMap.rarity,
+      options: RARITIES.map((stars) => ({
+        is: String(stars),
+        name: fill(picker.rarity, { count: stars }),
+        shown: `${stars}★`,
+        kind: `stars${stars}`,
+      })),
+    },
+    {
+      name: t.role,
+      options: ROLES.map((role) => ({ is: role, shown: t.roles[role] })),
+    },
+  ],
+})}
+<ul class="everyone">
+${[...characters]
+  .sort(newestFirst)
+  .map((each) => card(view, each))
+  .join('\n')}
 </ul>`
   return page({
     opts,
@@ -107,10 +130,11 @@ ${t.links.map((text, i) => `<li>${html(text, { count }, [to(pages[i])])}</li>`).
     title: fill(t.title, { game }),
     description: fill(t.description, { game }),
     body,
+    tips: tipsOf(view),
     dateModified: data.generated,
     breadcrumb: [
       { name: opts.siteName, path: '' },
-      { name: t.short, path: BUILDS_PATH },
+      { name: shell.builds, path: BUILDS_PATH },
     ],
   })
 }

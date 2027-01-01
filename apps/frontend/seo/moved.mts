@@ -6,7 +6,7 @@
 import { ALIASES, type Character, characterPath } from './characters.mts'
 import { esc, isPublic, type Options, slugify } from './shell.mts'
 
-const before = (slug: string) => `${slug}-optimizer/`
+const before = (path: string) => path.replace('/', '-optimizer/')
 
 interface Moved {
   from: string
@@ -15,14 +15,15 @@ interface Moved {
 
 function movedPages(characters: readonly Character[]): Moved[] {
   return characters.flatMap((to) => {
-    const other = slugify(to.key)
-    const isCalledOtherwise = ALIASES[to.key] && other !== to.slug
+    const path = characterPath(to)
+    const other = `${slugify(to.key)}/`
+    const isCalledOtherwise = ALIASES[to.key] && other !== path
     return [
-      { from: before(to.slug), to },
+      { from: before(path), to },
       ...(isCalledOtherwise
         ? [
             { from: before(other), to },
-            { from: `${other}/`, to },
+            { from: other, to },
           ]
         : []),
     ]

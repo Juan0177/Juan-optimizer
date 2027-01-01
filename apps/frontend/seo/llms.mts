@@ -1,7 +1,7 @@
 /** https://llmstxt.org: a short Markdown map of the site for AI tools */
 import { COMMANDS, CONNECTOR } from './agents.mts'
-import { buildsText } from './characterBuilds.mts'
-import { type Character, characterPath } from './characters.mts'
+import { type Character, characterPath, plainName } from './characters.mts'
+import { rolesOf } from './characterTeams.mts'
 import { DATA_CSV, DATA_JSON } from './data.mts'
 import type { Site } from './parts.mts'
 import {
@@ -15,11 +15,12 @@ import {
 } from './shell.mts'
 import { teamLabel, teamName, teamPath } from './teams.mts'
 
-export function llmsTxt(
-  { opts, data: { teams, game } }: Site,
-  all: readonly Character[]
-) {
-  const computed = all.filter((c) => c.builds.length)
+export function llmsTxt({ opts, data }: Site, all: readonly Character[]) {
+  const { teams, game } = data
+  const builds = all.flatMap((c) => {
+    const roles = rolesOf(plainName(c), data)
+    return roles.length ? [{ c, roles }] : []
+  })
   const upcoming = all.filter((c) => c.upcoming)
   const upcomingNote = upcoming.length
     ? `, and supports upcoming characters such as ${list(
@@ -56,12 +57,22 @@ ${teams
   )
   .join('\n')}
 
-## Computed DPS builds
+## Characters
 
-${computed
+Their best teams, every weapon and artifact set ranked by the team's DPS, and what constellations add, for each of their roles. Here with the best weapon and set:
+
+${builds
   .map(
-    (c) =>
-      `- [${c.name} Optimizer](${opts.siteUrl}${characterPath(c)}): best artifact sets, main stats, substats and weapons for ${c.short}'s DPS build, computed by the optimizer (best: ${buildsText(c.builds)})${c.support ? `, plus what ${c.short} gives the party as a support` : ''}`
+    ({ c, roles }) =>
+      `- [${c.name}](${opts.siteUrl}${characterPath(c)}): ${roles
+        .map(({ kind, teams: [{ team, member }] }) => {
+          const [[{ weapon, refinement }], [{ sets }]] = [
+            member.bestWeapons,
+            member.bestSets,
+          ]
+          return `${kind}, ${weapon} R${refinement} and ${sets} (${fmtInt(team.dps)} DPS in ${teamName(team)})`
+        })
+        .join('; ')}`
   )
   .join('\n')}
 

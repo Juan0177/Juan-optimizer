@@ -218,8 +218,6 @@
     "description": "Quanta ricarica di energia serve alla tua squadra di Genshin Impact? Calcolala, o guarda quanta ne serve di solito a ogni personaggio nella versione {{game}}.",
     "heading": "Calcolatore di ricarica di energia per Genshin Impact",
     "lead": "Scegli la tua squadra e vedi quanta RE serve a ognuno per avere il Tripudio ogni volta che la rotazione lo usa.",
-    "known": "Nelle squadre note: <strong>{{needs}}</strong>, calcolato per la versione {{game}}.",
-    "need": "{{name}} {{range}}",
     "features": [
       "Ricarica di energia necessaria per qualsiasi squadra",
       "Rotazioni, armi e costellazioni a tua scelta"
@@ -246,8 +244,6 @@
     "description": "Tutti i DPS principali di Genshin Impact {{game}} per DPS della loro squadra migliore a C0, C2, C6 e con la loro arma, e le costellazioni che danno di più.",
     "heading": "Classifica DPS dei personaggi di Genshin Impact",
     "lead": "Tutti i DPS principali della versione {{game}}, ordinati per il DPS della loro squadra migliore, calcolato colpo per colpo con le stesse regole per tutti.",
-    "oneFirst": "<strong>Il DPS più alto è di {{name}}</strong>: {{c0}} a C0, {{c2}} a C2 e {{c6}} a C6.",
-    "firsts": "<strong>Il DPS più alto a C0 è di {{name0}} ({{c0}})</strong>, a C2 di {{name2}} ({{c2}}) e a C6 di {{name6}} ({{c6}}).",
     "fiveStars": "Personaggi 5★",
     "withWeapon": "{{constellation}} + arma",
     "note": "Ogni numero è il DPS di tutta la squadra nella migliore rotazione trovata per lei, con armi che non vengono da un banner limitato. «+ arma» è con l'arma del personaggio che viene da un banner limitato, o con la migliore per chi non ne ha una. Gli altri hanno sempre le stesse costellazioni: personaggi 5★ da C0 a C2, 4★ a C6.",
@@ -265,7 +261,7 @@
     "title": "Classifica DPS delle squadre di Genshin: {{count}} squadre ({{game}})",
     "description": "Il DPS di {{count}} squadre di Genshin Impact con le stesse regole, e le migliori con soli personaggi 4★: rotazioni, build, ricarica di energia e armi.",
     "heading": "Classifica DPS delle squadre di Genshin Impact",
-    "lead": "{{count}} squadre, ognuna giocata colpo per colpo con la sua rotazione e build dello standard KQM, tutte con le stesse regole: contro {{enemy}} e senza armi dei banner limitati. Il DPS più alto è di {{first}}: {{dps}} (versione {{game}}).",
+    "lead": "{{count}} squadre, ognuna giocata colpo per colpo con la sua rotazione e build dello standard KQM, tutte con le stesse regole: contro {{enemy}} e senza armi dei banner limitati.",
     "bestWith": "La squadra migliore con",
     "any": "Qualsiasi personaggio",
     "oneFiveStar": "Un solo personaggio 5★",
@@ -291,21 +287,13 @@
     "title": "Build Genshin di tutti i personaggi: armi e manufatti ({{game}})",
     "description": "Arma migliore, set di manufatti, stat principali e ricarica di energia di ogni personaggio di Genshin Impact {{game}}, per DPS della sua squadra migliore.",
     "short": "Build dei personaggi",
-    "heading": "Build di tutti i personaggi di Genshin Impact",
-    "lead": "L'arma migliore, i manufatti e la ricarica di energia di ogni personaggio nella versione {{game}}, per DPS della sua squadra migliore, calcolato colpo per colpo. La pagina di un personaggio ha più squadre, armi e set, e quello che danno le costellazioni.",
-    "own": "Trova la build migliore con i tuoi manufatti",
-    "upcoming": "Nuovi e in arrivo",
-    "bestWeapon": "Arma migliore",
-    "or": "o {{weapon}}, {{percent}}",
-    "note": "Il DPS è quello della loro squadra migliore. La seconda arma è la migliore che non viene da un banner limitato, con la quota di quel DPS che mantiene. Stat principali: sabbie, calice, corona. Ricarica di energia: quanta ne serve di solito, in tutte le loro squadre.",
-    "more": "Altri numeri",
-    "links": [
-      "<0>Classifica DPS dei personaggi</0>, a C0, C2 e C6 e con la loro arma",
-      "<0>DPS di {{count}} squadre</0>, con rotazioni e build",
-      "<0>Calcolatore di ricarica di energia</0>, con quanta ne serve di solito a ogni personaggio",
-      "<0>Per quali personaggi ogni arma è la migliore</0>",
-      "<0>Per quali personaggi ogni set di manufatti è il migliore</0>"
-    ]
+    "role": "Ruolo",
+    "roles": {
+      "dps": "DPS",
+      "subDps": "Sub-DPS",
+      "support": "Supporto",
+      "driver": "Driver"
+    }
   },
   "gear": {
     "bestFor": "Scelta migliore per",
@@ -317,7 +305,7 @@
     "title": "Armi Genshin: per quali personaggi ognuna è la migliore ({{game}})",
     "description": "Per quali personaggi di Genshin Impact {{game}} ogni arma è la migliore, per DPS della loro squadra, e le migliori che non vengono da un banner limitato.",
     "heading": "Per quali personaggi ogni arma è la migliore?",
-    "lead": "Tutte le armi che sono tra le migliori per {{count}} personaggi nella versione {{game}}, per DPS della loro squadra, calcolato colpo per colpo. Tra quelle che non vengono da un banner limitato, <strong>{{weapon}} è la scelta migliore per più personaggi</strong>: {{characters}}.",
+    "lead": "Tutte le armi che sono tra le migliori per {{count}} personaggi nella versione {{game}}, per DPS della loro squadra, calcolato colpo per colpo.",
     "free": "Le migliori armi che non vengono da un banner limitato",
     "freeText": "La migliore di queste per ogni personaggio, con la quota di DPS che la squadra mantiene rispetto all'arma migliore in assoluto.",
     "bestOfThese": "La migliore di queste per",
@@ -334,7 +322,7 @@
     "title": "Set di manufatti Genshin: i personaggi migliori per ognuno ({{game}})",
     "description": "Per quali personaggi di Genshin Impact {{game}} ogni set di manufatti è il migliore, per DPS della loro squadra, e chi altro può usarlo.",
     "heading": "Per quali personaggi ogni set di manufatti è il migliore?",
-    "lead": "Tutti i set di manufatti che sono tra i migliori per {{count}} personaggi nella versione {{game}}, per DPS della loro squadra, calcolato colpo per colpo. <strong>{{set}} è il migliore per più di loro</strong>: {{characters}}.",
+    "lead": "Tutti i set di manufatti che sono tra i migliori per {{count}} personaggi nella versione {{game}}, per DPS della loro squadra, calcolato colpo per colpo.",
     "whole": "Set da 4 pezzi",
     "halves": "Due set da 2 pezzi ciascuno",
     "set": "Set",

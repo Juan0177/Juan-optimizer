@@ -16,6 +16,7 @@ import {
   type Site,
   setTiles,
   teamRows,
+  tipsOf,
   type View,
   viewAt,
   viewIn,
@@ -74,7 +75,7 @@ function cardOf(view: View, member: TeamMember, isFirst: boolean) {
     aside: pct(sharePercent),
     share: sharePercent,
     weapon: {
-      picture: weaponTile(view, weapon.name, 44),
+      picture: weaponTile(view, weapon, 44),
       name: weapon.name,
       refinement: `R${weapon.refinement}`,
     },
@@ -95,9 +96,12 @@ function cardOf(view: View, member: TeamMember, isFirst: boolean) {
 function memberRankings(view: View, member: TeamMember, isOpen: boolean) {
   const { element } = characterOf(view, member.character)
   const name = esc(member.character)
-  const [[weapon], [sets]] = [member.bestWeapons, member.bestSets]
+  const [[{ weapon, refinement }], [{ sets }]] = [
+    member.bestWeapons,
+    member.bestSets,
+  ]
   return `<details class="compared ${element}"${isOpen ? ' open' : ''}>
-<summary>${face(view, member.character, { size: 48, isNamed: true })}<b>${name}</b><span>${weaponTile(view, weapon.weapon, 36)}${setTiles(view, sets.sets, 36)}</span></summary>
+<summary>${face(view, member.character, { size: 48, isNamed: true })}<b>${name}</b><span>${weaponTile(view, { name: weapon, refinement }, 36)}${setTiles(view, sets, 36)}</span></summary>
 <div class="columns">
 <section>
 <h3>Best weapons for ${name} in this team</h3>
@@ -189,6 +193,7 @@ ${teamRows(view, related)}
     title: `${label} DPS & Rotation: ${everyone.map(shortName).join(', ')}`,
     description: `${list(everyone)} do ${fmtInt(team.dps)} DPS. Rotation, builds, Energy Recharge needs and best weapons, calculated hit by hit.`,
     body,
+    tips: tipsOf(view),
     dateModified: data.generated,
     breadcrumb: [
       { name: opts.siteName, path: '' },
@@ -287,13 +292,7 @@ ${table(teams.slice(0, TOP))}
 ${more}</li>`
   const body = `<section class="opening plain">
 <h1>${html(t.heading)}</h1>
-<p class="lead">${html(t.lead, {
-    count: teams.length,
-    enemy: words.enemy,
-    first: nameList(first),
-    dps: fmtInt(first.dps),
-    game,
-  })}</p>
+<p class="lead">${html(t.lead, { count: teams.length, enemy: words.enemy })}</p>
 </section>
 <h2>${html(t.bestWith)}</h2>
 <ul class="picks">
@@ -328,6 +327,7 @@ ${method(data, language)}
     title: fill(t.title, { count: teams.length, game }),
     description: fill(t.description, { count: teams.length }),
     body,
+    tips: tipsOf(view),
     dateModified: data.generated,
     breadcrumb: [
       { name: siteName, path: '' },

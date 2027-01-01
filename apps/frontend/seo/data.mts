@@ -2,7 +2,6 @@
  * The numbers of the team pages as files anyone can use: `/data/team-dps.json` with everything,
  * `/data/team-dps.csv` as a table with a line for each team
  */
-import type { Upgrades } from './facts'
 import type { Options } from './shell.mts'
 import {
   calculatorLink,
@@ -46,7 +45,7 @@ const csvCell = (value: string | number) =>
     : String(value)
 
 export function dataFiles(opts: Options, data: Teams) {
-  const { teams, generated, version, game, upgrades, asMainDps } = data
+  const { teams, generated, version, game, upgrades } = data
   const rows = teams.map((team, i) => ({
     rank: i + 1,
     name: teamLabel(team),
@@ -68,29 +67,45 @@ export function dataFiles(opts: Options, data: Teams) {
     calculatedOn: generated,
     calculatedWith: `${opts.siteName} ${version}`,
     teams: rows,
-    // the team's DPS with C0 to C6 of a character: in the best team they have here, and in the best
-    // one built around them where that is another
-    constellations: [upgrades, asMainDps]
-      .flatMap(Object.entries<Upgrades>)
-      .map(([character, { members, free, weapon, withWeapon, rotations }]) => ({
-        character,
-        team: members,
-        dpsByConstellation: free,
-        ...(weapon && {
-          limitedWeapon: `${weapon.name} R${weapon.refinement}`,
-          isSignature: !!weapon.isSignature,
-          dpsWithLimitedWeapon: withWeapon,
-        }),
-        // (where another one than the team's does more)
-        ...(rotations && {
-          otherRotations: rotations.map((other) => ({
-            rotation: other.rotation,
-            ...(other.opener && { firstRotation: other.opener }),
-            atConstellations: other.free ?? [],
-            atConstellationsWithLimitedWeapon: other.withWeapon ?? [],
-          })),
-        }),
-      })),
+    // the team's DPS with C0 to C6 of a character, in the best team for each role they have
+    constellations: Object.entries(upgrades)
+      .flatMap(([character, byRole]) =>
+        Object.entries(byRole).map(([role, best]) => ({
+          character,
+          role,
+          ...best,
+        }))
+      )
+      .map(
+        ({
+          character,
+          role,
+          members,
+          free,
+          weapon,
+          withWeapon,
+          rotations,
+        }) => ({
+          character,
+          role,
+          team: members,
+          dpsByConstellation: free,
+          ...(weapon && {
+            limitedWeapon: `${weapon.name} R${weapon.refinement}`,
+            isSignature: !!weapon.isSignature,
+            dpsWithLimitedWeapon: withWeapon,
+          }),
+          // (where another one than the team's does more)
+          ...(rotations && {
+            otherRotations: rotations.map((other) => ({
+              rotation: other.rotation,
+              ...(other.opener && { firstRotation: other.opener }),
+              atConstellations: other.free ?? [],
+              atConstellationsWithLimitedWeapon: other.withWeapon ?? [],
+            })),
+          }),
+        })
+      ),
   }
   const head = [
     'rank',

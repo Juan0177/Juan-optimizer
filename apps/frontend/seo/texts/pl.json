@@ -218,8 +218,6 @@
     "description": "Ile ładowania energii (ER) potrzebuje twoja drużyna? Oblicz to dla dowolnej drużyny Genshin Impact albo sprawdź typowe ER każdej postaci w wersji {{game}}.",
     "heading": "Kalkulator ładowania energii w Genshin Impact",
     "lead": "Wybierz drużynę i zobacz, ile ER potrzebuje każda postać, aby burst był gotowy zawsze, gdy używa go rotacja.",
-    "known": "W znanych drużynach <strong>{{needs}}</strong> według obliczeń dla wersji {{game}}.",
-    "need": "{{name}} potrzebuje {{range}}",
     "features": [
       "Potrzebne ładowanie energii dowolnej drużyny",
       "Własne rotacje, bronie i konstelacje"
@@ -247,8 +245,6 @@
     "description": "Główni DPS-i Genshin Impact {{game}} według DPS ich najlepszej drużyny na C0, C2, C6 i z własną bronią oraz konstelacje, które dają najwięcej.",
     "heading": "Ranking DPS postaci w Genshin Impact",
     "lead": "Wszyscy główni DPS-i w wersji {{game}} według DPS ich najlepszej drużyny, obliczonego trafienie po trafieniu i na tych samych zasadach.",
-    "oneFirst": "<strong>Najwięcej DPS daje {{name}}</strong>: {{c0}} na C0, {{c2}} na C2 i {{c6}} na C6.",
-    "firsts": "<strong>Najwięcej DPS na C0 daje {{name0}} ({{c0}})</strong>, na C2 {{name2}} ({{c2}}), a na C6 {{name6}} ({{c6}}).",
     "fiveStars": "Postacie 5★",
     "withWeapon": "{{constellation}} + broń",
     "note": "Każda liczba to DPS całej drużyny w najlepszej znalezionej dla niej rotacji, z broniami spoza limitowanego banera. „+ broń” oznacza dedykowaną broń postaci z takiego banera albo najlepszą, jeśli postać jej nie ma. Pozostałe postacie mają zawsze te same konstelacje: 5★ C0–C2, a 4★ C6.",
@@ -266,7 +262,7 @@
     "title": "Ranking DPS drużyn Genshin {{game}} (drużyny: {{count}})",
     "description": "DPS drużyn Genshin Impact ({{count}}) na tych samych zasadach i najlepsze tylko z postaciami 4★: rotacje, buildy, potrzebne ładowanie energii i bronie.",
     "heading": "Ranking DPS drużyn w Genshin Impact",
-    "lead": "Liczba drużyn: {{count}}. Każda jest grana trafienie po trafieniu z własną rotacją i buildami według Standardu KQM, na tych samych zasadach: {{enemy}}, bez broni z limitowanych banerów. Najwięcej DPS daje {{first}}: {{dps}} (wersja {{game}}).",
+    "lead": "Liczba drużyn: {{count}}. Każda jest grana trafienie po trafieniu z własną rotacją i buildami według Standardu KQM, na tych samych zasadach: {{enemy}}, bez broni z limitowanych banerów.",
     "bestWith": "Najlepsza drużyna",
     "any": "Dowolne postacie",
     "oneFiveStar": "Jedna postać 5★",
@@ -292,21 +288,13 @@
     "title": "Buildy postaci Genshin: bronie, artefakty, ER ({{game}})",
     "description": "Najlepsza broń, zestaw artefaktów, główne statystyki i ładowanie energii dla każdej postaci Genshin Impact {{game}} według DPS jej najlepszej drużyny.",
     "short": "Buildy postaci",
-    "heading": "Buildy wszystkich postaci w Genshin Impact",
-    "lead": "Najlepsza broń, artefakty i ładowanie energii każdej postaci w wersji {{game}} według DPS jej najlepszej drużyny, obliczonego trafienie po trafieniu. Na stronie postaci jest więcej drużyn, broni i zestawów oraz to, co dają konstelacje.",
-    "own": "Znajdź najlepszy build z własnych artefaktów",
-    "upcoming": "Nowe i nadchodzące",
-    "bestWeapon": "Najlepsza broń",
-    "or": "lub {{weapon}}, {{percent}}",
-    "note": "DPS dotyczy najlepszej drużyny postaci. Druga broń to najlepsza spoza limitowanego banera i procent tego DPS, który z nią zostaje. Główne statystyki: piaski, kielich, diadem. Ładowanie energii: ile postać zwykle potrzebuje we wszystkich swoich drużynach.",
-    "more": "Więcej liczb",
-    "links": [
-      "<0>Ranking DPS postaci</0> na C0, C2 i C6 oraz z dedykowaną bronią",
-      "<0>DPS drużyn ({{count}})</0> z rotacjami i buildami",
-      "<0>Kalkulator ładowania energii</0> z typowym ER każdej postaci",
-      "<0>Dla których postaci najlepsza jest każda broń</0>",
-      "<0>Dla których postaci najlepszy jest każdy zestaw artefaktów</0>"
-    ]
+    "role": "Rola",
+    "roles": {
+      "dps": "DPS",
+      "subDps": "Sub-DPS",
+      "support": "Wsparcie",
+      "driver": "Driver"
+    }
   },
   "gear": {
     "bestFor": "Najlepsze dla",
@@ -318,7 +306,7 @@
     "title": "Bronie Genshin: dla których postaci są najlepsze ({{game}})",
     "description": "Dla których postaci Genshin Impact najlepsza jest każda broń w wersji {{game}} według DPS ich drużyny i najlepsze bronie spoza limitowanego banera.",
     "heading": "Dla których postaci najlepsza jest każda broń?",
-    "lead": "Wszystkie bronie, które są wśród najlepszych dla postaci (sprawdzone postacie: {{count}}) w wersji {{game}}, według DPS drużyny postaci z daną bronią, obliczonego trafienie po trafieniu. Spośród broni spoza limitowanego banera <strong>{{weapon}} to najlepszy wybór dla największej liczby postaci</strong>: {{characters}}.",
+    "lead": "Wszystkie bronie, które są wśród najlepszych dla postaci (sprawdzone postacie: {{count}}) w wersji {{game}}, według DPS drużyny postaci z daną bronią, obliczonego trafienie po trafieniu.",
     "free": "Najlepsze bronie spoza limitowanego banera",
     "freeText": "Najlepsza taka broń każdej postaci i procent DPS, który zachowuje z nią drużyna w porównaniu z najlepszą bronią ze wszystkich.",
     "bestOfThese": "Najlepsze z nich dla",
@@ -335,7 +323,7 @@
     "title": "Zestawy artefaktów Genshin: dla kogo najlepsze ({{game}})",
     "description": "Dla których postaci Genshin Impact najlepszy jest każdy zestaw artefaktów w wersji {{game}} według DPS ich drużyny i kto jeszcze może go użyć.",
     "heading": "Dla których postaci najlepszy jest każdy zestaw artefaktów?",
-    "lead": "Wszystkie zestawy artefaktów, które są wśród najlepszych dla postaci (sprawdzone postacie: {{count}}) w wersji {{game}}, według DPS drużyny postaci z danym zestawem, obliczonego trafienie po trafieniu. <strong>{{set}} jest najlepszy dla największej liczby z nich</strong>: {{characters}}.",
+    "lead": "Wszystkie zestawy artefaktów, które są wśród najlepszych dla postaci (sprawdzone postacie: {{count}}) w wersji {{game}}, według DPS drużyny postaci z danym zestawem, obliczonego trafienie po trafieniu.",
     "whole": "Zestawy 4-częściowe",
     "halves": "Dwa zestawy po 2 części",
     "set": "Zestaw",

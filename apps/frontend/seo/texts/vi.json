@@ -218,8 +218,6 @@
     "description": "Đội Genshin Impact của bạn cần bao nhiêu Hiệu Quả Nạp Nguyên Tố? Tính cho mọi đội, hoặc xem mức thường cần của từng nhân vật ở phiên bản {{game}}.",
     "heading": "Công cụ tính Hiệu Quả Nạp Nguyên Tố Genshin Impact",
     "lead": "Chọn đội của bạn và xem mỗi người cần bao nhiêu HQ Nạp để luôn có Kỹ Năng Nộ khi rotation dùng đến.",
-    "known": "Trong các đội đã biết: <strong>{{needs}}</strong>, tính cho phiên bản {{game}}.",
-    "need": "{{name}} {{range}}",
     "features": [
       "Hiệu Quả Nạp Nguyên Tố cần có của mọi đội",
       "Rotation, vũ khí và cung mệnh tùy bạn chọn"
@@ -244,8 +242,6 @@
     "description": "Mọi DPS chính của Genshin Impact {{game}}, xếp theo DPS của đội mạnh nhất ở C0, C2, C6 và với vũ khí riêng, cùng những cung mệnh tăng nhiều nhất.",
     "heading": "Xếp hạng DPS nhân vật Genshin Impact",
     "lead": "Mọi DPS chính ở phiên bản {{game}}, xếp theo DPS của đội mạnh nhất của họ, tính từng đòn một với cùng quy tắc cho tất cả.",
-    "oneFirst": "<strong>Nhiều DPS nhất là {{name}}</strong>: {{c0}} ở C0, {{c2}} ở C2 và {{c6}} ở C6.",
-    "firsts": "<strong>Nhiều DPS nhất ở C0 là {{name0}} ({{c0}})</strong>, ở C2 là {{name2}} ({{c2}}) và ở C6 là {{name6}} ({{c6}}).",
     "fiveStars": "Nhân vật 5★",
     "withWeapon": "{{constellation}} + vũ khí",
     "note": "Mỗi con số là DPS của cả đội trong rotation tốt nhất tìm được, với vũ khí không thuộc banner giới hạn. “+ vũ khí” là với vũ khí riêng của nhân vật từ banner giới hạn, hoặc vũ khí tốt nhất nếu họ không có. Những người còn lại luôn có cùng cung mệnh: nhân vật 5★ từ C0 đến C2, nhân vật 4★ ở C6.",
@@ -263,7 +259,7 @@
     "title": "Xếp hạng DPS đội hình Genshin: so sánh {{count}} đội ({{game}})",
     "description": "DPS của {{count}} đội Genshin Impact theo cùng quy tắc, và đội mạnh nhất chỉ dùng nhân vật 4★: rotation, build, Hiệu Quả Nạp cần có và vũ khí.",
     "heading": "Xếp hạng DPS đội hình Genshin Impact",
-    "lead": "{{count}} đội, mỗi đội được chơi từng đòn một với rotation riêng và build chuẩn KQM, tất cả theo cùng quy tắc: {{enemy}}, và không dùng vũ khí từ banner giới hạn. Nhiều DPS nhất là {{first}}: {{dps}} (phiên bản {{game}}).",
+    "lead": "{{count}} đội, mỗi đội được chơi từng đòn một với rotation riêng và build chuẩn KQM, tất cả theo cùng quy tắc: {{enemy}}, và không dùng vũ khí từ banner giới hạn.",
     "bestWith": "Đội mạnh nhất với",
     "any": "Nhân vật bất kỳ",
     "oneFiveStar": "Một nhân vật 5★",
@@ -289,21 +285,13 @@
     "title": "Build Genshin cho mọi nhân vật: vũ khí, Thánh Di Vật ({{game}})",
     "description": "Vũ khí, bộ Thánh Di Vật, dòng chính và Hiệu Quả Nạp tốt nhất cho từng nhân vật Genshin Impact {{game}}, theo DPS của đội mạnh nhất của họ.",
     "short": "Build nhân vật",
-    "heading": "Build cho mọi nhân vật Genshin Impact",
-    "lead": "Vũ khí tốt nhất, Thánh Di Vật và Hiệu Quả Nạp của từng nhân vật ở phiên bản {{game}}, theo DPS của đội mạnh nhất của họ, tính từng đòn một. Trang của nhân vật có thêm đội, vũ khí và bộ, cùng những gì cung mệnh mang lại.",
-    "own": "Tìm build tốt nhất từ Thánh Di Vật của chính bạn",
-    "upcoming": "Mới và sắp ra mắt",
-    "bestWeapon": "Vũ khí tốt nhất",
-    "or": "hoặc {{weapon}}, {{percent}}",
-    "note": "DPS là của đội mạnh nhất của họ. Vũ khí thứ hai là vũ khí tốt nhất không thuộc banner giới hạn, kèm phần DPS còn giữ được. Dòng chính: cát, ly, nón. Hiệu Quả Nạp: mức họ thường cần, trong mọi đội của họ.",
-    "more": "Thêm số liệu",
-    "links": [
-      "<0>Xếp hạng DPS nhân vật</0>, ở C0, C2 và C6 và với vũ khí riêng",
-      "<0>DPS của {{count}} đội</0>, kèm rotation và build",
-      "<0>Công cụ tính Hiệu Quả Nạp Nguyên Tố</0>, với mức thường cần của từng nhân vật",
-      "<0>Mỗi vũ khí hợp nhất với nhân vật nào</0>",
-      "<0>Mỗi bộ Thánh Di Vật hợp nhất với nhân vật nào</0>"
-    ]
+    "role": "Vai trò",
+    "roles": {
+      "dps": "DPS",
+      "subDps": "Sub-DPS",
+      "support": "Hỗ trợ",
+      "driver": "Driver"
+    }
   },
   "gear": {
     "bestFor": "Hợp nhất với",
@@ -315,7 +303,7 @@
     "title": "Vũ khí Genshin: hợp nhất với nhân vật nào? ({{game}})",
     "description": "Mỗi vũ khí trong Genshin Impact {{game}} hợp nhất với nhân vật nào, theo DPS của đội, và những vũ khí tốt nhất không thuộc banner giới hạn.",
     "heading": "Mỗi vũ khí hợp nhất với nhân vật nào?",
-    "lead": "Mọi vũ khí thuộc nhóm tốt nhất cho {{count}} nhân vật ở phiên bản {{game}}, theo DPS của đội khi dùng chúng, tính từng đòn một. Trong số không thuộc banner giới hạn, <strong>{{weapon}} là lựa chọn tốt nhất cho nhiều nhân vật nhất</strong>: {{characters}}.",
+    "lead": "Mọi vũ khí thuộc nhóm tốt nhất cho {{count}} nhân vật ở phiên bản {{game}}, theo DPS của đội khi dùng chúng, tính từng đòn một.",
     "free": "Vũ khí tốt nhất không thuộc banner giới hạn",
     "freeText": "Vũ khí tốt nhất trong số đó cho từng nhân vật, kèm phần DPS mà đội còn giữ được so với vũ khí tốt nhất trong tất cả.",
     "bestOfThese": "Tốt nhất trong số này cho",
@@ -332,7 +320,7 @@
     "title": "Bộ Thánh Di Vật Genshin: hợp nhất với nhân vật nào? ({{game}})",
     "description": "Mỗi bộ Thánh Di Vật trong Genshin Impact {{game}} hợp nhất với nhân vật nào, theo DPS của đội khi dùng nó, và còn ai có thể dùng.",
     "heading": "Mỗi bộ Thánh Di Vật hợp nhất với nhân vật nào?",
-    "lead": "Mọi bộ Thánh Di Vật thuộc nhóm tốt nhất cho {{count}} nhân vật ở phiên bản {{game}}, theo DPS của đội khi dùng chúng, tính từng đòn một. <strong>{{set}} là bộ tốt nhất cho nhiều nhân vật nhất</strong>: {{characters}}.",
+    "lead": "Mọi bộ Thánh Di Vật thuộc nhóm tốt nhất cho {{count}} nhân vật ở phiên bản {{game}}, theo DPS của đội khi dùng chúng, tính từng đòn một.",
     "whole": "Bộ 4 món",
     "halves": "Hai bộ, mỗi bộ 2 món",
     "set": "Bộ",

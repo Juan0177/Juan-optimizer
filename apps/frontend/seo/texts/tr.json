@@ -218,8 +218,6 @@
     "description": "Genshin Impact takımının ne kadar Enerji Yüklemesine ihtiyacı var? Her takım için hesapla veya {{game}} sürümünde her karaktere genelde gerekeni gör.",
     "heading": "Genshin Impact Enerji Yüklemesi hesaplayıcı",
     "lead": "Takımını seç ve rotasyon her kullandığında Element Patlamasının hazır olması için herkese ne kadar ER gerektiğini gör.",
-    "known": "Bilinen takımlarda: <strong>{{needs}}</strong>; {{game}} sürümü için hesaplandı.",
-    "need": "{{name}} {{range}}",
     "features": [
       "Her takım için gereken Enerji Yüklemesi",
       "Rotasyonu, silahları ve takımyıldızları sen seçersin"
@@ -245,8 +243,6 @@
     "description": "Genshin Impact {{game}} içindeki tüm ana DPS’ler, en iyi takımlarının DPS’ine göre: C0, C2, C6 ve imza silahıyla. En çok katkı veren takımyıldızlar da var.",
     "heading": "Genshin Impact karakter DPS sıralaması",
     "lead": "{{game}} sürümündeki tüm ana DPS’ler, en iyi takımlarının DPS’ine göre sıralandı; hepsi aynı kurallarla, vuruş vuruş hesaplandı.",
-    "oneFirst": "<strong>En yüksek DPS: {{name}}</strong>. C0’da {{c0}}, C2’de {{c2}}, C6’da {{c6}}.",
-    "firsts": "<strong>C0’da en yüksek DPS: {{name0}} ({{c0}})</strong>. C2’de {{name2}} ({{c2}}), C6’da {{name6}} ({{c6}}).",
     "fiveStars": "5★ karakterler",
     "withWeapon": "{{constellation}} + silah",
     "note": "Her sayı, takım için bulunan en iyi rotasyonda tüm takımın DPS’idir; silahlar sınırlı dilekler dışındandır. “+ silah”, karakterin sınırlı dilekteki imza silahıyla demektir; imza silahı yoksa en iyisiyle. Diğerlerinin takımyıldızları hep aynıdır: 5★ karakterler C0 ile C2 arası, 4★ karakterler C6.",
@@ -264,7 +260,7 @@
     "title": "Genshin takım DPS sıralaması: {{count}} takım ({{game}})",
     "description": "Aynı kurallarla {{count}} Genshin Impact takımının DPS’i ve yalnızca 4★ karakterli en iyiler: rotasyon, dizilimler, gereken Enerji Yüklemesi ve silahlar.",
     "heading": "Genshin Impact takım DPS sıralaması",
-    "lead": "{{count}} takım, her biri kendi rotasyonu ve KQM standardındaki dizilimlerle vuruş vuruş oynandı; kurallar hepsi için aynı: {{enemy}}, sınırlı dilek silahı yok. En yüksek DPS: {{first}}, {{dps}} ({{game}} sürümü).",
+    "lead": "{{count}} takım, her biri kendi rotasyonu ve KQM standardındaki dizilimlerle vuruş vuruş oynandı; kurallar hepsi için aynı: {{enemy}}, sınırlı dilek silahı yok.",
     "bestWith": "En iyi takımlar, içinde",
     "any": "Herhangi biri",
     "oneFiveStar": "Tek 5★ karakter",
@@ -290,21 +286,13 @@
     "title": "Tüm Genshin dizilimleri: silah, yadigar, ER ({{game}})",
     "description": "Genshin Impact {{game}} içindeki her karakter için en iyi silahlar, yadigar setleri, ana özellikler ve Enerji Yüklemesi; en iyi takımının DPS’ine göre.",
     "short": "Karakter dizilimleri",
-    "heading": "Tüm Genshin Impact karakterlerinin dizilimleri",
-    "lead": "{{game}} sürümündeki her karakterin en iyi silahı, yadigarları ve Enerji Yüklemesi; en iyi takımının DPS’ine göre vuruş vuruş hesaplandı. Karakterin sayfasında daha çok takım, silah ve set ile takımyıldızların katkısı da var.",
-    "own": "Kendi yadigarlarınla en iyi dizilimi bul",
-    "upcoming": "Yeni ve yakında",
-    "bestWeapon": "En iyi silah",
-    "or": "veya {{weapon}}, {{percent}}",
-    "note": "DPS, en iyi takımın DPS’idir. İkinci silah sınırlı dilekler dışındaki en iyisidir; yanında DPS’in ne kadarını koruduğu yazar. Ana özellikler: Kum, Kadeh, Taç. Enerji Yüklemesi: tüm takımlarında genelde gereken.",
-    "more": "Daha fazla sayı",
-    "links": [
-      "<0>Karakter DPS sıralaması</0>: C0, C2, C6 ve imza silahıyla",
-      "<0>{{count}} takımın DPS’i</0>: rotasyon ve dizilimlerle",
-      "<0>Enerji Yüklemesi hesaplayıcı</0>: her karaktere genelde gerekenle",
-      "<0>Hangi silah en çok kime yarıyor</0>",
-      "<0>Hangi yadigar seti en çok kime yarıyor</0>"
-    ]
+    "role": "Rol",
+    "roles": {
+      "dps": "DPS",
+      "subDps": "Alt DPS",
+      "support": "Destek",
+      "driver": "Driver"
+    }
   },
   "gear": {
     "bestFor": "En iyi olduğu karakterler",
@@ -316,7 +304,7 @@
     "title": "Genshin silahları: hangisi en çok kime yarıyor? ({{game}})",
     "description": "Genshin Impact {{game}} içindeki her silah en çok hangi karakterlere yarıyor: takım DPS’ine göre. Sınırlı dilekler dışındaki en iyi silahlar da burada.",
     "heading": "Hangi silah en çok kime yarıyor?",
-    "lead": "{{game}} sürümündeki {{count}} karakter için en iyiler arasına giren tüm silahlar; takımın onlarla ulaştığı DPS’e göre vuruş vuruş hesaplandı. Sınırlı dilekler dışında <strong>en çok karakter için en iyi seçim: {{weapon}}</strong> ({{characters}}).",
+    "lead": "{{game}} sürümündeki {{count}} karakter için en iyiler arasına giren tüm silahlar; takımın onlarla ulaştığı DPS’e göre vuruş vuruş hesaplandı.",
     "free": "Sınırlı dilekler dışındaki en iyi silahlar",
     "freeText": "Her karakter için bunların en iyisi ve takımın, tüm silahların en iyisine göre DPS’in ne kadarını koruduğu.",
     "bestOfThese": "Bunların içinde en iyi olduğu karakterler",
@@ -331,9 +319,9 @@
   },
   "artifacts": {
     "title": "Genshin yadigar setleri: hangisi en çok kime yarıyor? ({{game}})",
-    "description": "Genshin Impact {{game}} içindeki her yadigar seti en çok hangi karakterlere yarıyor: setle ulaşılan takım DPS’ine göre. Başka kimlerin kullanabileceği de burada.",
+    "description": "Genshin Impact {{game}} içindeki her yadigar seti en çok hangi karakterlere yarıyor: setle ulaşılan takım DPS’ine göre. Başka kimler kullanabilir?",
     "heading": "Hangi yadigar seti en çok kime yarıyor?",
-    "lead": "{{game}} sürümündeki {{count}} karakter için en iyiler arasına giren tüm yadigar setleri; takımın onlarla ulaştığı DPS’e göre vuruş vuruş hesaplandı. <strong>En çok karakter için en iyi set: {{set}}</strong> ({{characters}}).",
+    "lead": "{{game}} sürümündeki {{count}} karakter için en iyiler arasına giren tüm yadigar setleri; takımın onlarla ulaştığı DPS’e göre vuruş vuruş hesaplandı.",
     "whole": "4 parçalık setler",
     "halves": "2’şer parçadan iki set",
     "set": "Set",

@@ -8,6 +8,7 @@ import { esc } from './words'
 
 export type IconName =
   | 'search'
+  | 'reset'
   | 'pyro'
   | 'hydro'
   | 'anemo'
@@ -18,6 +19,14 @@ export type IconName =
   | 'sands'
   | 'goblet'
   | 'circlet'
+  | 'atk'
+  | 'hp'
+  | 'def'
+  | 'eleMas'
+  | 'enerRech'
+  | 'critRate'
+  | 'critDMG'
+  | 'physical'
 
 /** Of those drawn in the page (icons.mts). With a name where no text beside it says the same */
 export const icon = (name: IconName, title = '') =>
@@ -27,25 +36,31 @@ export const icon = (name: IconName, title = '') =>
 export interface Picture {
   icon: string
   rarity: number
+  /** What its tooltip is about (gear.js), in English: "Staff of Homa R1", "4 Crimson Witch of Flames" */
+  gear?: string
 }
 
+const gearOf = (gear?: string) => (gear ? ` data-gear="${esc(gear)}"` : '')
+
 /** On the color of its rarity, `size` pixels wide. With a name where no text beside it says the same */
-export const tile = ({ icon, rarity }: Picture, size: number, name = '') =>
-  `<img class="tile g${rarity}" src="${esc(icon)}" ${name ? `alt="${esc(name)}" title="${esc(name)}"` : 'alt=""'} width="${size}" height="${size}" loading="lazy" />`
+export const tile = (
+  { icon, rarity, gear }: Picture,
+  size: number,
+  name = ''
+) =>
+  `<img class="tile g${rarity}"${gearOf(gear)} src="${esc(icon)}" alt="${esc(name)}"${name && !gear ? ` title="${esc(name)}"` : ''} width="${size}" height="${size}" loading="lazy" />`
 
 /** "2 Gladiator's Finale + 2 Shimenawa's Reminiscence" are two, one behind the other */
 export function tilesOfSets(
   sets: string,
   size: number,
-  pictureOf: (name: string) => Picture
+  pictureOf: (name: string) => Picture,
+  nameOf: (name: string) => string = () => ''
 ) {
-  const each = sets.split(' + ').map((part) => part.replace(/^\d /, ''))
-  const tiles = each.map((name) =>
-    tile(pictureOf(name), each.length > 1 ? Math.round(size * 0.7) : size)
-  )
-  return tiles.length > 1
-    ? `<span class="two" style="--size:${size}px">${tiles.join('')}</span>`
-    : tiles[0]!
+  const names = sets.split(' + ').map((part) => part.replace(/^\d /, ''))
+  return names.length > 1
+    ? `<span class="two"${gearOf(sets)} style="--size:${size}px">${names.map((each) => tile(pictureOf(each), Math.round(size * 0.7), nameOf(each))).join('')}</span>`
+    : tile({ ...pictureOf(names[0]!), gear: sets }, size, nameOf(names[0]!))
 }
 
 /** A picture with what it is beside it, both as HTML */

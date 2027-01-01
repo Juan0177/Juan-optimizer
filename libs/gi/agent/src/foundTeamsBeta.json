@@ -113,5 +113,11 @@
   },
   "Layla": {
     "Layla-Escoffier-Furina-Shenhe": {"kind":"freeze","members":["Layla","Escoffier","Furina","Shenhe"],"text":"Layla N2 Q E D 2[N2 CA] -> Escoffier N1 E N2 -> Layla N2 -> Shenhe N1 E Q N1 -> Furina N1 E D Q -> Escoffier Q N1 -> Shenhe E N3 -> Layla","seconds":20}
+  },
+  "Chiori": {
+    "Chiori-Gorou-Albedo-Zhongli": {"kind":"monoGeo","members":["Chiori","Gorou","Albedo","Zhongli"],"text":"Zhongli N1 hE N3 Q -> Chiori E E -> Gorou Q? E -> Chiori N3 2[D N1] -> Albedo Q N1 E -> Chiori N1 CA -> Gorou N1 E -> Chiori Q -> Zhongli","opener":"Albedo E","seconds":18.1}
+  },
+  "Nahida": {
+    "Nahida-Fischl-YaeMiko-Zhongli": {"kind":"spread","members":["Nahida","Fischl","YaeMiko","Zhongli"],"text":"Yae Miko N2 E -> Fischl N1 E J 2[N1 E! E!] -> Yae Miko N1 E N1 -> Zhongli hE D N1 -> Nahida N1 CA D E -> Yae Miko N1 Q E N1 J -> Fischl N1 D Q -> Nahida N4 CA D N4 Q N3 E CA D N2 -> Yae Miko","seconds":23.1}
   }
 }

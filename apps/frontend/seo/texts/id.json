@@ -218,8 +218,6 @@
     "description": "Berapa Energy Recharge yang dibutuhkan timmu di Genshin Impact? Hitung untuk tim mana pun, atau lihat kebutuhan umum tiap karakter di versi {{game}}.",
     "heading": "Kalkulator Energy Recharge Genshin Impact",
     "lead": "Pilih timmu dan lihat berapa ER yang dibutuhkan tiap karakter agar Elemental Burst selalu siap saat rotasi memakainya.",
-    "known": "Di tim yang sudah dikenal: <strong>{{needs}}</strong>, dihitung untuk versi {{game}}.",
-    "need": "{{name}} {{range}}",
     "features": [
       "Kebutuhan Energy Recharge untuk tim mana pun",
       "Rotasi, senjata, dan konstelasi sesuai pilihanmu"
@@ -241,11 +239,9 @@
   },
   "ranking": {
     "title": "Peringkat DPS Genshin {{game}}: karakter di C0, C2, dan C6",
-    "description": "Semua main DPS di Genshin Impact {{game}}, diurutkan menurut DPS tim terbaiknya di C0, C2, C6, dan dengan senjatanya, serta konstelasi yang paling berpengaruh.",
+    "description": "Semua main DPS di Genshin {{game}}, diurutkan menurut DPS tim terbaiknya di C0, C2, C6, dan dengan senjatanya, serta konstelasi yang paling berpengaruh.",
     "heading": "Peringkat DPS karakter Genshin Impact",
     "lead": "Semua main DPS di versi {{game}}, diurutkan menurut DPS tim terbaiknya, dihitung hit demi hit dengan aturan yang sama untuk semua.",
-    "oneFirst": "<strong>DPS tertinggi datang dari {{name}}</strong>: {{c0}} di C0, {{c2}} di C2, dan {{c6}} di C6.",
-    "firsts": "<strong>DPS tertinggi di C0 datang dari {{name0}} ({{c0}})</strong>, di C2 dari {{name2}} ({{c2}}), dan di C6 dari {{name6}} ({{c6}}).",
     "fiveStars": "Karakter 5★",
     "withWeapon": "{{constellation}} + senjata",
     "note": "Setiap angka adalah DPS seluruh tim dalam rotasi terbaik yang ditemukan untuknya, dengan senjata di luar banner terbatas. “+ senjata” berarti dengan senjata khas karakter itu dari banner terbatas, atau yang terbaik bagi yang tidak punya. Anggota lain selalu punya konstelasi yang sama: karakter 5★ C0 sampai C2, karakter 4★ C6.",
@@ -263,7 +259,7 @@
     "title": "Peringkat DPS tim Genshin: {{count}} tim dibandingkan ({{game}})",
     "description": "DPS {{count}} tim Genshin Impact dengan aturan yang sama, dan yang terbaik dengan karakter 4★ saja: rotasi, build, kebutuhan Energy Recharge, dan senjata.",
     "heading": "Peringkat DPS tim Genshin Impact",
-    "lead": "{{count}} tim, masing-masing dimainkan hit demi hit dengan rotasinya sendiri dan build standar KQM, semuanya dengan aturan yang sama: {{enemy}}, dan tanpa senjata dari banner terbatas. DPS tertinggi datang dari {{first}}: {{dps}} (versi {{game}}).",
+    "lead": "{{count}} tim, masing-masing dimainkan hit demi hit dengan rotasinya sendiri dan build standar KQM, semuanya dengan aturan yang sama: {{enemy}}, dan tanpa senjata dari banner terbatas.",
     "bestWith": "Tim terbaik dengan",
     "any": "Karakter apa pun",
     "oneFiveStar": "Satu karakter 5★",
@@ -289,21 +285,13 @@
     "title": "Build Genshin semua karakter: senjata, artefak, ER ({{game}})",
     "description": "Senjata, set artefak, main stat, dan Energy Recharge terbaik untuk tiap karakter Genshin Impact {{game}}, menurut DPS tim terbaiknya.",
     "short": "Build karakter",
-    "heading": "Build semua karakter Genshin Impact",
-    "lead": "Senjata terbaik, artefak, dan Energy Recharge tiap karakter di versi {{game}}, menurut DPS tim terbaiknya, dihitung hit demi hit. Halaman tiap karakter memuat lebih banyak tim, senjata, dan set, serta yang ditambahkan konstelasinya.",
-    "own": "Cari build terbaik dari artefakmu sendiri",
-    "upcoming": "Baru dan akan datang",
-    "bestWeapon": "Senjata terbaik",
-    "or": "atau {{weapon}}, {{percent}}",
-    "note": "DPS-nya adalah DPS tim terbaik mereka. Senjata kedua adalah yang terbaik di luar banner terbatas, dengan bagian DPS yang dipertahankannya. Main stat: Sands, Goblet, Circlet. Energy Recharge: kebutuhan umum mereka, dari semua timnya.",
-    "more": "Angka lainnya",
-    "links": [
-      "<0>Peringkat DPS karakter</0>, di C0, C2, dan C6 serta dengan senjatanya",
-      "<0>DPS {{count}} tim</0>, dengan rotasi dan build",
-      "<0>Kalkulator Energy Recharge</0>, dengan kebutuhan umum tiap karakter",
-      "<0>Tiap senjata terbaik untuk karakter mana</0>",
-      "<0>Tiap set artefak terbaik untuk karakter mana</0>"
-    ]
+    "role": "Peran",
+    "roles": {
+      "dps": "DPS",
+      "subDps": "Sub-DPS",
+      "support": "Support",
+      "driver": "Driver"
+    }
   },
   "gear": {
     "bestFor": "Terbaik untuk",
@@ -315,7 +303,7 @@
     "title": "Senjata Genshin: terbaik untuk karakter mana? ({{game}})",
     "description": "Tiap senjata di Genshin Impact {{game}} terbaik untuk karakter mana, menurut DPS timnya, dan senjata terbaik di luar banner terbatas.",
     "heading": "Tiap senjata terbaik untuk karakter mana?",
-    "lead": "Semua senjata yang termasuk terbaik untuk {{count}} karakter di versi {{game}}, menurut DPS tim mereka dengannya, dihitung hit demi hit. Di luar banner terbatas, <strong>{{weapon}} adalah pilihan terbaik untuk karakter terbanyak</strong>: {{characters}}.",
+    "lead": "Semua senjata yang termasuk terbaik untuk {{count}} karakter di versi {{game}}, menurut DPS tim mereka dengannya, dihitung hit demi hit.",
     "free": "Senjata terbaik di luar banner terbatas",
     "freeText": "Yang terbaik di antaranya untuk tiap karakter, dengan bagian DPS yang dipertahankan timnya dibandingkan senjata terbaik dari semuanya.",
     "bestOfThese": "Terbaik di antaranya untuk",
@@ -332,7 +320,7 @@
     "title": "Set artefak Genshin: terbaik untuk karakter mana? ({{game}})",
     "description": "Tiap set artefak di Genshin Impact {{game}} terbaik untuk karakter mana, menurut DPS timnya dengan set itu, dan siapa lagi yang bisa memakainya.",
     "heading": "Tiap set artefak terbaik untuk karakter mana?",
-    "lead": "Semua set artefak yang termasuk terbaik untuk {{count}} karakter di versi {{game}}, menurut DPS tim mereka dengannya, dihitung hit demi hit. <strong>{{set}} adalah yang terbaik untuk karakter terbanyak</strong>: {{characters}}.",
+    "lead": "Semua set artefak yang termasuk terbaik untuk {{count}} karakter di versi {{game}}, menurut DPS tim mereka dengannya, dihitung hit demi hit.",
     "whole": "Set 4 bagian",
     "halves": "Dua set masing-masing 2 bagian",
     "set": "Set",

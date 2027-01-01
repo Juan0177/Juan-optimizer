@@ -24,6 +24,8 @@ export interface Site {
   data: Teams
   characters: readonly SiteCharacter[]
   art: Art
+  /** The file with all about the weapons and artifact sets in a language (gearTips.mts) */
+  tips: (language: Language) => string
 }
 /** …from one page: in its language, with addresses as they are from there */
 export interface View extends Site {
@@ -48,6 +50,9 @@ export function characterOf({ characters }: Site, name: string) {
   if (!character) throw new Error(`[seo-pages] ${name} has no page`)
   return character
 }
+
+/** …for `page()`, from a page that shows some of them */
+export const tipsOf = (view: View) => view.to(view.tips(view.language))
 
 /** A picture's address, from the page */
 export const at = ({ to }: View, address: string) =>
@@ -92,17 +97,38 @@ for (const [key, name] of Object.entries(keysOf('artifactNames')))
 export const weaponRarity = (name: string) => rarities.weapon.get(name) ?? 5
 export const setRarity = (name: string) => rarities.set.get(name) ?? 5
 
-export const weaponTile = (view: View, name: string, size: number) =>
+/** `nameOf`: where no text beside it has the name */
+export const weaponTile = (
+  view: View,
+  { name, refinement }: { name: string; refinement: number },
+  size: number,
+  nameOf = (_: string) => ''
+) =>
   tile(
-    { icon: view.to(view.art.weapon(name)), rarity: weaponRarity(name) },
-    size
+    {
+      icon: view.to(view.art.weapon(name)),
+      rarity: weaponRarity(name),
+      gear: `${name} R${refinement}`,
+    },
+    size,
+    nameOf(name)
   )
 
-export const setTiles = (view: View, sets: string, size: number) =>
-  tilesOfSets(sets, size, (name) => ({
-    icon: view.to(view.art.set(name)),
-    rarity: setRarity(name),
-  }))
+export const setTiles = (
+  view: View,
+  sets: string,
+  size: number,
+  nameOf?: (name: string) => string
+) =>
+  tilesOfSets(
+    sets,
+    size,
+    (name) => ({
+      icon: view.to(view.art.set(name)),
+      rarity: setRarity(name),
+    }),
+    nameOf
+  )
 
 /** The team's faces, each with its share of the damage */
 export const crew = (view: View, team: Team, size: number) =>
@@ -169,10 +195,45 @@ export const alsoCalled = ({ language }: View, characters: readonly string[]) =>
   )
 
 const FIND = scriptTag('find.js')
+const findField = ({ language: { texts } }: View, end = '') =>
+  `<label class="find" hidden>${icon('search')}<input type="search" placeholder="${esc(texts.live.searchCharacters)}" aria-label="${esc(texts.live.searchCharacters)}" autocomplete="off" enterkeyhint="search" />${end}</label>`
 /** A field that leaves only the rows with `data-also` that have what is typed in them; `before`: links */
-export const finder = ({ language: { texts } }: View, before = '') =>
-  `<div class="tools">${before}<label class="find" hidden>${icon('search')}<input type="search" placeholder="${esc(texts.live.searchCharacters)}" aria-label="${esc(texts.live.searchCharacters)}" autocomplete="off" enterkeyhint="search" /></label>
-<p class="nobody" role="status" hidden>${esc(texts.live.nobody)}</p></div>
+export const finder = (view: View, before = '') =>
+  `<div class="tools">${before}${findField(view)}
+<p class="nobody" role="status" hidden>${esc(view.language.texts.live.nobody)}</p></div>
+${FIND}`
+
+interface FilterGroup {
+  name: string
+  options: {
+    /** One of the words in the rows' `data-is` */
+    is: string
+    /** As HTML */
+    shown: string
+    /** Where what is shown does not say it */
+    name?: string
+    /** Its color */
+    kind?: string
+  }[]
+}
+/** …and with buttons that leave only those that are one of what is pressed in each group */
+export const filters = (
+  view: View,
+  {
+    groups,
+    none,
+    clear,
+  }: { groups: FilterGroup[]; none: string; clear: string }
+) =>
+  `<div class="tools filters">${findField(view, '<output></output><kbd>/</kbd>')}
+${groups
+  .map(
+    ({ name, options }) =>
+      `<div role="group" aria-label="${esc(name)}" hidden>${options.map(({ is, shown, name: title, kind }) => `<button type="button"${kind ? ` class="${kind}"` : ''} aria-pressed="false" data-only="${is}"${title ? ` title="${esc(title)}" aria-label="${esc(title)}"` : ''}>${shown}</button>`).join('')}</div>`
+  )
+  .join('\n')}
+<button type="button" class="clear" title="${esc(clear)}" aria-label="${esc(clear)}" disabled hidden>${icon('reset')}</button></div>
+<p class="nobody" role="status" hidden>${esc(none)}</p>
 ${FIND}`
 
 /** Someone in a cell with many: their face, what players call them, and what is said of them there */

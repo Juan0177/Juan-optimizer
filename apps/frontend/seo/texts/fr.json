@@ -218,8 +218,6 @@
     "description": "Combien de recharge d’énergie faut-il à votre équipe Genshin Impact ? Calculez-la, ou consultez le besoin habituel de chaque personnage en version {{game}}.",
     "heading": "Calculateur de recharge d’énergie pour Genshin Impact",
     "lead": "Choisissez votre équipe et voyez la RE qu’il faut à chacun pour avoir son déchaînement chaque fois que la rotation l’utilise.",
-    "known": "Dans les équipes connues : <strong>{{needs}}</strong>, calculé pour la version {{game}}.",
-    "need": "{{name}} {{range}}",
     "features": [
       "Recharge d’énergie nécessaire pour toute équipe",
       "Rotations, armes et constellations de votre choix"
@@ -243,11 +241,9 @@
   },
   "ranking": {
     "title": "Classement DPS Genshin {{game}} : personnages en C0, C2 et C6",
-    "description": "Tous les DPS principaux de Genshin Impact {{game}}, classés par le DPS de leur meilleure équipe en C0, C2, C6 et avec leur arme, et les meilleures constellations.",
+    "description": "Les DPS principaux de Genshin {{game}}, classés par le DPS de leur meilleure équipe en C0, C2, C6 et avec leur arme, et les meilleures constellations.",
     "heading": "Classement DPS des personnages de Genshin Impact",
     "lead": "Tous les DPS principaux de la version {{game}}, classés par le DPS de leur meilleure équipe, calculé coup par coup avec les mêmes règles pour tous.",
-    "oneFirst": "<strong>Le plus de DPS : {{name}}</strong>, avec {{c0}} en C0, {{c2}} en C2 et {{c6}} en C6.",
-    "firsts": "<strong>Le plus de DPS en C0 : {{name0}} ({{c0}})</strong>, en C2 : {{name2}} ({{c2}}) et en C6 : {{name6}} ({{c6}}).",
     "fiveStars": "Personnages 5★",
     "withWeapon": "{{constellation}} + arme",
     "note": "Chaque nombre est le DPS de toute l’équipe dans la meilleure rotation trouvée pour elle, avec des armes qui ne viennent pas d’une bannière limitée. « + arme » : avec l’arme du personnage issue d’une bannière limitée, ou la meilleure s’il n’en a pas. Les autres ont toujours les mêmes constellations : personnages 5★ de C0 à C2, 4★ en C6.",
@@ -265,7 +261,7 @@
     "title": "Classement DPS des équipes Genshin : {{count}} équipes ({{game}})",
     "description": "Le DPS de {{count}} équipes Genshin Impact selon les mêmes règles, dont les meilleures avec des 4★ seulement : rotations, builds, recharge et armes.",
     "heading": "Classement DPS des équipes de Genshin Impact",
-    "lead": "{{count}} équipes, chacune jouée coup par coup avec sa propre rotation et des builds au standard KQM, toutes selon les mêmes règles : contre {{enemy}}, et sans arme de bannière limitée. Le plus de DPS : {{first}}, avec {{dps}} (version {{game}}).",
+    "lead": "{{count}} équipes, chacune jouée coup par coup avec sa propre rotation et des builds au standard KQM, toutes selon les mêmes règles : contre {{enemy}}, et sans arme de bannière limitée.",
     "bestWith": "La meilleure équipe avec",
     "any": "N’importe quels personnages",
     "oneFiveStar": "Un seul personnage 5★",
@@ -291,21 +287,13 @@
     "title": "Builds Genshin de tous les personnages : armes, artéfacts ({{game}})",
     "description": "Meilleure arme, set d’artéfacts, stats principales et recharge d’énergie de chaque personnage de Genshin Impact {{game}}, selon le DPS de sa meilleure équipe.",
     "short": "Builds des personnages",
-    "heading": "Builds de tous les personnages de Genshin Impact",
-    "lead": "La meilleure arme, les artéfacts et la recharge d’énergie de chaque personnage en version {{game}}, selon le DPS de sa meilleure équipe, calculé coup par coup. La page d’un personnage présente plus d’équipes, d’armes et de sets, et ce qu’apportent les constellations.",
-    "own": "Trouvez le meilleur build avec vos propres artéfacts",
-    "upcoming": "Nouveaux et à venir",
-    "bestWeapon": "Meilleure arme",
-    "or": "ou {{weapon}}, {{percent}}",
-    "note": "Le DPS est celui de leur meilleure équipe. La deuxième arme est la meilleure qui ne vient pas d’une bannière limitée, avec la part de ce DPS qu’elle garde. Stats principales : sables, coupe, diadème. Recharge d’énergie : leur besoin habituel, sur toutes leurs équipes.",
-    "more": "Plus de chiffres",
-    "links": [
-      "<0>Classement DPS des personnages</0>, en C0, C2 et C6 et avec leur arme",
-      "<0>DPS de {{count}} équipes</0>, avec rotations et builds",
-      "<0>Calculateur de recharge d’énergie</0>, avec le besoin habituel de chaque personnage",
-      "<0>Pour quels personnages chaque arme est la meilleure</0>",
-      "<0>Pour quels personnages chaque set d’artéfacts est le meilleur</0>"
-    ]
+    "role": "Rôle",
+    "roles": {
+      "dps": "DPS",
+      "subDps": "Sub-DPS",
+      "support": "Support",
+      "driver": "Driver"
+    }
   },
   "gear": {
     "bestFor": "Idéal pour",
@@ -317,7 +305,7 @@
     "title": "Armes Genshin : pour quels personnages chacune est la meilleure ({{game}})",
     "description": "Pour quels personnages chaque arme est la meilleure dans Genshin Impact {{game}}, selon le DPS de leur équipe, et les meilleures armes hors bannière limitée.",
     "heading": "Pour quels personnages chaque arme est-elle la meilleure ?",
-    "lead": "Toutes les armes qui sont parmi les meilleures pour {{count}} personnages en version {{game}}, selon le DPS de leur équipe avec elles, calculé coup par coup. Parmi celles qui ne viennent pas d’une bannière limitée, <strong>{{weapon}} est le meilleur choix pour le plus de personnages</strong> : {{characters}}.",
+    "lead": "Toutes les armes qui sont parmi les meilleures pour {{count}} personnages en version {{game}}, selon le DPS de leur équipe avec elles, calculé coup par coup.",
     "free": "Les meilleures armes qui ne viennent pas d’une bannière limitée",
     "freeText": "La meilleure pour chaque personnage, avec la part du DPS que son équipe garde par rapport à la meilleure arme de toutes.",
     "bestOfThese": "La meilleure d’entre elles pour",
@@ -334,7 +322,7 @@
     "title": "Sets d’artéfacts Genshin : les meilleurs personnages ({{game}})",
     "description": "Pour quels personnages chaque set d’artéfacts est le meilleur dans Genshin Impact {{game}}, selon le DPS de leur équipe, et qui d’autre peut l’utiliser.",
     "heading": "Pour quels personnages chaque set d’artéfacts est-il le meilleur ?",
-    "lead": "Tous les sets d’artéfacts qui sont parmi les meilleurs pour {{count}} personnages en version {{game}}, selon le DPS de leur équipe avec eux, calculé coup par coup. <strong>{{set}} est le meilleur pour le plus d’entre eux</strong> : {{characters}}.",
+    "lead": "Tous les sets d’artéfacts qui sont parmi les meilleurs pour {{count}} personnages en version {{game}}, selon le DPS de leur équipe avec eux, calculé coup par coup.",
     "whole": "Sets de 4 pièces",
     "halves": "Deux sets de 2 pièces chacun",
     "set": "Set",

@@ -58,6 +58,8 @@ export const alternates = (site: string, path: string) =>
 type Plural = Partial<Record<Intl.LDMLPluralRule, string>> & { other: string }
 
 export interface Language {
+  /** What the app calls it */
+  code: string
   lang: string
   /** Where its pages are, from the site's root: `''` for English, `'ja/'` */
   folder: string
@@ -113,11 +115,14 @@ export const numberLinks = ({ shell }: Texts) =>
  * The game's words in a language, by their keys. Of one the game does not have: our own file, else
  * none (its players know them in English).
  */
-function readGameText(file: string, code: string): Record<string, string> {
+export function readGameText<Text = Record<string, string>>(
+  file: string,
+  code: string
+): Text {
   const own = ['dm-localization', 'localization']
     .map((lib) => `libs/gi/${lib}/assets/locales/${code}/${file}.json`)
     .find((path) => existsSync(resolve(ROOT, path)))
-  return own ? readJson(own) : {}
+  return own ? readJson(own) : ({} as Text)
 }
 
 /** The game's word in the language, by its English one */
@@ -151,6 +156,7 @@ function createLanguage(
   const texts = readTexts(code)
   return {
     ...names,
+    code,
     lang,
     folder,
     texts,

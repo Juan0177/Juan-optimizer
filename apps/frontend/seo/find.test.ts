@@ -1,9 +1,10 @@
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 const row = (id: string, also: string, ...cells: string[]) =>
   `<tr id="${id}" data-also="${also}">${cells.map((cell) => `<td>${cell}</td>`).join('')}</tr>`
 
 beforeAll(async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }))
   document.body.innerHTML = `
 <label class="find" hidden><input type="search"></label>
 <table data-group id="swords"><tbody>

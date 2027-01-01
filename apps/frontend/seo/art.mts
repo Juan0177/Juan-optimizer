@@ -20,6 +20,7 @@ const SETTINGS = ['-quiet', '-m', '6', '-alpha_q', '90']
 /** For screens with two pixels where the page has one */
 const FACE = ['-q', '82', '-resize', '160', '160']
 const GEAR = ['-q', '82', '-resize', '96', '96']
+const NAMECARD = ['-q', '68', '-resize', '560', '0']
 /** Of the splash art, which is this large */
 const SPLASH = { width: 2048, height: 1024 }
 /** What an upright picture shows of it, and where the face is in it */
@@ -38,6 +39,8 @@ export interface Art {
   /** By the character's key */
   face: (key: string) => string
   upright: (key: string) => string
+  /** Their namecard, wide. The Traveler has none */
+  namecard: (key: string) => string | undefined
   splash: (key: string) => Splash
   /** By its key in the game's data: "skill", "passive1", "constellation2" */
   talent: (key: string, talent: string) => string
@@ -163,6 +166,14 @@ export function createArt(
         ...['-resize', '400', '500'],
       ])
     },
+    namecard: (key) =>
+      key.startsWith('Traveler')
+        ? undefined
+        : make(
+            `namecard-${key}`,
+            importedImage(`${ICONS}/chars/${key}`, ['banner']),
+            NAMECARD
+          ),
     splash: (key) => ({
       small: inBuild(`${CARDS}/splash-1024/${artKey(key)}.webp`),
       large: inBuild(`${CARDS}/splash/${artKey(key)}.webp`),

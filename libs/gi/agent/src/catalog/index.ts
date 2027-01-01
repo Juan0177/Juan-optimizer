@@ -91,7 +91,7 @@ export const agentTools = {
       top: z
         .int()
         .min(1)
-        .max(30)
+        .max(200)
         .optional()
         .describe('How many of each. Default 10'),
     }),
