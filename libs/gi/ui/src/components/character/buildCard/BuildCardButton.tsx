@@ -239,6 +239,11 @@ export function CardImageDialog({
         return blob
       })()
       blobTaskRef.current = { canvas: target, promise }
+      // (the next try makes it anew)
+      promise.catch(() => {
+        if (blobTaskRef.current?.promise === promise)
+          blobTaskRef.current = undefined
+      })
       return promise
     },
     []
@@ -381,9 +386,12 @@ export function CardImageDialog({
       if ((e as Error)?.name !== 'AbortError') failed('share', e)
     }
   }
+  const copies = useRef(0)
   const copy = async () => {
     if (!canvas) return
     setError(undefined)
+    const turn = ++copies.current
+    let notMade: unknown
     try {
       const png = async () => {
         if (format === 'png' && readyBlob && upToDate()) return readyBlob
@@ -399,14 +407,20 @@ export function CardImageDialog({
       }
       // Passing the Promise directly keeps the browser user-gesture active even if encoding is
       // still finishing.
+      const made = png()
+      made.catch((e) => {
+        notMade = e
+      })
       await navigator.clipboard.write([
-        new ClipboardItem({ 'image/png': png() }),
+        new ClipboardItem({ 'image/png': made }),
       ])
       countUse('picture-taken')
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch (e) {
-      failed('copy', e)
+      // (Safari says "not allowed" of a copy that the next tap took the place of, and of a picture
+      // that could not be made)
+      if (turn === copies.current) failed('copy', notMade ?? e)
     }
   }
 

@@ -327,12 +327,16 @@ export function useRotationSearch({
     () => mainMember(rotationWords(text, names)),
     [text, names]
   )
+  // (one picked or searched with before may have left the team since)
+  const memberOf = (key?: CharacterKey) =>
+    names.find((n) => n.characterKey === key)
+  const searchedMain = memberOf(searched?.main)
   const main =
-    pickedMain && names.some((n) => n.characterKey === pickedMain)
-      ? pickedMain
-      : searched && view?.found.some((r) => r.text === text)
-        ? searched.main
-        : likelyMain(text, names)
+    memberOf(pickedMain)?.characterKey ??
+    (view?.found.some((r) => r.text === text)
+      ? searchedMain?.characterKey
+      : undefined) ??
+    likelyMain(text, names)
   // (another main DPS's rotation is another rotation)
   const canKeep = !!ownMain && ownMain === main
   const scope: SearchScope = canKeep ? (pickedScope ?? 'any') : 'any'
@@ -541,11 +545,12 @@ export function useRotationSearch({
         : undefined,
     [stale, from, names]
   )
-  const nameOf = (key: CharacterKey) =>
-    names.find((n) => n.characterKey === key)?.name ?? key
   const otherMain =
-    !running && view?.found.length && searched && searched.main !== main
-      ? { before: nameOf(searched.main), now: nameOf(main) }
+    !running &&
+    view?.found.length &&
+    searchedMain &&
+    searchedMain.characterKey !== main
+      ? { before: searchedMain.name, now: memberOf(main)?.name ?? main }
       : undefined
   const isOther = stale === 'settings'
   const usedOf = useCallback(

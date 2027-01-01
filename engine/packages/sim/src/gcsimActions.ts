@@ -1,5 +1,7 @@
+import { skippedTries } from './gcsimClouds'
 import type { GcsimAction, GcsimExpr } from './gcsimScript'
 import { HELD_SPIN, type Note } from './gcsimSteps'
+import { CLOUD_TRAVEL } from './kits/YumemizukiMizuki'
 import type { RotationMember } from './parse'
 import { MOST_NORMALS } from './rotationTokens'
 
@@ -60,8 +62,11 @@ export function actionWords(
     .map(([k, v]) => `${k}=${shortText(v)}`)
     .join(', ')}]`
   const params = new Map<string, number | undefined>()
+  // (when Mizuki's clouds land decides what they Swirl and which one Revelation enhances)
+  const clouds =
+    key === 'YumemizukiMizuki' && (verb === 'skill' || verb === 'walk')
   for (const [k, v] of Object.entries(action.params)) {
-    if (QUIET_PARAMS.has(k)) continue
+    if (QUIET_PARAMS.has(k) && !(clouds && value(v) !== CLOUD_TRAVEL)) continue
     // ("collision=rand()>0.5": on half of them)
     if (
       v.kind === 'binary' &&
@@ -204,6 +209,15 @@ export function actionWords(
       tokens = Array(count).fill('J')
       break
     case 'walk': {
+      const tries = clouds && finiteNonNeg(take('skip_ticks'))
+      if (tries) {
+        const walked = finiteNonNeg(take('f')) ?? 1
+        tokens = [
+          skippedTries(Math.round(tries)),
+          `W${Math.max(1, Math.round(walked))}f`,
+        ]
+        break
+      }
       const raw = has('f') ? take('f') : undefined
       const frames = finiteNonNeg(raw)
       if (has('f') && frames === undefined)

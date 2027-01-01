@@ -1,5 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
+import { cloudSkips } from './gcsimClouds'
 import { shardWaits } from './gcsimShards'
 import type { ParsedRotation, RotationAction, RotationStep } from './parse'
 import { simulateRotation } from './simulate'
@@ -13,7 +14,8 @@ const flat = (steps: readonly RotationStep[] = []) =>
 /**
  * What a gcsim script needs to know of how a rotation plays: the written actions after which an
  * Archaic Petra wearer (`petra`) waits for a shard, and the version of its kit each one plays (a
- * stance's) if it is the same in every rotation. Nothing is played when no member asks for either.
+ * stance's) if it is the same in every rotation, and how often Mizuki's next cloud is tried again
+ * while she is out of range (`skips`). Nothing is played when no member asks for any.
  */
 export function playedForGcsim(
   rotation: ParsedRotation,
@@ -23,9 +25,16 @@ export function playedForGcsim(
 ) {
   const shardAfter = new Set<RotationAction>()
   const forms = new Map<RotationAction, string>()
-  if (!petra.length && !members.some((k) => FORMS.has(k)))
-    return { shardAfter, forms }
-  const { actions } = simulateRotation({
+  const skips = new Map<RotationAction, number>()
+  const loop = flat(rotation.steps)
+  const opener = flat(rotation.opener)
+  if (
+    !petra.length &&
+    !members.some((k) => FORMS.has(k)) &&
+    ![...loop, ...opener].some((a) => a.outOfRange)
+  )
+    return { shardAfter, forms, skips }
+  const sim = simulateRotation({
     rotation,
     members: [...members],
     elements: Object.fromEntries(members.map((k) => [k, getCharEle(k)])),
@@ -36,25 +45,36 @@ export function playedForGcsim(
     repeats: 4,
     keep: 'all',
   })
-  const loop = flat(rotation.steps)
-  const opener = flat(rotation.opener)
+  const { actions } = sim
+  /** The written action a played one is */
+  const written = ({
+    index,
+    openerIndex,
+  }: {
+    index?: number
+    openerIndex?: number
+  }) =>
+    openerIndex !== undefined
+      ? opener[openerIndex]
+      : index !== undefined
+        ? loop[index]
+        : undefined
+  for (const wait of sim.waits ?? []) {
+    const a = wait.outOfRange && written(wait)
+    if (a && !skips.has(a)) skips.set(a, cloudSkips(sim, wait))
+  }
   const waits = shardWaits(actions)
   for (const i of waits.loop) shardAfter.add(loop[i])
   for (const i of waits.opener) shardAfter.add(opener[i])
   const varies = new Set<RotationAction>()
-  for (const { characterKey, index, openerIndex, variant } of actions) {
-    if (!FORMS.has(characterKey)) continue
-    const a =
-      openerIndex !== undefined
-        ? opener[openerIndex]
-        : index !== undefined
-          ? loop[index]
-          : undefined
+  for (const action of actions) {
+    if (!FORMS.has(action.characterKey)) continue
+    const a = written(action)
     if (!a) continue
-    const form = variant?.key ?? ''
+    const form = action.variant?.key ?? ''
     if ((forms.get(a) ?? form) !== form) varies.add(a)
     forms.set(a, form)
   }
   for (const a of varies) forms.delete(a)
-  return { shardAfter, forms }
+  return { shardAfter, forms, skips }
 }

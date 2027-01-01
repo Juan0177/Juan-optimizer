@@ -96,22 +96,28 @@ const openIn = (factory: IDBFactory): Promise<IDBDatabase> =>
     request.onblocked = fail
   })
 
+const transact = <T>(
+  db: IDBDatabase,
+  mode: IDBTransactionMode,
+  act: (store: IDBObjectStore) => IDBRequest<T> | undefined
+): Promise<T | undefined> =>
+  new Promise<T | undefined>((resolve, reject) => {
+    const transaction = db.transaction(STORE, mode)
+    const request = act(transaction.objectStore(STORE))
+    transaction.oncomplete = () => resolve(request?.result)
+    // (a request's error is not the transaction's yet when it gets here: `onabort` follows)
+    transaction.onabort = () =>
+      reject(transaction.error ?? new Error('The sync data were cut off'))
+  }).finally(() => db.close())
+
 async function use<T>(
   mode: IDBTransactionMode,
   act: (store: IDBObjectStore) => IDBRequest<T> | undefined
 ): Promise<T | undefined> {
+  const attempt = (db: IDBDatabase) => transact(db, mode, act)
   const db = await withIndexedDb(openIn)
-  try {
-    return await new Promise((resolve, reject) => {
-      const transaction = db.transaction(STORE, mode)
-      const request = act(transaction.objectStore(STORE))
-      transaction.oncomplete = () => resolve(request?.result)
-      transaction.onabort = transaction.onerror = () =>
-        reject(transaction.error)
-    })
-  } finally {
-    db.close()
-  }
+  // (Safari ends the transactions of a page it puts to sleep: once more, with a new connection)
+  return attempt(db).catch(async () => attempt(await withIndexedDb(openIn)))
 }
 
 export const kept = {

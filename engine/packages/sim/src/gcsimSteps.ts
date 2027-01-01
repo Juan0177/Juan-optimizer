@@ -1,3 +1,4 @@
+import { outOfRangeWords } from './gcsimClouds'
 import type { RotationMember } from './parse'
 import { MOST_NORMALS, MOST_SPINS } from './rotationTokens'
 
@@ -75,7 +76,26 @@ type Step =
   | { block: string; member?: undefined }
 
 /** Items as steps: one per member's run, their words in order (Normal Attacks joined: N1 N2 is N3) */
-export function toSteps(
+export const toSteps = (
+  items: Item[],
+  note: Note,
+  waitBy?: RotationMember
+): Step[] =>
+  memberSteps(items, note, waitBy).map((step) =>
+    'words' in step && step.member.characterKey === 'YumemizukiMizuki'
+      ? {
+          ...step,
+          words: outOfRangeWords(step.words, () =>
+            note(
+              undefined,
+              `${step.member.name}: walk[skip_ticks]: the wait after it is too short to delay her clouds as much`
+            )
+          ),
+        }
+      : step
+  )
+
+function memberSteps(
   items: Item[],
   note: Note,
   /** Who waits that no one else does ("{while …: Kinich W1f}"): the member on the field */
@@ -258,7 +278,7 @@ export function toSteps(
         })
       return
     }
-    for (const step of toSteps(ready, note, by)) addStep(step)
+    for (const step of memberSteps(ready, note, by)) addStep(step)
   })
   if (waits.length && (lastMember ?? waitBy))
     steps.push({ member: (lastMember ?? waitBy)!, words: waits })

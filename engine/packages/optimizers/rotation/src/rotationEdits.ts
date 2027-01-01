@@ -107,17 +107,20 @@ const canPlunge = (characterKey: CharacterKey, after: string | undefined) =>
  * played out: consecutive Normal Attack strings without an intervening cancel (`N2 N3`, `N4 N1`,
  * `2[N3]`), back-to-back Bursts (`Q Q`, `Q Q?`), an optional action adjacent to the same action
  * (`E E?`, `Q? Q`), a Charged Attack without the Normal Attack it has to follow (Keqing's `E CA`,
- * `CA CA`), or a Plunging Attack from the ground (`N3 P`).
+ * `CA CA`), a Plunging Attack from the ground (`N3 P`), or, for a member whose Skill attacks by
+ * itself (`attacksWaiting`), a dash or jump that cancels no attack (`E D`, `W3 J`): a mere wait.
  */
 function countBadAdjacentWords(
   words: readonly string[],
   characterKey: CharacterKey,
   cyclic = false
 ): number {
+  const stays = attacksWaiting(characterKey)
   const badPair = (a: string, b: string) => {
     const left = edgeWord(a, 'last')
     const right = edgeWord(b, 'first')
     if (isNormal(left) && isNormal(right)) return true
+    if (stays && isCancel(right) && !attackWord(left)) return true
     const leftAct = actionOf(left)
     const rightAct = actionOf(right)
     if (leftAct === 'burst' && rightAct === 'burst') return true
@@ -579,7 +582,12 @@ export function rotationEdits(
     for (const word of own) {
       // (a Burst again would wait out its cooldown)
       if (!wordKind(word) || (bursts && isBurstWord(word))) continue
-      for (let j = 0; j <= words.length; j++) {
+      // (a wait is for a Skill that goes on: after it)
+      const from = /^W\d/i.test(word)
+        ? words.findIndex((w) => actionOf(w) === 'skill') + 1 ||
+          Number.POSITIVE_INFINITY
+        : 0
+      for (let j = from; j <= words.length; j++) {
         const next = [...words.slice(0, j), word, ...words.slice(j)]
         const cancels =
           isCancel(edgeWord(word, 'first')) || isCancel(edgeWord(word, 'last'))
@@ -640,8 +648,9 @@ export const teamPlunges = (
  * Attack with the Normal Attack it has to follow ("N1 CA", one word: neither is a step alone), a
  * plunge for a member that leaps (`LEAPS`), every one for a member that plunges or a melee one in a
  * team with a plunger's buff, a held weapon's own ("E!" with a Sacrificial weapon, "CA[weakspot]"
- * with Prototype Crescent). A member on the field 20% of the time (`fieldShare`, as played) or with
- * 3 field attacks counts as on the field.
+ * with Prototype Crescent), a wait for one whose Skill attacks by itself (`attacksWaiting`). A
+ * member on the field 20% of the time (`fieldShare`, as played) or with 3 field attacks counts as
+ * on the field.
  */
 export function rotationVocabulary(
   steps: readonly RotationWordStep[],
@@ -708,6 +717,7 @@ export function rotationVocabulary(
         : []),
       ...(isSacrificialWeapon(weapon) ? ['E!'] : []),
       ...(weapon === 'PrototypeCrescent' ? ['CA[weakspot]'] : []),
+      ...(attacksWaiting(characterKey) ? ['W0.5'] : []),
     ])
       if (!list.includes(word)) list.push(word)
   }

@@ -184,6 +184,20 @@ describe('the watch in the page’s head', () => {
     expect(posts).toHaveLength(1)
   })
 
+  it('counts no time a computer slept: awake again, it has the rest of the minute', () => {
+    document.body.innerHTML = '<span class="boot-tag">Optimizer</span>'
+    run()
+    vi.advanceTimersByTime(10_000)
+    // (as it wakes, each timer that waited is over, once)
+    for (let left = vi.getTimerCount(); left; left--)
+      vi.advanceTimersToNextTimer()
+    expect(document.body.textContent).toBe('Optimizer')
+    expect(posts).toHaveLength(0)
+    vi.advanceTimersByTime(60_000)
+    expect(document.body.textContent).toBe('Takes long.Reload')
+    expect(posts).toHaveLength(1)
+  })
+
   describe('says on the loading screen', () => {
     const line = () => document.querySelector('.boot-tag')!
     beforeEach(() => {

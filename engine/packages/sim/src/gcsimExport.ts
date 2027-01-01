@@ -111,7 +111,7 @@ export function rotationToGcsim({
     members.length === 4 &&
     members.filter((m) => getCharEle(m.characterKey) === 'geo').length >= 2
 
-  const { shardAfter, forms } = playedForGcsim(
+  const { shardAfter, forms, skips } = playedForGcsim(
     { ...rotation, ...(first && { opener: first.steps }) },
     members.map((m) => m.characterKey),
     fetchers,
@@ -121,11 +121,11 @@ export function rotationToGcsim({
   const switches = (a: RotationAction) =>
     forms.get(a) === 'recastBike' || forms.get(a) === 'recastRing'
 
-  /** One action as gcsim's verb and settings ("attack:4", "skill[hold=1]"); wait: a line */
+  /** One action as gcsim's verb and settings ("attack:4", "skill[hold=1]"); wait: a line (`after` it) */
   const actionOf = (
     key: CharacterKey,
     a: RotationAction
-  ): { part: string } | { line: string } | undefined => {
+  ): { part: string; after?: string } | { line: string } | undefined => {
     const who = shownName(key)
     const moved =
       a.movement !== undefined
@@ -239,12 +239,17 @@ export function rotationToGcsim({
         return { part: 'swap' }
       case 'wait': {
         if (a.shard) return { line: `pick_up_crystallize("${a.shard}");` }
-        if (a.outOfRange)
-          note(
-            `${who}: ${a.text}: written as a walk (gcsim doesn't track her range)`
-          )
         const f = frames(a.count ?? 0)
-        return a.walk || a.outOfRange || surfs.has(a)
+        const tries = skips.get(a)
+        if (tries) {
+          note(`${who}: ${a.text}: gcsim delays her clouds, kqmsim doesn't`)
+          // (her walk takes 1 frame)
+          return {
+            part: `walk[skip_ticks=${tries}]`,
+            after: f > 1 ? `wait(${f - 1});` : undefined,
+          }
+        }
+        return a.walk || surfs.has(a)
           ? { part: `walk[f=${f}]` }
           : { line: `wait(${f});` }
       }
@@ -508,6 +513,7 @@ export function rotationToGcsim({
     else if (a.kind === 'normal' || a.kind === 'charged') freed.delete(key)
     if (own) own.parts.push(...parts)
     else out.push({ kind: 'act', who: key, parts })
+    if (got.after) out.push({ kind: 'line', text: got.after })
     if (a.kind !== 'dash') return
     if (fetchers.includes(key)) out.push({ kind: 'line', text: PICK_UP })
     else if (geoTeam)

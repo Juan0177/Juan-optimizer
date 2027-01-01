@@ -29,6 +29,7 @@ import { inOtherVisits, setupOf } from './rotationLoop'
 import { rotationMoves } from './rotationMoves'
 import type { ErPrice } from './rotationSearchEr'
 import { rotationParts, startRotations } from './rotationStarts'
+import { isCancel } from './rotationWordParts'
 import type { RotationWorth } from './rotationWorth'
 import { rotationWorth } from './rotationWorth'
 
@@ -85,11 +86,11 @@ const SUPPORT_HITS = 4
 const MORE_HITS = 2
 /** How many of a support's visits, the usual ones first, count for that */
 const USUAL = 3
-/** An attack that starts this much later than it is written waits for its member's Skill to end, seconds */
-const OUTWAITED = 1
+/** An attack or jump starting this much later than written waits for its member's Skill to end, seconds */
+const OUTWAITED = 0.5
 
 /**
- * Whether an attack in a play only starts once its member's Skill is over (`attacksWaiting`): that
+ * Whether an attack or jump in a play only starts once its member's Skill is over (`attacksWaiting`): that
  * time is written as a wait instead, as a player would
  */
 const outwaits = ({ waits = [] }: RotationScore) =>
@@ -98,7 +99,7 @@ const outwaits = ({ waits = [] }: RotationScore) =>
     return (
       seconds >= OUTWAITED &&
       attacksWaiting(member as CharacterKey) &&
-      fieldHits([action]) > 0
+      (isCancel(action) || fieldHits([action]) > 0)
     )
   })
 

@@ -141,6 +141,30 @@
     "entries": [
       {
         "date": "2027-01-01",
+        "title": "Aggiornamento a Stellar Optimizer 2.13.6",
+        "summary": "Correzioni: la ricerca di rotazioni torna a funzionare dopo aver cambiato il DPS principale e non propone più attese inutili durante le abilità che attaccano da sole; il tempo fuori portata di Mizuki va e torna da gcsim; copiare un'immagine da condividere in Safari non mostra più un errore.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "**Ricerca di rotazioni**: funziona di nuovo dopo aver sostituito il DPS principale di una squadra.",
+              "**Ricerca di rotazioni**: per i personaggi che attaccano da soli durante la loro abilità non propone più salti, scatti o attacchi che servono solo ad aspettarne la fine; attese di fila sono scritte come una sola.",
+              "**gcsim**: il tempo fuori portata («OUT0.8», Yumemizuki Mizuki) si esporta in un modo che gcsim accetta e resta quando importi una configurazione che lo contiene.",
+              "**Immagini da condividere**: copiarne una in Safari non mostra più un errore dopo che ha funzionato; se un'immagine non si è potuta creare, si può riprovare.",
+              "**Sincronizzazione con Google Drive**: quello che il browser ha interrotto viene riletto una volta, e l'errore viene indicato.",
+              "**Segnalazioni di errori**: il tempo in cui il computer era in sospensione non conta più per i limiti di avvio dell'app, e i messaggi che un'estensione di Safari manda a sé stessa non vengono più segnalati."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "I 2 nuovi testi in italiano (le note di esportazione verso gcsim per le nuvole di Mizuki) arrivano da Stellar."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2027-01-01",
         "title": "Aggiornamento a Stellar Optimizer 2.13.3",
         "summary": "Nella ricerca di rotazioni scegli chi usa il Tripudio a ogni rotazione e chi una sì e una no; Esporta squadra porta con sé le varianti; la modalità di gioco imposta il livello del nemico; i Tripudi usati appena pronti («Q?») si giocano quante volte ne conta l'energia; tempi misurati per Qingping (beta 7.4) e un nuovo combattimento per il Primo Geovishap.",
         "sections": [

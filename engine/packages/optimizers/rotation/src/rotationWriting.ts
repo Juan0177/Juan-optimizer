@@ -29,13 +29,29 @@ const attacks = (word: string) =>
 const written = new Map<string, readonly string[]>()
 const KEPT = 8192
 
+const WAIT = /^(W|OUT)(\d+(?:\.\d+)?|\.\d+)(f?)$/i
+
+/** Waits in a row as one ("W4.5 W0.5": "W5", "OUT0.8 OUT0.8": "OUT1.6"), of seconds or of frames */
+function oneWaits(words: readonly string[]): string[] {
+  const out: string[] = []
+  for (const word of words) {
+    const wait = WAIT.exec(word)
+    const last = wait && WAIT.exec(out[out.length - 1] ?? '')
+    if (last && last[1] === wait[1] && last[3] === wait[3])
+      out[out.length - 1] =
+        `${wait[1]}${Math.round((+last[2] + +wait[2]) * 100) / 100}${wait[3]}`
+    else out.push(word)
+  }
+  return out
+}
+
 /**
  * Words written the shortest way, repeated combos as groups ("N3 CA N3 CA E N3 CA":
  * "2[N3 CA] E N3 CA"), none in another: what plays the same reads the same, however a search came
  * to it
  */
 export function wrapped(words: readonly string[]): string[] {
-  const all = actionWords(words)
+  const all = oneWaits(actionWords(words))
   const key = all.join(' ')
   const known = written.get(key)
   if (known) return [...known]
