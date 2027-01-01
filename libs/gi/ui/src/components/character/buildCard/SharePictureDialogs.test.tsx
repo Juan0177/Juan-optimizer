@@ -223,3 +223,76 @@ describe('the words of a share picture', { timeout: 30_000 }, () => {
     await drawnWith({ name: versions.title })
   })
 })
+
+describe('copying a share picture', { timeout: 30_000 }, () => {
+  /** As Safari has it: whatever goes wrong is "not allowed", also a copy the next one replaced */
+  const refused = () => new DOMException('Not allowed', 'NotAllowedError')
+  const items: Promise<Blob>[] = []
+  let isMade = true
+  beforeEach(() => {
+    localStorage.clear()
+    seen.drawn.length = 0
+    items.length = 0
+    isMade = true
+    HTMLCanvasElement.prototype.toBlob = (done) => {
+      setTimeout(() => done(isMade ? new Blob(['picture']) : null), 20)
+    }
+    vi.stubGlobal(
+      'ClipboardItem',
+      class {
+        constructor(readonly data: Record<string, Promise<Blob>>) {}
+      }
+    )
+    let replace = () => {}
+    vi.stubGlobal(
+      'navigator',
+      Object.assign(Object.create(navigator), {
+        clipboard: {
+          write: ([item]: { data: Record<string, Promise<Blob>> }[]) => {
+            replace()
+            items.push(item.data['image/png'])
+            return new Promise<void>((resolve, reject) => {
+              replace = () => reject(refused())
+              item.data['image/png'].then(
+                () => resolve(),
+                () => reject(refused())
+              )
+            })
+          },
+        },
+      })
+    )
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+  const copyButton = () => screen.getByRole('button', { name: /^Cop/ })
+
+  it('tells of no error when a second tap takes the place of the first', async () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
+    openTeam('copied twice')
+    await drawnWith({ notes: AUTOMATIC })
+    fireEvent.click(copyButton())
+    fireEvent.click(copyButton())
+    await until(() => expect(copyButton().textContent).toBe('Copied'))
+    expect(items).toHaveLength(2)
+    expect(logged).not.toHaveBeenCalled()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('tells why a picture could not be made, not what the clipboard said, and makes it at the next try', async () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
+    openTeam('not made')
+    await drawnWith({ notes: AUTOMATIC })
+    isMade = false
+    fireEvent.click(copyButton())
+    await until(() => expect(screen.getByRole('alert')).toBeTruthy())
+    expect(logged).toHaveBeenCalledTimes(1)
+    expect(String(logged.mock.calls[0][0])).not.toMatch(/NotAllowed/)
+    isMade = true
+    fireEvent.click(copyButton())
+    await until(() => expect(copyButton().textContent).toBe('Copied'))
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+})
