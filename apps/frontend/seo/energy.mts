@@ -4,13 +4,7 @@ import {
   calculatorApp,
   calculatorParts,
 } from './calculator.mts'
-import {
-  energyNeedOf,
-  energyRange,
-  type OwnTeam,
-  teamsOf,
-  usualNeed,
-} from './characterTeams.mts'
+import { energyNeedOf, energyRange, usualNeed } from './characterTeams.mts'
 import type { Language } from './language.mts'
 import {
   alsoCalled,
@@ -18,15 +12,14 @@ import {
   face,
   finder,
   type Site,
+  tipsOf,
   type View,
   viewIn,
 } from './parts.mts'
+import { type OwnTeam, teamsOf } from './roles.mts'
 import { ENERGY_PATH, esc, page } from './shell.mts'
 import { type SiteCharacter, teamLabel, teamPath } from './teams.mts'
 import { fill } from './texts'
-
-/** Those whose need is asked for most, as the page's first answer */
-const ASKED = ['Bennett', 'Xiangling', 'Raiden Shogun', 'Furina']
 
 /** What everyone has (%), where the scale begins, and how far apart its marks are */
 const LEAST = 100
@@ -77,12 +70,15 @@ export function energyPage(
 ) {
   const { opts, data, characters } = site
   const view = viewIn(site, language)
-  const { texts, html, to, list, character: nameOf } = language
+  const { texts, html, to, character: nameOf } = language
   const { energy: t, shell } = texts
   const { game } = data
   const calculator = calculatorParts(view, files, 'energy')
   const rows = characters
-    .map((character) => ({ character, own: teamsOf(character.name, data) }))
+    .map((character) => ({
+      character,
+      own: teamsOf(character.name, data.teams),
+    }))
     .filter(({ own }) => own.length > 0)
     .sort((a, b) =>
       nameOf(a.character.name).localeCompare(
@@ -90,20 +86,9 @@ export function energyPage(
         language.lang
       )
     )
-  const known = ASKED.flatMap((name) => {
-    const row = rows.find(({ character }) => character.name === name)
-    return row
-      ? [
-          fill(t.need, {
-            name: nameOf(name),
-            range: energyRange(row.own, language),
-          }),
-        ]
-      : []
-  })
   const body = `<section class="opening plain">
 <h1>${html(t.heading)}</h1>
-<p class="lead">${html(t.lead)} ${html(t.known, { needs: list(known), game })}</p>
+<p class="lead">${html(t.lead)}</p>
 </section>
 ${calculator.form}
 <h2>${html(t.howMuch)}</h2>
@@ -132,6 +117,7 @@ ${calculator.data}`
     title: fill(t.title, { game }),
     description: fill(t.description, { game }),
     body,
+    tips: tipsOf(view),
     head: calculator.head,
     dateModified: data.generated,
     extraLd: [

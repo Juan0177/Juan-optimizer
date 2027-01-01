@@ -3,29 +3,40 @@
  * Computes what the team pages say (apps/frontend/seo-teams.json), with the tools AI agents get
  * (apps/mcp), so a page and an agent give the same answer: each known team's DPS, builds and Energy
  * needs, the best weapons and artifact sets for each member, and what a character's constellations
- * and own weapon add in the team they are judged in. The rotations it finds for these are also what the
- * tools play then (otherRotations.mjs).
+ * and own weapon add in the best team of each role they have (apps/frontend/seo/roles.mts). All
+ * weapons and sets, ranked, are in seo-rankings.json. The rotations it finds for the constellations
+ * are also what the tools play then (otherRotations.mjs).
  *
- *   GO_RELEASED=1 nx build mcp && node tools/seo-builds/teams.mjs [--constellations | --rotations] [character…]
+ *   GO_RELEASED=1 nx build mcp && node tools/seo-builds/teams.mjs [--teams | --constellations | --missing | --rotations] [character…]
  *
  * With characters, only their teams and constellations are computed again (`Hu Tao/Yelan/…`: only
- * this team, and nobody's constellations); with --constellations the teams stay as they are; with
- * --rotations too, and rotations are searched again where they were before: each time finds a few.
- * All of it takes hours.
+ * this team, and nobody's constellations); with --teams the constellations stay as they are, with
+ * --constellations the teams; with --rotations too, and rotations are searched again where they were
+ * before: each time finds a few. --missing: only the constellations of roles whose best team is
+ * another now, or does another DPS. All of it takes hours, the teams alone ten minutes.
  *
  * With --beta: the beta site's, with the unreleased characters and kits: by itself the teams of whom
- * the beta changes, and those judged in them. seo-teams-beta.json has what is not the same as in
- * seo-teams.json; for another beta, delete it first.
+ * the beta changes, and those who are best in them. seo-teams-beta.json has what is not the same as in
+ * seo-teams.json; for another beta, delete it and seo-rankings-beta.json first.
  */
 import { existsSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { onlyBeta } from '../../apps/frontend/seo/betaTeams.mts'
 import {
+  packRankings,
+  teamId,
+  unpackRankings,
+} from '../../apps/frontend/seo/rankingsFile.mts'
+import { hasNumbersFor, rolesIn } from '../../apps/frontend/seo/roles.mts'
+import {
   each,
   FOUND_TEAMS,
   FOUND_TEAMS_BETA,
   isBeta,
+  keyOf,
   lackingEnergy,
+  RANKINGS,
+  RANKINGS_BETA,
   ROOT,
   readJson,
   readTeams,
@@ -43,16 +54,11 @@ const GAME_VERSION = isBeta ? beta.label : '7.3'
 const WEAPONS = 8
 /** ...and as many that are not from a limited banner, from further down where these are not among them */
 const FREE_WEAPONS = 4
-/** (what the ranking gives at most) */
-const RANKED = 30
+/** (what the ranking gives at most: all there are) */
+const RANKED = 200
 const SETS = 5
 const CONSTELLATIONS = [0, 1, 2, 3, 4, 5, 6]
 const FOUND_BY_US = 'Stellar Optimizer search'
-/**
- * Someone is judged in the best team built around them, unless it does less than this share of
- * what the best one they only help in does
- */
-const OWN_TEAM = 0.6
 /**
  * At these a rotation is searched for the main DPS, and on their weapon at the one they have in the
  * team. At C0 where that is a higher one, which its rotation can need (Hu Tao's Stamina).
@@ -68,21 +74,24 @@ const ONLY_LEVELS = [3, 5]
 
 const args = process.argv.slice(2)
 const searchesAgain = args.includes('--rotations')
-const keepsTeams = searchesAgain || args.includes('--constellations')
+const isTeamsOnly = args.includes('--teams')
+const isMissingOnly = args.includes('--missing')
+const keepsTeams =
+  searchesAgain || isMissingOnly || args.includes('--constellations')
 const named = args.filter((arg) => !arg.startsWith('--'))
 /** "HuTao" -> "Hu Tao" */
 const nameOf = (key) => key.replace(/(?<=[a-z])(?=[A-Z])/g, ' ')
 const only = (
-  named.length || !isBeta
+  named.length || !isBeta || isMissingOnly
     ? named
     : [...beta.characters, ...beta.kitUpdates].map(nameOf)
 ).map((name) => name.toLowerCase())
-const idOf = (members) => [...members].sort().join('/')
 const isAsked = (names) =>
   !only.length ||
   only.some((part) =>
     part.includes('/')
-      ? idOf(part.split('/')) === idOf(names.map((name) => name.toLowerCase()))
+      ? teamId(part.split('/')) ===
+        teamId(names.map((name) => name.toLowerCase()))
       : names.some((name) => name.toLowerCase().includes(part))
   )
 
@@ -91,17 +100,19 @@ const { call, close, version } = await startAgent()
 const isLimited = ({ from }) => from === 'limited banner'
 
 function shownWeapons(weapons) {
-  const ranked = weapons.map(({ mainStats, teamDps, ...weapon }, i) => ({
-    rank: i + 1,
-    ...weapon,
-  }))
-  const free = ranked
+  const free = weapons
     .filter((weapon) => !isLimited(weapon))
     .slice(0, FREE_WEAPONS)
-  return ranked.filter(
+  return weapons.filter(
     (weapon) => weapon.rank <= WEAPONS || free.includes(weapon)
   )
 }
+
+const rankingsFile = isBeta ? RANKINGS_BETA : RANKINGS
+/** Everyone's weapons and sets in the teams of its file (rankingsFile.mts) */
+const rankings = existsSync(rankingsFile)
+  ? unpackRankings(readJson(rankingsFile))
+  : {}
 
 /** The known teams, each once, with its known rotations: a guide's first */
 async function knownTeams() {
@@ -116,7 +127,7 @@ async function knownTeams() {
     async (character) => (await call('find_teams', { character })).teams
   ))
     for (const team of list) {
-      const id = idOf(team.members)
+      const id = teamId(team.members)
       const { rotations = [] } = teams.get(id) ?? {}
       teams.set(id, { ...team, rotations: [...rotations, team] })
     }
@@ -139,25 +150,33 @@ async function answerOf({ name, kind, mainDps, members, rotations }) {
     guide &&
     (await call('simulate_team', { members: named, ...rotationOf(guide) }))
   const ranks = await each(team.members, async ({ character }) => {
-    const { weapons, artifactSets } = await call('rank_builds', {
+    const ranked = await call('rank_builds', {
       ...team,
       rankFor: character,
       top: RANKED,
     })
+    const weapons = ranked.weapons.map(
+      ({ mainStats, teamDps, ...weapon }, i) => ({ rank: i + 1, ...weapon })
+    )
+    const sets = ranked.artifactSets.map(
+      ({ sets, mainStats, percentOfBest, missesEnergyNeeds }) => ({
+        sets,
+        mainStats,
+        percentOfBest,
+        ...(missesEnergyNeeds && { missesEnergyNeeds }),
+      })
+    )
     return {
       character,
       bestWeapons: shownWeapons(weapons),
-      setsWith: artifactSets[0]?.weapon,
-      bestSets: artifactSets
-        .slice(0, SETS)
-        .map(({ sets, mainStats, percentOfBest, missesEnergyNeeds }) => ({
-          sets,
-          mainStats,
-          percentOfBest,
-          ...(missesEnergyNeeds && { missesEnergyNeeds }),
-        })),
+      setsWith: ranked.artifactSets[0]?.weapon,
+      bestSets: sets.slice(0, SETS),
+      all: { weapons, sets },
     }
   })
+  rankings[teamId(members)] = Object.fromEntries(
+    ranks.map(({ character, all }) => [character, all])
+  )
   console.log(`${played.dps} DPS  ${members.join(' / ')}`)
   return {
     ...(name && { name }),
@@ -182,6 +201,7 @@ async function answerOf({ name, kind, mainDps, members, rotations }) {
         const { dps, sharePercent, energyRecharge, statsOnCharacterScreen } =
           played.members[i]
         const { substats, ...build } = artifacts
+        const { all, ...best } = ranks[i]
         return {
           character,
           constellation,
@@ -191,7 +211,7 @@ async function answerOf({ name, kind, mainDps, members, rotations }) {
           weapon,
           ...build,
           stats: statsOnCharacterScreen,
-          ...ranks[i],
+          ...best,
         }
       }
     ),
@@ -463,18 +483,16 @@ const known = await knownTeams()
 const asked = keepsTeams ? [] : known.filter(({ members }) => isAsked(members))
 console.log(`${asked.length} of ${known.length} teams`)
 const before =
-  (keepsTeams || only.length) && existsSync(TEAMS) ? readTeams() : undefined
+  (keepsTeams || isTeamsOnly || only.length) && existsSync(TEAMS)
+    ? readTeams()
+    : undefined
 const kept = (before?.teams ?? []).filter(
-  ({ members }) =>
-    !asked.some(
-      (team) => idOf(team.members) === idOf(members.map((m) => m.character))
-    )
+  ({ members }) => keepsTeams || !isAsked(members.map((m) => m.character))
 )
 const teams = [...kept, ...(await each(asked, answerOf))].sort(
   (a, b) => b.dps - a.dps
 )
 const upgrades = { ...before?.upgrades }
-const asMainDps = { ...before?.asMainDps }
 
 const lines = (entries) => entries.map((entry) => `    ${entry}`).join(',\n')
 const byName = (values) =>
@@ -493,7 +511,6 @@ function save() {
     game: GAME_VERSION,
     teams,
     upgrades,
-    asMainDps,
   }
   const written = isBeta ? onlyBeta(all, readJson(TEAMS)) : all
   writeFileSync(
@@ -507,9 +524,27 @@ ${lines(written.teams.map((team) => JSON.stringify(team)))}
   ],
   "upgrades": {
 ${byName(written.upgrades)}
-  },
-  "asMainDps": {
-${byName(written.asMainDps)}
+  }
+}
+`
+  )
+  const { teams: ranked, ...names } = packRankings(
+    Object.fromEntries(
+      written.teams
+        .map(({ members }) => teamId(members.map((m) => m.character)))
+        .filter((id) => rankings[id])
+        .sort()
+        .map((id) => [id, rankings[id]])
+    )
+  )
+  writeFileSync(
+    rankingsFile,
+    `{
+${Object.entries(names)
+  .map(([of, list]) => `  "${of}": ${JSON.stringify(list)},`)
+  .join('\n')}
+  "teams": {
+${byName(ranked)}
   }
 }
 `
@@ -517,44 +552,85 @@ ${byName(written.asMainDps)}
 }
 
 save()
-const characters = [
-  ...new Set(teams.flatMap(({ members }) => members.map((m) => m.character))),
-].sort()
+const characters = isTeamsOnly
+  ? []
+  : [
+      ...new Set(
+        teams.flatMap(({ members }) => members.map((m) => m.character))
+      ),
+    ].sort()
+const released = readJson(TEAMS)
 const changed = new Set(
-  onlyBeta({ teams, upgrades, asMainDps }, readJson(TEAMS)).teams.map(
-    ({ members }) => idOf(members.map((m) => m.character))
+  onlyBeta({ teams, upgrades }, released).teams.map(({ members }) =>
+    teamId(members.map((m) => m.character))
   )
 )
-const isChanged = ({ members }) =>
-  changed.has(idOf(members.map((m) => m.character)))
-for (const character of characters) {
-  const [most, ...others] = teams.filter(({ members }) =>
-    members.some((m) => m.character === character)
-  )
-  const own = [most, ...others].find(({ mainDps }) => mainDps === character)
-  const isJudgedInOwn = own && own.dps >= OWN_TEAM * most.dps
-  const judgedIn = isJudgedInOwn ? [own] : [most, ...(own ? [own] : [])]
-  if (
-    isBeta && !named.length ? !judgedIn.some(isChanged) : !isAsked([character])
-  )
-    continue
-  const last = [upgrades[character], asMainDps[character]].filter(Boolean)
-  const upgradesIn = (team) =>
-    upgradesOf(
-      character,
-      team,
-      last.find(
-        ({ members }) =>
-          members.join() === team.members.map((m) => m.character).join()
-      )
+/** What is known of someone: in a beta that does not change them, the released game's too */
+const changedKits = new Set([...beta.characters, ...(beta.kitUpdates ?? [])])
+const tablesOf = (character) => [
+  ...Object.values(upgrades[character] ?? {}),
+  ...(isBeta && !changedKits.has(keyOf(character))
+    ? Object.values(released.upgrades[character] ?? {})
+    : []),
+]
+/**
+ * What is known of someone in the team as it is now: a rotation found for their constellations can
+ * have become its own, which is no other one then. Nothing, where the rest was played with the one
+ * it had before.
+ */
+function stillRight(table, { team }) {
+  const { rotations = [], ...numbers } = table
+  const isOwn = ({ rotation }) => rotation === team.rotation
+  if (!rotations.some(isOwn)) return table
+  const others = rotations.filter((each) => !isOwn(each))
+  const isListed = (on) =>
+    (numbers[on] ?? []).every((_, constellation) =>
+      rotations.some((each) => each[on]?.includes(constellation))
     )
-  const [first, second] = judgedIn
-  upgrades[character] = await upgradesIn(first)
-  if (second) asMainDps[character] = await upgradesIn(second)
-  else delete asMainDps[character]
+  if (!isListed('free') || !isListed('withWeapon')) return undefined
+  return { ...numbers, ...(others.length && { rotations: others }) }
+}
+const isChanged = ({ members }) =>
+  changed.has(teamId(members.map((m) => m.character)))
+const isDue = (character, roles) => {
+  const known = upgrades[character] ?? {}
+  if (isMissingOnly)
+    return (
+      isAsked([character]) &&
+      (Object.keys(known).length !== roles.length ||
+        !roles.every(
+          ({ id, teams: [best] }) =>
+            hasNumbersFor(best, known[id]) &&
+            stillRight(known[id], best) === known[id]
+        ))
+    )
+  return isBeta && !named.length
+    ? roles.some(({ teams: [best] }) => isChanged(best.team))
+    : isAsked([character])
+}
+for (const character of characters) {
+  const roles = rolesIn(character, teams)
+  if (!isDue(character, roles)) continue
+  const last = tablesOf(character)
+  const byRole = {}
+  for (const {
+    id,
+    teams: [best],
+  } of roles) {
+    const known = last.find((each) =>
+      isMissingOnly
+        ? hasNumbersFor(best, each)
+        : each.members.join() ===
+          best.team.members.map((m) => m.character).join()
+    )
+    byRole[id] =
+      (isMissingOnly && known && stillRight(known, best)) ||
+      (await upgradesOf(character, best.team, known))
+  }
+  upgrades[character] = byRole
   save()
 }
 if (!isBeta) writeExample(teams)
-writeOtherRotations({ teams, upgrades, asMainDps })
+writeOtherRotations({ teams, upgrades })
 await close()
 console.log(`${teams.length} teams`)

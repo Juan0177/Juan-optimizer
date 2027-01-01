@@ -95,6 +95,7 @@
     "Natlan": "Natlan",
     "National": "National",
     "Overloaded": "Überladen",
+    "Overvape": "Überladen und Verdampfen",
     "Physical": "Physisch",
     "Quickbloom": "Quickbloom",
     "Spread": "Rankenwuchs",
@@ -218,8 +219,6 @@
     "description": "Wie viel Aufladerate braucht dein Team? Berechne sie für jedes Genshin-Team oder sieh nach, was jeder Charakter in Version {{game}} üblicherweise braucht.",
     "heading": "Aufladerate-Rechner für Genshin Impact",
     "lead": "Wähle dein Team und sieh, wie viel ER alle brauchen, damit ihre Spezialfähigkeit bereit ist, sobald die Rotation sie einsetzt.",
-    "known": "In bekannten Teams brauchen <strong>{{needs}}</strong>, berechnet für Version {{game}}.",
-    "need": "{{name}} {{range}}",
     "features": [
       "Nötige Aufladerate für jedes Team",
       "Eigene Rotationen, Waffen und Sternbilder"
@@ -245,8 +244,6 @@
     "description": "Alle Haupt-DPS in Genshin Impact {{game}} nach den DPS ihres besten Teams mit C0, C2, C6 und eigener Waffe, und welche Sternbilder am meisten bringen.",
     "heading": "Genshin Impact: DPS-Rangliste der Charaktere",
     "lead": "Alle Haupt-DPS in Version {{game}}, geordnet nach den DPS ihres besten Teams, Treffer für Treffer und für alle nach denselben Regeln berechnet.",
-    "oneFirst": "<strong>Die meisten DPS macht {{name}}</strong>: {{c0}} mit C0, {{c2}} mit C2 und {{c6}} mit C6.",
-    "firsts": "<strong>Die meisten DPS mit C0 macht {{name0}} ({{c0}})</strong>, mit C2 {{name2}} ({{c2}}) und mit C6 {{name6}} ({{c6}}).",
     "fiveStars": "5★-Charaktere",
     "withWeapon": "{{constellation}} + Waffe",
     "note": "Jede Zahl sind die DPS des ganzen Teams in der besten dafür gefundenen Rotation, mit Waffen, die nicht aus einem limitierten Banner sind. „+ Waffe“ ist mit der eigenen Waffe aus einem limitierten Banner, oder mit der besten, wenn der Charakter keine eigene hat. Alle anderen im Team haben jedes Mal dieselben Sternbilder: 5★-Charaktere C0 bis C2, 4★-Charaktere C6.",
@@ -264,7 +261,7 @@
     "title": "Genshin Team-DPS-Rangliste: {{count}} Teams im Vergleich ({{game}})",
     "description": "Die DPS von {{count}} Genshin-Impact-Teams nach denselben Regeln, auch die besten nur mit 4★-Charakteren: Rotationen, Builds, Aufladerate und Waffen.",
     "heading": "Genshin Impact: Rangliste der Team-DPS",
-    "lead": "{{count}} Teams, jedes Treffer für Treffer mit eigener Rotation und Builds nach KQM-Standard gespielt, alle nach denselben Regeln: gegen {{enemy}} und ohne Waffen aus limitierten Bannern. Die meisten DPS machen {{first}}: {{dps}} (Version {{game}}).",
+    "lead": "{{count}} Teams, jedes Treffer für Treffer mit eigener Rotation und Builds nach KQM-Standard gespielt, alle nach denselben Regeln: gegen {{enemy}} und ohne Waffen aus limitierten Bannern.",
     "bestWith": "Das beste Team mit",
     "any": "Beliebigen Charakteren",
     "oneFiveStar": "Einem 5★-Charakter",
@@ -290,21 +287,13 @@
     "title": "Genshin Builds für alle Charaktere: Waffen, Artefakte, ER ({{game}})",
     "description": "Die beste Waffe, das beste Artefaktset, Mainstats und Aufladerate für jeden Charakter in Genshin Impact {{game}}, nach den DPS seines besten Teams.",
     "short": "Charakter-Builds",
-    "heading": "Genshin Impact: Builds für alle Charaktere",
-    "lead": "Beste Waffe, Artefakte und Aufladerate jedes Charakters in Version {{game}}, nach den DPS seines besten Teams, Treffer für Treffer berechnet. Auf der Seite eines Charakters findest du mehr Teams, Waffen und Sets und was Sternbilder bringen.",
-    "own": "Finde den besten Build aus deinen eigenen Artefakten",
-    "upcoming": "Neu und angekündigt",
-    "bestWeapon": "Beste Waffe",
-    "or": "oder {{weapon}}, {{percent}}",
-    "note": "Die DPS sind die ihres besten Teams. Die zweite Waffe ist die beste, die nicht aus einem limitierten Banner ist, mit ihrem Anteil daran. Mainstats: Sand, Kelch, Haarreif. Aufladerate: was sie über alle ihre Teams üblicherweise brauchen.",
-    "more": "Mehr Zahlen",
-    "links": [
-      "<0>DPS-Rangliste der Charaktere</0>, mit C0, C2 und C6 und mit ihrer Waffe",
-      "<0>DPS von {{count}} Teams</0>, mit Rotationen und Builds",
-      "<0>Aufladerate-Rechner</0>, mit dem üblichen Bedarf jedes Charakters",
-      "<0>Für welche Charaktere jede Waffe am besten ist</0>",
-      "<0>Für welche Charaktere jedes Artefaktset am besten ist</0>"
-    ]
+    "role": "Rolle",
+    "roles": {
+      "dps": "DPS",
+      "subDps": "Sub-DPS",
+      "support": "Support",
+      "driver": "Driver"
+    }
   },
   "gear": {
     "bestFor": "Am besten für",
@@ -316,7 +305,7 @@
     "title": "Genshin Waffen: Für welche Charaktere ist jede am besten? ({{game}})",
     "description": "Für welche Charaktere jede Waffe in Genshin Impact {{game}} am besten ist, nach den DPS ihres Teams, und die besten Waffen ohne limitierten Banner.",
     "heading": "Für welche Charaktere ist jede Waffe am besten?",
-    "lead": "Alle Waffen, die für {{count}} Charaktere in Version {{game}} zu den besten gehören, nach den DPS ihres Teams mit ihnen, Treffer für Treffer berechnet. Von denen, die nicht aus einem limitierten Banner sind, <strong>ist {{weapon}} für die meisten Charaktere die beste Wahl</strong>: {{characters}}.",
+    "lead": "Alle Waffen, die für {{count}} Charaktere in Version {{game}} zu den besten gehören, nach den DPS ihres Teams mit ihnen, Treffer für Treffer berechnet.",
     "free": "Die besten Waffen, die nicht aus einem limitierten Banner sind",
     "freeText": "Die beste davon für jeden Charakter, mit dem Anteil der DPS, den ihr Team verglichen mit der besten Waffe überhaupt behält.",
     "bestOfThese": "Beste davon für",
@@ -333,7 +322,7 @@
     "title": "Genshin Artefaktsets: Für welche Charaktere? ({{game}})",
     "description": "Für welche Charaktere jedes Artefaktset in Genshin Impact {{game}} am besten ist, nach den DPS ihres Teams damit, und wer es sonst noch nutzen kann.",
     "heading": "Für welche Charaktere ist jedes Artefaktset am besten?",
-    "lead": "Alle Artefaktsets, die für {{count}} Charaktere in Version {{game}} zu den besten gehören, nach den DPS ihres Teams mit ihnen, Treffer für Treffer berechnet. <strong>{{set}} ist für die meisten von ihnen das beste</strong>: {{characters}}.",
+    "lead": "Alle Artefaktsets, die für {{count}} Charaktere in Version {{game}} zu den besten gehören, nach den DPS ihres Teams mit ihnen, Treffer für Treffer berechnet.",
     "whole": "Sets mit 4 Teilen",
     "halves": "Zwei Sets mit je 2 Teilen",
     "set": "Set",

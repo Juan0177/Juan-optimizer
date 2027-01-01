@@ -2,7 +2,7 @@
  * `/genshin-dps-ranking/`: everyone a team is built around, by what their best one does with them at
  * C0, C2 and C6, and what adds the most over all characters
  */
-import { asMainDps, bestBuild, gain, gainText } from './characterTeams.mts'
+import { asDps, bestBuild, gain, gainText } from './characterTeams.mts'
 import { isFiveStar, type Upgrades } from './facts'
 import type { Language } from './language.mts'
 import {
@@ -13,6 +13,7 @@ import {
   finder,
   type Site,
   splash,
+  tipsOf,
   type View,
   viewIn,
   weaponTile,
@@ -50,7 +51,7 @@ const mainCharacters = (
   characters: readonly SiteCharacter[]
 ): Ranked[] =>
   characters.flatMap((character) => {
-    const best = asMainDps(character.name, data)
+    const best = asDps(character.name, data)
     return best ? [{ character, ...best }] : []
   })
 /** Everyone in the team they are judged in, supports too */
@@ -59,9 +60,8 @@ const judgedCharacters = (
   characters: readonly SiteCharacter[]
 ): Ranked[] =>
   characters.flatMap((character) => {
-    const team = bestBuild(character.name, data)?.team
-    const upgrades = data.upgrades[character.name]
-    return team ? [{ character, team, upgrades }] : []
+    const best = bestBuild(character.name, data)
+    return best ? [{ character, ...best }] : []
   })
 const isOfFiveStar = ({ character }: Ranked) => isFiveStar(character)
 
@@ -131,7 +131,9 @@ ${rows
 function gainsTable(
   view: View,
   ranked: Ranked[],
-  what: (ranked: Ranked) => { weapon?: string; dps: number } | undefined
+  what: (
+    ranked: Ranked
+  ) => { weapon?: Upgrades['weapon']; dps: number } | undefined
 ) {
   const { language } = view
   const { words, ranking } = language.texts
@@ -150,7 +152,7 @@ function gainsTable(
 ${rows
   .map(
     ({ each, weapon, dps, added }, i) =>
-      `<tr class="${each.character.element}"><td class="r">${i + 1}</td><td class="whom">${whom(view, each, 48)}</td>${weapon ? `<td class="with">${beside(weaponTile(view, weapon, 40), esc(language.weapon(weapon)))}</td>` : ''}<td class="shown">${bar((added / most) * 100)}</td><td class="n"><b>+${language.percent(added)}</b><small>${fmtInt(dps)}</small></td></tr>`
+      `<tr class="${each.character.element}"><td class="r">${i + 1}</td><td class="whom">${whom(view, each, 48)}</td>${weapon ? `<td class="with">${beside(weaponTile(view, weapon, 40), esc(language.weapon(weapon.name)))}</td>` : ''}<td class="shown">${bar((added / most) * 100)}</td><td class="n"><b>+${language.percent(added)}</b><small>${fmtInt(dps)}</small></td></tr>`
   )
   .join('\n')}
 </tbody></table>`
@@ -166,26 +168,11 @@ export function rankingPage(site: Site, language: Language) {
   const fiveStars = mains.filter(isOfFiveStar)
   const others = mains.filter((each) => !isOfFiveStar(each))
   const judged = judgedCharacters(data, characters).filter(isOfFiveStar)
-  const [at0, at2, at6] = [0, 2, 6].map((at) => {
-    const [{ character, upgrades }] = byDps(fiveStars, at)
-    return { character, dps: fmtInt(upgrades.free[at]) }
-  })
-  const nameOf = ({ character }: typeof at0) =>
-    language.character(character.name)
-  const isOne = nameOf(at2) === nameOf(at0) && nameOf(at6) === nameOf(at0)
-  const most = html(isOne ? t.oneFirst : t.firsts, {
-    name: nameOf(at0),
-    name0: nameOf(at0),
-    name2: nameOf(at2),
-    name6: nameOf(at6),
-    c0: at0.dps,
-    c2: at2.dps,
-    c6: at6.dps,
-  })
-  const body = `<section class="hero titled ${at0.character.element}">
+  const [{ character: first }] = byDps(fiveStars, 0)
+  const body = `<section class="hero titled ${first.element}">
 <h1>${html(t.heading)}</h1>
-<p class="lead">${html(t.lead, { game })} ${most}</p>
-${splash(view, at0.character.name)}
+<p class="lead">${html(t.lead, { game })}</p>
+${splash(view, first.name)}
 </section>
 ${finder(view)}
 <section data-group>
@@ -212,9 +199,7 @@ ${gainsTable(view, judged, ({ upgrades }) => ({ dps: upgrades.free[2] }))}
 <h2>${html(t.firstWeapon)}</h2>
 <p class="note">${html(t.firstWeaponText)}</p>
 ${gainsTable(view, judged, ({ upgrades: { weapon, withWeapon } }) =>
-  weapon?.isSignature && withWeapon
-    ? { weapon: weapon.name, dps: withWeapon[0] }
-    : undefined
+  weapon?.isSignature && withWeapon ? { weapon, dps: withWeapon[0] } : undefined
 )}
 </section>
 <p class="note">${html(t.noTierList)}</p>
@@ -228,6 +213,7 @@ ${method(data, language)}
     title: fill(t.title, { game }),
     description: fill(t.description, { game }),
     body,
+    tips: tipsOf(view),
     dateModified: data.generated,
     breadcrumb: [
       { name: opts.siteName, path: '' },

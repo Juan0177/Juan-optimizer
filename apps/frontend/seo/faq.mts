@@ -20,7 +20,6 @@ export function faqPage(
   const { one, none } = fewFiveStars(data, characters)
   const teamLink = (team: Team) =>
     `<a href="../${teamPath(team)}">${esc(teamName(team))}</a> (${fmtInt(team.dps)} DPS)`
-  const computed = all.filter((c) => c.builds.length)
   const upcoming = all.filter((c) => c.upcoming)
   const link = (c: Character) =>
     `<a href="../${characterPath(c)}">${esc(plainName(c))}</a>`
@@ -69,9 +68,7 @@ export function faqPage(
     },
     {
       q: 'Where do the "best build" rankings on character pages come from?',
-      a: `The optimizer computes them: for ${list(
-        computed.map(link)
-      )} it ranks artifact sets, main stats and weapons for a DPS build, with KQM Standards artifacts in one stated situation. Each page lists its assumptions. Your best build depends on your own artifacts and team, which the app works out for you.`,
+      a: "The optimizer computes them: it plays the character's best team hit by hit with every weapon and artifact set, each with its best main stats and KQM-standard substats, and ranks them by the DPS of the whole team. Who is played both as the main DPS and as a support has a ranking for each. Your best build depends on your own artifacts and team, which the app works out for you.",
     },
     {
       q: "How do I calculate my team's DPS?",

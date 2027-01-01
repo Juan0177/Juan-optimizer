@@ -3,9 +3,9 @@
  * without one, Cloudflare answers every unknown address with the app's home page)
  */
 import {
-  BUILDS_PATH,
   CALCULATOR_PATH,
   esc,
+  GUIDES_PATH,
   type Options,
   page,
   TEAMS_PATH,
@@ -27,7 +27,7 @@ export function notFoundPage(opts: Options) {
     body: `<section class="opening plain">
 <h1>Page not found</h1>
 <p class="lead">There's no page at this address. Maybe you were looking for one of these.</p>
-<p class="go"><a class="cta" href="/">Open ${name}</a> <a class="cta quiet" href="/${BUILDS_PATH}">Builds of every character</a> <a class="cta quiet" href="/${TEAMS_PATH}">DPS of known teams</a> <a class="cta quiet" href="/${CALCULATOR_PATH}">Team DPS calculator</a></p>
+<p class="go"><a class="cta" href="/">Open ${name}</a> <a class="cta quiet" href="/${GUIDES_PATH}">Builds of every character</a> <a class="cta quiet" href="/${TEAMS_PATH}">DPS of known teams</a> <a class="cta quiet" href="/${CALCULATOR_PATH}">Team DPS calculator</a></p>
 </section>`,
   })
 }

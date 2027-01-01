@@ -1,5 +1,5 @@
 /** Makes the small files of numbers (facts.ts) from the computed teams the pages are made from */
-import { asMainDps, bestBuild, energyRange } from './characterTeams.mts'
+import { asDps, bestBuild, energyRange } from './characterTeams.mts'
 import {
   type CharacterFacts,
   type FactsIndex,
@@ -35,7 +35,8 @@ const teamFacts = (team: Team, game: string): TeamFacts => ({
   ...lineOf(team),
   game,
   members: team.members.map(
-    ({ bestWeapons: _, bestSets: __, setsWith: ___, ...member }) => member
+    ({ bestWeapons: _, bestSets: __, setsWith: ___, all: ____, ...member }) =>
+      member
   ),
   rotationSeconds: team.rotationSeconds,
   damagePerRotation: team.damagePerRotation,
@@ -52,25 +53,22 @@ function characterFacts(
 ): CharacterFacts | undefined {
   const best = bestBuild(name, data)
   if (!best) return undefined
-  const { own, around, others } = best
+  const { own, upgrades } = best
   const { bestWeapons, bestSets, setsWith } = best.member
-  const isMain = best.team.mainDps === name
   return {
     name,
     game: data.game,
     page: path,
-    teams: (isMain ? [...around, ...others] : [...others, ...around]).map(
-      ({ team, member }) => ({
-        ...lineOf(team),
-        sharePercent: member.sharePercent,
-        energyNeed: member.energyRecharge.needs,
-      })
-    ),
+    teams: own.map(({ team, member }) => ({
+      ...lineOf(team),
+      sharePercent: member.sharePercent,
+      energyNeed: member.energyRecharge.needs,
+    })),
     energyRecharge: energyRange(own),
     weapons: bestWeapons,
     sets: bestSets,
     setsWith,
-    upgrades: data.upgrades[name],
+    upgrades,
     rotation: best.team.rotation,
   }
 }
@@ -79,7 +77,7 @@ function rankedCharacter(
   { name, element, rarity, path }: SiteCharacter,
   data: Teams
 ): RankedCharacter[] {
-  const best = asMainDps(name, data)
+  const best = asDps(name, data)
   return best
     ? [
         {

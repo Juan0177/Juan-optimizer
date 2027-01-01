@@ -6,7 +6,7 @@ import { talentNumber } from '../../../libs/gi/agent/src/gameText'
 import type { Character } from './characters.mts'
 import { gameHtml, termsIn } from './gameHtml'
 import { at, type View } from './parts.mts'
-import { cap, esc, LOC, readJson, scriptTag } from './shell.mts'
+import { cap, esc, LOC, readJson } from './shell.mts'
 
 /** As the game has it, with what it says once something has enhanced it */
 export interface KitTalent extends TalentText {
@@ -18,7 +18,6 @@ export type Kit = Partial<Record<string, KitTalent>>
 /** By talent, the values its numbers are made of, per level */
 export type KitLevels = Partial<Record<string, number[][]>>
 
-const SCRIPT = scriptTag('talents.js')
 const LEVELS = 15
 /** The highest without constellations */
 const SHOWN = 10
@@ -158,6 +157,5 @@ ${terms
 ${gameHtml(glossary[term]!.description)}</div>`
   )
   .join('\n')}
-</div>
-${SCRIPT}`
+</div>`
 }

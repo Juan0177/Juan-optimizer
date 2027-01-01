@@ -35,14 +35,16 @@ function stepsOf(rotations, on) {
   return steps
 }
 
-function rotationsOf({ teams, upgrades, asMainDps }) {
-  const entries = [upgrades, asMainDps]
-    .flatMap(Object.entries)
+function rotationsOf({ teams, upgrades }) {
+  const entries = Object.entries(upgrades)
+    .flatMap(([character, byRole]) =>
+      Object.values(byRole).map((best) => [character, best])
+    )
     .flatMap(([character, { members, weapon, rotations }]) => {
-      const { mainDps } = teams.find(
+      const team = teams.find(
         (team) => team.members.map((m) => m.character).join() === members.join()
       )
-      if (mainDps !== character || !rotations) return []
+      if (team?.mainDps !== character || !rotations) return []
       const free = stepsOf(rotations, 'free')
       const withWeapon = stepsOf(rotations, 'withWeapon')
       return [

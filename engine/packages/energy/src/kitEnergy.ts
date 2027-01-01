@@ -261,7 +261,11 @@ export const KIT_ENERGY: Partial<Record<CharacterKey, KitEnergy>> = {
   Danica: maidEnergyFromRotation,
 }
 
-export const FLAT_ENERGY_KIT_MARKED = new Set<CharacterKey>(['Durin'])
+/** Their kits mark the Energy that the sheet has in an option of theirs too (one entry per line) */
+export const FLAT_ENERGY_KIT_MARKED = new Set<CharacterKey>([
+  'Alyosha',
+  'Durin',
+])
 
 /** The sheet option a kit's particle markers count as, when not its Skill's (one entry per line) */
 export const MARKER_OPTIONS: Partial<Record<CharacterKey, string>> = {

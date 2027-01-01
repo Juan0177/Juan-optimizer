@@ -18,7 +18,9 @@ const plunger =
       repeats: 1,
       keep: 'all',
     })
-    const own = sim.hits.filter((h) => h.characterKey === keys[0])
+    const own = sim.hits.filter(
+      (h) => h.characterKey === keys[0] && h.path[0] !== '_marker'
+    )
     const hits = own.filter((h) => h.tag === 'plunge' || h.tag === 'burst')
     const time = sim.frames / 60
     return {

@@ -3,16 +3,15 @@
  *
  * The app is a single page with hash routes (`/#/characters/…`), which search engines treat as one
  * URL. At build time this emits plain HTML pages at real paths instead:
- * - `/<name>/` for every playable character (seo/characterPage.mts). Those with a computed build
- *   (apps/frontend/seo-builds.json, made by tools/seo-builds) get its set, main stat, substat and
- *   weapon rankings, those in a computed team (seo-teams.json) what they do and wear in it, and are
- *   indexed. The others are useful entry points into the app but too similar to each other to index
- *   (Google's doorway/scaled-content policies), so they are `noindex, follow` and left out of the
- *   sitemap until they get computed numbers.
+ * - `/<name>/` for every playable character (seo/characterPage.mts). Those in a computed team
+ *   (seo-teams.json, made by tools/seo-builds) get what they do and wear in it, for each of their
+ *   roles, and are indexed. The others are useful entry points into the app but too similar to each
+ *   other to index (Google's doorway/scaled-content policies), so they are `noindex, follow` and
+ *   left out of the sitemap until they get computed numbers.
  * - `/teams/` and `/teams/<members>/`: known teams with their DPS (seo/teams.mts)
  * - `/genshin-dps-calculator/`: any team's DPS, calculated in the browser (seo/calculator.mts)
  * - `/mcp/`: how AI agents calculate with the engine, and files for them (seo/agents.mts)
- * - `/optimizers/`, all characters' best builds side by side (seo/hub.mts), `/genshin-dps-ranking/`
+ * - `/guides/`, all characters' best builds side by side (seo/hub.mts), `/genshin-dps-ranking/`
  *   and `/genshin-energy-recharge/` (seo/rankings.mts)
  * - `/faq/`, `/privacy/` and `/terms/` (seo/legal.mts)
  * - `/fr/`, `/es/`…: the app's home page in other languages (hreflang-linked with `/`), and the
@@ -31,7 +30,6 @@ import { characterPage, isWorthIndexing } from './seo/characterPage.mts'
 import {
   type Character,
   characterPath,
-  loadBuilds,
   loadCharacters,
   loadTeams,
   siteCharacter,
@@ -40,10 +38,12 @@ import { dataFiles } from './seo/data.mts'
 import { factFiles } from './seo/factFiles.mts'
 import { faqPage } from './seo/faq.mts'
 import { fontFiles } from './seo/fonts.mts'
+import { createGearTips } from './seo/gearTips.mts'
 import { landingPages, linkLanguages } from './seo/landings.mts'
 import { ENGLISH, otherLanguages, PAGES } from './seo/language.mts'
 import { privacyPage, termsPage } from './seo/legal.mts'
 import { llmsTxt } from './seo/llms.mts'
+import { logoFiles } from './seo/logo.mts'
 import { movedFiles } from './seo/moved.mts'
 import { notFoundPage } from './seo/notFound.mts'
 import { numberPages } from './seo/numberPages.mts'
@@ -95,27 +95,29 @@ export function seoPagesPlugin(
     generateBundle: {
       order: 'post',
       async handler(_output, bundle) {
-        const builds = loadBuilds()
-        const chars = loadCharacters(builds, opts)
+        const chars = loadCharacters(opts)
         const { art, files: artFiles } = createArt(bundle, originalsOf)
+        const characters = chars.map(siteCharacter)
+        // juanlab: with languagePages false the pages of numbers (and the gear tips) are in English only
+        const languages = [
+          ENGLISH,
+          ...(opts.languagePages === false ? [] : otherLanguages(characters)),
+        ]
+        const tips = createGearTips(opts, art, languages)
+        const data = loadTeams(chars, opts)
         const site: Site = {
           opts,
-          data: loadTeams(chars, opts),
-          characters: chars.map(siteCharacter),
+          data,
+          characters,
           art,
+          tips: ({ lang }) => tips.get(lang)!.file,
         }
-        const { data, characters } = site
         const emitted: string[] = []
         const emit = (fileName: string, source: string | Uint8Array) => {
           emitted.push(fileName)
           this.emitFile({ type: 'asset', fileName, source })
         }
         const calculator = calculatorFiles(site, chars, bundle)
-        // juanlab: with languagePages false the pages of numbers are in English only
-        const languages = [
-          ENGLISH,
-          ...(opts.languagePages === false ? [] : otherLanguages(characters)),
-        ]
         for (const language of languages)
           for (const [path, html] of Object.entries(
             numberPages(site, calculator, language)
@@ -156,12 +158,12 @@ export function seoPagesPlugin(
           for (const [file, text] of landingPages(html, opts)) emit(file, text)
         checkAddresses(chars, [...emitted, ...Object.keys(bundle)])
         for (const c of chars)
-          emit(
-            `${characterPath(c)}index.html`,
-            characterPage(site, c, chars, builds.generated)
-          )
-        for (const [file, text] of movedFiles(opts, chars)) emit(file, text)
-        for (const [file, font] of fontFiles()) emit(file, font)
+          emit(`${characterPath(c)}index.html`, characterPage(site, c, chars))
+        for (const [file, text] of movedFiles(opts, chars, languages))
+          emit(file, text)
+        for (const { file, content } of tips.values()) emit(file, content)
+        for (const [file, source] of [...fontFiles(), ...logoFiles])
+          emit(file, source)
         for (const [file, picture] of await artFiles()) emit(file, picture)
         // indexed pages only; tools/site/seo-publish.mjs sets each lastmod from real changes
         const today = new Date().toISOString().slice(0, 10)

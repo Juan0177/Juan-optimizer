@@ -9,6 +9,7 @@ import { setsTable, weaponsTable } from './gearTables.mts'
 import { ENGLISH, type Language } from './language.mts'
 import { memberCard } from './markup'
 import {
+  allTeamsWith,
   characterOf,
   face,
   finder,
@@ -16,6 +17,7 @@ import {
   type Site,
   setTiles,
   teamRows,
+  tipsOf,
   type View,
   viewAt,
   viewIn,
@@ -32,6 +34,7 @@ import {
   TEAMS_PATH,
 } from './shell.mts'
 import {
+  bestOfKinds,
   calculatorLink,
   legendOf,
   names,
@@ -47,6 +50,11 @@ import {
 import { fill } from './texts'
 import { ENEMY, setsText, shortStat } from './words'
 import { written } from './written.mts'
+
+/** As many as the lists have that are part of a page */
+const TOP = 10
+/** …and as the list of all teams begins with */
+const FIRST = 30
 
 /** What every page of numbers says of how they came about */
 export const method = (
@@ -74,7 +82,7 @@ function cardOf(view: View, member: TeamMember, isFirst: boolean) {
     aside: pct(sharePercent),
     share: sharePercent,
     weapon: {
-      picture: weaponTile(view, weapon.name, 44),
+      picture: weaponTile(view, weapon, 44),
       name: weapon.name,
       refinement: `R${weapon.refinement}`,
     },
@@ -95,9 +103,12 @@ function cardOf(view: View, member: TeamMember, isFirst: boolean) {
 function memberRankings(view: View, member: TeamMember, isOpen: boolean) {
   const { element } = characterOf(view, member.character)
   const name = esc(member.character)
-  const [[weapon], [sets]] = [member.bestWeapons, member.bestSets]
+  const [[{ weapon, refinement }], [{ sets }]] = [
+    member.bestWeapons,
+    member.bestSets,
+  ]
   return `<details class="compared ${element}"${isOpen ? ' open' : ''}>
-<summary>${face(view, member.character, { size: 48, isNamed: true })}<b>${name}</b><span>${weaponTile(view, weapon.weapon, 36)}${setTiles(view, sets.sets, 36)}</span></summary>
+<summary>${face(view, member.character, { size: 48, isNamed: true })}<b>${name}</b><span>${weaponTile(view, { name: weapon, refinement }, 36)}${setTiles(view, sets, 36)}</span></summary>
 <div class="columns">
 <section>
 <h3>Best weapons for ${name} in this team</h3>
@@ -128,9 +139,11 @@ export function teamPage(site: Site, team: Team) {
   const path = teamPath(team)
   const main = members.find((m) => m.character === team.mainDps) ?? members[0]
   const { element } = characterOf(site, main.character)
-  const related = data.teams.filter(
-    (other) => other !== team && names(other).includes(team.mainDps)
+  const sameDps = data.teams.filter((other) =>
+    names(other).includes(team.mainDps)
   )
+  const others = sameDps.filter((other) => other !== team)
+  const related = bestOfKinds(others, TOP)
   const label = teamLabel(team)
   const everyone = names(team)
   const body = `<section class="opening ${element}">
@@ -179,16 +192,17 @@ ${
   related.length
     ? `<h2>More teams with ${esc(team.mainDps)}</h2>
 <table class="teams"><thead><tr><th></th><th>Team, and who does how much of the damage</th><th class="n">DPS</th></tr></thead><tbody>
-${teamRows(view, related)}
+${teamRows(view, related, { rank: (other) => sameDps.indexOf(other) + 1 })}
 </tbody></table>\n`
     : ''
-}<p><a href="${view.to(TEAMS_PATH)}">All teams</a></p>`
+}<p>${others.length > related.length ? `${allTeamsWith(view, team.mainDps)}, or ` : ''}<a href="${view.to(TEAMS_PATH)}">${others.length > related.length ? 'all teams' : 'All teams'}</a></p>`
   return page({
     opts,
     path,
     title: `${label} DPS & Rotation: ${everyone.map(shortName).join(', ')}`,
     description: `${list(everyone)} do ${fmtInt(team.dps)} DPS. Rotation, builds, Energy Recharge needs and best weapons, calculated hit by hit.`,
     body,
+    tips: tipsOf(view),
     dateModified: data.generated,
     breadcrumb: [
       { name: opts.siteName, path: '' },
@@ -210,9 +224,6 @@ const extras = (site: Site, team: Team, language: Language) =>
         character: language.character(m.character),
       })
     )
-
-/** As many as the lists of teams with few 5★ characters have */
-const TOP = 10
 
 /** The best teams for players who have few 5★ characters, most DPS first */
 export function fewFiveStars(
@@ -287,13 +298,7 @@ ${table(teams.slice(0, TOP))}
 ${more}</li>`
   const body = `<section class="opening plain">
 <h1>${html(t.heading)}</h1>
-<p class="lead">${html(t.lead, {
-    count: teams.length,
-    enemy: words.enemy,
-    first: nameList(first),
-    dps: fmtInt(first.dps),
-    game,
-  })}</p>
+<p class="lead">${html(t.lead, { count: teams.length, enemy: words.enemy })}</p>
 </section>
 <h2>${html(t.bestWith)}</h2>
 <ul class="picks">
@@ -313,6 +318,7 @@ ${finder(view)}
 <h2 id="all">${html(t.allTeams)}</h2>
 <p class="note">${html(t.noTierList)}</p>
 ${table(teams)}
+${teams.length > FIRST ? `<button type="button" class="rest" data-after="${FIRST}" hidden>${html(t.all, { count: teams.length })}</button>` : ''}
 </section>
 ${few.map(section).join('\n')}
 <h2>${html(words.howCalculated)}</h2>
@@ -335,6 +341,7 @@ ${method(data, language)}
     title: fill(t.title, { count: teams.length, game }),
     description: fill(t.description, { count: teams.length }),
     body,
+    tips: tipsOf(view),
     dateModified: data.generated,
     breadcrumb: [
       { name: siteName, path: '' },

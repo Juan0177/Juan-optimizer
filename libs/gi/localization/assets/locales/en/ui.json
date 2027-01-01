@@ -1,7 +1,6 @@
 {
   "pageTitle": "Juan-optimizer",
   "homeTitle": "Juan-optimizer: Genshin Impact Artifact & Build Optimizer",
-  "characterOptimizers": "Character optimizers",
   "faq": "FAQ",
   "privacy": "Privacy",
   "teamDps": "Team DPS",
@@ -15,6 +14,7 @@
     "characters": "Characters",
     "stygian": "Stygian Onslaught",
     "teams": "Teams",
+    "guides": "Guides",
     "tools": "Tools",
     "optimize": "Optimize",
     "setting": "Settings",

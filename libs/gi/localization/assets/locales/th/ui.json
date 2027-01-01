@@ -1,7 +1,6 @@
 {
   "pageTitle": "Juan-optimizer",
   "homeTitle": "Juan-optimizer: ตัวปรับบิลด์และอาร์ติแฟกต์ Genshin Impact",
-  "characterOptimizers": "ปรับบิลด์รายตัวละคร",
   "faq": "คำถามที่พบบ่อย",
   "teamDps": "DPS ทีม",
   "dpsCalculator": "คำนวณ DPS",
@@ -13,6 +12,7 @@
     "artifacts": "อาร์ติแฟกต์",
     "characters": "ตัวละคร",
     "teams": "ทีม",
+    "guides": "คู่มือ",
     "tools": "เครื่องมือ",
     "optimize": "ปรับบิลด์",
     "setting": "ตั้งค่า",

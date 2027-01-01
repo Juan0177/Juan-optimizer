@@ -20,6 +20,12 @@ export const FOUND_TEAMS_BETA = resolve(
 
 export const TEAMS = resolve(ROOT, 'apps/frontend/seo-teams.json')
 export const TEAMS_BETA = resolve(ROOT, 'apps/frontend/seo-teams-beta.json')
+/** All weapons and sets for each member of these teams */
+export const RANKINGS = resolve(ROOT, 'apps/frontend/seo-rankings.json')
+export const RANKINGS_BETA = resolve(
+  ROOT,
+  'apps/frontend/seo-rankings-beta.json'
+)
 
 export const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'))
 

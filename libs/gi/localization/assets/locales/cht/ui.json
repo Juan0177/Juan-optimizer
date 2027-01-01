@@ -1,7 +1,6 @@
 {
   "pageTitle": "Juan-optimizer",
   "homeTitle": "Juan-optimizer：原神聖遺物與配裝最佳化工具",
-  "characterOptimizers": "角色最佳化工具",
   "faq": "常見問題",
   "teamDps": "隊伍 DPS",
   "dpsCalculator": "DPS 計算器",
@@ -13,6 +12,7 @@
     "artifacts": "聖遺物",
     "characters": "角色",
     "teams": "隊伍",
+    "guides": "攻略",
     "tools": "工具",
     "optimize": "最佳化",
     "setting": "設定",

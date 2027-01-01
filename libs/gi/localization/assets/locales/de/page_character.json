@@ -206,6 +206,7 @@
   },
   "card": {
     "favorite": "Zu Favoriten hinzufügen",
+    "guide": "Guide",
     "level": "St.",
     "noArtifacts": "Keine Artefakte",
     "noSet": "Kein Seteffekt",

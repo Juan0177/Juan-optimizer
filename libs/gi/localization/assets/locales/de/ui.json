@@ -1,7 +1,6 @@
 {
   "pageTitle": "Juan-optimizer",
   "homeTitle": "Juan-optimizer: Artefakt- und Build-Optimizer für Genshin Impact",
-  "characterOptimizers": "Figuren-Optimizer",
   "faq": "FAQ",
   "teamDps": "Team-DPS",
   "dpsCalculator": "DPS-Rechner",
@@ -13,6 +12,7 @@
     "artifacts": "Artefakte",
     "characters": "Figuren",
     "teams": "Teams",
+    "guides": "Guides",
     "tools": "Tools",
     "optimize": "Optimieren",
     "setting": "Einstellungen",

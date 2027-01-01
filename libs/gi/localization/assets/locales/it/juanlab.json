@@ -141,6 +141,42 @@
     "entries": [
       {
         "date": "2027-01-01",
+        "title": "Aggiornamento a Stellar Optimizer 2.18.0",
+        "summary": "Arrivano le guide dei personaggi: una nuova voce del menu e un pulsante su ogni scheda aprono per ogni personaggio le squadre migliori, armi e set classificati per DPS, con DPS e supporto separati; centinaia di squadre in più e la ricarica di energia calcolata meglio.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Guide dei personaggi**: una nuova voce «Guide» nel menu apre le guide di tutti i personaggi (le squadre migliori, armi e set di manufatti per DPS, i talenti), all'indirizzo `/guides/`; ogni scheda personaggio ha un pulsante «Guida» che apre la sua.",
+              "**DPS e supporto**: la guida di un personaggio che può fare entrambi mostra ogni ruolo a parte, con squadre, build e rotazione proprie."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Guide**: tutte le armi e i set classificati, gli stessi tooltip dell'app, filtri per trovare un personaggio e 320 squadre in più (molte con Stellar Swirl e Stellar-Conduct), con rotazioni migliori per circa metà dei personaggi.",
+              "**Pagine dei personaggi**: la squadra migliore di ogni tipo e un link a tutte le squadre con quel personaggio; la lista di tutte le squadre parte dalle 30 più forti; a parità di valore, un set mostra quello usato da più squadre."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Ricarica di energia**: l'energia di una costellazione presente sia nel kit sia nell'opzione dell'abilità contava due volte, e gli attacchi in picchiata di Gaming producevano particelle troppo spesso: in alcune squadre la ricarica richiesta risultava troppo bassa.",
+              "**Agenti AI**: gli strumenti funzionano anche dove Node non può avviare thread, e la ricerca dei manufatti dice quando non bastano per i set richiesti."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "La voce «Guide» sta nel menu laterale di Juan-optimizer (e in quello del telefono), e nel footer al posto di «Ottimizzatori dei personaggi»; le guide restano in inglese, senza cartelle per lingua.",
+              "In cima alle pagine delle guide restano il logo e il nome di Juan-optimizer al posto del logo di Stellar; il vecchio indirizzo `/optimizers/` porta a `/guides/` con una pagina di rimando.",
+              "I 2 nuovi testi in italiano («Guide» e «Guida») arrivano da Stellar."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2027-01-01",
         "title": "Aggiornamento a Stellar Optimizer 2.15.0",
         "summary": "Le pagine dei personaggi, delle squadre e dei numeri hanno un aspetto nuovo, con ritratti, talenti e indirizzi più corti; con i numeri della beta 7.4; l'app arriva anche in arabo, polacco e ucraino; Nefer e Columbina si giocano con i frame contati.",
         "sections": [

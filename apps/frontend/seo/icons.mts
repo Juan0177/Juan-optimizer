@@ -13,6 +13,8 @@ const ICONS = resolve(
 const OWN = {
   search:
     '<path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm5 11.5L20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  reset:
+    '<path d="M6.5 7.5A7.5 7.5 0 1 1 4.6 13M6.5 3.2v4.3h4.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
 }
 const FILES: Record<Exclude<IconName, keyof typeof OWN>, string> = {
   pyro: 'Element/PyroIcon',
@@ -25,6 +27,14 @@ const FILES: Record<Exclude<IconName, keyof typeof OWN>, string> = {
   sands: 'ArtifactSlot/SandsIcon',
   goblet: 'ArtifactSlot/GobletIcon',
   circlet: 'ArtifactSlot/CircletIcon',
+  atk: 'Stats/AtkIcon',
+  hp: 'Stats/HpIcon',
+  def: 'Stats/DefIcon',
+  eleMas: 'Stats/EleMasIcon',
+  enerRech: 'Stats/EnerRechIcon',
+  critRate: 'Stats/CritRateIcon',
+  critDMG: 'Stats/CritDmgIcon',
+  physical: 'Element/PhysicalIcon',
 }
 type FileName = keyof typeof FILES
 

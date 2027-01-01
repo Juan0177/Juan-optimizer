@@ -5,7 +5,16 @@
  */
 import type { MemberFacts, RankedSet, RankedWeapon, Upgrades } from './facts'
 import { ENGLISH } from './language.mts'
-import { CALCULATOR_PATH, type Element, pct, slugify, stat } from './shell.mts'
+import type { Ranking } from './rankingsFile.mts'
+import type { RoleId } from './roles.mts'
+import {
+  CALCULATOR_PATH,
+  type Element,
+  pct,
+  slugify,
+  stat,
+  TEAMS_PATH,
+} from './shell.mts'
 import { teamQuery } from './teamQuery'
 import { fill } from './texts'
 import { legend } from './words'
@@ -15,6 +24,8 @@ export type TeamMember = MemberFacts & {
   bestSets: RankedSet[]
   /** the weapon the sets are ranked with */
   setsWith: string
+  /** all there are for them (from rankingsFile.mts) */
+  all: Ranking
 }
 export type Team = {
   mainDps: string
@@ -43,11 +54,10 @@ export type Teams = {
   /** the game's version the numbers are for, e.g. "7.3" */
   game: string
   teams: Team[]
-  /** by character, in the team they are judged in (tools/seo-builds/teams.mjs says which that is) */
-  upgrades: Record<string, Upgrades>
-  /** …and in the best one built around them, for those who are judged in someone else's */
-  asMainDps: Record<string, Upgrades>
+  /** by character, for each role they have (roles.mts) in the best team of it */
+  upgrades: Record<string, ByRole>
 }
+export type ByRole = Partial<Record<RoleId, Upgrades>>
 
 /** A character as the site calls them, and their page */
 export type SiteCharacter = {
@@ -78,23 +88,17 @@ export function withPlayersNames(
     rotation
       .replace(/\b([A-Z][a-z]+)([A-Z][a-z]+)\b/g, '$1 $2')
       .replace(/\b[A-Z][a-z]+\b/g, named)
-  const renamed = (upgrades: Record<string, Upgrades>) =>
-    Object.fromEntries(
-      Object.entries(upgrades).map(([name, each]) => [
-        named(name),
-        {
-          ...each,
-          members: each.members.map(named),
-          ...(each.rotations && {
-            rotations: each.rotations.map((other) => ({
-              ...other,
-              rotation: spaced(other.rotation),
-              ...(other.opener && { opener: spaced(other.opener) }),
-            })),
-          }),
-        },
-      ])
-    )
+  const renamed = (upgrades: Upgrades): Upgrades => ({
+    ...upgrades,
+    members: upgrades.members.map(named),
+    ...(upgrades.rotations && {
+      rotations: upgrades.rotations.map((other) => ({
+        ...other,
+        rotation: spaced(other.rotation),
+        ...(other.opener && { opener: spaced(other.opener) }),
+      })),
+    }),
+  })
   return {
     ...data,
     teams: data.teams.map((team) => ({
@@ -115,8 +119,14 @@ export function withPlayersNames(
         character: named(m.character),
       })),
     })),
-    upgrades: renamed(data.upgrades),
-    asMainDps: renamed(data.asMainDps),
+    upgrades: Object.fromEntries(
+      Object.entries(data.upgrades).map(([name, byRole]) => [
+        named(name),
+        Object.fromEntries(
+          Object.entries(byRole).map(([role, each]) => [role, renamed(each)])
+        ),
+      ])
+    ),
   }
 }
 
@@ -164,6 +174,16 @@ export const teamLabel = (
 export const names = (team: Team) => team.members.map((m) => m.character)
 export const teamPath = (team: Team) =>
   `teams/${names(team).map(slugify).join('-')}/`
+/** The list of all teams with only theirs in it (find.js) */
+export const teamsWith = (name: string) =>
+  `${TEAMS_PATH}?find=${encodeURIComponent(name)}#find`
+/** The best team of each kind, so that no way to play is missing, and whichever do the most */
+export function bestOfKinds(teams: readonly Team[], count: number) {
+  const kinds = teams.map(({ kind }) => kind)
+  const best = teams.filter(({ kind }, i) => kinds.indexOf(kind) === i)
+  const shown = [...new Set([...best, ...teams])].slice(0, count)
+  return teams.filter((team) => shown.includes(team))
+}
 export const teamName = (team: Team, language = ENGLISH) =>
   language.row(names(team).map(language.character))
 /** The calculator with this team in it, from the site's root */

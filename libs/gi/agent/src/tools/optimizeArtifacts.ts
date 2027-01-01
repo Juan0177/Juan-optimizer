@@ -10,6 +10,7 @@ import {
   initStatus,
   runTeamOpt,
   TeamOptRequirementsUnmet,
+  TeamOptSetRulesUnmet,
   TeamOptSettingsError,
   TeamOptSlotsUnfilled,
 } from '@genshin-optimizer/engine/optimizers/team'
@@ -142,6 +143,10 @@ function explained(error: unknown, names: AgentNames): unknown {
   if (error instanceof TeamOptRequirementsUnmet)
     return new AgentError(
       `No builds from these artifacts charge everyone's Bursts in time. ${shortOf(error.shortfalls, names).join(' ')} Try a rotation with that Burst as "Q?", another weapon, or useOthersArtifacts.`
+    )
+  if (error instanceof TeamOptSetRulesUnmet)
+    return new AgentError(
+      `No builds from these artifacts keep to the sets "limits" allows ${error.characterKeys.map(names.characterName).join(' and ')}. Allow more sets there, or try useOthersArtifacts.`
     )
   if (error instanceof TeamOptSlotsUnfilled)
     return new AgentError(

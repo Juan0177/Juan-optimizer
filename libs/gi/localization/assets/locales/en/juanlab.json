@@ -141,6 +141,42 @@
     "entries": [
       {
         "date": "2027-01-01",
+        "title": "Update to Stellar Optimizer 2.18.0",
+        "summary": "Character guides arrive: a new menu entry and a button on every card open, for each character, their best teams and weapons and sets ranked by DPS, with DPS and support apart; hundreds more teams and better Energy Recharge numbers.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Character guides**: a new \"Guides\" menu entry opens guides for every character (best teams, weapons and artifact sets by DPS, talents), at `/guides/`; every character card has a \"Guide\" button that opens its own.",
+              "**DPS and support**: the guide of a character who can play both shows each role by itself, with its own teams, builds and rotation."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Guides**: all weapons and artifact sets ranked, the same tooltips as in the app, filters to find a character and 320 more teams (many with Stellar Swirl and Stellar-Conduct), with better rotations for about half of the characters.",
+              "**Character pages**: their best team of each kind and a link to all teams with them; the list of all teams starts with the strongest 30; of sets worth the same, a page shows the one most teams wear."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Energy Recharge**: a constellation's Energy that both the kit and the Skill's option have was counted twice, and Gaming's plunges made particles too often, so some teams' Energy Recharge need was too low.",
+              "**AI agents**: the tools also work where Node may start no threads, and the artifact search says when the artifacts can't make up the sets asked for."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The \"Guides\" entry is in Juan-optimizer's side menu (and the phone menu), and in the footer in place of \"Character optimizers\"; the guides stay in English, with no language folders.",
+              "The guide pages keep Juan-optimizer's logo and name at the top instead of Stellar's logo; the old `/optimizers/` address leads to `/guides/` through a forwarding page.",
+              "The 2 new Italian texts (\"Guide\" and \"Guida\") come from Stellar."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2027-01-01",
         "title": "Update to Stellar Optimizer 2.15.0",
         "summary": "Character, team and number pages get a new look, with portraits, talents and shorter addresses; with the 7.4 beta's numbers; the app is now also in Arabic, Polish and Ukrainian; Nefer and Columbina play with counted frames.",
         "sections": [

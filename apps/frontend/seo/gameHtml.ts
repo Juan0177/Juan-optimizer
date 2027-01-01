@@ -6,6 +6,8 @@ import { esc } from './words'
 const ELEMENT = /^(?:pyro|hydro|anemo|electro|dendro|cryo|geo)$/
 /** `<tooltip ns=tooltips_gen baseKey18=11420001 values=[]>` around a term the game explains */
 const TERM = /ns=tooltips_gen baseKey18=(\d+)/
+/** For a Traveler who is a woman, as the one in the pictures is, and for one who is a man */
+const GENDERED = /\{([FM])#([^}]*)\}/g
 /** What the game puts in by itself: "from {LINK#TE382}it", "at 04:00 {TIMEZONE}." */
 const FILLED_IN = /\{[A-Z]+(?:#\w+)?\}|\s+\{[A-Z]+\}(?=[.,;)\s]|$)/g
 const IS_SENTENCE = /[.!?]\W*$/
@@ -55,6 +57,7 @@ function inline(text: string) {
     return html
   }
   return text
+    .replace(GENDERED, (_, gender, words) => (gender === 'F' ? words : ''))
     .replace(FILLED_IN, '')
     .split(/(<[^>]+>)/)
     .map((part, i) => {
