@@ -563,6 +563,11 @@ pre:has(> button) {
 td small {
   display: block;
 }
+/* (two links, one under the other: each 24 px high, to hit with a finger) */
+.whom .beside > span a {
+  display: inline-block;
+  padding-block: 3px;
+}
 .mains {
   display: flex;
   flex-wrap: wrap;
