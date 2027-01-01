@@ -1,3 +1,4 @@
+import { hitsWithin } from './lastRotation'
 import { summarizeSamples } from './rotationSamples'
 import type { SimulationResult } from './simulationTypes'
 
@@ -25,8 +26,7 @@ export function keptRotations(
   const start = starts[from]
   const end = sim.start + sim.frames
   const within = (t: number) => t >= start && t < end
-  const first = sim.hits.findIndex((h) => h.t >= start)
-  const skipped = first < 0 ? sim.hits.length : first
+  const { hits, index } = hitsWithin(sim.hits, start, end)
   const failedBefore = new Set(
     (sim.failedAt ?? []).filter((f) => f.rotation < from).map((f) => f.warning)
   )
@@ -39,14 +39,14 @@ export function keptRotations(
   const { failedAt: _, leftOut: __, resources: ___, ...kept } = sim
   return {
     ...kept,
-    hits: sim.hits.slice(skipped),
+    hits,
     ...(sim.tried && { tried: sim.tried.filter((h) => within(h.t)) }),
     frames: end - start,
     start,
     rotationStarts: starts.slice(from),
     countedBuffs: sim.countedBuffs.flatMap((buff) => {
       const hits = new Set(
-        [...buff.hits].filter((i) => i >= skipped).map((i) => i - skipped)
+        [...buff.hits].flatMap((i) => (index.has(i) ? [index.get(i)!] : []))
       )
       return hits.size ? [{ ...buff, hits }] : []
     }),

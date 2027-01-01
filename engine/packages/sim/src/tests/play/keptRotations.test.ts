@@ -77,6 +77,26 @@ describe('a whole play cut to its last two rotations', () => {
     )
   })
 
+  it('with what a hit of the rotation before set off', () => {
+    // (Mizuki's Revelation attack, which that one's last hit sets off: it lands in the next)
+    const members: CharacterKey[] = [
+      'YumemizukiMizuki',
+      'Anastasya',
+      'Odette',
+      'Vodyanitsa',
+    ]
+    const text =
+      'Vodyanitsa E -> Anastasya E -> Odette E E -> YumemizukiMizuki N1 E W6.1 N1 D'
+    const whole = play(members, text, 'play')
+    const start = whole.rotationStarts![REPEATS - 2]
+    expect(
+      whole.hits.filter((h) => h.t >= start && (h.follows ?? h.t) < start)
+    ).not.toEqual([])
+    expect(keptRotations(whole, REPEATS - 2)).toEqual(
+      play(members, text, 'last2')
+    )
+  })
+
   it('with what a player left out in them', () => {
     const { members, text } = rotationTemplates.find((t) =>
       t.id.startsWith('HuTao')
