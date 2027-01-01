@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.13.6",
+    "date": "2027-01-01",
+    "fixed": [
+      "**Share pictures.** Copying one in Safari no longer shows an error after it worked. If a picture couldn't be made, you can try again."
+    ]
+  },
+  {
     "version": "2.13.5",
     "date": "2027-01-01",
     "fixed": [
