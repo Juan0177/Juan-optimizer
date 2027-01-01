@@ -1,5 +1,6 @@
 import { chart, ranking, topOf } from './charts.js'
 import { errorsOf, markError } from './data.js'
+import { CLOSED, isOpenError } from './errorStates.js'
 import { errorText, inFile } from './errorText.js'
 import { inbox, marked } from './inbox.js'
 import {
@@ -35,11 +36,13 @@ const levelOf = ({ kind }) =>
   Object.keys(LEVELS).find((level) => LEVELS[level].includes(kind))
 const SAYS = {
   done: 'Marked as fixed: it is back if a later version has it',
-  ignored: 'Ignored',
+  notbug: 'Marked as not a bug',
+  cantfix: 'Marked as one that can’t be fixed',
+  unexplained: 'No cause found: it is back if a later version has it',
   seen: 'Open again',
 }
-export const isOpenError = ({ status }) =>
-  ['new', 'seen', 'back'].includes(status)
+/** Closed without a fix */
+const isSetAside = (item) => !isOpenError(item) && item.status !== 'done'
 
 const errorTile = (item, size = 16) =>
   el(
@@ -47,6 +50,8 @@ const errorTile = (item, size = 16) =>
     { class: `level-${levelOf(item)}`, title: item.kindName },
     icon(ICONS[item.kind], size)
   )
+/** (a browser too old for the site's scripts tells none) */
+const versionName = (version) => (version ? `v${version}` : 'No version')
 const short = (list, most = 2) =>
   list.length > most
     ? `${list
@@ -73,7 +78,11 @@ export const errorRow = (item, find = '') => [
       {},
       item.status === 'back' &&
         chip('Came back', { icon: 'reopen', look: 'bad' }),
-      el('small', {}, `v${item.versions.at(-1)}, ${short(item.browsers)}`)
+      el(
+        'small',
+        {},
+        `${versionName(item.versions.at(-1))}, ${short(item.browsers)}`
+      )
     )
   ),
 ]
@@ -115,8 +124,9 @@ function strip(item, all) {
     fact(
       'trend',
       'Version',
-      `v${last}`,
-      first === last ? 'In this one only' : `Since v${first}`
+      versionName(last),
+      last &&
+        (first === last ? 'In this one only' : `Since ${versionName(first)}`)
     ),
     fact(
       'link',
@@ -216,7 +226,7 @@ function casePart(its, isOpen) {
         [
           `${flagOf(country)} ${country ? regionName(country) : ''}`.trim(),
           its.device,
-          `v${version}`,
+          version && `v${version}`,
           dayName(day),
           times > 1 && `${times} times`,
           its.heap &&
@@ -294,7 +304,7 @@ export function openErrors(root) {
     tabs: [
       ['open', 'Open', isOpenError],
       ['done', 'Fixed', ({ status }) => status === 'done'],
-      ['ignored', 'Ignored', ({ status }) => status === 'ignored'],
+      ['closed', 'Closed', isSetAside],
       ['all', 'All', () => true],
     ],
     filters: (_, choices, choose) => {
@@ -359,14 +369,18 @@ export function openErrors(root) {
         worst: (a, b) => kinds.indexOf(a.kind) - kinds.indexOf(b.kind),
       }
       const isNews = ({ key, status }) => status === 'back' || wasNew.has(key)
+      const reasons = Object.keys(CLOSED)
+      const groups = {
+        open: (a, b) => isNews(b) - isNews(a),
+        closed: (a, b) => reasons.indexOf(a.status) - reasons.indexOf(b.status),
+      }
       return items.toSorted(
         (a, b) =>
-          (show === 'open' ? isNews(b) - isNews(a) : 0) ||
-          orders[sort](a, b) ||
-          b.visits - a.visits
+          groups[show]?.(a, b) || orders[sort](a, b) || b.visits - a.visits
       )
     },
     groupOf: ({ key, status }, { show }, wasNew) => {
+      if (show === 'closed') return CLOSED[status].name
       if (show !== 'open') return ''
       return status === 'back' || wasNew.has(key) ? 'New' : 'Still open'
     },
@@ -392,11 +406,15 @@ export function openErrors(root) {
               },
               item.key
             ),
-            item.status === 'done' &&
-              chip('Fixed', { icon: 'done', look: 'good' }),
-            item.status === 'ignored' && chip('Ignored', { icon: 'ignore' }),
+            !isOpenError(item) &&
+              chip(CLOSED[item.status].name, {
+                icon: CLOSED[item.status].icon,
+                look: item.status === 'done' && 'good',
+              }),
             item.status === 'back' &&
-              chip('Came back after its fix', { icon: 'reopen', look: 'bad' })
+              chip('Came back in a later version', {
+                ...{ icon: 'reopen', look: 'bad' },
+              })
           )
         )
       ),
@@ -473,18 +491,10 @@ export function openErrors(root) {
     },
     actions: (item) => [
       ...(isOpenError(item)
-        ? [
-            {
-              ...{ text: 'Fixed', icon: 'check', keys: 'D', look: 'main' },
-              title: 'It is back when a later version has it',
-              status: 'done',
-            },
-            {
-              ...{ text: 'Ignore', icon: 'ignore', keys: 'I' },
-              title: 'Never list it as open again',
-              status: 'ignored',
-            },
-          ]
+        ? Object.entries(CLOSED).map(([status, { name, ...its }]) => ({
+            ...{ ...its, text: name, status },
+            ...(status === 'done' && { icon: 'check', look: 'main' }),
+          }))
         : [{ text: 'Open again', icon: 'reopen', keys: 'O', status: 'seen' }]),
       {
         ...{ text: 'Copy', icon: 'copy', keys: 'C' },
@@ -501,7 +511,7 @@ export function openErrors(root) {
           ? nothing(
               'done',
               'No open errors',
-              'All of this period are fixed or ignored.'
+              'All of this period are fixed or closed.'
             )
           : nothing('done', 'None here'),
   }

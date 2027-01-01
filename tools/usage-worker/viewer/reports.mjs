@@ -142,7 +142,7 @@ export function createReports(where) {
         ).length,
       }
     },
-    /** What was done about an error: `seen`, `done`, `ignored`, or `new` again */
+    /** What was done about an error: `seen`, a way to close it, or `new` again */
     async mark(key, status) {
       await read()
       if (!data) throw new Error(reads.state().error)
