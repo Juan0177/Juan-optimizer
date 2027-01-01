@@ -1,5 +1,19 @@
 [
   {
+    "version": "2.15.0",
+    "date": "2027-01-01",
+    "new": [
+      "**Talents on every character's page.** What each talent and constellation does, with its numbers at every level: stellaroptimizer.com/optimizers.",
+      "**7.4 beta: teams for Pingmo, Qingping and everyone the beta changes.** Their pages have the best teams, weapons and artifacts, the Energy Recharge they need, and what constellations add."
+    ],
+    "improved": [
+      "**Character, team and ranking pages.** A new design with portraits and clearer tables, and every team's rotation as text you can copy."
+    ],
+    "fixed": [
+      "**AI agents.** Some talents' numbers stood beside the wrong name."
+    ]
+  },
+  {
     "version": "2.14.1",
     "date": "2027-01-01"
   },

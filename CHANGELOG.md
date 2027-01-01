@@ -4,6 +4,21 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.15.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.15.0) (2027-01-01)
+
+### New
+
+- **Talents on every character's page.** What each talent and constellation does, with its numbers at every level: stellaroptimizer.com/optimizers.
+- **7.4 beta: teams for Pingmo, Qingping and everyone the beta changes.** Their pages have the best teams, weapons and artifacts, the Energy Recharge they need, and what constellations add.
+
+### Improved
+
+- **Character, team and ranking pages.** A new design with portraits and clearer tables, and every team's rotation as text you can copy.
+
+### Fixed
+
+- **AI agents.** Some talents' numbers stood beside the wrong name.
+
 ## [v2.14.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.14.0) (2027-01-01)
 
 ### New
