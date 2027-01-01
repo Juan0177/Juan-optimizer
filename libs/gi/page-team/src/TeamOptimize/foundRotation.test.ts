@@ -12,7 +12,11 @@ import {
   setBurstCadences,
 } from '@genshin-optimizer/engine/optimizers/rotation'
 import { parseFrameData, teamOptMembers } from '@genshin-optimizer/engine/team'
-import { allWeaponKeys } from '@genshin-optimizer/gi/consts'
+import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
+import {
+  allWeaponKeys,
+  charKeyToLocCharKey,
+} from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum, TeamOpt } from '@genshin-optimizer/gi/db'
 import {
   ArtCharDatabase,
@@ -67,20 +71,24 @@ import { runSettingsChanged } from './runCurrent'
 import { kqmRunCurrent, startKqmRun } from './useKqmRun'
 import { kqmRotationSetUp, kqmRunTeamOpt } from './useTeamOpt'
 
-const WEAPONS = ['AmenomaKageuchi', 'FavoniusLance']
+const WEAPONS: WeaponKey[] = ['AmenomaKageuchi', 'FavoniusLance']
 const SETS = ['BlizzardStrayer', 'NoblesseOblige']
-const names = [
-  { characterKey: 'KamisatoAyaka' as const, name: 'Ayaka' },
-  { characterKey: 'Shenhe' as const, name: 'Shenhe' },
+const names: { characterKey: CharacterKey; name: string }[] = [
+  { characterKey: 'KamisatoAyaka', name: 'Ayaka' },
+  { characterKey: 'Shenhe', name: 'Shenhe' },
 ]
 const TEXT = 'Shenhe E Q -> Ayaka E Q N2 CA'
 
-async function makeTab() {
-  const database = new ArtCharDatabase(1, new SandboxStorage({}))
-  for (const [key, weapon] of [
+async function makeTab(
+  members: [CharacterKey, WeaponKey][] = [
     ['KamisatoAyaka', 'AmenomaKageuchi'],
     ['Shenhe', 'Deathmatch'],
-  ] as const) {
+  ],
+  weapons: readonly WeaponKey[] = WEAPONS
+) {
+  const keys = members.map(([key]) => key)
+  const database = new ArtCharDatabase(1, new SandboxStorage({}))
+  for (const [key, weapon] of members) {
     database.chars.set(key, {
       key,
       level: 90,
@@ -93,21 +101,20 @@ async function makeTab() {
       level: 90,
       ascension: 6,
       refinement: 1,
-      location: key,
+      location: charKeyToLocCharKey(key),
       lock: false,
     })
   }
   const teamId = database.teams.new({
-    loadoutData: [
-      { teamCharId: database.teamChars.new('KamisatoAyaka') },
-      { teamCharId: database.teamChars.new('Shenhe') },
-    ] as LoadoutDatum[],
+    loadoutData: keys.map((key) => ({
+      teamCharId: database.teamChars.new(key),
+    })) as LoadoutDatum[],
     teamOpt: {
       ...initTeamOpt(),
-      keep: ['KamisatoAyaka', 'Shenhe'],
+      keep: keys,
       kqm: {
         ...defaultTeamOptKqm,
-        excludedWeapons: allWeaponKeys.filter((k) => !WEAPONS.includes(k)),
+        excludedWeapons: allWeaponKeys.filter((k) => !weapons.includes(k)),
         excludedSets: kqmSets().filter((k) => !SETS.includes(k)),
       },
     },
@@ -124,7 +131,19 @@ async function makeTab() {
       en: { charNames_gen: { KamisatoAyaka: 'Ayaka', Shenhe: 'Shenhe' } },
     },
   })
-  return { database, teamId, i18n, gender: 'F' as const }
+  return {
+    database,
+    teamId,
+    i18n,
+    gender: 'F' as const,
+    names: keys.map(
+      (characterKey) =>
+        names.find((own) => own.characterKey === characterKey) ?? {
+          characterKey,
+          name: characterKey,
+        }
+    ),
+  }
 }
 type Tab = Awaited<ReturnType<typeof makeTab>>
 
@@ -141,7 +160,7 @@ async function found(
   how: Pick<Parameters<FindBuilds>[1], 'from' | 'way'> = {},
   burstEvery?: BurstEvery
 ) {
-  const { database, teamId, gender } = own
+  const { database, teamId, gender, names } = own
   const stored = database.teams.get(teamId)!.teamOpt
   const settings = (teamOpt: TeamOpt) =>
     burstEvery
@@ -215,6 +234,23 @@ const kqmRunOf = ({ database, teamId }: Tab) =>
 const dpsOf = ({ result }: Awaited<ReturnType<typeof kqmRunOf>>) =>
   result.after.total / result.played!.rotationTime!
 
+/** What a run of the tab itself finds now, where `kept` was its last one */
+async function runInTab(own: Tab, kept: Awaited<ReturnType<typeof kqmRunOf>>) {
+  const { database, teamId, i18n, gender } = own
+  await startKqmRun(
+    database,
+    gender,
+    i18n,
+    teamId,
+    kqmRunTeamOpt(database.teams.get(teamId)!.teamOpt)
+  )
+  return vi.waitFor(async () => {
+    const run = await kqmRunOf(own)
+    expect(run.startTime).not.toBe(kept.startTime)
+    return run
+  })
+}
+
 afterEach(() => {
   vi.unstubAllGlobals()
   forgetBursts()
@@ -286,12 +322,33 @@ describe('a rotation a search found, used on the KQM tab', () => {
       })
     ).toBeUndefined()
 
-    await startKqmRun(database, gender, i18n, teamId, teamOpt)
-    await vi.waitFor(async () => {
-      const again = await kqmRunOf(own)
-      expect(again).not.toBe(kept)
-      expect(dpsOf(again)).toBeCloseTo(next.shown.dps, 6)
+    const again = await runInTab(own, kept)
+    expect(dpsOf(again)).toBeCloseTo(next.shown.dps, 6)
+  })
+
+  it('was found with the buffs it times on, as a run there has them: what they give counts toward the ER', async () => {
+    const own = await makeTab(
+      [
+        ['Bennett', 'FavoniusSword'],
+        ['Furina', 'FleuveCendreFerryman'],
+      ],
+      ['FavoniusSword', 'FleuveCendreFerryman']
+    )
+    const { database, teamId } = own
+    const rotation = { text: 'Furina E Q -> Bennett E Q N2 E W3' }
+    const { next, run } = await found(own, 'kqm', rotation)
+    await use(own, 'kqm', rotation, run, savedOf(own, 'kqm'))
+    const { kqm } = database.teams.get(teamId)!.teamOpt!
+    // (Bennett's constellation 2, as Furina takes the team's HP)
+    expect(kqm!.passives!.Bennett!.Bennett).toMatchObject({
+      underHP: 'underHP',
     })
+    const kept = await kqmRunOf(own)
+    expect(dpsOf(kept)).toBeCloseTo(next.shown.dps, 6)
+
+    const again = await runInTab(own, kept)
+    expect(again.result.energyRecharge).toEqual(kept.result.energyRecharge)
+    expect(dpsOf(again)).toBeCloseTo(next.shown.dps, 6)
   })
 
   it('Undo puts the rotation, what was typed, the settings and the last run back', async () => {
@@ -456,7 +513,7 @@ describe('a Burst plan used', () => {
     'manual',
   ] as const)('on the KQM tab, on %s ER: the tab has its cadences and its DPS, as a run there gets it', async (energySource) => {
     const own = await makeTab()
-    const { database, teamId, i18n, gender } = own
+    const { database, teamId } = own
     database.teams.set(teamId, (team) => {
       const teamOpt = structuredClone(team.teamOpt!)
       teamOpt.kqm!.energySource = energySource
@@ -491,18 +548,8 @@ describe('a Burst plan used', () => {
     )
     expect(store.get().built.size).toBe(1)
 
-    await startKqmRun(
-      database,
-      gender,
-      i18n,
-      teamId,
-      kqmRunTeamOpt(database.teams.get(teamId)!.teamOpt)
-    )
-    await vi.waitFor(async () => {
-      const again = await kqmRunOf(own)
-      expect(again).not.toBe(kept)
-      expect(dpsOf(again)).toBeCloseTo(next.shown.dps, 6)
-    })
+    const again = await runInTab(own, kept)
+    expect(dpsOf(again)).toBeCloseTo(next.shown.dps, 6)
     undo!()
     expect(savedTeam(own)).toEqual(before)
     expect(store.get().settings).toBe(key)

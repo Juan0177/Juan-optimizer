@@ -245,8 +245,12 @@ async function runKqm({
     }
     // the rotation at the KQM constellations, with no weapon or set effects yet (unless starting
     // from known scenario-base or refitted builds, so their fixed gear effects apply right away)
-    if (!comparison && !initialPlayed)
-      await replayFor(builds, !!(from && (skipRankings || refitted)))
+    // (twice where its own attacks turn on other effects than the attacks given, which are another
+    // rotation's or none when it is only tried)
+    if (!comparison && !initialPlayed) {
+      const withGear = !!(from && (skipRankings || refitted))
+      if (await replayFor(builds, withGear)) await replayFor(builds, withGear)
+    }
     // When a constellation, alt rotation, or R1 swap shifts a non-raised teammate's ER target
     // (e.g. dropping Favonius for R1, or adding battery particles/C2/C4 energy), refit that
     // teammate's artifacts too (keeping their weapon & sets fixed) so team DPS prices it accurately.
