@@ -49,6 +49,13 @@ const HP_THRESHOLDS: readonly {
 const NONE: { owner: CharacterKey; path: string[]; value: string }[] = []
 const SONG_OF_DAYS_PAST = ['SongOfDaysPast', 'healing']
 const SONG_TAGS = new Set(['normal', 'charged', 'plunge', 'skill', 'burst'])
+const SONG_WORN = 'SongOfDaysPast#4'
+
+/** Song of Days Past's Yearning and the Waves of Days Past the one before it became */
+interface Song {
+  yearning?: { owner: CharacterKey; amount: number }
+  waves?: { owner: CharacterKey; value: string; left: number; end: number }
+}
 
 /** A heal as its healer gave it: overflow, the Bond it paid and what the target's kit withheld */
 export const fullHeal = (change: HpChange) =>
@@ -72,20 +79,26 @@ export function hpGear(g: GearState) {
   }
   // Song of Days Past (kqmsim songofdayspast.go): one Yearning for all wearers records their heals
   // (overflow included, up to 15,000) for 6 s, then Waves of Days Past adds 8% of it to the active
-  // member's next 5 Normal, Charged, Plunging, Skill and Burst hits within 10 s
-  let yearning: { owner: CharacterKey; amount: number } | undefined
-  let waves:
-    | { owner: CharacterKey; value: string; left: number; end: number }
-    | undefined
+  // member's next 5 Normal, Charged, Plunging, Skill and Burst hits within 10 s. Who only tries the
+  // set has one of its own, as if nobody else wore it.
+  const wearers = g.members.filter((k) => g.gear.peek(k, SONG_WORN))
+  const songs = new Map<CharacterKey | undefined, Song>()
+  const songOf = (healer: CharacterKey) => {
+    if (wearers.some((k) => k !== healer)) g.gear.note(healer, SONG_WORN)
+    const own = wearers.includes(healer) ? undefined : healer
+    let song = songs.get(own)
+    if (!song) songs.set(own, (song = {}))
+    return song
+  }
   const record = (ctx: SimContext, change: HpChange) => {
-    if (!yearning) {
+    const song = songOf(change.source)
+    if (!song.yearning) {
       const next = { owner: change.source, amount: 0 }
-      yearning = next
+      song.yearning = next
       ctx.at(360, (c) => {
-        if (yearning !== next) return
-        yearning = undefined
+        song.yearning = undefined
         const thousands = Math.min(15, Math.round(next.amount / 1000))
-        waves = thousands
+        song.waves = thousands
           ? {
               owner: next.owner,
               value: `${thousands * 1000}`,
@@ -95,7 +108,10 @@ export function hpGear(g: GearState) {
           : undefined
       })
     }
-    yearning.amount = Math.min(15000, yearning.amount + fullHeal(change))
+    song.yearning.amount = Math.min(
+      15000,
+      song.yearning.amount + fullHeal(change)
+    )
   }
   const stamp = (
     hit: SimHit,
@@ -134,17 +150,17 @@ export function hpGear(g: GearState) {
         stamp(hit, k, path, value)
       }
       if (
-        waves &&
-        waves.left > 0 &&
-        hit.t < waves.end &&
-        hit.path[0] !== 'reaction' &&
-        hit.damage !== false &&
-        hit.onField === k &&
-        SONG_TAGS.has(hit.tag)
-      ) {
-        waves.left--
-        stamp(hit, waves.owner, SONG_OF_DAYS_PAST, waves.value)
-      }
+        hit.path[0] === 'reaction' ||
+        hit.damage === false ||
+        hit.onField !== k ||
+        !SONG_TAGS.has(hit.tag)
+      )
+        return
+      for (const { waves } of songs.values())
+        if (waves && waves.left > 0 && hit.t < waves.end) {
+          waves.left--
+          stamp(hit, waves.owner, SONG_OF_DAYS_PAST, waves.value)
+        }
     },
   }
 }
