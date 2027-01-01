@@ -184,6 +184,34 @@ describe('the Energy Recharge a team needs', () => {
     expect(casual).toBeGreaterThan(normal! + 0.5)
   })
 
+  it('is met by what the Traveler’s story adds too, as the character screen has it', async () => {
+    const has = async (build: object) => {
+      const { data } = await agent.call('simulate_team', {
+        members: [
+          {
+            ...worn('Traveler (Cryo)', "Lion's Roar"),
+            artifacts: {
+              sets: { "Gladiator's Finale": 4 },
+              sands: 'atk_',
+              goblet: 'cryo_dmg_',
+              circlet: 'critRate_',
+              substats: { enerRech_: 22 },
+            },
+            stats: undefined,
+            ...build,
+          },
+        ],
+        rotation: 'Traveler E N1 Q',
+      })
+      const { members } = data as {
+        members: { energyRecharge: { has: number } }[]
+      }
+      return members[0]!.energyRecharge.has
+    }
+    expect(await has({})).toBe(142)
+    expect(await has({ stats: { enerRech_: 150 } })).toBe(150)
+  })
+
   it('is more without particles from enemies, and says who has no Burst', async () => {
     const [abyss, stygian] = await Promise.all(
       ['abyss', 'stygian'].map((mode) =>

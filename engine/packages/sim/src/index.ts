@@ -157,6 +157,7 @@ export {
   withPing,
   withSwapFrames,
 } from './timing'
+export { TRAVELER_STORY } from './travelerStory'
 export type {
   HitElement,
   HitTag,
