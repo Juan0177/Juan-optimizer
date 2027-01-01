@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.17.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.17.1) (2027-01-01)
+
+### Fixed
+
+- **AI agents.** The tools also work in apps that run them with restricted rights, and the artifact search says when a player's artifacts can't make up the sets it is limited to.
+
 ## [v2.17.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.17.0) (2027-01-01)
 
 ### Improved
