@@ -283,7 +283,7 @@
   "Her Burst’s hits (2.4 s apart) and the party’s Lunar-Crystallize reactions (1 s apart) give it, 6 at most for 300 s; her Skill fires it all as extra shots (C6 keeps what is above 3).": "元素爆発のヒット（2.4秒に1回）とチームの月結晶反応（1秒に1回）で獲得し、最大6個、300秒続きます。元素スキルですべて追加の弾として撃ちます（6凸では3を超えた分が残ります）。",
   "Navia: Charged Attack not modelled (gcsim has no frames for it)": "ナヴィア：重撃は再現していません（gcsimにフレームがありません）",
   "in-game text and talent data (no gcsim kit); frames estimated": "ゲーム内の説明と天賦データ（gcsimに未対応）。フレームは推定",
-  "Nefer: action frames are estimates (no published frame data). Seeds of Deceit are one per Lunar-Bloom in the 15 s after her skill; A4 (Slither Dew) is not modelled.": "ネフェル：動作のフレームは推定値です（公開されたデータなし）。虚言の核は、元素スキル後の15秒間、月開花1回につき1つとします。固有天賦2（蛇突の草露）は再現していません。",
+  "Nefer: Seeds of Deceit are one per Lunar-Bloom in the 15 s after her skill; A4 (Slither Dew) is not modelled.": "ネフェル：虚言の核は、元素スキル後の15秒間、月開花1回につき1つとします。固有天賦2（蛇突の草露）は再現していません。",
   "Phantasm Performance": "幻の戯",
   "Shadow Dance": "影の舞",
   "Neuvillette: HP is not tracked: A4 (HP above 30%) follows the team conditional": "ヌヴィレット：HPは追跡しません。固有天賦2（HP30%超）はチームの条件設定に従います",

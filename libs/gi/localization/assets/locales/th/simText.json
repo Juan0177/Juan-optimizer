@@ -283,7 +283,7 @@
   "Her Burst’s hits (2.4 s apart) and the party’s Lunar-Crystallize reactions (1 s apart) give it, 6 at most for 300 s; her Skill fires it all as extra shots (C6 keeps what is above 3).": "ได้จากฮิตของท่าไม้ตาย (ห่างกัน 2.4 วิ) และปฏิกิริยาตกผลึกจันทราของทีม (ห่างกัน 1 วิ) สูงสุด 6 เป็นเวลา 300 วิ สกิลยิงทั้งหมดเป็นกระสุนเพิ่ม (C6 เก็บส่วนที่เกิน 3 ไว้)",
   "Navia: Charged Attack not modelled (gcsim has no frames for it)": "Navia: ไม่ได้จำลองชาร์จโจมตี (gcsim ไม่มีเฟรม)",
   "in-game text and talent data (no gcsim kit); frames estimated": "จากข้อความในเกมและข้อมูลพรสวรรค์ (gcsim ไม่มีชุดท่านี้) เฟรมเป็นค่าประมาณ",
-  "Nefer: action frames are estimates (no published frame data). Seeds of Deceit are one per Lunar-Bloom in the 15 s after her skill; A4 (Slither Dew) is not modelled.": "Nefer: เฟรมของแอ็กชันเป็นค่าประมาณ (ไม่มีข้อมูลเฟรมเผยแพร่) Seed of Deceit ได้หนึ่งอันต่องอกเงยจันทราใน 15 วิหลังสกิล ไม่ได้จำลอง A4 (Slither Dew)",
+  "Nefer: Seeds of Deceit are one per Lunar-Bloom in the 15 s after her skill; A4 (Slither Dew) is not modelled.": "Nefer: Seed of Deceit ได้หนึ่งอันต่องอกเงยจันทราใน 15 วิหลังสกิล ไม่ได้จำลอง A4 (Slither Dew)",
   "Phantasm Performance": "Phantasm Performance",
   "Shadow Dance": "Shadow Dance",
   "Neuvillette: HP is not tracked: A4 (HP above 30%) follows the team conditional": "Neuvillette: ไม่ได้ติดตามพลังชีวิต: A4 (พลังชีวิตเกิน 30%) เป็นไปตามเงื่อนไขของทีม",

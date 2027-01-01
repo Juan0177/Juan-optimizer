@@ -283,7 +283,7 @@
   "Her Burst’s hits (2.4 s apart) and the party’s Lunar-Crystallize reactions (1 s apart) give it, 6 at most for 300 s; her Skill fires it all as extra shots (C6 keeps what is above 3).": "由她的元素爆發命中（間隔 2.4 秒）與隊伍的月結晶反應（間隔 1 秒）獲得，最多 6 枚，持續 300 秒；她的戰技會全部發射，轉為額外彈片（6命會保留超過 3 枚的部分）。",
   "Navia: Charged Attack not modelled (gcsim has no frames for it)": "娜維婭：未模擬重擊（gcsim 沒有其幀數）",
   "in-game text and talent data (no gcsim kit); frames estimated": "依據遊戲內敘述與天賦資料（gcsim 沒有此角色）；幀數為估計值",
-  "Nefer: action frames are estimates (no published frame data). Seeds of Deceit are one per Lunar-Bloom in the 15 s after her skill; A4 (Slither Dew) is not modelled.": "奈芙爾：動作幀數為估計值（沒有公開的幀數資料）。戰技後 15 秒內，每次月綻放產生一枚誑言之核；未模擬固有天賦 2（蛇行提供草露）。",
+  "Nefer: Seeds of Deceit are one per Lunar-Bloom in the 15 s after her skill; A4 (Slither Dew) is not modelled.": "奈芙爾：戰技後 15 秒內，每次月綻放產生一枚誑言之核；未模擬固有天賦 2（蛇行提供草露）。",
   "Phantasm Performance": "幻戲",
   "Shadow Dance": "影舞",
   "Neuvillette: HP is not tracked: A4 (HP above 30%) follows the team conditional": "那維萊特：不追蹤生命值：固有天賦 2（生命值高於 30%）以隊伍的條件開關為準",

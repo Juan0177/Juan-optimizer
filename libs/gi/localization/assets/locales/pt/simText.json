@@ -283,7 +283,7 @@
   "Her Burst’s hits (2.4 s apart) and the party’s Lunar-Crystallize reactions (1 s apart) give it, 6 at most for 300 s; her Skill fires it all as extra shots (C6 keeps what is above 3).": "Vem dos golpes do Supremo dela (a cada 2.4 s) e das reações de Cristalização Lunar da equipe (a cada 1 s), até 6 por 300 s; a Habilidade dela dispara todos como tiros extras (a C6 mantém o que passa de 3).",
   "Navia: Charged Attack not modelled (gcsim has no frames for it)": "Navia: Ataque Carregado não simulado (o gcsim não tem frames dele)",
   "in-game text and talent data (no gcsim kit); frames estimated": "texto do jogo e dados dos talentos (sem kit no gcsim); frames estimados",
-  "Nefer: action frames are estimates (no published frame data). Seeds of Deceit are one per Lunar-Bloom in the 15 s after her skill; A4 (Slither Dew) is not modelled.": "Nefer: os frames das ações são estimativas (não há dados de frames publicados). Há um Núcleo da Falsidade por Florescimento Lunar nos 15 s depois da Habilidade dela; a A4 (Orvalho da Postura da Serpente) não é simulada.",
+  "Nefer: Seeds of Deceit are one per Lunar-Bloom in the 15 s after her skill; A4 (Slither Dew) is not modelled.": "Nefer: há um Núcleo da Falsidade por Florescimento Lunar nos 15 s depois da Habilidade dela; a A4 (Orvalho da Postura da Serpente) não é simulada.",
   "Phantasm Performance": "Truque Fantástico",
   "Shadow Dance": "Baile das Sombras",
   "Neuvillette: HP is not tracked: A4 (HP above 30%) follows the team conditional": "Neuvillette: a Vida não é acompanhada: a A4 (Vida acima de 30%) segue a condição definida na equipe",

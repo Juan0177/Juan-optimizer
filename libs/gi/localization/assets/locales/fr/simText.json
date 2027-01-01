@@ -283,7 +283,7 @@
   "Her Burst’s hits (2.4 s apart) and the party’s Lunar-Crystallize reactions (1 s apart) give it, 6 at most for 300 s; her Skill fires it all as extra shots (C6 keeps what is above 3).": "Il vient des coups de son déchaînement (à 2.4 s d’écart) et des réactions de Sélénocristallisation de l’équipe (à 1 s d’écart), 6 au maximum pendant 300 s ; sa compétence le tire entièrement en projectiles supplémentaires (C6 garde ce qui dépasse 3).",
   "Navia: Charged Attack not modelled (gcsim has no frames for it)": "Navia : attaque chargée non modélisée (gcsim n’a pas ses frames)",
   "in-game text and talent data (no gcsim kit); frames estimated": "texte du jeu et données d’aptitudes (pas de kit gcsim) ; frames estimées",
-  "Nefer: action frames are estimates (no published frame data). Seeds of Deceit are one per Lunar-Bloom in the 15 s after her skill; A4 (Slither Dew) is not modelled.": "Nefer : les frames des actions sont des estimations (aucune donnée publiée). Une graine de tromperie est comptée par Sélénofleurissement dans les 15 s après sa compétence ; A4 (rosée en locomotion serpentine) n’est pas modélisée.",
+  "Nefer: Seeds of Deceit are one per Lunar-Bloom in the 15 s after her skill; A4 (Slither Dew) is not modelled.": "Nefer : une graine de tromperie est comptée par Sélénofleurissement dans les 15 s après sa compétence ; A4 (rosée en locomotion serpentine) n’est pas modélisée.",
   "Phantasm Performance": "Performance fantasmatique",
   "Shadow Dance": "Danse d’ombre",
   "Neuvillette: HP is not tracked: A4 (HP above 30%) follows the team conditional": "Neuvillette : les PV ne sont pas suivis : A4 (plus de 30% des PV) suit la condition de l’équipe",
