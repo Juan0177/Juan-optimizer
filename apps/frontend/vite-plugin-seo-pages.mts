@@ -64,9 +64,11 @@ function checkAddresses(
   files: readonly string[]
 ) {
   const taken = new Set(files.map((file) => file.split('/', 1)[0]))
-  for (const { name, slug } of characters)
-    if (taken.has(slug))
-      throw new Error(`[seo-pages] /${slug}/ is not free for ${name}`)
+  for (const character of characters) {
+    const path = characterPath(character)
+    if (taken.has(path.slice(0, -1)))
+      throw new Error(`[seo-pages] /${path} is not free for ${character.name}`)
+  }
 }
 
 export function seoPagesPlugin(

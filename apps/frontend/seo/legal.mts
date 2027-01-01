@@ -11,7 +11,7 @@ export function privacyPage(opts: Options) {
   const body = doc(
     `<h1>Privacy</h1>
 <p class="lead">What you enter in ${name} stays in your browser. With Google Drive sync, a copy is in your own Google Drive as well.</p>
-<p class="note">Last changed on January 1, 2027</p>`,
+<p class="note">Last changed on January 2, 2027</p>`,
     `<h2>Your characters, gear and teams</h2>
 <p>They are kept in your browser's storage on your own device. There is no account, and nobody else can see them unless you share a team. You can download them as a file or delete them in Settings at any time.</p>
 <h2>Google Drive sync</h2>
@@ -28,7 +28,7 @@ export function privacyPage(opts: Options) {
 <p><em>Share link</em> on a team's page saves a copy of that team on our server, at Cloudflare: its name and description, its members with their levels, talents, weapons and artifacts, its rotation and settings, and its results where these are shown. Whoever has the link can open it. Nothing about you is saved with it. A link that nobody opens for a year is deleted; to have one deleted sooner, send it with the Feedback button.</p>
 <p>A team opened from such a link is a copy in your browser. What you change there is not sent anywhere unless you share it again.</p>
 <h2>What the site counts</h2>
-<p>When a visit is and which pages and features it uses, how long runs take, which site it came from, the browser, system, kind of device, language and country, and the errors the site runs into (with the memory and processor threads the browser has). There are no cookies and no ID for you, and your IP address is not kept. A visit's own record is deleted after 90 days; the totals of each day stay. Page views are also counted with Cloudflare Web Analytics, which uses no cookies either. You can turn all of it off in Settings.</p>
+<p>When a visit is and which pages and features it uses, how long runs take, which site it came from, whether it is your first, the browser, system, kind of device, language and country, and the errors the site runs into (with the memory and processor threads the browser has). There are no cookies and no ID for you, and your IP address is not kept. A visit's own record is deleted after 90 days; the totals of each day stay. In the guides each look at a page counts on its own, and nothing ties those of a visit together. Page views are also counted with Cloudflare Web Analytics, which uses no cookies either. You can turn all of it off in Settings.</p>
 <h2>Messages you send</h2>
 <p>The Feedback button sends what you write, your screenshots and, unless you untick it, a copy of your data with details of the page and your device, so that a problem can be found. Only the site's owner can read them. The copy of your data is deleted after 180 days.</p>
 <h2>Imports</h2>

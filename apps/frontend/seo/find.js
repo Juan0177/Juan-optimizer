@@ -146,7 +146,6 @@ const asked = decodeURIComponent(location.hash.slice(1)).split(',')
 for (const button of buttons)
   if (asked.includes(button.dataset.only)) press(button, true)
 input.value = new URLSearchParams(location.search).get('find') ?? ''
-for (const each of [field, ...groups, clear]) if (each) each.hidden = false
 show()
 // (going back to the page can fill the field in after this)
 window.addEventListener('pageshow', show)

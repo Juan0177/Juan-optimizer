@@ -38,7 +38,10 @@ const KINDS = {
   support: 'support',
 } as const
 
-function card(view: View, character: SiteCharacter) {
+/** As many of the cards as a phone's first screen has: their pictures come before all others */
+const FIRST = 8
+
+function card(view: View, character: SiteCharacter, i: number) {
   const { language, to, data, art } = view
   const { elements, weapons, builds: t } = language.texts
   const { key, name, path, element, weaponType, rarity, isUpcoming } = character
@@ -57,7 +60,8 @@ function card(view: View, character: SiteCharacter) {
   ]
   // (who is on the field for the reactions is found as a DPS: the team is built around them)
   const roles = kinds.map((kind) => (kind === 'driver' ? 'dps' : kind))
-  return `<li class="${element}" data-is="${[element, weaponType, rarity, ...roles].join(' ')}" data-also="${alsoCalled(view, [name])}" data-has="${esc(has.join(' '))}"><a href="${to(path)}">${banner ? `<img class="banner" src="${to(banner)}" alt="" loading="lazy" decoding="async" />` : ''}<img class="face" src="${to(art.face(key))}" alt="" width="104" height="104" loading="lazy" decoding="async" />
+  const loading = `${i < FIRST ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"`
+  return `<li class="${element}" data-is="${[element, weaponType, rarity, ...roles].join(' ')}" data-also="${alsoCalled(view, [name])}" data-has="${esc(has.join(' '))}"><a href="${to(path)}">${banner ? `<img class="banner" src="${to(banner)}" alt="" ${loading} />` : ''}<img class="face" src="${to(art.face(key))}" alt="" width="104" height="104" ${loading} />
 <span><b>${icon(element, elements[element])}<span>${esc(language.character(name))}</span></b>
 <small>${kinds.map((kind) => t.roles[kind]).join(' · ')}</small>
 ${best ? `<span class="wearing">${weaponTile(view, { name: best.weapon.weapon, refinement: best.weapon.refinement }, 34, language.weapon)}${setTiles(view, best.sets.sets, 34, language.setName)}</span>` : ''}</span>
@@ -120,7 +124,7 @@ ${filters(view, {
 <ul class="everyone">
 ${[...characters]
   .sort(newestFirst)
-  .map((each) => card(view, each))
+  .map((each, i) => card(view, each, i))
   .join('\n')}
 </ul>`
   return page({

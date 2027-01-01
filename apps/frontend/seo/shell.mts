@@ -2,7 +2,7 @@
 
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { transformSync } from 'esbuild'
+import { buildSync, transformSync } from 'esbuild'
 // biome-ignore lint/style/noRestrictedImports: build-time Node code, by the same rule as the app
 import { directionOf } from '../../../libs/gi/i18n/src/siteLanguage'
 import type { BetaContent } from '../vite-plugin-released.mts'
@@ -100,6 +100,13 @@ export function scriptTag(file: string) {
 
 const COPY = scriptTag('copy.js')
 const GEAR = scriptTag('gear.js')
+const [COUNT] = buildSync({
+  entryPoints: [resolve(import.meta.dirname, 'count.ts')],
+  ...{ bundle: true, minify: true, write: false },
+}).outputFiles
+/** Counts how the page at this path is used (libs/gi/usage/src/guides.ts): at the end of its body */
+export const countTag = (path: string) =>
+  `<script data-page="${path}">${COUNT!.text.trim()}</script>`
 
 /**
  * The site's address has no www. A browser keeps data by address: who has some with www stays there,
@@ -108,8 +115,8 @@ const GEAR = scriptTag('gear.js')
 export const LEAVE_WWW = `<script>try{if(location.hostname.startsWith('www.')&&!localStorage.length){stop();let u=new URL(location.href.replace('//www.','//')),h=document.referrer&&new URL(document.referrer).host;if(h&&h!==location.host&&h!==u.host)u.search+=(u.search?'&':'?')+'came='+h;location.replace(u)}}catch{}</script>`
 
 /**
- * These pages count nothing: the site whose link was followed here is kept in the tab for the app
- * (`takeSource` in libs/gi/usage), which a visitor may open from here. `came`: from `LEAVE_WWW`.
+ * The site whose link was followed here is kept in the tab for the app (`takeSource` in
+ * libs/gi/usage), which a visitor may open from here. `came`: from `LEAVE_WWW`.
  */
 export const KEEP_SOURCE = `<script>try{let l=location,m=/[?&]came=([\\w.:-]+)$/.exec(l.search),r=document.referrer,h=m?m[1]:r&&new URL(r).host;if(m)history.replaceState(history.state,'',l.pathname+l.search.slice(0,m.index)+l.hash);if(h&&h.replace(/^www\\./,'')!==l.host.replace(/^www\\./,'')&&!localStorage.getItem('stellar-notrack')&&!/[?&]notrack/.test(l.search))sessionStorage.setItem('stellar-from',JSON.stringify(h.replace(/^www\\./,'')))}catch{}</script>`
 
@@ -119,8 +126,13 @@ export const KEEP_SOURCE = `<script>try{let l=location,m=/[?&]came=([\\w.:-]+)$/
  */
 const HEADER = `<script>{let d=new Date,m=d.getMonth(),q=s=>document.querySelector('.top '+s),a=q('[aria-current]'),b=a&&a.getBoundingClientRect();if(m==11||!m&&d.getDate()<7)q('.cap').removeAttribute('hidden');if(b)q('nav').scrollLeft+=b.left+b.width/2-innerWidth/2}</script>`
 
+/** Search engines show about this much of a title */
+export const MAX_TITLE = 62
 /** Search engines show (and Bing checks) up to 160 characters of a meta description */
-const MAX_DESCRIPTION = 160
+export const MAX_DESCRIPTION = 160
+/** The first of the texts that is not longer than `most`, else the last */
+export const fitting = (most: number, ...texts: string[]) =>
+  texts.find(({ length }) => length <= most) ?? texts.at(-1)!
 /** `text` as a meta description: whole, or cut at a word with "…" (and a build warning) */
 export function fitDescription(text: string, path: string) {
   if (text.length <= MAX_DESCRIPTION) return text
@@ -146,6 +158,10 @@ function isLong(texts: readonly string[]) {
   )
 }
 
+/** What a link to a page is shown with */
+export const PREVIEW = { width: 1200, height: 630 }
+const SITE_PICTURE = 'og-image.png?v=2'
+
 /** With a space before small print, which has a line of its own here: many readers drop the tags */
 const spaced = (body: string) => body.replace(/(\S)<small>/g, '$1 <small>')
 
@@ -156,6 +172,7 @@ export function page({
   title,
   description: fullDescription,
   body,
+  picture,
   breadcrumb,
   index = true,
   dateModified,
@@ -171,6 +188,8 @@ export function page({
   title: string
   description: string
   body: string
+  /** What a link to it is shown with, from the site's root (`PREVIEW` in art.mts). Most have the site's */
+  picture?: { file: string; alt: string }
   breadcrumb: { name: string; path: string }[]
   /** false: `noindex, follow` (still crawlable for its links) */
   index?: boolean
@@ -201,6 +220,7 @@ export function page({
     ...numberLinks(texts).slice(1),
   ]
   const open = html(shell.open, { site: opts.siteName })
+  const preview = opts.siteUrl + (picture?.file ?? SITE_PICTURE)
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -212,6 +232,15 @@ export function page({
         description,
         ...(dateModified ? { dateModified } : {}),
         ...(folder && { inLanguage: lang }),
+        ...(picture && {
+          primaryImageOfPage: {
+            '@type': 'ImageObject',
+            url: preview,
+            width: PREVIEW.width,
+            height: PREVIEW.height,
+            caption: picture.alt,
+          },
+        }),
         isPartOf: { '@id': `${opts.siteUrl}#website` },
         breadcrumb: { '@id': `${url}#breadcrumb` },
       },
@@ -241,7 +270,8 @@ export function page({
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}" />
-${index ? '' : '<meta name="robots" content="noindex, follow" />\n'}<link rel="canonical" href="${url}" />
+<meta name="robots" content="${index ? 'max-image-preview:large' : 'noindex, follow'}" />
+<link rel="canonical" href="${url}" />
 ${isTranslated && index ? `${alternates(opts.siteUrl, name).join('\n')}\n` : ''}<meta name="theme-color" content="#08080a" />
 <link rel="icon" type="image/svg+xml" href="${up}favicon.svg" />
 <meta property="og:type" content="website" />
@@ -249,11 +279,14 @@ ${isTranslated && index ? `${alternates(opts.siteUrl, name).join('\n')}\n` : ''}
 <meta property="og:title" content="${esc(title)}" />
 <meta property="og:description" content="${esc(description)}" />
 <meta property="og:url" content="${url}" />
-<meta property="og:image" content="${opts.siteUrl}og-image.png?v=2" />
+<meta property="og:image" content="${preview}" />
+<meta property="og:image:width" content="${PREVIEW.width}" />
+<meta property="og:image:height" content="${PREVIEW.height}" />
+<meta property="og:image:alt" content="${esc(picture?.alt ?? opts.siteName)}" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="${esc(title)}" />
 <meta name="twitter:description" content="${esc(description)}" />
-<meta name="twitter:image" content="${opts.siteUrl}og-image.png?v=2" />
+<meta name="twitter:image" content="${preview}" />
 <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 ${fontTags(lang, up)}${STYLE}
 ${isPublic(opts) ? `${LEAVE_WWW}\n` : ''}${KEEP_SOURCE}
@@ -286,7 +319,7 @@ ${language === ENGLISH && body.includes('<pre>') ? COPY : ''}${tips ? GEAR : ''}
     .join('')}</ul>
 ${isTranslated ? `<ul class="languages">${LANGUAGES.map((known) => `<li>${known.lang === lang ? `<span aria-current="true">${known.name}</span>` : `<a href="${up}${folderOf(known.lang)}${name}" lang="${known.lang}" hreflang="${known.lang}">${known.name}</a>`}</li>`).join('')}</ul>\n` : ''}<p>${html(shell.notAffiliated, { site: opts.siteName })}</p>
 </div></footer>
-${opts.bodyEndHtml ?? ''}
+${opts.bodyEndHtml ?? ''}${countTag(name)}
 </body>
 </html>
 `

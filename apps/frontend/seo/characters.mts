@@ -22,9 +22,11 @@ import {
 import type { Kit, KitLevels } from './talents.mts'
 import { names as membersOf, type Teams, withPlayersNames } from './teams.mts'
 
-/** Names the community searches with, e.g. "tsaritsa optimizer" */
+/** Names the community searches with, e.g. "childe build" */
 export const ALIASES: Record<string, { name: string; short: string }> = {
   Anastasya: { name: 'Tsaritsa (Anastasya)', short: 'the Tsaritsa' },
+  Tartaglia: { name: 'Tartaglia (Childe)', short: 'Tartaglia' },
+  Wanderer: { name: 'Wanderer (Scaramouche)', short: 'Wanderer' },
 }
 /** The computed teams, and all weapons and sets for who is in them (rankingsFile.mts) */
 const RELEASED = [
@@ -58,7 +60,7 @@ export type Character = {
 /** "Tsaritsa" for "Tsaritsa (Anastasya)" */
 export const plainName = (c: Character) => c.name.replace(/ \(.*\)$/, '')
 /** Their page */
-export const characterPath = ({ key }: Character) =>
+export const characterPath = ({ key }: Pick<Character, 'key'>) =>
   guidePath(key as charConsts.CharacterKey)
 export const siteCharacter = (c: Character) => ({
   key: c.key,
