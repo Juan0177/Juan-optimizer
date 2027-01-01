@@ -41,11 +41,11 @@ const mizukiNormals: NormalHit[] = [
 
 /** Dreamdrifter lasts 5 s; its clouds launch every 44f from 18f (each hits 30f later) */
 const DREAM = 300
-const CLOUD_FIRST = 18
-const CLOUD_INTERVAL = 44
-const CLOUD_TRAVEL = 30
+export const CLOUD_FIRST = 18
+export const CLOUD_INTERVAL = 44
+export const CLOUD_TRAVEL = 30
 /** With no enemy in range a cloud is tried again every 0.25 s (game files, gcsim's skip_ticks) */
-const CLOUD_RETRY = 15
+export const CLOUD_RETRY = 15
 /** A1: a Swirl in Dreamdrifter extends it by 2.5 s (0.3 s ICD, twice per Dreamdrifter) */
 const A1_EXTEND = 150
 const A1_ICD = 18
