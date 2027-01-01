@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.19.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.19.1) (2027-01-02)
+
+### Fixed
+
+- **Rotation timeline.** While Energy is shown and a Burst waits for it, the DPS of a marked part and the DPS so far count only the hits that land there. Before, the wait had damage it doesn't deal.
+
 ## [v2.19.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.19.0) (2027-01-02)
 
 ### Improved

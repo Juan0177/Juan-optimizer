@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.19.1",
+    "date": "2027-01-02",
+    "fixed": [
+      "**Rotation timeline.** While Energy is shown and a Burst waits for it, the DPS of a marked part and the DPS so far count only the hits that land there. Before, the wait had damage it doesn't deal."
+    ]
+  },
+  {
     "version": "2.19.0",
     "date": "2027-01-02",
     "improved": [
