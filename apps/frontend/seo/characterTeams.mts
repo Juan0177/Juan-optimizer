@@ -47,12 +47,27 @@ export const isInTeams = (name: string, { teams }: Teams) =>
 const isLimited = ({ from }: TeamMember['bestWeapons'][number]) =>
   from === 'limited banner'
 
+/** The best sets in the best of these teams; of those worth the same, what most of the teams wear */
+function bestSetsIn(teams: readonly OwnTeam[]) {
+  const { bestSets } = teams[0].member
+  const wornIn = (sets: string) =>
+    teams.filter(({ member }) => setsText(member.sets) === sets).length
+  return bestSets
+    .filter(
+      ({ percentOfBest }) => bestSets[0].percentOfBest - percentOfBest <= TIE
+    )
+    .reduce((a, b) => (wornIn(b.sets) > wornIn(a.sets) ? b : a))
+}
+
 /** The best weapon, the best one that is not from a limited banner, the best sets */
-const buildIn = ({ member }: OwnTeam) => ({
-  weapon: member.bestWeapons[0],
-  freeWeapon: member.bestWeapons.find((weapon) => !isLimited(weapon)),
-  sets: member.bestSets[0],
-})
+function buildIn(teams: readonly OwnTeam[]) {
+  const { bestWeapons } = teams[0].member
+  return {
+    weapon: bestWeapons[0],
+    freeWeapon: bestWeapons.find((weapon) => !isLimited(weapon)),
+    sets: bestSetsIn(teams),
+  }
+}
 
 export interface Role extends TeamRole {
   /** What their constellations add in the best of its teams */
@@ -74,7 +89,7 @@ export function bestBuild(name: string, data: Teams) {
   const [best] = teams
   return {
     ...best,
-    ...buildIn(best),
+    ...buildIn(teams),
     upgrades,
     own: roles.flatMap(({ teams }) => teams),
   }
@@ -168,7 +183,7 @@ function atAGlance(
 ) {
   const [best] = teams
   const { team } = best
-  const { weapon, freeWeapon, sets } = buildIn(best)
+  const { weapon, freeWeapon, sets } = buildIn(teams)
   const energy = energyText(teams)
   const weaponView = (
     { weapon: name, refinement }: typeof weapon,
