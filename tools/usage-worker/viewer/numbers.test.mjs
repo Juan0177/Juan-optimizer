@@ -248,7 +248,7 @@ it('tells which languages are read, and in which the site shows', async () => {
     [{ lang: 'zh-hans', shown: 'chs' }],
     [{ lang: 'zh-hans', shown: 'en' }],
     [{ lang: 'zh-hans', shown: 'ja', isTranslated: true }],
-    [{ lang: 'pl', shown: 'en', isTranslated: true }],
+    [{ lang: 'eo', shown: 'en', isTranslated: true }],
   ])
   expect(languages).toEqual([
     {
@@ -256,7 +256,7 @@ it('tells which languages are read, and in which the site shows', async () => {
       ...{ inOwn: 1, inEnglish: 1, inOther: 1, translated: 1 },
     },
     {
-      ...{ name: 'pl', visits: 1, isOnSite: false },
+      ...{ name: 'eo', visits: 1, isOnSite: false },
       ...{ inOwn: 0, inEnglish: 1, inOther: 0, translated: 1 },
     },
   ])
