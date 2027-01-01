@@ -1,0 +1,15 @@
+{
+  "skillSongCond": "У стані <strong>Song of Ages Past</strong>",
+  "a1Cond": "Після створення або підриву Wandering Vortex",
+  "a4LeadVocalCond": "Витрачається стек <strong>Lead Vocal</strong>",
+  "a4ChorusCond": "Витрачається стек <strong>Chorus</strong>",
+  "c1Cond": "Після спрацювання лікувального ефекту <strong>Song of Ages Past</strong>",
+  "c2Cond": "Стан Two Voices in Black and White",
+  "c2VoiceCond": "Після влучання у ворога <strong>Horn of Spring's Call</strong>",
+  "c2VortexCond": "Після влучання у ворога <strong>Horn of Spring's Call</strong>, коли Wandering Vortex є або щойно вибухнув",
+  "c4HealMult_": "Множник лікування Song of Ages Past",
+  "c4AboveCond_one": "HP 40% або більше ({{count}} стек)",
+  "c4AboveCond_few": "HP 40% або більше ({{count}} стеки)",
+  "c4AboveCond_many": "HP 40% або більше ({{count}} стеків)",
+  "c4AboveCond_other": "HP 40% або більше ({{count}} стеки)"
+}

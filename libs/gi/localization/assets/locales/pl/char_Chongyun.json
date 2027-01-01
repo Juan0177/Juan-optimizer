@@ -1,0 +1,12 @@
+{
+  "infusion": "Infuzja Cryo miecza, claymore i włóczni",
+  "passive2": "Obrażenia przywołanego miecza",
+  "asc4Cond": "Przeciwnika trafił Rimechaser Blade",
+  "constellation1": "Obrażenia lodowego ostrza",
+  "constellation6": "Przeciwnikowi został mniejszy procent maks. HP",
+  "blades": "Przywołane Spirit Blades",
+  "enlightened": {
+    "bladeDmg": "Obrażenia skoordynowanych Spirit Blade",
+    "c6AfterCast": "Po użyciu <strong>Spirit Blade: Chonghua's Layered Frost</strong> lub <strong>Spirit Blade: Cloud-Parting Star</strong>"
+  }
+}

@@ -21,6 +21,15 @@ export function createVerdantDew(core: ReactionCore) {
       }
     return dew
   }
+  /** Frames from `t` until a Dew is there, if Lunar-Blooms go on; Infinity without one lately */
+  const dewWaitAt = (t: number) => {
+    if (dewAt(t) + moonridgeDew >= 1) return 0
+    if (dewUntil < t) return Number.POSITIVE_INFINITY
+    let partial = dewPartial
+    let frame = t
+    while (partial < 146) partial += dewRate(frame++)
+    return frame - t
+  }
   const openDew = (end: number) => {
     dewUntil = end
   }
@@ -37,5 +46,12 @@ export function createVerdantDew(core: ReactionCore) {
     return verdant + moon
   }
   const moonridgeDewCount = () => moonridgeDew
-  return { addMoonridgeDew, consumeDewAt, dewAt, moonridgeDewCount, openDew }
+  return {
+    addMoonridgeDew,
+    consumeDewAt,
+    dewAt,
+    dewWaitAt,
+    moonridgeDewCount,
+    openDew,
+  }
 }

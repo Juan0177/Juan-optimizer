@@ -101,6 +101,13 @@ const forRegistry = {
   version: pkg.version,
   websiteUrl: about.homepage,
   repository: { url: REPOSITORY, source: 'github' },
+  icons: [
+    {
+      src: `${SITE}/android-chrome-512x512.png`,
+      mimeType: 'image/png',
+      sizes: ['512x512'],
+    },
+  ],
   packages: [
     {
       registryType: 'npm',

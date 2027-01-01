@@ -1,0 +1,22 @@
+{
+  "skill": {
+    "dance1": "Obrażenia 1. ciosu Sword Dance",
+    "dance2": "Obrażenia 2. ciosu Sword Dance",
+    "whirl1": "Obrażenia 1. ciosu Whirling Steps",
+    "whirl2": "Obrażenia 2. ciosu Whirling Steps",
+    "illusion": "Obrażenia Luminous Illusion",
+    "wheel": "Obrażenia Water Wheel"
+  },
+  "passive1": {
+    "underChaliceEffect": "Pod efektem Golden Chalice's Bounty",
+    "notDendroHydroTeam": "Wskazówka: aby zobaczyć dodatkowe warunki i efekty, ustaw drużynę tylko z postaci Dendro i Hydro",
+    "condName": "Po otrzymaniu <dendro>obrażeń Dendro</dendro> pod efektem Golden Chalice's Bounty",
+    "bountifulCores": "Reakcja Bloom tworzy Bountiful Cores"
+  },
+  "c1": {
+    "illusion_dmg_": "Bonus do obrażeń Luminous Illusion"
+  },
+  "c4": {
+    "condName": "Po trafieniu przeciwników trzecim krokiem tańca Pirouette"
+  }
+}

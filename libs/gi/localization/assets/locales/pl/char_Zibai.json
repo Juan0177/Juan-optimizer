@@ -1,0 +1,10 @@
+{
+  "a1Cond": "Pod efektem <strong>Selenic Descent</strong>",
+  "stride_dmgInc": "Dalsze dodatkowe obrażenia Spirit Steed's Stride",
+  "stride_lunarcrystallize_dmg_": "Bonus do obrażeń Lunar-Crystallize Spirit Steed's Stride",
+  "shift_lunarcrystallize_mult_": "Mnożnik Lunar-Crystallize Lunar Phase Shift",
+  "c1Cond": "Pierwsze <strong>Spirit Steed's Stride</strong> po przejściu w tryb <strong>Lunar Phase Shift</strong>",
+  "c2Cond": "W trybie <strong>Lunar Phase Shift</strong>",
+  "c4Cond": "Pod efektem <strong>Scattermoon Splendor</strong>",
+  "c6Cond": "Zużyte <strong>Phase Shift Radiance</strong> ponad 70"
+}

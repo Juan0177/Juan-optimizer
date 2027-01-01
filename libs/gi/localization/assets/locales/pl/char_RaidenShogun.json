@@ -1,0 +1,20 @@
+{
+  "skill": {
+    "eye": "Ma Eye of Stormy Judgement",
+    "partyCost": "Koszt energii"
+  },
+  "burst": {
+    "active": "W stanie <strong>Musou Isshin</strong>",
+    "burstDmg": "Obrażenia Musou no Hitotachi",
+    "resolves": "Ładunki Resolve",
+    "resolveInitial_": "<electro>Skalowanie bonusu do obrażeń Musou no Hitotachi</electro>",
+    "resolveInfused_": "<electro>Skalowanie bonusu do obrażeń Musou Isshin</electro>"
+  },
+  "a4": {
+    "enerRest": "Bonus do odzyskiwania energii z <strong>Musou Isshin</strong>",
+    "eleDMG": "Bonus do obrażeń Electro"
+  },
+  "c4": {
+    "expires": "Po zakończeniu stanu <strong>Musou Isshin</strong>"
+  }
+}

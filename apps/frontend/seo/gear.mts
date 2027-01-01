@@ -6,21 +6,27 @@ import { bestBuild } from './characterTeams.mts'
 import type { GearFacts, Gear as GearFile } from './facts'
 import { ENGLISH, type Language } from './language.mts'
 import {
+  alsoCalled,
+  at,
+  beside,
+  finder,
+  type Site,
+  setTiles,
+  user,
+  type View,
+  viewIn,
+  weaponTile,
+} from './parts.mts'
+import {
   ARTIFACTS_PATH,
   BUILDS_PATH,
   esc,
-  type Options,
   page,
   slugify,
   WEAPONS_PATH,
 } from './shell.mts'
 import { method } from './teamPages.mts'
-import {
-  rowsOf,
-  type SiteCharacter,
-  type TeamMember,
-  type Teams,
-} from './teams.mts'
+import type { SiteCharacter, TeamMember, Teams } from './teams.mts'
 import { fill } from './texts'
 
 /** Whoever keeps less than this of their best one's team DPS (%) is left out */
@@ -43,7 +49,10 @@ interface Gear<T> {
 type Built = { character: SiteCharacter } & NonNullable<
   ReturnType<typeof bestBuild>
 >
-const builtCharacters = (data: Teams, characters: SiteCharacter[]): Built[] =>
+const builtCharacters = (
+  data: Teams,
+  characters: readonly SiteCharacter[]
+): Built[] =>
   characters.flatMap((character) => {
     const best = bestBuild(character.name, data)
     return best ? [{ character, ...best }] : []
@@ -74,35 +83,46 @@ function byGear<T extends RankedGear>(
   )
 }
 
-const link = ({ name, path }: SiteCharacter, { to, character }: Language) =>
-  `<a href="${to(path)}">${esc(character(name))}</a>`
-const bestCell = (best: User[], language: Language) =>
-  `<td>${language.row(best.map(({ character }) => link(character, language))) || '–'}</td>`
-const shareCell = (users: User[], language: Language) =>
-  `<td>${
-    language.row(
-      users.map(
-        ({ character, percent }) =>
-          `${link(character, language)}&nbsp;${language.percent(percent)}`
-      )
-    ) || '–'
+/** `label`: what a narrow screen, which has no heads, says over them */
+const usersCell = (
+  view: View,
+  label: string,
+  users: readonly User[],
+  isShared: boolean
+) =>
+  `<td data-at="${esc(label)}">${
+    users.length
+      ? `<span class="users">${users
+          .map(({ character, percent }) =>
+            user(
+              view,
+              character,
+              isShared ? view.language.percent(percent) : ''
+            )
+          )
+          .join('')}</span>`
+      : '–'
   }</td>`
+
+const everyone = ({ best, good }: Omit<Gear<unknown>, 'gear'>) =>
+  [...best, ...good].map(({ character }) => character.name)
 
 /** `idOf` a gear is what a link to its row ends in; `cell` shows it */
 function gearTable<T>(
+  view: View,
   what: string,
-  rows: Gear<T>[],
+  rows: readonly Gear<T>[],
   idOf: (gear: T) => string,
-  cell: (gear: T) => string,
-  language: Language
+  cell: (gear: T) => string
 ) {
-  const { gear: t } = language.texts
+  const { gear: t } = view.language.texts
   return `<table class="gear"><thead><tr><th>${what}</th><th>${t.bestFor}</th><th>${t.goodFor}</th></tr></thead><tbody>
-${rowsOf(
-  rows,
-  ({ gear, best, good }) =>
-    `<td id="${slugify(idOf(gear))}">${cell(gear)}</td>${bestCell(best, language)}${shareCell(good.slice(0, NAMED), language)}`
-)}
+${rows
+  .map(
+    (each) =>
+      `<tr data-also="${alsoCalled(view, everyone(each))}"><td id="${slugify(idOf(each.gear))}">${cell(each.gear)}</td>${usersCell(view, t.bestFor, each.best, false)}${usersCell(view, t.goodFor, each.good.slice(0, NAMED), true)}</tr>`
+  )
+  .join('\n')}
 </tbody></table>`
 }
 
@@ -119,8 +139,11 @@ const originOf = (
   { refinement: nameOf, texts } = ENGLISH
 ) =>
   `${rarity}★ ${nameOf(refinement)}, ${texts.from[from as keyof typeof texts.from]}`
-const weaponCell = (language: Language) => (weapon: Weapon) =>
-  `${esc(language.weapon(weapon.weapon))}<small>${esc(originOf(weapon, language))}</small>`
+const weaponCell = (view: View) => (weapon: Weapon) =>
+  beside(
+    weaponTile(view, weapon.weapon, 52),
+    `<b>${esc(view.language.weapon(weapon.weapon))}</b><small>${esc(originOf(weapon, view.language))}</small>`
+  )
 
 /** Each character's best weapon that is not from a limited banner, by weapon */
 const freeWeapons = (built: Built[]) =>
@@ -139,50 +162,60 @@ const freeWeapons = (built: Built[]) =>
     weaponName
   )
 
-export function weaponsPage(
-  opts: Options,
-  data: Teams,
-  characters: SiteCharacter[],
-  language: Language
-) {
+export function weaponsPage(site: Site, language: Language) {
+  const { opts, data, characters, art } = site
+  const view = viewIn(site, language)
   const { texts, html, to } = language
   const { weapons: t, words, shell } = texts
   const { game } = data
-  const cell = weaponCell(language)
+  const cell = weaponCell(view)
   const built = builtCharacters(data, characters)
   const free = freeWeapons(built)
   const all = byGear(built, (member) => member.bestWeapons, weaponName)
   const typeOf = ({ best, good }: Gear<Weapon>) =>
     [...best, ...good][0].character.weaponType
-  const body = `<h1>${html(t.heading)}</h1>
+  const types = Object.entries(t.types)
+  const typeIcon = (type: string) =>
+    `<img class="type" src="${at(view, art.weaponType(type))}" alt="" width="28" height="28" />`
+  const body = `<section class="opening plain">
+<h1>${html(t.heading)}</h1>
 <p class="lead">${html(t.lead, {
     count: built.length,
     game,
     weapon: language.weapon(free[0].gear.weapon),
     characters: namesOf(free[0].best, language),
   })}</p>
+</section>
+${finder(view, `<nav class="jump">${types.map(([type, title]) => `<a href="#${type}">${typeIcon(type)}${title}</a>`).join('')}</nav>`)}
+<section data-group>
 <h2>${html(t.free)}</h2>
-<p>${html(t.freeText)}</p>
-<table class="gear"><thead><tr><th>${words.weapon}</th><th>${t.bestOfThese}</th></tr></thead><tbody>
-${rowsOf(
-  free,
-  ({ gear, best }) =>
-    `<td>${cell(gear)}</td>${shareCell(
-      [...best].sort((a, b) => b.percent - a.percent),
-      language
-    )}`
-)}
-</tbody></table>
-${Object.entries(t.types)
+<p class="note">${html(t.freeText)}</p>
+<table class="gear free"><thead><tr><th>${words.weapon}</th><th>${t.bestOfThese}</th></tr></thead><tbody>
+${free
   .map(
-    ([type, title]) => `<h2>${title}</h2>
+    (each) =>
+      `<tr data-also="${alsoCalled(view, everyone(each))}"><td>${cell(each.gear)}</td>${usersCell(
+        view,
+        t.bestOfThese,
+        [...each.best].sort((a, b) => b.percent - a.percent),
+        true
+      )}</tr>`
+  )
+  .join('\n')}
+</tbody></table>
+</section>
+${types
+  .map(
+    ([type, title]) => `<section id="${type}" data-group>
+<h2 class="with-icon">${typeIcon(type)}${title}</h2>
 ${gearTable(
+  view,
   words.weapon,
   all.filter((each) => typeOf(each) === type),
   weaponName,
-  cell,
-  language
-)}`
+  cell
+)}
+</section>`
   )
   .join('\n')}
 ${notes(language)}
@@ -208,30 +241,38 @@ type Sets = TeamMember['bestSets'][number]
 const setsName = ({ sets }: Sets) => sets.replace(/^4 /, '')
 const isMixed = ({ gear }: Gear<Sets>) => gear.sets.includes(' + ')
 
-export function artifactsPage(
-  opts: Options,
-  data: Teams,
-  characters: SiteCharacter[],
-  language: Language
-) {
+export function artifactsPage(site: Site, language: Language) {
+  const { opts, data, characters } = site
+  const view = viewIn(site, language)
   const { texts, html, to } = language
   const { artifacts: t, words, shell } = texts
   const { game } = data
   const built = builtCharacters(data, characters)
   const all = byGear(built, (member) => member.bestSets, setsName)
   const whole = all.filter((each) => !isMixed(each))
-  const cell = (sets: Sets) => esc(language.sets(sets.sets).replace(/^4 /, ''))
-  const body = `<h1>${html(t.heading)}</h1>
+  const cell = ({ sets }: Sets) =>
+    beside(
+      setTiles(view, sets, 52),
+      `<b>${esc(language.sets(sets).replace(/^4 /, ''))}</b>`
+    )
+  const body = `<section class="opening plain">
+<h1>${html(t.heading)}</h1>
 <p class="lead">${html(t.lead, {
     count: built.length,
     game,
     set: language.setName(setsName(whole[0].gear)),
     characters: namesOf(whole[0].best, language),
   })}</p>
+</section>
+${finder(view)}
+<section data-group>
 <h2>${html(t.whole)}</h2>
-${gearTable(t.set, whole, setsName, cell, language)}
+${gearTable(view, t.set, whole, setsName, cell)}
+</section>
+<section data-group>
 <h2>${html(t.halves)}</h2>
-${gearTable(t.sets, all.filter(isMixed), setsName, cell, language)}
+${gearTable(view, t.sets, all.filter(isMixed), setsName, cell)}
+</section>
 ${notes(language)}
 <h2>${html(t.farm)}</h2>
 <p>${html(t.farmText, { site: opts.siteName }, [to('')])}</p>
@@ -254,7 +295,10 @@ ${method(data, language)}
 }
 
 /** The same for programs */
-export function gearFile(data: Teams, characters: SiteCharacter[]): GearFile {
+export function gearFile(
+  data: Teams,
+  characters: readonly SiteCharacter[]
+): GearFile {
   const built = builtCharacters(data, characters)
   const factsOf = (
     name: string,

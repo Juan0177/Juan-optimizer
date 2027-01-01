@@ -10,6 +10,12 @@ export function htmlLang(language: string) {
   return { chs: 'zh-Hans', cht: 'zh-Hant' }[language] ?? language
 }
 
+/** Is the language written from right to left? */
+export const isRightToLeft = (language: string) => /^ar\b/.test(language)
+/** The page's `dir` for it */
+export const directionOf = (language: string) =>
+  isRightToLeft(language) ? 'rtl' : 'ltr'
+
 /**
  * The locale to write dates in: the language's own, in the browser's variant of it if it has one
  * (`pt-PT`, `zh-TW`). In English, the browser's settings.

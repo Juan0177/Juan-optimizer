@@ -1,5 +1,41 @@
 [
   {
+    "version": "2.15.0",
+    "date": "2027-01-01",
+    "new": [
+      "**Talents on every character's page.** What each talent and constellation does, with its numbers at every level: stellaroptimizer.com/optimizers.",
+      "**7.4 beta: teams for Pingmo, Qingping and everyone the beta changes.** Their pages have the best teams, weapons and artifacts, the Energy Recharge they need, and what constellations add."
+    ],
+    "improved": [
+      "**Character, team and ranking pages.** A new design with portraits and clearer tables, and every team's rotation as text you can copy."
+    ],
+    "fixed": [
+      "**AI agents.** Some talents' numbers stood beside the wrong name."
+    ]
+  },
+  {
+    "version": "2.14.1",
+    "date": "2027-01-01"
+  },
+  {
+    "version": "2.14.0",
+    "date": "2027-01-01",
+    "new": [
+      "**Three more languages.** The site is now in Arabic, Polish and Ukrainian, with Arabic laid out from right to left. Names of characters, weapons and artifact sets stay in English, as in the game. Pick your language in Settings."
+    ]
+  },
+  {
+    "version": "2.13.8",
+    "date": "2027-01-01",
+    "fixed": [
+      "**Rotations.** Some attack timings now match frame-by-frame recordings of the game, so the rotation length and DPS of a few teams change. The ready-made rotations of these teams are updated too."
+    ]
+  },
+  {
+    "version": "2.13.7",
+    "date": "2027-01-01"
+  },
+  {
     "version": "2.13.6",
     "date": "2027-01-01",
     "fixed": [

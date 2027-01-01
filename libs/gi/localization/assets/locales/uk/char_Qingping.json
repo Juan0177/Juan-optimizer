@@ -1,0 +1,21 @@
+{
+  "captureBlackDmg": "Шкода Capture по ворогу з Black Stone",
+  "stonesPerCapture": "White Stone за кожен Capture",
+  "a1DmgCond": "Subtle Foresight: стеки шкоди",
+  "a1CritRateCond": "Subtle Foresight: стеки шансу криту",
+  "a1EnerRechCond": "Subtle Foresight: стеки відновлення енергії",
+  "a1AvgCond": "Subtle Foresight: скинуто White Stone (у середньому)",
+  "a1Stone_one": "{{count}} камінь",
+  "a1Stone_few": "{{count}} камені",
+  "a1Stone_many": "{{count}} каменів",
+  "a1Stone_other": "{{count}} камені",
+  "a4DmgInc": "Наступний Capture після вибуху стихій: приріст шкоди",
+  "a4CaptureDmg": "Шкода Capture після вибуху стихій",
+  "a4CaptureBlackDmg": "Шкода Capture після вибуху стихій по ворогу з Black Stone",
+  "a1MaxStacks": "Макс. стеків кожного бафа Subtle Foresight",
+  "grandAccordShare": "Grand Accord: інші учасники Enlightened отримують цю частку бафів Subtle Foresight",
+  "c1Duration": "Подовження дії Game Board",
+  "c1Interval": "Інтервал додаткових White Stone",
+  "c2Cond": "Capture, викликані на поточній Game Board",
+  "c2CaptureDmg": "Бонус шкоди Capture"
+}

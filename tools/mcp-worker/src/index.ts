@@ -1,7 +1,8 @@
 /**
  * Stellar Optimizer for chats on the web, as an MCP server at `/api/mcp`. It calculates nothing: it
  * answers from the numbers the site is built with, and the card it comes with calculates any other
- * team on the player's device. It keeps nothing of what it is asked.
+ * team on the player's device. It keeps nothing of what it is asked, and counts only which tool
+ * answered in which app.
  */
 import type { McpHttpHandler, Transport } from '@modelcontextprotocol/server'
 import { createMcpHandler } from '@modelcontextprotocol/server'
@@ -11,6 +12,20 @@ import { createSite } from './site'
 
 export interface Env {
   SITE: string
+  /** Cloudflare's store for counts (Workers Analytics Engine), read by tools/usage-worker/viewer */
+  USED?: { writeDataPoint(point: { indexes: string[]; blobs: string[] }): void }
+}
+
+/** The apps that say who they are, by how they start */
+const APPS: [form: RegExp, name: string][] = [
+  [/^Claude/i, 'Claude'],
+  [/^openai-mcp.*Codex/i, 'Codex'],
+  [/^openai/i, 'ChatGPT'],
+  [/^Google\b/i, 'Gemini'],
+]
+const appOf = (request: Request | undefined) => {
+  const agent = request?.headers.get('User-Agent') ?? ''
+  return APPS.find(([form]) => form.test(agent))?.[1] ?? 'Other'
 }
 
 /** The same tools without the card, for apps that load no scripts of other sites (Gemini) */
@@ -30,11 +45,18 @@ const isBrowser = ({ method, headers }: Request) =>
   method === 'GET' && !!headers.get('Accept')?.includes('text/html')
 const pathOf = ({ url }: Request) => new URL(url).pathname
 
-function createHandler(url: string) {
-  const site = createSite(url)
+function createHandler({ SITE, USED }: Env) {
+  const site = createSite(SITE)
   return createMcpHandler(
     ({ requestInfo }) =>
-      createServer(site, !requestInfo || pathOf(requestInfo) !== TEXT_PATH),
+      createServer(
+        site,
+        !requestInfo || pathOf(requestInfo) !== TEXT_PATH,
+        (tool, ending) => {
+          const app = appOf(requestInfo)
+          USED?.writeDataPoint({ indexes: [app], blobs: [app, tool, ending] })
+        }
+      ),
     { maxRequestBodySize: MAX_BODY }
   )
 }
@@ -78,12 +100,13 @@ async function warmUp() {
 await warmUp().catch(() => {})
 
 export default {
-  async fetch(request: Request, { SITE }: Env): Promise<Response> {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const { SITE } = env
     if (request.method === 'OPTIONS')
       return new Response(null, { status: 204, headers: OPEN })
     if (pathOf(request) === CARD_PATH) return serverCard(SITE)
     if (isBrowser(request)) return Response.redirect(`${SITE}/mcp/`, 302)
-    handler ??= createHandler(SITE)
+    handler ??= createHandler(env)
     const { status, headers, body } = await handler.fetch(request)
     const open = new Headers(headers)
     for (const [name, value] of Object.entries(OPEN)) open.set(name, value)

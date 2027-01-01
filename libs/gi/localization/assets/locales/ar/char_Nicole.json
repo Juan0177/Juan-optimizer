@@ -1,0 +1,13 @@
+{
+  "skillCond": "تحت تأثير Grace of Kenosis",
+  "guidanceCond": "الشخصية النشطة تحت تأثير Guidance of Theosis",
+  "nicoleGuidanceCond": "Nicole تحت تأثير Guidance of Theosis",
+  "projectionExplain": "ضرر Projection موجود ضمن أهداف كل زميل",
+  "arcaneProjectionDmg": "ضرر Arcane Projection: Unity",
+  "graceEnhanced": "تأثير Grace of Kenosis معزز",
+  "guidanceEnhanced": "تأثير Guidance of Theosis معزز",
+  "c4Cond": "تحت تأثير Pathfinder's Blessing",
+  "projection_dmgInc": "زيادة ضرر إضافية لـ Arcane Projection",
+  "guidance": "تحول Grace of Kenosis لدى الشخصية النشطة إلى Guidance of Theosis",
+  "nicoleGuidance": "تحول Grace of Kenosis لدى Nicole إلى Guidance of Theosis"
+}

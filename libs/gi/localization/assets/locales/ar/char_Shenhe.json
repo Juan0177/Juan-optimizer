@@ -1,0 +1,11 @@
+{
+  "quill": "Icy Quill نشطة",
+  "c4": "عدد Skyfrost Mantra المستهلكة",
+  "pressQuota": "عدد مرات تفعيل الضغطة",
+  "holdQuota": "عدد مرات تفعيل الضغط المطوّل",
+  "pressDuration": "مدة الضغطة",
+  "holdDuration": "مدة الضغط المطوّل",
+  "enlightened": {
+    "quillHydro": "يفعّل <hydro>ضرر هايدرو</hydro> لأعضاء Enlightened أيضا <strong>Icy Quill</strong> (ويستهلك من عددها)"
+  }
+}

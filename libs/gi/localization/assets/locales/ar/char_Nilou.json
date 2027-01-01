@@ -1,0 +1,22 @@
+{
+  "skill": {
+    "dance1": "ضرر الضربة 1 من Sword Dance",
+    "dance2": "ضرر الضربة 2 من Sword Dance",
+    "whirl1": "ضرر الضربة 1 من Whirling Steps",
+    "whirl2": "ضرر الضربة 2 من Whirling Steps",
+    "illusion": "ضرر Luminous Illusion",
+    "wheel": "ضرر Water Wheel"
+  },
+  "passive1": {
+    "underChaliceEffect": "تحت تأثير Golden Chalice's Bounty",
+    "notDendroHydroTeam": "تلميح: فريق من شخصيات ديندرو وهايدرو فقط يُظهر شروطا وتأثيرات إضافية",
+    "condName": "بعد تلقي <dendro>ضرر ديندرو</dendro> تحت تأثير Golden Chalice's Bounty",
+    "bountifulCores": "تفاعل بلوم يكوّن Bountiful Cores"
+  },
+  "c1": {
+    "illusion_dmg_": "مكافأة ضرر Luminous Illusion"
+  },
+  "c4": {
+    "condName": "بعد إصابة خطوة الرقص الثالثة من Pirouette للأعداء"
+  }
+}

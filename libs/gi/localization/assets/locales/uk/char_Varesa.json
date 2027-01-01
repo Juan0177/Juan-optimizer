@@ -1,0 +1,12 @@
+{
+  "fpLow": "Шкода низької атаки в падінні Fiery Passion",
+  "fpHigh": "Шкода високої атаки в падінні Fiery Passion",
+  "fpImpact_dmgInc": "Приріст шкоди приземлення Fiery Passion",
+  "a1RainbowCond": "Під дією Rainbow Crash",
+  "a1FpCond": "У стані Fiery Passion",
+  "c1Text": "Посилено пасивний талант \"Tag-Team Triple Jump!\"",
+  "c1Effect": "Приріст шкоди приземлення Fiery Passion від 1-го пасивного таланту тепер діє й на шкоду Volcano Kablam",
+  "c4DiligentCond": "Під дією Diligent Refinement",
+  "c4FpApexCond": "У стані Fiery Passion або Apex Drive",
+  "volcanoDmg_": "Бонус шкоди Volcano Kablam"
+}

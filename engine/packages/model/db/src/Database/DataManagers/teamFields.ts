@@ -103,3 +103,15 @@ export function hasTeamContentChanged(
     !sameTeamOpt || JSON.stringify(beforeRest) !== JSON.stringify(afterRest)
   )
 }
+
+/** A file's versions beyond these are not added (no family comes near) */
+export const MAX_IMPORTED_VERSIONS = 200
+
+/** What a version's export keeps of its being one */
+export const versionFields = ({
+  versionCons,
+  showInTeams,
+}: Partial<Team> = {}) => ({
+  ...(versionCons && { versionCons }),
+  ...(showInTeams && { showInTeams }),
+})

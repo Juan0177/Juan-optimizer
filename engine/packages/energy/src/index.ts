@@ -1,3 +1,4 @@
+export { automaticEnergyCalculator } from './automaticEnergy'
 export {
   defaultEnergyCalculator,
   resetEnergyCalcMember,
@@ -38,7 +39,6 @@ export type { EnergyItem } from './gaugeEvents'
 export { shortBurstOf } from './kitEnergy'
 export type { RotationEnergy } from './rotationEnergy'
 export {
-  automaticEnergyCalculator,
   energyFromRotation,
   fieldFrames,
   withRotationEnergy,

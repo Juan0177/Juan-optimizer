@@ -1,3 +1,4 @@
+import { LeftToRight } from '@genshin-optimizer/common/ui'
 import type {
   FrameKind,
   FrameProfile,
@@ -214,113 +215,115 @@ export function FrameFacts({
               )}
             </Box>
           </Box>
-          <Box sx={{ position: 'relative', height: 60, mx: 0.5, mb: 0.5 }}>
-            {ticks.map((n) => (
+          <LeftToRight>
+            <Box sx={{ position: 'relative', height: 60, mx: 0.5, mb: 0.5 }}>
+              {ticks.map((n) => (
+                <Box
+                  key={n}
+                  sx={{
+                    position: 'absolute',
+                    left: pct(n),
+                    top: 0,
+                    bottom: 18,
+                    borderLeft: 1,
+                    borderColor: 'divider',
+                  }}
+                >
+                  <Box
+                    sx={{
+                      position: 'absolute',
+                      top: 42,
+                      transform:
+                        n === 0
+                          ? 'none'
+                          : n === scale
+                            ? 'translateX(-100%)'
+                            : 'translateX(-50%)',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {n}
+                    {n === scale ? ' f' : ''}
+                  </Box>
+                </Box>
+              ))}
               <Box
-                key={n}
                 sx={{
                   position: 'absolute',
-                  left: pct(n),
-                  top: 0,
-                  bottom: 18,
-                  borderLeft: 1,
-                  borderColor: 'divider',
+                  insetInline: 0,
+                  top: 6,
+                  height: 30,
+                  borderRadius: 1,
+                  bgcolor: 'action.selected',
                 }}
               >
                 <Box
-                  sx={{
+                  sx={(theme) => ({
                     position: 'absolute',
-                    top: 42,
-                    transform:
-                      n === 0
-                        ? 'none'
-                        : n === scale
-                          ? 'translateX(-100%)'
-                          : 'translateX(-50%)',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {n}
-                  {n === scale ? ' f' : ''}
-                </Box>
-              </Box>
-            ))}
-            <Box
-              sx={{
-                position: 'absolute',
-                insetInline: 0,
-                top: 6,
-                height: 30,
-                borderRadius: 1,
-                bgcolor: 'action.selected',
-              }}
-            >
-              <Box
-                sx={(theme) => ({
-                  position: 'absolute',
-                  insetBlock: 0,
-                  width: pct(stop),
-                  borderRadius: 1,
-                  bgcolor: alpha(laneColor(theme, member), 0.38),
-                })}
-              />
-              {pauses
-                .filter((h) => h.pause)
-                .map((h) => (
-                  <Tooltip key={h.id} title={`+${h.at} · ${h.pause} f`}>
+                    insetBlock: 0,
+                    width: pct(stop),
+                    borderRadius: 1,
+                    bgcolor: alpha(laneColor(theme, member), 0.38),
+                  })}
+                />
+                {pauses
+                  .filter((h) => h.pause)
+                  .map((h) => (
+                    <Tooltip key={h.id} title={`+${h.at} · ${h.pause} f`}>
+                      <Box
+                        sx={{
+                          position: 'absolute',
+                          top: 0,
+                          left: pct(h.at),
+                          width: pct(h.pause ?? 0),
+                          minWidth: '1px',
+                          height: '100%',
+                          bgcolor: 'warning.main',
+                        }}
+                      />
+                    </Tooltip>
+                  ))}
+                {hits.map((h) => (
+                  <Tooltip key={h.id} title={`${h.label} · +${h.at} f`}>
                     <Box
                       sx={{
                         position: 'absolute',
-                        top: 0,
+                        top: 3,
                         left: pct(h.at),
-                        width: pct(h.pause ?? 0),
-                        minWidth: '1px',
-                        height: '100%',
-                        bgcolor: 'warning.main',
+                        transform: 'translateX(-50%)',
+                        width: 3,
+                        height: 24,
+                        bgcolor: 'text.primary',
+                        borderRadius: 0.5,
                       }}
                     />
                   </Tooltip>
                 ))}
-              {hits.map((h) => (
-                <Tooltip key={h.id} title={`${h.label} · +${h.at} f`}>
+                {stop < scale && (
                   <Box
                     sx={{
                       position: 'absolute',
-                      top: 3,
-                      left: pct(h.at),
+                      left: pct(stop),
+                      insetBlock: -3,
+                      width: 2,
                       transform: 'translateX(-50%)',
-                      width: 3,
-                      height: 24,
                       bgcolor: 'text.primary',
-                      borderRadius: 0.5,
+                      '&::before': {
+                        content: '""',
+                        position: 'absolute',
+                        top: -1,
+                        left: -2,
+                        width: 6,
+                        height: 6,
+                        bgcolor: 'inherit',
+                        transform: 'rotate(45deg)',
+                      },
                     }}
                   />
-                </Tooltip>
-              ))}
-              {stop < scale && (
-                <Box
-                  sx={{
-                    position: 'absolute',
-                    left: pct(stop),
-                    insetBlock: -3,
-                    width: 2,
-                    transform: 'translateX(-50%)',
-                    bgcolor: 'text.primary',
-                    '&::before': {
-                      content: '""',
-                      position: 'absolute',
-                      top: -1,
-                      left: -2,
-                      width: 6,
-                      height: 6,
-                      bgcolor: 'inherit',
-                      transform: 'rotate(45deg)',
-                    },
-                  }}
-                />
-              )}
+                )}
+              </Box>
             </Box>
-          </Box>
+          </LeftToRight>
           {formula ? (
             <Box
               sx={{

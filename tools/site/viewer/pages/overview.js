@@ -1,6 +1,7 @@
 import { bar, legend, ranking, split } from './charts.js'
 import { allErrors, feedback, game, usageOf } from './data.js'
-import { errorRow, isOpenError } from './errors.js'
+import { isOpenError } from './errorStates.js'
+import { errorRow } from './errors.js'
 import { isOpenMessage, messageRow } from './feedback.js'
 import { insightsOf } from './insights.js'
 import { metricCard, tiles } from './metrics.js'

@@ -1,0 +1,14 @@
+{
+  "blossomCD": "CD Transient Blossom",
+  "blossomDmg_": "Bonus do obrażeń Transient Blossom",
+  "isotomaOnField": "Solar Isotoma na polu",
+  "enerPerBlossom": "Energia odzyskana na Transient Blossom",
+  "c2Stacks": "Zużyte ładunki Fatal Reckoning",
+  "transBlossom_dmgInc": "Dalsze dodatkowe obrażenia Transient Blossom",
+  "a1LockCond": "Silver Isotoma na polu",
+  "createSolar": "Po utworzeniu Solar Isotoma",
+  "createSilver": "Po wytworzeniu Silver Isotoma",
+  "c4JumpCond": "Gdy pobliska aktywna postać z drużyny skoczy obok Silver Isotoma",
+  "fatalBlossom_dmgInc": "Dalsze dodatkowe obrażenia Fatal Blossom",
+  "c6Cond": "Po użyciu bursta i zniszczeniu Silver Isotoma"
+}

@@ -1,0 +1,21 @@
+{
+  "skill": {
+    "amuletGenAmt": "عدد Abundance Amulets المُنشأة",
+    "absorb": "بعد امتصاص Abundance Amulet",
+    "enerRest": {
+      "none": "الطاقة المستعادة لكل Amulet",
+      "over35": "الطاقة المستعادة لكل Amulet (فوق 35% طاقة)",
+      "under35": "الطاقة المستعادة لكل Amulet (تحت 35% طاقة)"
+    }
+  },
+  "burst": {
+    "3rd": "ضرر ثالث Falling Thunder",
+    "thunderCd": "وقت تهدئة Falling Thunder"
+  },
+  "passive2": {
+    "enerRech_": "شحن الطاقة الإضافي من Abundance Amulet"
+  },
+  "c2": {
+    "thunderHit": "بعد إصابة العدو بـ <strong>Falling Thunder</strong>"
+  }
+}

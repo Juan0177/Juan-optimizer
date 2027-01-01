@@ -1,0 +1,57 @@
+{
+  "blessingCond": "Obecne błogosławieństwo",
+  "love": "Blessing of Love (naciśnięcie)",
+  "honor": "Blessing of Honor (przytrzymanie)",
+  "burstCond": "To the New World działa (Blessing of Love)",
+  "accoladesCond": "Accolades (po skillu)",
+  "accoladesNormal": "Nikt nie ma Sealed",
+  "accoladesLoveSeal": "Anastasya ma Sealed (burst Love)",
+  "accoladesHonorSeal": "Pozostałe postacie mają Sealed (burst Honor)",
+  "crownSc": "Obrażenia Stellar-Conduct Palestar Crown (Radiance)",
+  "crownSs": "Obrażenia Stellar Swirl Palestar Crown (Radiance)",
+  "burstCrownSc": "Kolejne obrażenia Stellar-Conduct Palestar Crown (To the New World)",
+  "burstCrownSs": "Kolejne obrażenia Stellar Swirl Palestar Crown (To the New World)",
+  "triumphSc": "Obrażenia Stellar-Conduct Palestar Edict: Triumph",
+  "triumphSs": "Obrażenia Stellar Swirl Palestar Edict: Triumph",
+  "evernightSc": "Obrażenia Stellar-Conduct The Evernight Yields to Dawn",
+  "evernightSs": "Obrażenia Stellar Swirl The Evernight Yields to Dawn",
+  "honorSc": {
+    "0": "Obrażenia Stellar-Conduct 1. ciosu Blessed Spear (Radiance)",
+    "1": "Obrażenia Stellar-Conduct 2. ciosu Blessed Spear (Radiance)",
+    "2": "Obrażenia Stellar-Conduct 3. ciosu Blessed Spear (Radiance)",
+    "3": "Obrażenia Stellar-Conduct 4. ciosu Blessed Spear (Radiance)",
+    "4": "Obrażenia Stellar-Conduct 5. ciosu Blessed Spear (Radiance)"
+  },
+  "honorSs": {
+    "0": "Obrażenia Stellar Swirl 1. ciosu Blessed Spear (Radiance)",
+    "1": "Obrażenia Stellar Swirl 2. ciosu Blessed Spear (Radiance)",
+    "2": "Obrażenia Stellar Swirl 3. ciosu Blessed Spear (Radiance)",
+    "3": "Obrażenia Stellar Swirl 4. ciosu Blessed Spear (Radiance)",
+    "4": "Obrażenia Stellar Swirl 5. ciosu Blessed Spear (Radiance)"
+  },
+  "doomSc": {
+    "0": "Obrażenia Stellar-Conduct 1. ciosu Palestar Edict: Doom",
+    "1": "Obrażenia Stellar-Conduct 2. ciosu Palestar Edict: Doom",
+    "2": "Obrażenia Stellar-Conduct 3. ciosu Palestar Edict: Doom"
+  },
+  "doomSs": {
+    "0": "Obrażenia Stellar Swirl 1. ciosu Palestar Edict: Doom",
+    "1": "Obrażenia Stellar Swirl 2. ciosu Palestar Edict: Doom",
+    "2": "Obrażenia Stellar Swirl 3. ciosu Palestar Edict: Doom"
+  },
+  "a4ScNote": "Polestar Field: +1 ładunek za każde uwolnienie.",
+  "c6TriumphSc": "Obrażenia Stellar-Conduct Triumph z C6 (przy zmianie postaci)",
+  "c6TriumphSs": "Obrażenia Stellar Swirl Triumph z C6 (przy zmianie postaci)",
+  "c6DoomSc": "Obrażenia Stellar-Conduct 3. ciosu Doom z C6 (przy naciśnięciu)",
+  "c6DoomSs": "Obrażenia Stellar Swirl 3. ciosu Doom z C6 (przy naciśnięciu)",
+  "accoladesHint": "Zależy od „Accolades (po skillu)” w sekcji umiejętności żywiołu. Gdy Anastasya ma Sealed: jej udział dzieli się po równo między pozostałe postacie (w drużynie 4 osób każda 12% → 16%; przy C1 dzielona część jest ×3 → 24%), a swój zachowuje tylko przy C1. Gdy Sealed mają pozostałe postacie: Anastasya dostaje wszystkie udziały (48% w drużynie 4 osób), a one zachowują swoje tylko przy C1.",
+  "c1Hint": "Przez Accolades. Każda kopia zachowuje rodzaj postaci, od której pochodzi: kopia Cryo = +15% ATK, kopia spoza Cryo = +60 EM. Love (Anastasya ma Sealed): jej kopia dzieli się między sojuszników, a dzielona część jest x3 (w drużynie 4 osób po jednej pełnej kopii). Honor (sojusznicy mają Sealed): Anastasya zbiera kopie wszystkich sojuszników.",
+  "c4Hint": "Wszystkie bonusy Accolades (CRIT DMG, ATK i EM z C1) są mnożone przez 1.3.",
+  "dispCdSelf": "CRIT DMG – Anastasya",
+  "dispCdOthers": "CRIT DMG – każdy sojusznik",
+  "dispAtkSelf": "ATK – Anastasya (C1)",
+  "dispAtkCryo": "ATK – każdy sojusznik Cryo (C1)",
+  "dispEmOthers": "Maestria żywiołów – każdy sojusznik spoza Cryo (C1)",
+  "dispEmSelf": "Maestria żywiołów – Anastasya (C1)",
+  "dispAtkNonCryo": "ATK – każdy sojusznik spoza Cryo (C1)"
+}

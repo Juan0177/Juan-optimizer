@@ -1,3 +1,4 @@
+import { LeftToRight } from '@genshin-optimizer/common/ui'
 import type { RotationCandidate } from '@genshin-optimizer/engine/optimizers/rotation'
 import type {
   RotationMember,
@@ -192,97 +193,100 @@ export function RotationView({
     [steps, from]
   )
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexWrap: oneLine ? 'nowrap' : 'wrap',
-        flexShrink: oneLine ? 0 : undefined,
-        alignItems: 'center',
-        columnGap: small ? 0.625 : 0.75,
-        rowGap: small ? 0.25 : 0.5,
-        minWidth: 0,
-      }}
-    >
-      {steps.map((step, i) => (
-        <Fragment key={i}>
-          {i > 0 && <Arrow />}
-          <Box
-            component="span"
-            sx={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: small ? 0.5 : 0.625,
-              ...(oneLine ? { flexShrink: 0 } : { minWidth: 0 }),
-            }}
-          >
-            <Box
-              component="span"
-              title={compact ? nameOf(step) : undefined}
-              sx={{ display: 'inline-flex', opacity: dim ? 0.8 : undefined }}
-            >
-              <MemberAvatar
-                characterKey={step.characterKey}
-                size={small ? 16 : 20}
-              />
-            </Box>
+    <LeftToRight>
+      {' '}
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: oneLine ? 'nowrap' : 'wrap',
+          flexShrink: oneLine ? 0 : undefined,
+          alignItems: 'center',
+          columnGap: small ? 0.625 : 0.75,
+          rowGap: small ? 0.25 : 0.5,
+          minWidth: 0,
+        }}
+      >
+        {steps.map((step, i) => (
+          <Fragment key={i}>
+            {i > 0 && <Arrow />}
             <Box
               component="span"
               sx={{
                 display: 'inline-flex',
-                alignItems: 'baseline',
-                flexWrap: oneLine ? 'nowrap' : 'wrap',
-                columnGap: small ? 0.5 : 0.625,
-                rowGap: 0.25,
-                minWidth: 0,
-                whiteSpace: oneLine ? 'nowrap' : undefined,
+                alignItems: 'center',
+                gap: small ? 0.5 : 0.625,
+                ...(oneLine ? { flexShrink: 0 } : { minWidth: 0 }),
               }}
             >
-              {!compact && (
-                <Box
-                  component="span"
-                  sx={(theme) => ({
-                    color: laneColor(theme, step.characterKey),
-                    fontWeight: 650,
-                    fontSize: small ? 12.5 : 13.5,
-                    whiteSpace: 'nowrap',
-                  })}
-                >
-                  {nameOf(step)}
-                </Box>
-              )}
-              {step.words.map((word, k) => (
-                <Box
-                  key={k}
-                  component={gone?.[i]?.[k] ? 'del' : 'span'}
-                  sx={{
-                    fontFamily: mono,
-                    fontSize: small ? 12 : 13.5,
-                    lineHeight: small ? '18px' : undefined,
-                    letterSpacing: '0.01em',
-                    color: dim ? 'text.secondary' : 'text.primary',
-                    // (a word your rotation doesn't have here: what this one changes)
-                    ...(changed?.[i]?.[k] && {
-                      color: tokens.gold,
+              <Box
+                component="span"
+                title={compact ? nameOf(step) : undefined}
+                sx={{ display: 'inline-flex', opacity: dim ? 0.8 : undefined }}
+              >
+                <MemberAvatar
+                  characterKey={step.characterKey}
+                  size={small ? 16 : 20}
+                />
+              </Box>
+              <Box
+                component="span"
+                sx={{
+                  display: 'inline-flex',
+                  alignItems: 'baseline',
+                  flexWrap: oneLine ? 'nowrap' : 'wrap',
+                  columnGap: small ? 0.5 : 0.625,
+                  rowGap: 0.25,
+                  minWidth: 0,
+                  whiteSpace: oneLine ? 'nowrap' : undefined,
+                }}
+              >
+                {!compact && (
+                  <Box
+                    component="span"
+                    sx={(theme) => ({
+                      color: laneColor(theme, step.characterKey),
                       fontWeight: 650,
-                      px: 0.375,
-                      mx: -0.375,
-                      borderRadius: 0.75,
-                      bgcolor: alpha(giTokens.gold, 0.14),
-                    }),
-                    ...(gone?.[i]?.[k] && {
-                      color: 'text.secondary',
-                      textDecorationThickness: '1.5px',
-                    }),
-                  }}
-                >
-                  {word}
-                </Box>
-              ))}
+                      fontSize: small ? 12.5 : 13.5,
+                      whiteSpace: 'nowrap',
+                    })}
+                  >
+                    {nameOf(step)}
+                  </Box>
+                )}
+                {step.words.map((word, k) => (
+                  <Box
+                    key={k}
+                    component={gone?.[i]?.[k] ? 'del' : 'span'}
+                    sx={{
+                      fontFamily: mono,
+                      fontSize: small ? 12 : 13.5,
+                      lineHeight: small ? '18px' : undefined,
+                      letterSpacing: '0.01em',
+                      color: dim ? 'text.secondary' : 'text.primary',
+                      // (a word your rotation doesn't have here: what this one changes)
+                      ...(changed?.[i]?.[k] && {
+                        color: tokens.gold,
+                        fontWeight: 650,
+                        px: 0.375,
+                        mx: -0.375,
+                        borderRadius: 0.75,
+                        bgcolor: alpha(giTokens.gold, 0.14),
+                      }),
+                      ...(gone?.[i]?.[k] && {
+                        color: 'text.secondary',
+                        textDecorationThickness: '1.5px',
+                      }),
+                    }}
+                  >
+                    {word}
+                  </Box>
+                ))}
+              </Box>
             </Box>
-          </Box>
-        </Fragment>
-      ))}
-    </Box>
+          </Fragment>
+        ))}
+      </Box>
+    </LeftToRight>
   )
 }
 

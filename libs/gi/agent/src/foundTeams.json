@@ -80,7 +80,7 @@
     "Neuvillette-Furina-Lynette-Xilonen": {"kind":"hypercarry","members":["Neuvillette","Furina","Lynette","Xilonen"],"text":"Neuvillette N1 E -> Xilonen Q -> Furina E Q -> Lynette E Q? -> Xilonen E N2 -> Neuvillette CA Q E 3[CA] D -> Xilonen E N2 -> Neuvillette","seconds":26},
     "Neuvillette-YaeMiko-KaedeharaKazuha-Zhongli": {"kind":"electroCharged","members":["Neuvillette","YaeMiko","KaedeharaKazuha","Zhongli"],"text":"Kaedehara Kazuha E P -> Yae Miko E E E -> Zhongli hE D N1 D -> Neuvillette E CA D -> Kaedehara Kazuha Q? -> Neuvillette N1 CA D Q?/N1 -> Kaedehara Kazuha","seconds":14.9},
     "Neuvillette-Columbina-Ineffa-Lauma": {"kind":"lunarCharged","members":["Neuvillette","Columbina","Ineffa","Lauma"],"text":"Columbina CA Q? E -> Ineffa N1 E N1 -> Lauma N1 hE N1 -> Neuvillette CA D E CA Q CA -> Lauma Q? -> Columbina","seconds":18.9},
-    "Neuvillette-Columbina-Ineffa-KaedeharaKazuha": {"kind":"lunarCharged","members":["Neuvillette","Columbina","Ineffa","KaedeharaKazuha"],"text":"Ineffa E Q? -> Columbina Q E -> Neuvillette E?/Q -> Kaedehara Kazuha E P -> Neuvillette CA E CA D -> Kaedehara Kazuha E P Q? -> Ineffa","seconds":17.1}
+    "Neuvillette-Columbina-Ineffa-KaedeharaKazuha": {"kind":"lunarCharged","members":["Neuvillette","Columbina","Ineffa","KaedeharaKazuha"],"text":"Kaedehara Kazuha Q? E P -> Columbina E Q? -> Neuvillette E?/Q CA D -> Kaedehara Kazuha E P -> Neuvillette E CA D -> Ineffa E? Q? -> Kaedehara Kazuha","seconds":15.9}
   },
   "Nahida": {
     "Nahida-Xingqiu-Yelan-KukiShinobu": {"kind":"hyperbloom","members":["Nahida","Xingqiu","Yelan","KukiShinobu"],"around":["Nahida","KukiShinobu","Xingqiu"],"text":"Xingqiu E D Q N1 -> Yelan E N1 Q N1 -> Kuki Shinobu N1 E?/N2E D N3 Q -> Nahida N1 E 2[N4] E 2[N4] E -> Xingqiu","seconds":20},
@@ -309,8 +309,8 @@
     "Zibai-Illuga-Zhongli-Columbina": {"kind":"lunarCrystallize","members":["Zibai","Illuga","Zhongli","Columbina"],"text":"Columbina E Q? -> Illuga E Q -> Zibai E N1 Q N3 E 3[N4 E] N1 -> Zhongli hE D W21f -> Columbina","seconds":19.1}
   },
   "Nefer": {
-    "Nefer-Aino-Nahida-Lauma": {"kind":"lunarBloom","members":["Nefer","Aino","Nahida","Lauma"],"text":"Nefer E 3[C D] E N1 D 3[C D] Q? -> Lauma hE Q -> Aino E Q -> Nahida E Q? -> Nefer","seconds":17.5},
-    "Nefer-Columbina-Nahida-Lauma": {"kind":"lunarBloom","members":["Nefer","Columbina","Nahida","Lauma"],"text":"Nefer E 3[C D] E 3[C D] -> Nahida Q E -> Columbina Q E -> Lauma Q hE -> Nefer","opener":"Columbina E","seconds":17.3}
+    "Nefer-Aino-Nahida-Lauma": {"kind":"lunarBloom","members":["Nefer","Aino","Nahida","Lauma"],"text":"Nefer N1 E 3[C D] E C 2[C D] N1 -> Nahida Q E -> Lauma Q E -> Aino E Q N1 -> Nefer","seconds":15.7},
+    "Nefer-Columbina-Nahida-Lauma": {"kind":"lunarBloom","members":["Nefer","Columbina","Nahida","Lauma"],"text":"Nahida E N1 -> Nefer E 2[C D] C E 3[C D] N1 Q? -> Nahida Q -> Columbina N1 Q E? -> Lauma Q hE -> Nahida","seconds":16.7}
   },
   "Tartaglia": {
     "Tartaglia-Bennett-Xiangling-KaedeharaKazuha": {"kind":"vaporize","members":["Tartaglia","Bennett","Xiangling","KaedeharaKazuha"],"text":"Tartaglia E N2 -> Bennett Q -> Kazuha Q N1 D -> Xiangling Q E D -> Tartaglia Q E 5[N2 CA D] N1 CA D -> Kazuha E P -> Bennett E -> Xiangling N1 E -> Tartaglia CA -> Bennett E -> Kazuha E P -> Tartaglia CA -> Bennett E -> Tartaglia","seconds":27.4},

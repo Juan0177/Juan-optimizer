@@ -1,0 +1,70 @@
+{
+  "ProtectiveCanopy": {
+    "name": "Protective Canopy",
+    "desc": "Odporność na wszystkie żywioły +15%, odporność fizyczna +15%."
+  },
+  "FerventFlames": {
+    "name": "Fervent Flames",
+    "desc": "Status Cryo trwa o 40% krócej. Zwiększa ATK o 25%."
+  },
+  "SoothingWater": {
+    "name": "Soothing Water",
+    "desc": "Status Pyro trwa o 40% krócej. Zwiększa maks. HP o 25%."
+  },
+  "ShatteringIce": {
+    "name": "Shattering Ice",
+    "desc": "Status Electro trwa o 40% krócej. Zwiększa CRIT Rate o 15% przeciwko przeciwnikom zamrożonym lub ze statusem Cryo."
+  },
+  "HighVoltage": {
+    "name": "High Voltage",
+    "desc": "Status Hydro trwa o 40% krócej. Reakcje Superconduct, Stellar-Conduct, Overloaded, Electro-Charged, Lunar-Charged, Quicken, Aggravate i Hyperbloom mają 100% szansy na wytworzenie cząstki Electro (odnowienie: 5 s)."
+  },
+  "ImpetuousWinds": {
+    "name": "Impetuous Winds",
+    "desc": "Zmniejsza zużycie wytrzymałości o 15%. Zwiększa prędkość ruchu o 10%. Skraca czas odnowienia skilla o 5%."
+  },
+  "EnduringRock": {
+    "name": "Enduring Rock",
+    "desc": "Zwiększa siłę tarczy o 15%. Ponadto gdy postacie chroni tarcza lub gdy w pobliżu są Moondrifts z reakcji Lunar-Crystallize, działają dodatkowe efekty: zadawane obrażenia rosną o 15%, a zadanie obrażeń przeciwnikowi zmniejsza jego odporność na Geo o 20% na 15 s."
+  },
+  "SprawlingGreenery": {
+    "name": "Sprawling Greenery",
+    "desc": "Zwiększa maestrię żywiołów o 50. Po wywołaniu reakcji Burning, Quicken, Bloom lub Lunar-Bloom wszystkie pobliskie postacie z drużyny zyskują 30 maestrii żywiołów na 6 s. Po wywołaniu reakcji Aggravate, Spread, Hyperbloom lub Burgeon wszystkie pobliskie postacie z drużyny zyskują 20 maestrii żywiołów na 6 s. Czas działania każdego z tych efektów liczy się osobno."
+  },
+  "Moonsign": {
+    "name": "Moonsign",
+    "desc": {
+      "0": "Gdy w drużynie są postacie Moonsign, drużyna zyskuje poziom Moonsign odpowiadający ich liczbie.",
+      "1": "Gdy drużyna osiągnie „Moonsign: Ascendant Gleam”, postacie Moonsign zostają wzmocnione. Postacie spoza Moonsign też mogą wtedy dawać drużynie buffy."
+    },
+    "nascentGleam": {
+      "name": "Nascent Gleam",
+      "desc": "Wszystkie postacie w drużynie zyskują efekt „Moonsign: Nascent Gleam”."
+    },
+    "ascendantGleam": {
+      "name": "Ascendant Gleam",
+      "desc": {
+        "0": {
+          "0": "Wszystkie postacie w drużynie zyskują efekt „Moonsign: Ascendant Gleam”, który wzmacnia niektóre talenty postaci Moonsign. Jeśli nie podano inaczej, przy poziomie Ascendant Gleam działają też efekty Nascent Gleam."
+        },
+        "1": {
+          "0": "<br/>",
+          "1": "Dodatkowo przez 20 s po użyciu umiejętności żywiołu lub eksplozji żywiołu przez postać spoza Moonsign obrażenia reakcji Lunar zadawane przez wszystkie pobliskie postacie rosną zależnie od żywiołu tej postaci, maksymalnie o 36%. Ten efekt się nie kumuluje.",
+          "2": "Jeśli żywioł postaci to:",
+          "3": [
+            " <pyro>Pyro</pyro>, <electro>Electro</electro> lub <cryo>Cryo</cryo>: zwiększa te obrażenia o 0.9% za każde 100 ATK.",
+            " <hydro>Hydro</hydro>: zwiększa te obrażenia o 0.6% za każde 1,000 maks. HP.",
+            " <geo>Geo</geo>: zwiększa te obrażenia o 1% za każde 100 DEF.",
+            " <anemo>Anemo</anemo> lub <dendro>Dendro</dendro>: zwiększa te obrażenia o 2.25% za każde 100 maestrii żywiołów."
+          ]
+        }
+      }
+    }
+  },
+  "Hexerei": {
+    "name": "Hexerei: Secret Rite",
+    "desc": {
+      "0": "Postacie Hexerei w twojej drużynie są dodatkowo wzmocnione."
+    }
+  }
+}

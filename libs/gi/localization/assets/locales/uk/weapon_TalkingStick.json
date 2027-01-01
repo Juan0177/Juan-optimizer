@@ -1,0 +1,6 @@
+{
+  "condName": {
+    "atk_": "Персонаж під дією <pyro>Піро</pyro>",
+    "dmg_": "Персонаж під дією <hydro>Гідро</hydro>, <cryo>Кріо</cryo> або <electro>Електро</electro>"
+  }
+}

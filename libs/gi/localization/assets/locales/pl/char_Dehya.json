@@ -1,0 +1,7 @@
+{
+  "inFieldAndTakeDmg": "Po otrzymaniu obrażeń przez aktywną postać w polu Fiery Sanctum",
+  "field_dmg_": "Bonus do obrażeń Fiery Sanctum",
+  "initialHeal": "Początkowe leczenie",
+  "dotHeal": "Dodatkowe leczenie",
+  "critHitDuringBurst": "Po trafieniu krytycznym Flame-Mane's Fist"
+}

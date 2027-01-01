@@ -1,0 +1,12 @@
+{
+  "boomDmg": "ضرر Boom-Boom Strike",
+  "boomStam": "تكلفة الستامينا لـ Boom-Boom Strike",
+  "boom_dmg_": "مكافأة ضرر Boom-Boom Strike",
+  "boom_mult_": "مضاعف Boom-Boom Strike",
+  "lockedCond": "عدد Boom Badges",
+  "c1Cond": "بعد استدعاء شرارة",
+  "c2CondName": "بعد إصابة العدو بألغام <strong>Jumpty Dumpty</strong>",
+  "c6CondName": "بعد استخدام Sparks 'n' Splash",
+  "a1CondName": "مع حمل Explosive Spark",
+  "a1CondName2": "الهجوم المشحون التالي لا يستهلك ستامينا."
+}

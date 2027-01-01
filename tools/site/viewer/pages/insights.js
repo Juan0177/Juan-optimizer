@@ -120,7 +120,8 @@ function pages({ pages }) {
 function sources({ facts, headline }) {
   const [top] = facts.source.filter(
     (x) =>
-      x.name &&
+      // (not “No link”, nor “same day”)
+      x.name.includes('.') &&
       !x.name.includes('stellaroptimizer') &&
       !x.name.includes('gi-beta73')
   )

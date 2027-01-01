@@ -1,0 +1,20 @@
+{
+  "skill": {
+    "eye": "Має Eye of Stormy Judgement",
+    "partyCost": "Витрата енергії"
+  },
+  "burst": {
+    "active": "У стані <strong>Musou Isshin</strong>",
+    "burstDmg": "Шкода Musou no Hitotachi",
+    "resolves": "Стеки Resolve",
+    "resolveInitial_": "<electro>Множник бонусу шкоди Musou no Hitotachi</electro>",
+    "resolveInfused_": "<electro>Множник бонусу шкоди Musou Isshin</electro>"
+  },
+  "a4": {
+    "enerRest": "Додаткова енергія від <strong>Musou Isshin</strong>",
+    "eleDMG": "Бонус шкоди Електро"
+  },
+  "c4": {
+    "expires": "Після завершення стану <strong>Musou Isshin</strong>"
+  }
+}

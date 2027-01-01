@@ -1,6 +1,7 @@
 import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import { layRightToLeft } from '@genshin-optimizer/gi/i18n'
 import type { KqmCardDetails } from '@genshin-optimizer/gi/share-picture'
 import { BETA_KEYS } from '@genshin-optimizer/gi/share-picture'
 import type { KqmMemberStats } from '@genshin-optimizer/gi/ui'
@@ -21,11 +22,13 @@ import type { TFunction } from 'i18next'
  * "Stellar Optimizer v1.11.2 · 16 Nov 2026"
  */
 export const shareStamp = (locale?: string) =>
-  `Juan-optimizer (Stellar v${currentRelease.version}) · ${new Date().toLocaleDateString(
-    // (English: the browser's, as ever; another language: that language's)
-    locale && !locale.toLowerCase().startsWith('en') ? locale : undefined,
-    { day: 'numeric', month: 'short', year: 'numeric' }
-  )}`
+  layRightToLeft(
+    `Juan-optimizer (Stellar v${currentRelease.version}) · ${new Date().toLocaleDateString(
+      // (English: the browser's, as ever; another language: that language's)
+      locale && !locale.toLowerCase().startsWith('en') ? locale : undefined,
+      { day: 'numeric', month: 'short', year: 'numeric' }
+    )}`
+  )
 
 /** The unreleased content (keys) among `keys`, each once */
 export const betaOf = (keys: Iterable<string>) =>

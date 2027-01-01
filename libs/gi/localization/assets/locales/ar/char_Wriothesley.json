@@ -1,0 +1,20 @@
+{
+  "rebukeDmg": "ضرر Rebuke: Vaulting Fist",
+  "a4Cond": "Prosecution Edict",
+  "icicleDmg": "ضرر Icicle",
+  "rebuke_critRate_": "معدل الكريت لـ Rebuke: Vaulting Fist",
+  "rebuke_critDMG_": "ضرر الكريت لـ Rebuke: Vaulting Fist",
+  "rebuke_dmg_": "مكافأة ضرر Rebuke: Vaulting Fist",
+  "hit3AddlMult": "مضاعف الضرر الإضافي للضربة 3 من Chilling Penalty Repelling Fist",
+  "hit5AddlMult": "مضاعف الضرر الإضافي للضربة 5 من Chilling Penalty Repelling Fist",
+  "lusterDmg": "ضرر Luster: Vaulting Fist",
+  "lusterAddlMult": "مضاعف الضرر الإضافي لـ Luster: Vaulting Fist",
+  "5Hit_stellarconduct_dmg_": "مكافأة ضرر ستيلار كوندكت للضربة 5 من Chilling Penalty Repelling Fist",
+  "luster_stellarconduct_dmg_": "مكافأة ضرر ستيلار كوندكت لـ Luster: Vaulting Fist",
+  "chillingRepellingLuster_critRate_": "معدل الكريت لـ Chilling Penalty Repelling Fist وLuster: Vaulting Fist",
+  "chillingRepellingLuster_critDMG_": "ضرر الكريت لـ Chilling Penalty Repelling Fist وLuster: Vaulting Fist",
+  "normalAddlMult": "مضاعف الضرر الإضافي للهجوم العادي",
+  "chargedAddlMult": "مضاعف الضرر الإضافي للهجوم المشحون",
+  "c1LusterCond": "بعد إصابة عدو بـ Luster: Vaulting Fist",
+  "c15HitCond": "بعد إصابة عدو بالضربة 5 من Chilling Penalty Repelling Fist"
+}

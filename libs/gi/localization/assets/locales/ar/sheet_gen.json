@@ -1,0 +1,92 @@
+{
+  "normal": {
+    "hit1": "ضرر الضربة 1",
+    "hit2": "ضرر الضربة 2",
+    "hit3": "ضرر الضربة 3",
+    "hit4": "ضرر الضربة 4",
+    "hit5": "ضرر الضربة 5",
+    "hit6": "ضرر الضربة 6"
+  },
+  "charged": {
+    "dmg": "ضرر الهجوم المشحون",
+    "spinning": "ضرر الهجوم المشحون المتكرر",
+    "final": "ضرر الهجوم المشحون الختامي",
+    "stamina": "تكلفة ستامينا الهجوم المشحون",
+    "aimed": "طلقة مصوّبة",
+    "fullyAimed": "طلقة مصوّبة كاملة الشحن"
+  },
+  "plunging": {
+    "dmg": "ضرر الانقضاض",
+    "low": "ضرر الانقضاض المنخفض",
+    "high": "ضرر الانقضاض العالي"
+  },
+  "maxDuration": "المدة القصوى",
+  "maxStacks": "أقصى عدد تراكمات",
+  "skillDMG": "ضرر المهارة",
+  "burstDMG": "ضرر الانفجار",
+  "dmgAbsorption": "امتصاص الدرع للضرر",
+  "healing": "الشفاء",
+  "contHealing": "الشفاء المستمر",
+  "duration": "المدة",
+  "cd": "CD",
+  "energyCost": "تكلفة الطاقة",
+  "energyRegen": "استعادة الطاقة",
+  "baseDMG": "الضرر الأساسي",
+  "dot": "ضرر مستمر",
+  "addEleDMG": "ضرر عنصري إضافي",
+  "hpRegenPerHit": "HP المستعادة لكل ضربة",
+  "press": {
+    "dmg": "ضرر الضغطة",
+    "cd": "CD الضغطة"
+  },
+  "hold": {
+    "dmg": "ضرر الضغط المطوّل",
+    "cd": "CD الضغط المطوّل"
+  },
+  "element": {
+    "anemo": "أنيمو",
+    "geo": "جيو",
+    "pyro": "بايرو",
+    "hydro": "هايدرو",
+    "cryo": "كرايو",
+    "electro": "إلكترو",
+    "dendro": "ديندرو"
+  },
+  "reaction": {
+    "swirl": "سويرل",
+    "crystallize": "كريستالايز",
+    "overloaded": "أوفرلود",
+    "electrocharged": "إلكترو تشارجد",
+    "superconduct": "سوبركوندكت",
+    "vaporize": "تبخير",
+    "melt": "ميلت",
+    "burgeon": "بيرجن",
+    "hyperbloom": "هايبر بلوم",
+    "quicken": "كويكن",
+    "aggravate": "أغرافيت",
+    "spread": "سبريد",
+    "stellarconduct": "ستيلار كوندكت",
+    "stellarswirl": "ستيلار سويرل"
+  },
+  "stat": {
+    "def": "DEF",
+    "base": {
+      "atk": "ATK الأساسي"
+    }
+  },
+  "constellationLvl": "مستوى الكونستليشن {{level}}",
+  "talentLvl": "مستوى الموهبة {{level}}",
+  "talents": {
+    "auto": "هجوم عادي",
+    "skill": "المهارة العنصرية",
+    "burst": "الانفجار العنصري",
+    "altSprint": "ركض بديل"
+  },
+  "unlockPassive1": "تُفتح عند مرحلة الترقية 1 للشخصية",
+  "unlockPassive2": "تُفتح عند مرحلة الترقية 4 للشخصية",
+  "unlockPassive3": "موهبة سلبية",
+  "unlockLockedPassive": "تُفتح بعد إكمال المهام المطلوبة",
+  "witchPassive": "Witch's Homework",
+  "moonsign": "Moonsign",
+  "hexerei": "Hexerei"
+}

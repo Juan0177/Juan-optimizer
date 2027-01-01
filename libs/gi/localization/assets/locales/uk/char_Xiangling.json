@@ -1,0 +1,7 @@
+{
+  "afterChili": "Після підбирання перчинки Guoba",
+  "explosionDMG": "Шкода від вибуху",
+  "afterGuobaHit": "Ворога вражають атаки Guoba",
+  "duringPyronado": "Pyronado діє",
+  "c6Exception": "Не діє на <pyro>шкоду 1-го оберту</pyro>, <pyro>шкоду 2-го оберту</pyro> та <pyro>шкоду Pyronado</pyro>"
+}

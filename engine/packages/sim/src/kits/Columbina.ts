@@ -19,6 +19,10 @@ import {
  * party while it lasts. Gravity accrues as in gcsim: every 3 frames, while a Lunar reaction or
  * Lunar hit came in the last 2 s, 0.5 Gravity (0.67 at C2) goes to the Lunar type that came last;
  * the Gravity Interference is the type with the most Gravity when the total reaches 60.
+ *
+ * Her Charged Attacks follow the frame count (https://docs.google.com/spreadsheets/d/1dS2l7jwSQYMs6U9D8fBrq-foG2k3s1QV0fIC16uYJU4)
+ * and its video instead: gcsim adds the windup again to a hit counted with it, leaves it out of
+ * the cancels, and counts the 8 frames to the Cleanse's second hit twice in the third.
  */
 
 /** gcsim attack.go: N1 23 / N2 20 / N3 41, no hitlag (catalyst) */
@@ -308,7 +312,7 @@ function columbinaAct(
         const windup =
           prevKind === 'charged' ? 3 : prevKind === 'normal' ? -5 : 12
         ctx.frameTrace?.windups.push({ at: 0, frames: windup })
-        for (const d of [50, 58, 80])
+        for (const d of [55, 63, 78])
           ctx.hit(d + windup, {
             path: ['charged', 'dewDmg'],
             tag: 'other',
@@ -317,23 +321,23 @@ function columbinaAct(
           })
         ctx.at(43 + windup, (c) => c.consumeDew(1))
         return {
-          frames: 124,
+          frames: 112 + windup,
           framesInto: {
-            normal: 82,
+            normal: 82 + windup,
             // the next one is another Cleanse while Dew is left, else a plain charged attack
-            charged: dew - 1 > 0 ? 80 : 89,
-            skill: 43,
-            burst: 43,
-            dash: 43,
-            jump: 43,
-            swap: 43,
+            charged: (dew - 1 > 0 ? 80 : 89) + windup,
+            skill: 43 + windup,
+            burst: 43 + windup,
+            dash: 43 + windup,
+            jump: 43 + windup,
+            swap: 43 + windup,
           },
         }
       }
       const windup =
-        prevKind === 'charged' ? 3 : prevKind === 'normal' ? -2 : 15
+        prevKind === 'charged' ? 3 : prevKind === 'normal' ? -1 : 15
       ctx.frameTrace?.windups.push({ at: 0, frames: windup })
-      ctx.hit(57 + windup, {
+      ctx.hit(42 + windup, {
         path: ['charged', 'dmg'],
         tag: 'charged',
         element: 'hydro',
@@ -341,15 +345,15 @@ function columbinaAct(
         label: 'Charged Attack',
       })
       return {
-        frames: 101,
+        frames: 86 + windup,
         framesInto: {
-          normal: 94,
-          skill: 57,
-          burst: 57,
-          dash: 57,
-          jump: 57,
-          swap: 57,
-          walk: 99,
+          normal: 79 + windup,
+          skill: 42 + windup,
+          burst: 42 + windup,
+          dash: 42 + windup,
+          jump: 42 + windup,
+          swap: 42 + windup,
+          walk: 84 + windup,
         },
       }
     }

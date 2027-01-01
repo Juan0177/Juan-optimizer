@@ -69,8 +69,8 @@ function ranked(rows, valuesIn) {
 
 /**
  * `placesOf`: the places (`stackReader`) of an error's stack, or of its `components`. `marks`: what
- * was done about each error, by key ({ status, version }): one marked done is back when it comes in
- * a later version than there was then.
+ * was done about each error, by key ({ status, version }): one fixed or without a known cause is back
+ * when it comes in a later version than there was then.
  */
 export function errorList(
   { visits, cases, problems },
@@ -111,7 +111,7 @@ export function errorList(
     const components = texts.find((x) => x.components)
     const mark = marks[key]
     const isBack =
-      mark?.status === 'done' &&
+      ['done', 'unexplained'].includes(mark?.status) &&
       compareVersions(versions.at(-1), mark.version) > 0
     const kind = KINDS.find((kind) => all.some((x) => x.kind === kind))
     const words = ranked(all, (x) => problems[x.problem].message)

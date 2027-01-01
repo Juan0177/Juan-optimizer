@@ -1,0 +1,20 @@
+{
+  "skill": {
+    "eye": "مع حمل Eye of Stormy Judgement",
+    "partyCost": "تكلفة الطاقة"
+  },
+  "burst": {
+    "active": "في حالة <strong>Musou Isshin</strong>",
+    "burstDmg": "ضرر Musou no Hitotachi",
+    "resolves": "تراكمات Resolve",
+    "resolveInitial_": "<electro>مضاعف مكافأة ضرر Musou no Hitotachi</electro>",
+    "resolveInfused_": "<electro>مضاعف مكافأة ضرر Musou Isshin</electro>"
+  },
+  "a4": {
+    "enerRest": "استعادة الطاقة الإضافية من <strong>Musou Isshin</strong>",
+    "eleDMG": "مكافأة ضرر إلكترو"
+  },
+  "c4": {
+    "expires": "بعد انتهاء حالة <strong>Musou Isshin</strong>"
+  }
+}

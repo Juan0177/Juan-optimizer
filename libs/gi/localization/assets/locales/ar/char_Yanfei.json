@@ -1,0 +1,39 @@
+{
+  "seals": [
+    "0 أختام",
+    "ختم واحد",
+    "ختمان",
+    "3 أختام",
+    "4 أختام"
+  ],
+  "perSeal": "(لكل ختم)",
+  "maxSeals": "أقصى عدد من Scarlet Seals",
+  "charged": {
+    "0": "الضرر بلا أختام",
+    "1": "الضرر بختم واحد",
+    "2": "الضرر بختمين",
+    "3": "الضرر بـ 3 أختام",
+    "4": "الضرر بـ 4 أختام"
+  },
+  "burst": {
+    "grantMax": "يمنح أقصى عدد من Scarlet Seals"
+  },
+  "passive1": {
+    "sealsConsumed": "الأختام التي يستهلكها الهجوم المشحون"
+  },
+  "passive2": {
+    "key": "ضرر Blazing Eye",
+    "probabilisticSuffix": "(مع احتساب معدل الكريت)"
+  },
+  "c1": {
+    "sealChargedStam_": "خفض استهلاك الستامينا للهجوم المشحون"
+  },
+  "c6": {
+    "maxSealInc": "زيادة أقصى عدد من Scarlet Seals"
+  },
+  "enlightened": {
+    "chargedMult": "ضرر الهجوم المشحون (من الأصل)",
+    "sealedVerdict": "<strong>Sealed Verdict</strong> (عند بلوغ أقصى عدد من Scarlet Seals)",
+    "c6CritRatePerSeal": "معدل الكريت للهجوم المشحون لكل Scarlet Seal مستهلك"
+  }
+}

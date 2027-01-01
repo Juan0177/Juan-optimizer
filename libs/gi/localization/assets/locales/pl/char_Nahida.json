@@ -1,0 +1,14 @@
+{
+  "karmaDmg_": "Bonus do obrażeń Tri-Karma Purification",
+  "karmaCritRate_": "Bonus CRIT Rate Tri-Karma Purification",
+  "karmaIntervalDec": "Krótszy odstęp aktywacji Tri-Karma Purification",
+  "noBurstEffect": "Wskazówka: żaden efekt bursta nie działa. Włącz C1 lub dodaj do drużyny postacie <pyro>Pyro</pyro>, <electro>Electro</electro> lub <hydro>Hydro</hydro>",
+  "partyInBurst": "Drużyna w polu bursta",
+  "c1Key": "Dodatkowe postacie <pyro>Pyro</pyro>, <electro>Electro</electro> i <hydro>Hydro</hydro> dla bonusu <strong>Shrine of Maya</strong>",
+  "c2": {
+    "bloomCondName": "Przeciwnik oznaczony <strong>Seed of Skandha</strong>",
+    "qasCondName": "Po wywołaniu <spread>Quicken</spread>, <aggravate>Aggravate</aggravate> lub <spread>Spread</spread> na przeciwniku oznaczonym Seed of Skandha"
+  },
+  "c4CondName": "Przeciwnicy pod efektem <strong>Seeds of Skandha</strong>",
+  "c6KarmicDmg": "Obrażenia Karmic Oblivion"
+}

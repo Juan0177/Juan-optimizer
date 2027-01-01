@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import names from '../../../libs/gi/usage/src/names.json' with { type: 'json' }
+import { chatNumbers, readChats } from './chats.mjs'
 import { compareVersions, errorList } from './errors.mjs'
 import { LINKS, linkNumbers } from './links.mjs'
 import { isOf, usageNumbers } from './numbers.mjs'
@@ -61,6 +62,10 @@ export function createReports(where) {
   const linkReads = reading(async () => {
     ;[links] = await queryLinks(LINKS)
   })
+  let chats
+  const chatReads = reading(async () => {
+    chats = where === '--local' ? { days: [], minutes: [] } : await readChats()
+  })
 
   /** An error's places, kept once they are known: a source map takes a second to read */
   function placesReader() {
@@ -90,20 +95,31 @@ export function createReports(where) {
     read,
     async usage(filters, wants) {
       const isLinksKnown = !!links || !!linkReads.state().error
+      const isChatsKnown = !!chats || !!chatReads.state().error
       await Promise.all([
         read(wants),
         linkReads.ask(wants, isLinksKnown, LINKS_MAX_AGE),
+        chatReads.ask(wants, isChatsKnown),
       ])
       const choice = JSON.stringify(filters)
       if (data && !numbersOf.has(choice))
         numbersOf.set(choice, usageNumbers(data, filters, languages))
       const numbers = numbersOf.get(choice)
       const state = reads.state()
-      const { error, isReading } = linkReads.state()
+      const others = [linkReads.state(), chatReads.state()]
+      const isReading = [state, ...others].some((x) => x.isReading)
+      const [{ error }, { error: chatError }] = others
       return {
-        ...{ where, ...state, isReading: state.isReading || isReading },
+        ...{ where, ...state, isReading },
         numbers: numbers && {
           ...numbers,
+          mcp: {
+            ...numbers.mcp,
+            chats: {
+              ...(chats && chatNumbers(chats, filters, numbers.mcp.days)),
+              error: chatError,
+            },
+          },
           links: { ...(links && linkNumbers(links, filters)), error },
         },
       }
@@ -126,7 +142,7 @@ export function createReports(where) {
         ).length,
       }
     },
-    /** What was done about an error: `seen`, `done`, `ignored`, or `new` again */
+    /** What was done about an error: `seen`, a way to close it, or `new` again */
     async mark(key, status) {
       await read()
       if (!data) throw new Error(reads.state().error)

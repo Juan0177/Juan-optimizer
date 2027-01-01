@@ -1,0 +1,572 @@
+{
+  "boss": {
+    "1001061": "Hydro Tulpa: Turbulent Vortex",
+    "1001062": "Lava Dragon Statue: Blazing Flame",
+    "1001063": "Secret Source Automaton: Overseer Device - Obliterator Panoply",
+    "1002061": "Tenebrous Papilla: Shadow Void Transfiguration",
+    "1002062": "Battle-Hardened Tent Tortoise: Thunderous Aegis",
+    "1002063": "Battle-Hardened Pipilpan Idol: Hundred Deceptions",
+    "1003061": "Aeonblight Drake: Annihilation Configuration",
+    "1003062": "Battle-Scarred Rock Crab: One Million Blasts",
+    "1003063": "Battle-Hardened Fireblade Shock Trooper: Forlorn Hope",
+    "1004061": "Frostnight Herra: Hatred and Rage",
+    "1004062": "Battle-Hardened Lightkeeper: Mourning Echoes",
+    "1004063": "Veteran Frost Operative: Bloodsoaked Blade",
+    "1005061": "Iniquitous Baptist: Resonant Wrath",
+    "1005062": "Battle-Hardened Iktomisaurus: Frostbound Resolve",
+    "1005063": "Experimental Field Generator: Extreme Potential",
+    "1006061": "Lord of the Hidden Depths: Whisperer of Nightmares — Ravager's Edge",
+    "1006063": "Emperor of Fire and Iron: Ordained Conquest",
+    "1007061": "Battle-Hardened Hexadecatonic Mandragora: Stormvine",
+    "1007062": "Knuckle Duckle: Armored Arsenal",
+    "1008061": "Radiant Moongecko: Entangled Fangs",
+    "1009061": "Battle-Hardened Glacial Wolf: Glacial Soul",
+    "1009063": "The Open-Eyed: Overbearing Contempt",
+    "1010061": "Shadow of the Precursor's Secret Source Matrix of Overseer Network: Will of the Hive",
+    "1010063": "Secret Source Automaton: Configuration Device - Lysis Shears",
+    "1011061": "Chimeric Winged Lion: Power Overwhelming",
+    "1011062": "Veteran Wind Operative: Treacherous Blade",
+    "1012061": "Battle-Hardened Domovoy Sculptor: Gale Hewing",
+    "1012063": "Guardian Blade of Drifting Snow: Endless Reverberation",
+    "1013061": "Wavebinder: Stormfang",
+    "1014061": "Chimeric Shellspinner: Immutable Chitin",
+    "1015061": "Primo Geovishap: Flashing Thunderscales",
+    "1015062": "Immortal Construct: Petrified Delusion"
+  },
+  "lore": {
+    "1001061": "Humanoidalny potwór powstały ze skupionej wody.\nNiezliczone wole rozpuściły się w wodzie, która niczym wszechświat była pełna dusz pragnących się narodzić.\nCierpienie i nienawiść, którymi przesiąkły te wody, splotły się i w pierwotnym chaosie Ley Lines wypaczyły to, co kiedyś miało ludzki kształt. Tragedia rozpadu wkrótce się powtórzy...",
+    "1001062": "Potwór, który stale wytwarza ciepło, aby podtrzymać swoje działanie.\nNieudana próba zrodzenia mądrości z czystej energii: ma zarys wielkiej rasy, ale nie więcej świadomości niż kamień.\nChoć dawniej niczym nie różnił się od zwłok, wzburzone Ley Lines obdarzyły go jadowitą wrogością zmarłych i dodały złowrogie, niebezpieczne myśli do jego instynktu walki.",
+    "1001063": "Mechanizm panowania ze starożytnych ruin.\nW odległej przeszłości potężna niegdyś starożytna rasa nadzorowała za jego pomocą działanie swoich miast. Nawet teraz, długo po upadku jej cywilizacji, zachowuje ogromną władzę.\nW głębi chaotycznych Ley Lines zużyty przez lata moduł energii rdzenia został odnowiony, a nawet „podkręcony” do niebezpiecznego poziomu. Maszyny nie ograniczają już pierwotne parametry: potrafi się wyrwać z okowów planety i użyć przerażającej „Obliterator Panoply”...",
+    "1002061": "Potwory Otchłani, które rosną jak pasożytnicze rośliny.\nCi sprawcy nieustannego rozkładu potrafią wydobywać wspomnienia z głębszych warstw ziemi i mocą Otchłani odtwarzać te potężniejsze. Nienawiść, która niegdyś szerzyła się z ich korzeni, skupiła się w pierwotnym chaosie Ley Lines i utworzyła niesłychanie okrutne ostrza, gotowe zadać głębokie cierpienie każdemu, kto lekkomyślnie rzuci im wyzwanie...",
+    "1002062": "Ten z natury łagodny i powolny gad jest dla niektórych symbolem mądrości i szczęścia. Przyparty do muru, potrafi jednak zaciekle atakować wrogów i niczym taranem miażdżyć grubą skorupą wszelki opór.\nW pierwotnym chaosie Ley Lines jego postać uległa wypaczeniu: z furią i ochotą rzuca się do walki niczym burza ataku i obrony...",
+    "1002063": "Pipilpan Idol, który skupia w sobie esencję Tenoch. Mistrz olśniewających sztuczek z kapeluszami i bojowych podstępów, potrafi atakować z wielu stron, a lekkomyślni rywale drogo płacą za pochopne błędy...\nW pierwotnym chaosie Ley Lines obsesja artysty przybiera postać nawałnic odrzucenia i zagłady. Najmniejszy błąd może zetrzeć rywala na proch, jak niegdyś przeciwników Tenoch...",
+    "1003061": "Ta bojowa maszyna w kształcie smoka budzi strach podobnie jak władca, który niegdyś rządził tymi rozległymi ziemiami.\nTajemniczy, niestrudzony mechaniczny potwór zdaje się dowodzić, że zniszczone dziś królestwo osiągnęło szczyty, które nigdy nie powinny być dostępne śmiertelnikom.\nDługotrwałe skażenie przez zaburzone Ley Lines wzmocniło jego konstrukcję, a on sam tak dobrze dostosował się do misji zagłady, że stał się na polu bitwy koszmarem śmierci...",
+    "1003062": "Krab żyjący w muszlach i konchach, daleki krewny Armored Crab z Fontaine. Większość osobników jest spokojna i łagodna, ale krążą opowieści o krabach walczących na śmierć i życie w obronie swojego terytorium, których łagodność zmieniła się w dziki, oszalały gniew.\nWśród wypaczonych iluzji Ley Lines potężny krab-wojownik, który poległ w starciu z hordą wrogów, na nowo wykuł swoje zdolności bojowe, aby wytrzymać napór stu tysięcy przeciwników. Powiodło mu się to zatrważająco dobrze...",
+    "1003063": "Elitarny oficer Fatui Oprichniki, który specjalizuje się w walce wręcz ogromnym ostrzem.\nCzy to na wojnie z mroczną katastrofą, czy w starciu z ignorantami, którzy śmią sprzeciwiać się ideałom Carycy, największe straty ponoszą zawsze ci, którzy nacierają na czele. Ci, którzy przetrwali sto bitew, by i tak w końcu polec, stają się w Ley Lines budzącym grozę wspomnieniem. Długo zanurzone w wypaczonych prądach cienie tych wojowników kierują ostrza, którymi niegdyś desperacko walczyli, przeciw temu, kto chce uciszyć zamęt...",
+    "1004061": "Majestatyczna istota, która dumnie kroczy przez mroźną noc i włada pradawnymi mocami, dawno temu ujarzmionymi przez Władcę Nieba. Jednak pod niewysłowionym wpływem Ley Lines jej dostojną powagę wyparły zachłanny głód zdobyczy i gotowość, by powitać intruzów lodowatym ostrzem...",
+    "1004062": "Dzielny wojownik, który w dawnych czasach stawiał opór mrocznej katastrofie. Choć iskra jego życia zgasła, niezłomna wola wciąż trwa, a ci, którzy przysięgli być łowcami Wild Hunt, do dziś toczą jego niekończącą się walkę. Wypaczony przez chaotyczne Ley Lines, traktuje każdego intruza w zasięgu wzroku jak najdziksze potwory Wild Hunt i rzuca przeciw niemu całą swoją determinację i siłę...",
+    "1004063": "Elitarna agentka Fatui. Wybrana w dzieciństwie, wspięła się na szczyt po długich latach surowego szkolenia, które dało jej niezwykłe umiejętności i niezachwianą lojalność.\nNiestety w niebezpiecznym chaosie Ley Lines jej rozsądek dawno pochłonęła żądza walki, która każe jej bezlitośnie ścigać intruzów i zasypywać ich ciosami czystej furii...",
+    "1005061": "Stworzenie Otchłani, któremu mroczne moce dały w drodze „ewolucji” dodatkowe kończyny. Potrafi władać mocami kilku żywiołów.\nW wypaczonych wspomnieniach Ley Lines takie istoty jawią się jako oszalali niszczyciele, którzy bluźnierczą mocą wzniecają jedną falę katastrof po drugiej...",
+    "1005062": "Używa upierzenia do skoków i jest jedynym rodzajem Saurian, który pojął, jak wejść w stan „Spiritspeaker”.\nPrzyglądając się całemu cierpieniu i smutkowi, został pochłonięty przez wypaczone wspomnienia Ley Lines i zmienił się w zamieć niemal absolutnego zimna, która szaleje z wichrami niezgłębionego chaosu...",
+    "1005063": "Wytwór Fontaine Research Institute of Kinetic Energy Engineering, który po wypadku wymknął się spod kontroli. Potrafi „przeciwdziałać” grawitacji.\nPrzekształcony przez chaotyczne Ley Lines, jego rdzeń stał się skrajnie niestabilny, a uwalniane pola grawitacyjne wzbierają z siłą tsunami, gotowe pochłonąć ląd...",
+    "1006061": "Stworzenie Otchłani, które przekrada się przez szczeliny ukrytych głębin i w ciszy obserwuje ten świat. Jego niesamowita, pozbawiona twarzy postać to podobno tylko projekcja, a prawdziwe ciało istnieje wyłącznie jako bezkształtna masa czystej energii Otchłani.\nPod wpływem zamętu chaotycznych Ley Lines jego gorączkowe, majaczące szepty wyostrzyły się w ostrze wymierzone prosto w z trudem zdobyty porządek świata, aby rozedrzeć go na dwoje...",
+    "1006063": "Jeden z dwóch władców, którzy niegdyś stali na czele niezwykłych gatunków Fontemer, bohater wielu opowieści marynarzy. Unikając drapieżników, wciąż poluje, je i rośnie, nieustannie szukając odpowiednich muszli na nowy pancerz.\nWypaczona przez wzburzone Ley Lines, jego gwałtowna natura tak się nasiliła, że szaleje niczym mała armia i rzuca się na wszystko, co zobaczy: katastrofa w kształcie kraba, która pełznie przez ląd...",
+    "1007061": "Wyjątkowo duża Mandragora, prawdopodobnie egzotyczna odmiana powstała w długim procesie sztucznej selekcji. Choć pierwotny cel jej hodowli nie jest już znany, niezwykłe poczucie terytorium sugeruje, że mogła być owocem jakiegoś szczególnego eksperymentu.\nW pierwotnym chaosie Ley Lines jej postać dawno zmutowała i teraz chce zaprząc wyjące wichry, aby jej zarodniki pochłonęły cały ląd...",
+    "1007062": "Dziwacznie ukształtowany mechanizm kuuvahki ze złomu i łożysk mechanicznych, który, najwyraźniej zgodnie z upodobaniem twórcy, przypomina trochę kaczkę. Mocą i wytrzymałością dorównuje najnowocześniejszej broni wojennej Fatui... A jednak pozostaje tylko zabawkową kaczką, która potrafi bardzo, bardzo mocno przyłożyć przeciwnikowi.\nZ powodu przemiany wywołanej skrajnym zaburzeniem Ley Lines projekcja tego mechanizmu stała się ruchomą fabryką pełną pancerza i uzbrojenia. Jeden fałszywy ruch i rój Stamping Devices zaleje rywala niczym tsunami...",
+    "1008061": "Ten gekon, pradawny potwór zwabiony światłem księżyca, mieszka głęboko w skale. Stopniowo gromadzące się w jego ciele kuuvahki skrystalizowało je w segmenty precyzyjne jak części maszyny. Mogą się one zmieniać w kamienne kolce wymierzone w przeciwników.\nPod wpływem skrajnego zaburzenia Ley Lines segmenty przesiąknięte kuuvahki dziko się rozrosły i splotły w ogromną sieć, która zdaje się chcieć pochłonąć cały łańcuch górski.",
+    "1009061": "Samotny wilk, który odłączył się od miejscowego stada; jego morska grzywa wskazuje na ród z dalekich stron.\nGdy chaos Ley Lines wezbrał, wspomnienia jego przodków wypaczyły się w straszliwą klątwę. Lodowata nienawiść przenika teraz całą jego istotę i bezlitośnie każe bestii rozszarpywać wszystko, co znajdzie się w zasięgu jej wzroku.",
+    "1009063": "Cienisty twór zrodzony z nadmiaru potęgi pierwotnej istoty, Strażnika, który niegdyś mieszkał w najwyższych niebiosach, lecz został strącony do świata śmiertelników za to, że ośmielił się otworzyć oko. Potrafi śledzić ataki żywiołów i im przeciwdziałać.\nPod naporem wzburzonych Ley Lines i chaotycznego potopu skażonych informacji jego dawna arogancja zmieniła się w czysty pęd do zniszczenia, który każe mu unicestwiać wszystko w zasięgu wzroku.",
+    "1010061": "Początkowo było to tylko urządzenie pomocnicze do badań nad księżycem. Później jednak otrzymało moc i obowiązki daleko wykraczające poza pierwotne przeznaczenie.\nZ czasem zaburzenie Ley Lines wypaczyło je i skaziło, a jego rdzeń i urządzenia wykrywające zostały całkowicie nadpisane. Z celu, dla którego powstało, nie zostało prawie nic. Teraz napędza je tylko niszczycielska wola, która pcha naprzód niezliczone hordy maszyn, by zatopić wszelkie życie.",
+    "1010063": "Maszyna używana przy budowie dawnych ruin. Władcy tych starożytnych krain wykorzystywali jej zmienny kształt do różnych zadań produkcyjnych.\nWe wzburzonym potopie Ley Lines jej odporna na lawę powłoka zmieniła się w pancerz, a potęga, która wznosiła ogromne miasta, została przekuta w tytaniczne szczypce. Dawny rozkaz „buduj” wypaczył się w pragnienie „niszcz”, które każe jej dokończyć „wielkie dzieło”: obrócić wszystko w gruzy.",
+    "1011061": "Wytwór bioalchemii, jeden z porzuconych potworów stworzonych przez człowieka.\nW całkowicie wypaczonym odbiciu Ley Lines jego władza nad żywiołami stała się jeszcze gwałtowniejsza. Błyskawice i wichury wzbierają i ryczą na jego rozkaz, nie zostawiając za sobą niczego...",
+    "1011062": "Elitarna agentka Fatui. Zależnie od rozkazów i celów misji może nacierać i wycofywać się razem z żołnierzami albo działać sama lub z „uśpionymi agentami” rozsianymi po kraju, zajmując się wywiadem, kontrwywiadem, eskortą, zabójstwami i innymi operacjami.\nNiestety w zabójczym chaosie zaburzonych Ley Lines jej poczucie własnego „ja” pochłonęły wzburzone prądy. Została tylko naznaczona walką powłoka, która działa wyłącznie instynktownie i kieruje zimne ostrze przeciw każdemu, kto ośmieli się podejść...",
+    "1012061": "Rzeźbiarz lodu o ciele zahartowanym w niezliczonych próbach, który potrafi kształtować Prime Ice, używając energii Anemo jak młota i dłuta.\nWypaczony przez prądy Ley Lines jeszcze straszniejsze niż jego gust artystyczny, uległ szałowi niepohamowanego natchnienia. Chce teraz rzeźbić w ciele i kości wyjącymi wichurami i pieczętować dusze w niezniszczalnym Prime Ice, by z każdego intruza zrobić najnowsze arcydzieło tej wystawy katastrof.",
+    "1012063": "Pradawna Snegovik, wielce szanowana przez swój klan, której niegdyś powierzono dożywotni obowiązek ochrony swego ludu.\nWypaczone przez wzburzony potop Ley Lines puste urojenie, które kiedyś nazywała „ochroną”, zmieniło się w czysty instynkt zabijania. Ukryta w cieniu Ice Coffin czyha, gotowa w każdej chwili stać się nieuchwytnym, ostrym jak brzytwa lodowym ostrzem i rozszarpać każdą żywą istotę, która się zbliży.",
+    "1013061": "Volkodlak o niezrównanej mocy, stworzony, aby spełnić wielkie marzenie starożytnej cywilizacji o swobodnym badaniu głębin.\nPod szaleńczym wpływem wypaczonych Ley Lines drzemiąca w nim niezrównana krew całkowicie wymknęła się spod kontroli. Jego ciało nie tylko przeczy miażdżącym granicom ciśnienia głębin, lecz także wzbiera dziką, przytłaczającą siłą, zdolną mierzyć się z niewidzialnymi, mrocznymi prądami. Jego rozum został pochłonięty bez reszty i teraz za wszelką cenę chce obrócić w pył wszystko w zasięgu wzroku.",
+    "1014061": "Chimeryczny potwór stworzony przez alchemię, chroniony solidną skorupą.\nWypaczony przez wzburzone Ley Lines, jego i tak już niemal nieprzebijalny chitynowy pancerz zahartował się w zbroję, którą prawie nie sposób rozbić. A tę ciężką skorupę napędzają wszechogarniająca furia i nienawiść, by niszczyć wszystko na swojej drodze...",
+    "1015061": "Przez długie lata budzące grozę swoją potęgą Primo Geovishaps przywykły do zmian żywiołów w swoim otoczeniu.\nWybuchowe łuski, które zrzuca ten wypaczony przez chaos Ley Lines stwór, splatają się z szalejącymi piorunami. Spowita kolejnymi warstwami iluzji, jego ogromna sylwetka staje się coraz trudniejsza do dostrzeżenia...",
+    "1015062": "Zaledwie produkt uboczny, stworzony tylko po to, by zrealizować pewien samolubny plan. Jego ciało dawno przestało być przydatne jako naczynie, a samo stworzenie błąka się po pustkowiach jak złamana, bezmyślna bestia.\nPrzekręcone i przekształcone przez wzburzone Ley Lines, nosi teraz na ciele swoje niszczycielskie urojenia w postaci kryształów, które bez końca promieniują wciąż odnawiającym się cierpieniem..."
+  },
+  "mechanics": {
+    "1001061": [
+      {
+        "name": "Twin Half-Tulpas",
+        "text": "Z powodu zaburzenia Ley Lines podczas wyzwania co jakiś czas pojawiają się <color=#FFD780FF>2 Half-Tulpas</color>. Po pewnym czasie Hydro Tulpa wchłania je, aby <color=#FFD780FF>się wzmocnić</color>: <color=#FFD780FF>odzyskuje dużo HP</color>, rośnie, jej ATK się zwiększa, a jej ataki stają się groźniejsze.\nZniszcz Half-Tulpas na czas atakami lub reakcjami żywiołów albo je <color=#FFD780FF>zamroź</color>, aby przerwać wchłanianie."
+      },
+      {
+        "name": "Torrential Flurry",
+        "text": "Z powodu zaburzenia Ley Lines Hydro Tulpa tworzy podczas wyzwania tarczę i zaczyna się ładować, szykując się do użycia Torrential Flurry. Jeśli jej się to uda, <color=#FFD780FF>twoja aktywna postać zostanie natychmiast pokonana</color>.\nGdy Hydro Tulpa tworzy tarczę, CD skilla i bursta wszystkich postaci z drużyny resetują się, a ich energia, Fighting Spirit i Serpent's Subtlety są przywracane. Rozbicie tarczy, zanim Hydro Tulpa się naładuje, przerywa Torrential Flurry."
+      }
+    ],
+    "1001062": [
+      {
+        "name": "Dual Pyroclast",
+        "text": "Zaczyna w formie Geohuman, która ma <color=#FFD780FF>wyższe wszystkie RES żywiołów i fizyczną RES</color>. Po otrzymaniu określonej liczby trafień z <color=#FF9999FF>obrażeniami Pyro</color> w pełni przechodzi w formę Molten Dragon, w której <color=#FFD780FF>wszystkie RES żywiołów oprócz Pyro oraz fizyczna RES są znacznie obniżone</color>. Kolejne <color=#FF9999FF>obrażenia Pyro</color> sprawiają, że otrzymuje coraz większe obrażenia. Jeśli w formie Molten Dragon otrzyma jeszcze określoną liczbę trafień z <color=#FF9999FF>obrażeniami Pyro</color>, wejdzie w stan Overburn, upadnie i zostanie unieruchomiona. Wtedy <color=#FFD780FF>wszystkie jej RES żywiołów i fizyczna RES spadają jeszcze bardziej</color>. Po pewnym czasie unieruchomienia wraca do formy Geohuman."
+      },
+      {
+        "name": "Cooldown Effect",
+        "text": "Po otrzymaniu <color=#80C0FFFF>obrażeń Hydro</color> lub <color=#99FFFFFF>obrażeń Cryo</color> stopniowo wraca do formy Geohuman z wyższymi RES."
+      },
+      {
+        "name": "Roiling Agglomeration",
+        "text": "Z powodu zaburzenia Ley Lines wszystkie RES tego przeciwnika są jeszcze wyższe, a do zmiany formy potrzeba więcej trafień z obrażeniami Pyro."
+      }
+    ],
+    "1001063": [
+      {
+        "name": "Preemptive Sweeper Mode",
+        "text": "Na początku walki od razu wchodzi w Sweeper Mode: <color=#FFD780FF>wszystkie RES żywiołów i fizyczna RES są znacznie zwiększone</color>, a podczas ataków gromadzi Flow Momentum. Im więcej Flow Momentum, tym szybciej się obraca i tym większe zadaje obrażenia.\nPo otrzymaniu <color=#99FFFFFF>obrażeń Cryo</color> traci Flow Momentum. Poniżej pewnej wartości Flow Momentum przestaje się obracać i atakować, a <color=#FFD780FF>wszystkie RES żywiołów i fizyczna RES znacznie spadają</color>, przy czym <color=#99FFFFFF>RES Cryo</color> <color=#FFD780FF>spada jeszcze bardziej</color>.\nPo każdym wejściu w Sweeper Mode pierwsze zatrzymanie ataków obrotowych tworzy dodatkowe kule żywiołów."
+      },
+      {
+        "name": "Forced Counterstrike Mode",
+        "text": "Jeśli aktywna postać wejdzie w stan <color=#FFD780FF>Nightsoul's Blessing</color> i utrzyma go przez pewien czas, ten przeciwnik wejdzie w Forced Counterstrike Mode i zacznie atakować potężnymi promieniami śledzącymi. W tym czasie <color=#FFD780FF>wszystkie jego RES żywiołów i fizyczna RES są obniżone</color>.\nPo otrzymaniu w tym stanie określonej liczby trafień z <color=#99FFFFFF>obrażeniami Cryo</color> całkowicie przestaje atakować, a <color=#FFD780FF>wszystkie jego RES żywiołów i fizyczna RES spadają jeszcze bardziej</color>."
+      },
+      {
+        "name": "Damage-Resistant Structure",
+        "text": "Z powodu zaburzenia Ley Lines wszystkie RES tego przeciwnika są jeszcze wyższe, a trafienia z <color=#99FFFFFF>obrażeniami Cryo</color> odbierają mu mniej Flow Momentum. W Forced Counterstrike Mode traci też mniej RES."
+      }
+    ],
+    "1002061": [
+      {
+        "name": "Tenebrous Mimesis",
+        "text": "Potrafi się przekształcić i atakować jako groźny przeciwnik."
+      },
+      {
+        "name": "Attrition Assault",
+        "text": "Niektóre ataki nakładają kumulujący się stan „Attrition”, przez który twoja aktywna postać po pewnym czasie traci HP."
+      },
+      {
+        "name": "Shadow Void Aegis",
+        "text": "Z powodu zaburzenia Ley Lines Tenebrous Papilla podczas ataków tworzy barierę Void Ward. Aby ją rozbić, wykonaj <color=#FFD780FF>określoną liczbę ataków żywiołem</color>. Po rozbiciu Void Ward Tenebrous Papilla otrzymuje jednorazowo ogromne obrażenia zależne od obrażeń pochłoniętych przez barierę i na dłuższy czas wchodzi w stan osłabienia. <color=#FFD780FF>Ataki żywiołem powiązane z Nightsoul</color> skuteczniej rozbijają barierę i zwiększają obrażenia zadawane przy jej rozbiciu. Po pewnym czasie w stanie osłabienia Tenebrous Papilla spróbuje ponownie utworzyć Void Ward."
+      },
+      {
+        "name": "Hatefully Beseech the Dark",
+        "text": "Z powodu zaburzenia Ley Lines, jeśli Void Ward zbyt długo pozostaje nierozbita, Tenebrous Papilla rozpoczyna Hatefully Beseech the Dark: zaczyna się ładować, a jeśli Void Ward nadal nie zostanie rozbita, na koniec używa Wrathful Dark Bombardment i <color=#FFD780FF>natychmiast pokonuje twoją aktywną postać</color>."
+      }
+    ],
+    "1002062": [
+      {
+        "name": "Thunderthorn Ward",
+        "text": "Po otrzymaniu <color=#FFD780FF>określonej liczby ataków</color> tworzy barierę „Thunderthorn Ward”: dopóki bariera działa, każdy atak odbija obrażenia w pobliskie postacie. Barierę można rozbić reakcjami żywiołów, które <color=#FFD780FF>zużywają jej Electro</color>."
+      },
+      {
+        "name": "Thunderous Attrition",
+        "text": "Z powodu zaburzenia Ley Lines każdy atak na tego przeciwnika bardziej przybliża utworzenie Thunderthorn Ward, ale ten postęp z czasem stopniowo maleje. Ponadto do rozbicia Thunderthorn Ward potrzeba znacznie więcej żywiołu."
+      }
+    ],
+    "1002063": [
+      {
+        "name": "Hat Show",
+        "text": "Podczas walki ten przeciwnik tworzy kilka kapeluszy, chowa się w jednym z nich i szybko zamienia je miejscami. Po określonej liczbie zamian, jeśli <color=#FFD780FF>kapelusz, w którym się ukrywa, otrzyma obrażenia Electro-Charged lub Lunar-Charged</color>, na pewien czas przestaje zamieniać kapelusze.\nZadaj określoną ilość obrażeń <color=#FFD780FF>kapeluszowi, w którym się ukrywa</color>, aby rozbić wszystkie kapelusze: przeciwnik się ujawni, otrzyma jednorazowo ogromne obrażenia i na pewien czas wejdzie w stan osłabienia. <color=#FFD780FF>Reakcje Electro-Charged i Lunar-Charged</color> skuteczniej rozbijają kapelusz. Obrażenia przy rozbiciu rosną zależnie od <color=#80C0FFFF>obrażeń Hydro</color>, <color=#FFACFFFF>obrażeń Electro</color> oraz <color=#FFD780FF>obrażeń Electro-Charged lub Lunar-Charged</color>, które otrzymał kapelusz."
+      },
+      {
+        "name": "Hat Denial",
+        "text": "Z powodu zaburzenia Ley Lines ten przeciwnik używa potężnego ataku „Hat Denial”: bez przerwy rzuca kapeluszami, które zadają <color=#FFACFFFF>wysokie obrażenia Electro</color> i <color=#FFD780FF>silnie przerywają działania</color>."
+      }
+    ],
+    "1003061": [
+      {
+        "name": "Emergency Countermeasures",
+        "text": "Z powodu zaburzenia Ley Lines za każdym razem, gdy otrzyma obrażenia równe określonemu procentowi swojego HP, uwalnia strumień energii i zmienia formę zależnie od żywiołu, od którego w tym czasie otrzymał najwięcej obrażeń, <color=#FFD780FF>znacznie zwiększając RES na ten żywioł</color>."
+      },
+      {
+        "name": "Multi-Combat Mechanics",
+        "text": "Z powodu zaburzenia Ley Lines rozpoczyna walkę w stanie ataku z ziemi. Jeśli przez dłuższy czas nie uwolni strumienia energii, przechodzi w stan ataku z powietrza i walczy dalej."
+      },
+      {
+        "name": "Core Armor Compartment",
+        "text": "Z powodu zaburzenia Ley Lines liczne rdzenie tego przeciwnika są teraz chronione: ataki na nie już go nie paraliżują ani nie usuwają zwiększonej RES żywiołu."
+      }
+    ],
+    "1003062": [
+      {
+        "name": "Stoneborne Seeds",
+        "text": "Podczas walki po polu bitwy rozrzucane są Stoneborne Seeds, które po krótkiej chwili wybuchają. Jeśli przed wybuchem otrzymają <color=#FFD780FF>obrażenia Bloom, Hyperbloom, Lunar-Bloom lub Burgeon</color>, zmieniają stronę i atakują Rock Crab, zadając mu obrażenia zależne od łącznych obrażeń, które same otrzymały."
+      },
+      {
+        "name": "Flammable Hermit",
+        "text": "Z powodu zaburzenia Ley Lines Stoneborne Seeds po otrzymaniu obrażeń Pyro gwałtownie wybuchają, odrzucając postacie i zadając ogromne obrażenia."
+      },
+      {
+        "name": "Almighty Tsarly Bombardment",
+        "text": "Z powodu zaburzenia Ley Lines po rozpoczęciu walki Rock Crab wyskakuje w powietrze, rozrzuca dużo Stoneborne Seeds i zaczyna się ładować. Następnie detonuje Stoneborne Seeds, zadając obrażenia na dużym obszarze, <color=#FFD780FF>natychmiast pokonując twoją aktywną postać</color> i znacznie zwiększając na pewien czas wszystkie swoje RES. Podczas ładowania Rock Crab tworzy barierę, którą można rozbić, <color=#FFD780FF>przeciągając na swoją stronę określoną liczbę Stoneborne Seeds</color>. Rozbicie bariery przerywa ładowanie i paraliżuje Rock Crab."
+      }
+    ],
+    "1003063": [
+      {
+        "name": "Multi-Shield",
+        "text": "Podczas walki przeciwnik tworzy specjalną tarczę Experimental Multi-Shield, która chroni go, gdy szykuje się do uruchomienia Thundering Suite. Tarcza co jakiś czas częściowo się naprawia. Zniszczenie wszystkich 3 warstw tarczy zapobiega uruchomieniu Thundering Suite i paraliżuje przeciwnika. <color=#FFD780FF>Obrażenia Electro-Charged i Lunar-Charged</color> skuteczniej niszczą tarczę. Zniszczenie każdej warstwy zadaje przeciwnikowi jednorazowo ogromne obrażenia i tworzy dodatkowe kule żywiołów."
+      },
+      {
+        "name": "Thundering Barrage",
+        "text": "Po uruchomieniu Thundering Suite zadaje obrażenia Electro na dużym obszarze, a potem przez pewien czas bez przerwy atakuje Electro. Jeśli uda się zapobiec uruchomieniu, sprzęt przeciwnika ulegnie awarii, a jego <color=#FFD780FF>RES Electro znacznie spadnie</color>."
+      },
+      {
+        "name": "Emergency Power Surge",
+        "text": "Z powodu zaburzenia Ley Lines Experimental Multi-Shield zwiększa wszystkie RES oprócz Electro i lepiej się naprawia. Jednak po otrzymaniu <color=#FFD780FF>obrażeń Electro-Charged lub Lunar-Charged</color> naprawia się znacznie wolniej. Po uruchomieniu Thundering Suite zadaje znacznie większe obrażenia i atakuje dużo dłużej."
+      }
+    ],
+    "1004061": [
+      {
+        "name": "Gloomveiled",
+        "text": "Podczas walki wchodzi w stan Gloomveiled: <color=#FFD780FF>wszystkie RES są znacznie zwiększone</color>. Po otrzymaniu <color=#FFD780FF>określonej liczby trafień</color> wychodzi z tego stanu i zmienia swój żywioł na ten, od którego otrzymał w nim najwięcej obrażeń, <color=#FFD780FF>zyskując odporność na obrażenia tego żywiołu i jego efekty</color>."
+      },
+      {
+        "name": "Purest Moonglow",
+        "text": "<color=#FFD780FF>Obrażenia reakcji Lunar</color> skuteczniej przełamują stan Gloomveiled. Jeśli przy wychodzeniu z niego przeciwnik otrzymał więcej obrażeń reakcji Lunar, staje się bezżywiołowy i <color=#FFD780FF>nie zyskuje odporności na obrażenia żadnego żywiołu ani jego efektów</color>."
+      }
+    ],
+    "1004062": [
+      {
+        "name": "Wandering Lament",
+        "text": "Zaczyna walkę w stanie „Roaming”. Gdy jego HP całkowicie się wyczerpie, wchodzi w stan „Wild Hunt”."
+      },
+      {
+        "name": "Grief-Stricken",
+        "text": "W stanie Wild Hunt, nawet gdy jego HP spadnie do zera, po pewnym czasie odnawia się do maksimum. Można go pokonać tylko wtedy, gdy jego maks. HP spadnie do zera. <color=#FFD780FF>Całkowicie wyczerp jego HP albo użyj umiejętności wzmocnionych przez Moonsign: Ascendant Gleam</color>, aby na krótko wprowadzić go w stan Grief-Stricken. Część obrażeń zadanych mu w tym stanie obniża jego maks. HP. Jeśli masz Moonsign: Ascendant Gleam, ta część jest większa."
+      },
+      {
+        "name": "Exiles Surge",
+        "text": "W stanie Wild Hunt co jakiś czas pojawiają się Wilderness Exiles. Jeśli nie pokonasz ich wszystkich w określonym czasie, przeciwnik zbierze żniwo: zada ogromne obrażenia obszarowe, zabije Wilderness Exiles i odnowi swoje maks. HP zależnie od maks. HP, które im zostało. Z powodu zaburzenia Ley Lines maks. HP Wilderness Exiles jest zwiększone, a przeciwnik odnawia większą część swojego maks. HP."
+      }
+    ],
+    "1004063": [
+      {
+        "name": "Rapid Kill",
+        "text": "Podczas walki zużywa określony procent HP, aby użyć Hunt Down: trafienie postaci odnawia określony procent HP przeciwnika i nakłada na nią Bond of Life. Dopóki Bond of Life działa, postać stale otrzymuje obrażenia. Postacie z Bond of Life otrzymują od tego ataku większe obrażenia."
+      },
+      {
+        "name": "Bloody Pursuit",
+        "text": "Z powodu zaburzenia Ley Lines przeciwnik silniej przerywa działania i jest odporniejszy na przerwanie. Szykując się do użycia Hunt Down, wchodzi w stan Bloody Pursuit i tworzy tarczę. Dopóki tarcza działa, przeciwnik <color=#FFD780FF>stale nakłada Bond of Life na wszystkie postacie</color>. Po rozbiciu tarczy otrzymuje ogromne obrażenia."
+      }
+    ],
+    "1005061": [
+      {
+        "name": "Elemental Ward: Frenzied Chaos",
+        "text": "Z powodu zaburzenia Ley Lines po rozpoczęciu walki przeciwnik tworzy kolejno <color=#FFD780FF>bariery Electro, Pyro i Hydro</color> i dostosowuje ataki do danego żywiołu. <color=#FFD780FF>Rozbicie bariery reakcjami żywiołów</color> zadaje mu ogromne obrażenia zależne od <color=#FFD780FF>obrażeń pochłoniętych przez barierę</color> i zmusza go do przejścia w formę innego żywiołu i utworzenia odpowiedniej bariery. Rozbicie wszystkich trzech barier na pewien czas go paraliżuje."
+      }
+    ],
+    "1005062": [
+      {
+        "name": "Sonic Shockwave: Sonorous Sequence",
+        "text": "Z powodu zaburzenia Ley Lines przeciwnik ma zwiększone wszystkie RES. Podczas walki częściej wyskakuje w powietrze, na chwilę zawisa w miejscu i bez przerwy wysyła potężne dźwiękowe fale uderzeniowe."
+      },
+      {
+        "name": "Frosthail Execution: Sweeping Strike",
+        "text": "Podczas walki przeciwnik tworzy <color=#FFD780FF>barierę Cryo</color> i wyskakuje w powietrze, aby naładować Frosthail Execution. Po pewnym czasie używa Frosthail Execution i <color=#FFD780FF>natychmiast pokonuje twoją aktywną postać</color>. <color=#FFD780FF>Rozbij barierę reakcjami żywiołów</color>, aby strącić przeciwnika na ziemię, przerwać przygotowanie ataku i zadać mu jednorazowo ogromne obrażenia zależne od <color=#FFD780FF>obrażeń pochłoniętych przez barierę</color>. Gdy przeciwnik przygotowuje atak, wszystkie postacie z drużyny <color=#FFD780FF>odzyskują energię, Fighting Spirit lub Serpent's Subtlety</color>. Jeśli po pewnym czasie bariera nie zostanie rozbita, na ziemi pojawią się Frosthail Zones: <color=#FFD780FF>niszczenie każdej z nich reakcjami żywiołów</color> także osłabia, a w końcu rozbija barierę Cryo."
+      },
+      {
+        "name": "Disruption Vortex",
+        "text": "Z powodu zaburzenia Ley Lines, gdy przeciwnik zaczyna ładować Frosthail Execution, na polu pojawia się Disruption Vortex, który zadaje obszarowe obrażenia Cryo <color=#FFD780FF>zarówno sojusznikom, jak i przeciwnikom</color>. Jeśli wir trafi przeciwnika, jego <color=#FFD780FF>RES Anemo</color> spada, a bariera się zużywa.\nNa Disruption Vortex działają też efekty przyciągania, które mogą zmienić tor jego ruchu."
+      }
+    ],
+    "1005063": [
+      {
+        "name": "Gravitational Core: Critical Depth",
+        "text": "Z powodu zaburzenia Ley Lines przeciwnik tworzy podczas walki Gravity Reduction Field, które znacznie zwiększa wysokość skoków postaci. Za każdym razem, gdy postać osiągnie określoną wysokość, jej ATK na 1.5 s znacznie rośnie. Gdy pole działa, <color=#FFD780FF>na ziemi co jakiś czas wybuchają grawitacyjne fale uderzeniowe, których nie da się uniknąć</color>. Co 5 s siła i częstość tych fal zyskują 1 ładunek wzmocnienia. Każdy otrzymany <color=#FFD780FF>atak z powietrza</color> usuwa 1 ładunek wzmocnienia."
+      },
+      {
+        "name": "Resilient Core",
+        "text": "Z powodu zaburzenia Ley Lines rdzeń Ousia staje się solidniejszy, a Gravity Reduction Field działa nawet po otrzymaniu <color=#FFD780FF>3 ataków Pneuma</color>."
+      }
+    ],
+    "1006061": [
+      {
+        "name": "Deepdark Shield: Deeproot Blight",
+        "text": "Z powodu zaburzenia Ley Lines Lord of the Hidden Depths: Whisperer of Nightmares gromadzi energię Otchłani i tworzy niezwykle wytrzymałą tarczę. <color=#FFD780FF>Obrażenia reakcji Lunar</color> skuteczniej niszczą tę tarczę. Gdy tarcza po raz pierwszy otrzyma obrażenia reakcji Lunar, tworzy dodatkową kulę żywiołu. Po zniszczeniu tarczy Lord of the Hidden Depths: Whisperer of Nightmares otrzymuje jednorazowo ogromne obrażenia i na pewien czas wchodzi w stan osłabienia."
+      },
+      {
+        "name": "Rift Assault",
+        "text": "Z powodu zaburzenia Ley Lines Lord of the Hidden Depths: Whisperer of Nightmares zaczyna się długo ładować i przywołuje kilka Fishers of Hidden Depths. Po pełnym naładowaniu zadaje obrażenia na dużym obszarze i pożera wszystkie Fishers. Pokonaj je wcześniej, aby zniszczyć tarczę i przerwać ładowanie."
+      }
+    ],
+    "1006063": [
+      {
+        "name": "Molten Crown",
+        "text": "Dwa stopione rogi wysoko na ciele Emperor of Fire and Iron to narządy <color=#FFD780FF>powiązane z Pyro</color>, które pozwalają mu używać groźniejszych ataków żywiołem i jeszcze lepiej się bronić. Podczas niektórych ataków stopione rogi <color=#FFD780FF>są blisko ziemi</color>, co daje okazję, by <color=#FFD780FF>zniszczyć je reakcjami żywiołów</color>. Gdy Pyro zgromadzone w stopionych rogach się wyczerpie, rogi zostają zniszczone, a przeciwnik otrzymuje jednorazowo ogromne obrażenia. Zniszczone rogi przez pewien czas nie mogą się odnowić."
+      },
+      {
+        "name": "Shield Bearers",
+        "text": "Z powodu zaburzenia Ley Lines Emperor of Fire and Iron przywołuje podczas walki do pomocy Sternshield Crabs, które stale przekazują Pyro do stopionych rogów. Gdy Pyro Sternshield Crab się wyczerpie, zostaje on pokonany, traci kontrolę i zderza się z Emperor of Fire and Iron: przeciąża Pyro w stopionych rogach i je uszkadza, a Emperor of Fire and Iron otrzymuje obrażenia proporcjonalne do tych, które otrzymał Sternshield Crab. Na polu mogą być jednocześnie najwyżej trzy Sternshield Crabs."
+      },
+      {
+        "name": "Radiant Coronation",
+        "text": "Z powodu zaburzenia Ley Lines Emperor of Fire and Iron używa podczas walki Radiant Coronation: krótko się ładuje, a potem zadaje obrażenia na dużym obszarze. Zniszcz stopione rogi, aby przerwać ładowanie."
+      }
+    ],
+    "1007061": [
+      {
+        "name": "Powerful Agglomerated State",
+        "text": "Z powodu zaburzenia Ley Lines na początku walki ten przeciwnik wchodzi w Agglomerated State, w którym <color=#FFD780FF>wszystkie RES są ogromnie zwiększone</color>. W tym stanie stale zużywa Agglomeration Energy. Zadawanie mu obrażeń <color=#FFD780FF>Pyro lub Electro</color> wyczerpuje ją szybciej. Gdy Agglomeration Energy całkowicie się wyczerpie, przeciwnik używa Sporebloom i przechodzi w Split State."
+      },
+      {
+        "name": "Split State",
+        "text": "Po wejściu w Split State przeciwnik rozpada się na dużo zarodników. Gdy zarodniki otrzymują obrażenia, określony procent wszystkich tych obrażeń otrzymuje także przeciwnik. Po pewnym czasie w Split State wraca do Agglomerated State. Jeśli jednak na polu zostanie wtedy mniej zarodników niż określona liczba, wchodzi w Brittle Agglomerated State, w którym <color=#FFD780FF>wszystkie RES są znacznie obniżone</color>, a jego zdolności bojowe słabsze. Ponadto, jeśli wszystkie zarodniki utworzone w Split State zostaną pokonane, przeciwnik wcześniej wychodzi ze Split State i przechodzi w Brittle Agglomerated State."
+      },
+      {
+        "name": "Hollow Structure",
+        "text": "Z powodu zaburzenia Ley Lines w Split State lub Brittle Agglomerated State <color=#FFD780FF>RES Anemo przeciwnika jest znacznie obniżona</color>."
+      }
+    ],
+    "1007062": [
+      {
+        "name": "Heavy Duckstruction Mode",
+        "text": "Z powodu zaburzenia Ley Lines na początku walki ten przeciwnik wchodzi w Heavy Duckstruction Mode, w którym jest agresywniejszy. Tworzy też barierę, <color=#FFD780FF>która zwiększa wszystkie RES</color>, i przywołuje latające Stamping Devices, aby cię nękały."
+      },
+      {
+        "name": "Low-Resistance Stamping Devices",
+        "text": "<color=#FFD780FF>Zadawaj wielokrotnie obrażenia Electro-Charged lub Lunar-Charged albo po prostu zadaj dość obrażeń, by zniszczyć Stamping Devices</color>, aby je zakłócić. Zakłócone urządzenia tracą kontrolę i uderzają w Knuckle Duckle, zadając określone obrażenia jego barierze. Zniszczenie bariery w ten sposób kończy Heavy Duckstruction Mode i obezwładnia przeciwnika przez przeciążenie. <color=#FFD780FF>Jego RES Electro na pewien czas znacznie spada</color>."
+      },
+      {
+        "name": "Fast Frequency-Hopping System",
+        "text": "Z powodu zaburzenia Ley Lines Stamping Devices są wytrzymalsze: aby je zakłócić, trzeba <color=#FFD780FF>więcej trafień z obrażeniami Electro-Charged lub Lunar-Charged</color> albo <color=#FFD780FF>większych obrażeń</color>. <color=#FFD780FF>Obrażenia Electro-Charged i Lunar-Charged</color> zadane Stamping Devices są skuteczniejsze, a gdy urządzenia tracą kontrolę i uderzają w Knuckle Duckle, zadają mu obrażenia, które rosną zależnie od <color=#FFD780FF>łącznych obrażeń otrzymanych</color> przez te urządzenia."
+      }
+    ],
+    "1008061": [
+      {
+        "name": "Vagrant Reverberation",
+        "text": "Po rozpoczęciu walki przeciwnik zostawia na swoim miejscu Moonstone Anchor i wskakuje wyżej, aby przygotować Vagrant Reverberation. Po pewnym czasie wykonuje potężny atak na dużym obszarze. Użyj <color=#FFD780FF>metod skutecznych przeciw Geo</color>, aby przebić się przez warstwy bariery Geo na Moonstone Anchor. Jej zniszczenie przerywa ładowanie umiejętności i zadaje przeciwnikowi ogromne obrażenia. Im więcej obrażeń otrzyma Moonstone Anchor w fazie przygotowania, tym większe obrażenia otrzyma przeciwnik przy jej zniszczeniu. Z powodu zaburzenia Ley Lines ataki <color=#FFD780FF>Geo</color> na Moonstone Anchor dodatkowo zwiększają te obrażenia."
+      },
+      {
+        "name": "Unshakable Rock",
+        "text": "Z powodu zaburzenia Ley Lines wielowarstwowa bariera Geo na Moonstone Anchor jest wytrzymalsza."
+      },
+      {
+        "name": "Radiant Cocoon",
+        "text": "Podczas walki przeciwnik używa Geo, aby nałożyć na postacie Radiant Cocoon i zwiększyć własną RES Geo. Postacie pod wpływem Radiant Cocoon <color=#FFD780FF>zadają mniejsze obrażenia i otrzymują słabsze leczenie</color>. <color=#FFD780FF>Gdy leczenie przywróci postaci pełne HP</color>, uwalnia się ona z kokonu i zyskuje efekt Disentangled, który na krótko ją wzmacnia. Gdy dowolna postać z drużyny się uwolni, przeciwnik traci RES Geo z Radiant Cocoon."
+      }
+    ],
+    "1009061": [
+      {
+        "name": "Ancestral Wolf Spirit: Manifestation",
+        "text": "Na początku walki przeciwnik przywołuje „Ancestral Wolf Spirit”, który walczy u jego boku. Z powodu zaburzenia Ley Lines przeciwnik <color=#FFD780FF>z błogosławieństwem ducha jest odporny na wszystkie obrażenia</color>. Jako istotę duchową „Ancestral Wolf Spirit” chroni specjalna bariera Cryo, którą można rozbić tylko <color=#FFD780FF>reakcjami Swirl Pyro lub Electro</color>. Po jej rozbiciu duch znika, a przeciwnik zostaje na pewien czas sparaliżowany i otrzymuje ogromne obrażenia z odbicia. Im więcej obrażeń pochłonie bariera, tym większe obrażenia z odbicia, a <color=#FFD780FF>obrażenia Pyro i Anemo</color> dodatkowo je zwiększają."
+      }
+    ],
+    "1009063": [
+      {
+        "name": "Oversight of Vigil",
+        "text": "Na początku walki The Open-Eyed wchodzi w stan „Oversight of Vigil” i liczy, ile razy otrzymał obrażenia <color=#FFD780FF>Pyro/Hydro/Electro/Cryo</color>. Gdy liczba trafień jednym z żywiołów osiągnie 5, wychodzi z tego stanu i <color=#FFD780FF>zapisuje ten żywioł jako obserwowany cel</color>. Jeśli nie uda się zaobserwować żadnego żywiołu, zapis pozostaje pusty, a przeciwnik zadaje jednorazowo obrażenia Geo. Po pierwszym „Oversight of Vigil” po określonym czasie ponownie wchodzi w ten stan. Z powodu zaburzenia Ley Lines druga faza obserwacji trwa dłużej, a już zapisane żywioły wymagają znacznie więcej trafień, aby zostać zaobserwowane ponownie. Z powodu zaburzenia Ley Lines The Open-Eyed ma podczas „Oversight of Vigil” zwiększone RES żywiołów i fizyczną RES."
+      },
+      {
+        "name": "Phenomena's Delirium",
+        "text": "Po dwóch rundach obserwacji żywiołów The Open-Eyed wzbija się w powietrze i przygotowuje „Phenomena's Delirium”. Uwalnia zapisane żywioły i przywołuje dwie odpowiadające im Active Elemental Stars. Jeśli żadnego żywiołu nie zapisano, przywołuje Inert Elemental Stars, <color=#FFD780FF>bardzo odporne na wszystkie żywioły i obrażenia fizyczne</color>. Jeśli przywoła dwie Active Elemental Stars różnych żywiołów, obie łatwiej zniszczyć. Zniszczona Active Elemental Star zadaje przeciwnikowi duże obrażenia zapisanego żywiołu, a zniszczona Inert Elemental Star – obrażenia Geo. <color=#FFD780FF>Zniszcz wszystkie Elemental Stars</color>, aby przerwać przygotowanie „Phenomena's Delirium”. Jeśli obie gwiazdy nie zostaną zniszczone na czas, wybuchną i zadadzą ogromne obrażenia obszarowe."
+      }
+    ],
+    "1010061": [
+      {
+        "name": "Suppression Field: Energy Cycler",
+        "text": "Na początku walki przeciwnik rozstawia 4 urządzenia wykrywające chronione <color=#FFD780FF>barierami Hydro</color> i tworzy specjalne Suppression Field, które daje mu <color=#FFD780FF>Force Shield</color> i zwiększa <color=#FFD780FF>wszystkie jego RES oprócz RES Cryo i Electro</color>. Gdy pole działa przez pewien czas, przeciwnik używa Alpha Strike: zadaje obrażenia na ogromnym obszarze i zabiera wszystkie urządzenia wykrywające. Następnie tworzy <color=#FFD780FF>barierę Hydro</color>, której pochłanianie zależy od liczby zabranych urządzeń. Jeśli nie zabierze żadnego, otrzyma tylko słabą barierę Hydro."
+      },
+      {
+        "name": "Force Shield",
+        "text": "Z powodu zaburzenia Ley Lines rozbicie Force Shield wyłącza Suppression Field: przeciwnik otrzymuje jednorazowo ogromne obrażenia z odbicia i zostaje sparaliżowany. Ponadto za każdym razem, gdy <color=#FFD780FF>zadziała na niego reakcja Superconduct lub Stellar-Conduct</color>, traci stałą część tarczy. <color=#FFD780FF>Obrażenia Superconduct i Stellar-Conduct</color> skuteczniej rozbijają tarczę i dodatkowo zwiększają obrażenia z odbicia, które otrzymuje przy jej rozbiciu."
+      },
+      {
+        "name": "Detection Device: Pressurized Component",
+        "text": "Urządzenia wykrywające zostają zniszczone, gdy <color=#FFD780FF>ich bariera Hydro zostanie rozbita</color> albo <color=#FFD780FF>gdy są zamrożone i otrzymają obrażenia Shatter, Melt lub innej reakcji żywiołów</color>. Z powodu zaburzenia Ley Lines każde zniszczone urządzenie uszkadza tarczę przeciwnika."
+      }
+    ],
+    "1010063": [
+      {
+        "name": "Adaptive Countermeasures: Cold Start",
+        "text": "Na początku walki przeciwnika chroni <color=#FFD780FF>silna tarcza</color>, a jego wszystkie RES żywiołów i fizyczna RES są wysokie. Gdy postać wejdzie w stan Nightsoul's Blessing i go utrzyma, przeciwnik gromadzi postęp Adaptive Countermeasures. Z powodu zaburzenia Ley Lines, gdy po raz pierwszy zgromadzi pełny postęp, traci <color=#FFD780FF>zwiększenie wszystkich RES z początku walki</color>, jego <color=#FFD780FF>tarcza</color> zostaje rozbita, a on otrzymuje obrażenia z odbicia zależne od obrażeń pochłoniętych przez tarczę."
+      },
+      {
+        "name": "Boltsphere Cannon: High-Pressure Pumps",
+        "text": "Gdy postęp Adaptive Countermeasures się zapełni, przeciwnik uruchamia Accretion Mechanisms, wydobywa 2 bloki stałego Phlogiston i pobiera z nich energię, aby naładować Boltsphere Cannon. Accretion Mechanisms tworzą pola siłowe, które je chronią. Aby je zniszczyć, trzeba <color=#FFD780FF>wspiąć się po stałym Phlogiston do wnętrza pól siłowych</color>. Zniszczenie wszystkich Accretion Mechanisms przerywa ładowanie Boltsphere Cannon, a przeciwnik <color=#FFD780FF>zostaje sparaliżowany i otrzymuje obrażenia z odbicia</color>. Z powodu zaburzenia Ley Lines postęp Adaptive Countermeasures rośnie z czasem, ale próg uruchomienia Boltsphere Cannon jest wyższy."
+      }
+    ],
+    "1011061": [
+      {
+        "name": "Thundercall: Sturdy Shield",
+        "text": "Z powodu zaburzenia Ley Lines na początku walki przeciwnik czerpie moc ze swojej głowy Electro i tworzy <color=#FFD780FF>wytrzymałą barierę Electro</color>. Co jakiś czas obie jego głowy działają razem i kierują moc Anemo do wielkiego miecza Electro, aby wysłać dużą falę uderzeniową Electro. Jeśli przeciwnik jest wtedy pod efektem <color=#FFD780FF>Radiance: Stellar Glimmer</color>, jego moc ulega zakłóceniu, obraca się przeciw niemu i <color=#FFD780FF>uszkadza jego barierę</color>. Gdy <color=#FFD780FF>bariera zostanie rozbita</color> reakcjami żywiołów, przeciwnik z wyczerpania przestaje atakować i zostaje sparaliżowany. Jego <color=#FFD780FF>RES Cryo i Anemo też znacznie spadają</color>, a on otrzymuje jednorazowo wysokie obrażenia z odbicia zależne od obrażeń zablokowanych przez barierę. <color=#FFD780FF>Obrażenia reakcji Stellar Glimmer</color> zwiększają obrażenia z odbicia przy rozbiciu bariery."
+      },
+      {
+        "name": "Galeforce: Fierce Assault",
+        "text": "Z powodu zaburzenia Ley Lines przeciwnik czerpie podczas walki moc ze swojej głowy Anemo, wzbija się w powietrze, szybko krąży i atakuje, strzelając Gale Bolts. Gdy skończy krążyć, tworzy wir, którym próbuje przyciągnąć i wchłonąć Anemo Orbs z pola, aby odzyskać moc. Gdy wchłonie ich dość, znów wzbija się w powietrze i krążąc, atakuje ponownie. Anemo Orbs można zniszczyć <color=#FFD780FF>obrażeniami Hydro/Pyro/Electro/Cryo</color>. Można też nałożyć na przeciwnika efekt <color=#FFD780FF>Radiance: Stellar Glimmer</color>, aby nie mógł ich wchłaniać. Jeśli wir zniknie, zanim przeciwnik wchłonie dość Anemo Orbs, zostaje on natychmiast sparaliżowany. Jego <color=#FFD780FF>RES Cryo i Anemo też znacznie spadają</color>."
+      }
+    ],
+    "1011062": [
+      {
+        "name": "Rapid Kill",
+        "text": "Podczas walki zużywa określony procent HP, aby użyć Hunt Down: trafienie postaci odnawia określony procent jej własnego HP i nakłada na trafioną postać Bond of Life. Dopóki Bond of Life działa, ta postać stale otrzymuje obrażenia. Postacie z Bond of Life otrzymują od tego ataku większe obrażenia."
+      },
+      {
+        "name": "Bloody Pursuit: Treacherous",
+        "text": "Z powodu zaburzenia Ley Lines przeciwniczka znacznie silniej przerywa działania i jest dużo odporniejsza na przerwanie. Wytrącona z równowagi w powietrzu, może się natychmiast teleportować i szybko stanąć na nogi. Szykując się do użycia Hunt Down, wchodzi w stan Bloody Pursuit i tworzy tarczę. Dopóki tarcza działa, <color=#FFD780FF>stale nakłada Bond of Life na wszystkie postacie</color>. Po rozbiciu tarczy otrzymuje ogromne obrażenia."
+      }
+    ],
+    "1012061": [
+      {
+        "name": "Big-Mouthed Jack Frost",
+        "text": "Na początku walki przeciwnik używa energii Anemo, aby stworzyć rzeźbę z Prime Ice. Po krótkiej chwili rzeźba zmienia się w Big-Mouthed Jack Frost, który bez przerwy rzuca śnieżkami.\nNałóż na przeciwnika <color=#FFD780FF>Radiance: Stellar Glimmer</color>, gdy tworzy rzeźbę, aby mu przerwać i zmienić ją w nieszkodliwy posążek zwierzęcia."
+      },
+      {
+        "name": "Creative Frenzy",
+        "text": "Z powodu zaburzenia Ley Lines przeciwnik <color=#FFD780FF>zaczyna walkę ze znacznie zwiększonymi wszystkimi RES żywiołów i fizyczną RES</color> i częściej tworzy rzeźby z Prime Ice.\nRzeźba zmieniona w mały posążek zwierzęcia po krótkiej chwili wybucha, zadaje przeciwnikowi obrażenia i <color=#FFD780FF>obniża wszystkie jego RES żywiołów i fizyczną RES, a RES Anemo jeszcze bardziej</color>. Ten efekt <color=#FFD780FF>kumuluje się do 3 razy</color>."
+      }
+    ],
+    "1012063": [
+      {
+        "name": "Ice Coffin: Twinned Crystal Lattice",
+        "text": "Gdy podczas walki HP przeciwnika spadnie poniżej określonego progu, zamyka się w Ice Coffin i zyskuje <color=#FFD780FF>barierę Cryo</color>.\nDopóki Ice Coffin działa, przeciwnik bez przerwy wywołuje wokół siebie lodowe burze. Jeśli Ice Coffin nie zostanie zniszczona, przeciwnik odzyskuje część HP i tworzy lodowe miecze, aby kontratakować. Jeśli jednak podtrzymująca go przy życiu Ice Coffin zostanie zniszczona, na pewien czas wchodzi w stan osłabienia i otrzymuje obrażenia z odbicia. Z powodu zaburzenia Ley Lines <color=#FFD780FF>Ice Coffin jest wytrzymalsza</color>. Niedługo po jej pierwszym zniszczeniu przeciwnik <color=#FFD780FF>zamyka się w kolejnej Ice Coffin</color>."
+      },
+      {
+        "name": "Ice Coffin: Warped Crystal Lattice",
+        "text": "Gdy <color=#FFD780FF>Ice Coffin działa</color>, a przeciwnik jest pod wpływem <color=#FFD780FF>Radiance: Stellar Glimmer</color>, <color=#FFD780FF>bariera Cryo na Ice Coffin zmienia się w tarczę pochłaniającą obrażenia</color>. Po zniszczeniu tarczy przeciwnik otrzymuje duże obrażenia z odbicia."
+      }
+    ],
+    "1013061": [
+      {
+        "name": "Courage Against the Cold: Hearty Draught",
+        "text": "Z powodu zaburzenia Ley Lines przeciwnik co jakiś czas wyciąga manierkę, pije do dna i zyskuje dużo Courage. Jeśli pijąc, jest pod wpływem <color=#FFD780FF>Radiance: Stellar Glimmer</color>, zyskuje Courage wolniej. Zadawanie mu <color=#FFD780FF>obrażeń Electro</color> też zmniejsza jego Courage. <color=#FFD780FF>Obrażenia Electro uznawane za obrażenia odpowiedniej reakcji Stellar Glimmer</color> zmniejszają Courage o wiele bardziej."
+      },
+      {
+        "name": "Valiant Assault",
+        "text": "Z powodu zaburzenia Ley Lines przeciwnik z pełnym Courage wchodzi w stan Valiant Assault. W tym stanie jego ataki są zacieklejsze. Ponadto <color=#FFD780FF>tworzy tarczę i znacznie zwiększa wszystkie RES żywiołów i fizyczną RES oprócz RES Electro, która rośnie tylko trochę</color>. Podczas Valiant Assault stale zużywa Courage. <color=#FFD780FF>Obrażenia Electro odbierają też więcej Courage niż zwykle</color>. Gdy Courage się wyczerpie, przeciwnik wychodzi z tego stanu i otrzymuje ogromne obrażenia z odbicia. Im więcej obrażeń pochłonęła tarcza podczas Valiant Assault, tym są one większe. <color=#FFD780FF>Obrażenia reakcji Stellar Glimmer</color> zwiększają obrażenia z odbicia przy rozbiciu tarczy."
+      }
+    ],
+    "1014061": [
+      {
+        "name": "Sturdy Shell: Reinforced",
+        "text": "Z powodu zaburzenia Ley Lines przeciwnik na początku walki chowa się w twardej skorupie i zyskuje <color=#FFD780FF>niezwykle wysokie wszystkie RES żywiołów i fizyczną RES</color>. Otrzymane trafienia gromadzą Rage, a pełne Rage wprawia go w szał. <color=#FFD780FF>Obrażenia Cryo gromadzą więcej Rage, a obrażenia Cryo traktowane jak obrażenia odpowiedniej reakcji Stellar Glimmer gromadzą ogromną ilość Rage</color>."
+      },
+      {
+        "name": "Multi-Stage Flip Response",
+        "text": "Z powodu zaburzenia Ley Lines przeciwnik, gdy pierwszy raz wpada w szał, <color=#FFD780FF>traci część dodatkowych RES</color>. Za drugim razem wykonuje potężny atak obrotowy i po jego zakończeniu wchodzi w Enraged State. Jeśli podczas ataku jest pod wpływem <color=#FFD780FF>Radiance: Stellar Glimmer</color>, obrót zostaje przerwany, a przeciwnik wcześniej wchodzi w Enraged State i otrzymuje obrażenia z odbicia."
+      },
+      {
+        "name": "Enraged State",
+        "text": "W tym stanie przeciwnik traci <color=#FFD780FF>dodatkowe RES zyskane w skorupie</color>, jego RES Cryo spada jeszcze bardziej, a Rage stale ubywa. Gdy Rage się skończy, wychodzi z tego stanu i chowa się z powrotem w skorupie."
+      }
+    ],
+    "1015061": [
+      {
+        "name": "Primordial Shower: Electro",
+        "text": "Podczas walki ten przeciwnik czerpie moc Electro, aby użyć Primordial Shower. Jeśli ten atak trafi postać chronioną przez <color=#FFD780FF>tarczę</color>, przeciwnik sam otrzyma obrażenia. Jeśli żywioł tarczy to <color=#FFD780FF>Geo lub Electro</color>, odbite obrażenia będą większe."
+      },
+      {
+        "name": "Scales and Claws",
+        "text": "Na początku walki ten przeciwnik rozrzuca wokół siebie wybuchowe łuski. Po wybuchu jedna z nich zmienia się w Geovishap, który go wspiera. Dopóki Geovishap jest na polu, wszystkie RES żywiołów i fizyczna RES przeciwnika są znacznie zwiększone. Ponadto, gdy przeciwnik szykuje się do użycia Primordial Shower, Geovishap ulega samozniszczeniu i zadaje pobliskim postaciom ogromne obrażenia Electro."
+      },
+      {
+        "name": "Murky Turmoil",
+        "text": "Gdy Geovishap powstały z łuski po raz pierwszy otrzyma <color=#FFD780FF>obrażenia od postaci Enlightened z efektem Grand Accord</color>, ujawni swoją prawdziwą formę: straci dużo HP, a <color=#FFD780FF>wszystkie jego RES znacznie spadną</color>. Pokonanie tego Geovishap zada przeciwnikowi ogromne odbite obrażenia."
+      }
+    ],
+    "1015062": [
+      {
+        "name": "Lifeflare: Tenacity",
+        "text": "Podczas walki ten przeciwnik zużywa własne HP, aby wejść w stan Lifeflare: Tenacity i zyskać kilka warstw tarcz odnawiających. W tym stanie odzyskuje HP za każdym razem, gdy zada obrażenia. Pod wpływem Ley Lines zniszczenie każdej warstwy tarcz odnawiających silnie wstrząsa przeciwnikiem: przerywa jego obecną umiejętność i odbiera mu część HP. Jeśli przeciwnik jest pod wpływem <color=#FFD780FF>Radiance: Stellar Glimmer</color>, po wejściu w ten stan zyska mniej warstw tarcz odnawiających.\nZ powodu zaburzenia Ley Lines te tarcze są wytrzymalsze, a pod wpływem <color=#FFD780FF>Radiance: Stellar Glimmer</color> przeciwnik odzyskuje mniej HP."
+      },
+      {
+        "name": "Scorching Radiance: Revitalization",
+        "text": "Gdy liczba warstw tarcz odnawiających spadnie poniżej pewnego progu albo przeciwnik spędzi w stanie Lifeflare: Tenacity określony czas, spróbuje użyć Scorching Radiance: Revitalization: wykona atak obszarowy i wyjdzie ze stanu Lifeflare: Tenacity. Ten atak można przerwać tylko przez zniszczenie wszystkich warstw tarcz odnawiających. Z powodu zaburzenia Ley Lines przeciwnik odzyska dużo HP, jeśli uda mu się użyć Scorching Radiance: Revitalization."
+      }
+    ]
+  },
+  "tags": {
+    "1001061": {
+      "good": "Postacie {SPRITE_PRESET#11003}",
+      "bad": "Postacie {SPRITE_PRESET#11002}"
+    },
+    "1001062": {
+      "good": "Postacie {SPRITE_PRESET#11007}{SPRITE_PRESET#11003}",
+      "bad": "Postacie {SPRITE_PRESET#11001}{SPRITE_PRESET#11002}"
+    },
+    "1001063": {
+      "good": "Postacie {SPRITE_PRESET#11001}"
+    },
+    "1002061": {
+      "good": "Częste obrażenia żywiołów | Obrażenia powiązane z Nightsoul"
+    },
+    "1002062": {
+      "good": "Rzadkie obrażenia",
+      "bad": "Częste obrażenia"
+    },
+    "1002063": {
+      "good": "Reakcje {SPRITE_PRESET#11034} | Tarcze"
+    },
+    "1003061": {
+      "good": "Obrażenia wielu żywiołów",
+      "bad": "Obrażenia jednego żywiołu"
+    },
+    "1003062": {
+      "good": "Reakcje {SPRITE_PRESET#11029}",
+      "bad": "Postacie {SPRITE_PRESET#11003}"
+    },
+    "1003063": {
+      "good": "Reakcje {SPRITE_PRESET#11034} | Postacie {SPRITE_PRESET#11004}"
+    },
+    "1004061": {
+      "good": "Częste obrażenia żywiołów | Obrażenia wielu żywiołów | Obrażenia reakcji Lunar"
+    },
+    "1004062": {
+      "good": "Moonsign: Ascendant Gleam"
+    },
+    "1004063": {
+      "good": "Postacie z Bond of Life | Postacie z tarczą"
+    },
+    "1005061": {
+      "good": "Postacie {SPRITE_PRESET#11001}{SPRITE_PRESET#11002}{SPRITE_PRESET#11007}"
+    },
+    "1005062": {
+      "good": "Postacie {SPRITE_PRESET#11003} | Postacie dystansowe | Postacie z kontrolą tłumu",
+      "bad": "Postacie walczące wręcz"
+    },
+    "1005063": {
+      "good": "Postacie z atakiem z powietrza"
+    },
+    "1006061": {
+      "good": "Obrażenia reakcji Lunar"
+    },
+    "1006063": {
+      "good": "Postacie {SPRITE_PRESET#11002}",
+      "bad": "Postacie {SPRITE_PRESET#11003}"
+    },
+    "1007061": {
+      "good": "Postacie {SPRITE_PRESET#11003}{SPRITE_PRESET#11004} | Postacie z kontrolą tłumu"
+    },
+    "1007062": {
+      "good": "Reakcje {SPRITE_PRESET#11034} | Postacie {SPRITE_PRESET#11004}"
+    },
+    "1008061": {
+      "good": "Postacie {SPRITE_PRESET#11006} | Postacie leczące"
+    },
+    "1009061": {
+      "good": "Reakcje {SPRITE_PRESET#11028}{SPRITE_PRESET#11024} mają przewagę"
+    },
+    "1009063": {
+      "good": "Reakcje {SPRITE_PRESET#11027}{SPRITE_PRESET#11035} mają przewagę"
+    },
+    "1010061": {
+      "good": "Postacie {SPRITE_PRESET#11001} {SPRITE_PRESET#11004} | Postacie dystansowe",
+      "bad": "Postacie {SPRITE_PRESET#11002} | Postacie walczące wręcz"
+    },
+    "1010063": {
+      "good": "Postacie z Nightsoul's Blessing"
+    },
+    "1011061": {
+      "good": "Reakcje {SPRITE_PRESET#11022} | Postacie {SPRITE_PRESET#11001}"
+    },
+    "1011062": {
+      "good": "Postacie z Bond of Life | Postacie z tarczą"
+    },
+    "1012061": {
+      "good": "Postacie Stellar Glimmer | Postacie {SPRITE_PRESET#11005}"
+    },
+    "1012063": {
+      "good": "Postacie Stellar Glimmer | Postacie {SPRITE_PRESET#11003}"
+    },
+    "1013061": {
+      "good": "Postacie Stellar Glimmer | Postacie {SPRITE_PRESET#11004}"
+    },
+    "1014061": {
+      "good": "Postacie {SPRITE_PRESET#11001} | Postacie Stellar Glimmer | Postacie z częstymi obrażeniami",
+      "bad": "Postacie z rzadkimi obrażeniami"
+    },
+    "1015061": {
+      "good": "Postacie Enlightened | Postacie z tarczą"
+    },
+    "1015062": {
+      "good": "Postacie Stellar Glimmer | Postacie z tarczą"
+    }
+  },
+  "season": {
+    "5269001": "Incursion Repeller",
+    "5269002": "Savage Onslaught",
+    "5269003": "Terrorshock Blitz",
+    "5269004": "Sweeping Assault",
+    "5269005": "Tremorfall Trial",
+    "5269006": "Blightpurge Battle",
+    "5269007": "Crush and Obliterate",
+    "5269008": "Battle of Shattered Jade",
+    "5269009": "Battle of the Howling Cyclone",
+    "5269010": "Savage Tremors",
+    "5269011": "Battle of the Starburst",
+    "5269012": "Luminous Battlefront",
+    "5269013": "Battle Amid the Great Waves",
+    "5269014": "Frostblade Clash",
+    "5269015": "Battle of Surging Thunder"
+  }
+}

@@ -3,7 +3,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path'
 import {
   ENGINE_ROOT,
   git,
-  introducingCommit,
+  introducingCommits,
   PENDING,
   readChangelog,
 } from './changelog.mjs'
@@ -316,6 +316,7 @@ function checkChangelog(errors, base) {
       )
 
   const head = git('rev-parse', '--short=8', 'HEAD')
+  const introducingCommit = introducingCommits()
   for (const entry of entries) {
     const where = `CHANGELOG.md:${entry.index + 1}`
     const commit = introducingCommit(entry)

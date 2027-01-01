@@ -4,10 +4,12 @@ import { allWeaponKeys } from '@genshin-optimizer/gi/consts'
 import { beforeAll, describe, expect, it } from 'vitest'
 import type { TeamInput } from '../catalog'
 import foundTeams from '../foundTeams.json'
+import foundTeamsBeta from '../foundTeamsBeta.json'
 import { knownRotation, knownTeams, teamNames } from '../knownTeams'
 import type { AgentNames } from '../names'
 import { loadNames } from '../names'
 import others from '../otherRotations.json'
+import othersBeta from '../otherRotationsBeta.json'
 import { askedTeam, keysOf, rotationNames } from '../team'
 import { englishText } from './englishText'
 import { testAgent } from './testAgent'
@@ -89,16 +91,14 @@ describe('known teams', () => {
 })
 
 describe('the rotation of a known team', () => {
-  const cases = Object.entries(
-    others as Record<
-      string,
-      {
-        free?: { from: number; text?: string }[]
-        weapon?: WeaponKey
-        withWeapon?: { from: number; text?: string }[]
-      }
-    >
-  )
+  const cases = Object.entries({ ...others, ...othersBeta } as Record<
+    string,
+    {
+      free?: { from: number; text?: string }[]
+      weapon?: WeaponKey
+      withWeapon?: { from: number; text?: string }[]
+    }
+  >)
   const team = (
     keys: string[],
     main: string,
@@ -117,17 +117,20 @@ describe('the rotation of a known team', () => {
       },
     })) as Parameters<typeof knownRotation>[0]
 
-  const ourTexts = Object.values(
-    foundTeams as Record<string, Record<string, { text?: string }>>
-  )
+  const ourTexts = [foundTeams, foundTeamsBeta]
+    .flatMap((file) =>
+      Object.values(file as Record<string, Record<string, { text?: string }>>)
+    )
     .flatMap((teams) => Object.values(teams))
     .map(({ text }) => text)
-  /** A guide's, or ours where that does more */
+  /** A guide's, or ours where that does more: the beta's for what a beta changes */
   const ownOf = (keys: string[]) => {
     const known = knownTeams.filter(
       ({ members }) => [...members].sort().join() === [...keys].sort().join()
     )
-    return known.find(({ text }) => ourTexts.includes(text)) ?? known[0]!
+    return (
+      known.filter(({ text }) => ourTexts.includes(text)).at(-1) ?? known[0]!
+    )
   }
 
   it("suits its main DPS's constellation and weapon", () => {

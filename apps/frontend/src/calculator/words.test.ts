@@ -35,7 +35,8 @@ describe('the calculator in other languages', () => {
       texts: '',
       characters: [],
       weapons: {},
-      words: { ...texts, ...texts.words, stats: {}, sets: {} },
+      sets: {},
+      words: { ...texts, ...texts.words, stats: {}, shortStats: {} },
     })
     const sentences = await engineSentences
     expect(sentences.join(' ')).toMatch(/ needs .*%.* waits /)

@@ -1,0 +1,14 @@
+{
+  "blossomCD": "وقت تهدئة Transient Blossom",
+  "blossomDmg_": "مكافأة ضرر Transient Blossom",
+  "isotomaOnField": "Solar Isotoma في الساحة",
+  "enerPerBlossom": "الطاقة المستعادة لكل Transient Blossom",
+  "c2Stacks": "تراكمات Fatal Reckoning المستهلكة",
+  "transBlossom_dmgInc": "زيادة ضرر إضافية لـ Transient Blossom",
+  "a1LockCond": "Silver Isotoma في الساحة",
+  "createSolar": "بعد إنشاء Solar Isotoma",
+  "createSilver": "بعد تكوين Silver Isotoma",
+  "c4JumpCond": "بعد قفز العضو النشط القريب بجوار Silver Isotoma",
+  "fatalBlossom_dmgInc": "زيادة ضرر إضافية لـ Fatal Blossom",
+  "c6Cond": "بعد استخدام الانفجار العنصري وتدمير Silver Isotoma"
+}

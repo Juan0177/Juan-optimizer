@@ -1,0 +1,114 @@
+{
+  "showingNum_zero": "الأسلحة المعروضة: <1>{{count}}</1> من {{value}}",
+  "showingNum_one": "الأسلحة المعروضة: <1>{{count}}</1> من {{value}}",
+  "showingNum_two": "الأسلحة المعروضة: <1>{{count}}</1> من {{value}}",
+  "showingNum_few": "الأسلحة المعروضة: <1>{{count}}</1> من {{value}}",
+  "showingNum_many": "الأسلحة المعروضة: <1>{{count}}</1> من {{value}}",
+  "showingNum_other": "الأسلحة المعروضة: <1>{{count}}</1> من {{value}}",
+  "edit": "تعديل السلاح",
+  "weaponName": "اسم السلاح",
+  "removeWeapon": "هل تريد فعلا إزالة {{value}}؟",
+  "addWeapon": "إضافة سلاح جديد",
+  "cantDeleteLock": "لا يمكن حذف السلاح لأنه مقفل",
+  "button": {
+    "deleteWeapons": "حذف الأسلحة",
+    "lockWeapons": "قفل الأسلحة",
+    "unlockWeapons": "فتح قفل الأسلحة"
+  },
+  "buttonHint": "ملاحظة: الأزرار الحمراء أعلاه تنطبق على <1>الأسلحة المصفّاة</1> فقط",
+  "equippedWeapon": "كل الأسلحة المجهّزة",
+  "weaponInInv": "كل الأسلحة غير المجهّزة",
+  "locationsTooltip": "إيقاف «المجهّز» يتيح التصفية حسب شخصيات محددة",
+  "subheadings": {
+    "general": "عام",
+    "inventory": "المخزون"
+  },
+  "refinement": "صقل <1>{{rank}}</1>",
+  "weaponType": {
+    "sword": "سيف",
+    "claymore": "كلايمور",
+    "polearm": "رمح",
+    "bow": "قوس",
+    "catalyst": "كاتاليست"
+  },
+  "header": {
+    "add": "إضافة سلاح"
+  },
+  "empty": {
+    "title": "لا أسلحة بعد",
+    "description": "يمكن استيراد شخصياتك مع أسلحتها من Enka، أو رفع ملف أداة مسح أو نسخة احتياطية في «الإعدادات»، أو إضافة الأسلحة يدويا.",
+    "upload": "رفع ملف",
+    "add": "إضافة يدوية",
+    "noMatches": "لا أسلحة مطابقة",
+    "noMatchesDesc": "يمكن تجربة اسم آخر أو مسح عوامل التصفية.",
+    "clear": "مسح عوامل التصفية"
+  },
+  "filters": {
+    "title": "عوامل التصفية",
+    "active_zero": "المفعّل: {{count}}",
+    "active_one": "المفعّل: {{count}}",
+    "active_two": "المفعّل: {{count}}",
+    "active_few": "المفعّل: {{count}}",
+    "active_many": "المفعّل: {{count}}",
+    "active_other": "المفعّل: {{count}}",
+    "groups": {
+      "weapon": "السلاح"
+    },
+    "unequipped": "غير مجهّز",
+    "equipped": "مجهّز"
+  },
+  "bulk": {
+    "title": "إجراءات جماعية",
+    "hint_zero": "ينطبق على الأسلحة المطابقة للتصفية ({{count}}).",
+    "hint_one": "ينطبق على الأسلحة المطابقة للتصفية ({{count}}).",
+    "hint_two": "ينطبق على الأسلحة المطابقة للتصفية ({{count}}).",
+    "hint_few": "ينطبق على الأسلحة المطابقة للتصفية ({{count}}).",
+    "hint_many": "ينطبق على الأسلحة المطابقة للتصفية ({{count}}).",
+    "hint_other": "ينطبق على الأسلحة المطابقة للتصفية ({{count}}).",
+    "lock": "قفل",
+    "unlock": "فتح القفل",
+    "levelMax": "رفع المستوى إلى 90 (1★–2★ إلى 70)",
+    "delete": "حذف الأسلحة غير المقفلة وغير المجهّزة",
+    "deleteAction": "حذف",
+    "deleteDetail": "تُحذف كل الأسلحة المطابقة للتصفية، إلا المقفلة والمجهّزة.",
+    "deleteTitle_zero": "لا أسلحة للحذف",
+    "deleteTitle_one": "حذف سلاح واحد؟",
+    "deleteTitle_two": "حذف سلاحين؟",
+    "deleteTitle_few": "حذف {{count}} أسلحة؟",
+    "deleteTitle_many": "حذف {{count}} سلاحا؟",
+    "deleteTitle_other": "حذف {{count}} سلاح؟",
+    "levelled_zero": "أسلحة رُفعت إلى مستواها الأقصى: {{count}}",
+    "levelled_one": "أسلحة رُفعت إلى مستواها الأقصى: {{count}}",
+    "levelled_two": "أسلحة رُفعت إلى مستواها الأقصى: {{count}}",
+    "levelled_few": "أسلحة رُفعت إلى مستواها الأقصى: {{count}}",
+    "levelled_many": "أسلحة رُفعت إلى مستواها الأقصى: {{count}}",
+    "levelled_other": "أسلحة رُفعت إلى مستواها الأقصى: {{count}}",
+    "locked_zero": "أسلحة قُفلت: {{count}}",
+    "locked_one": "أسلحة قُفلت: {{count}}",
+    "locked_two": "أسلحة قُفلت: {{count}}",
+    "locked_few": "أسلحة قُفلت: {{count}}",
+    "locked_many": "أسلحة قُفلت: {{count}}",
+    "locked_other": "أسلحة قُفلت: {{count}}",
+    "unlocked_zero": "أسلحة فُتح قفلها: {{count}}",
+    "unlocked_one": "أسلحة فُتح قفلها: {{count}}",
+    "unlocked_two": "أسلحة فُتح قفلها: {{count}}",
+    "unlocked_few": "أسلحة فُتح قفلها: {{count}}",
+    "unlocked_many": "أسلحة فُتح قفلها: {{count}}",
+    "unlocked_other": "أسلحة فُتح قفلها: {{count}}"
+  },
+  "delete": "حذف",
+  "cantDeleteUsed": "لا يمكن حذف سلاح تحمله شخصية",
+  "editor": {
+    "changeKey": "تحويله إلى سلاح آخر",
+    "refinement": "الصقل"
+  },
+  "picker": {
+    "title": "اختيار سلاح"
+  },
+  "toolbar": {
+    "search": "البحث عن أسلحة"
+  },
+  "weaponFilterTitle": "تصفية الأسلحة",
+  "tcBuild": "بيلد نظري",
+  "chooseWeapon": "اختيار سلاح"
+}

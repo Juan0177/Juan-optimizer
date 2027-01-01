@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { agentTools } from '@genshin-optimizer/gi/agent/catalog'
 import { describe, expect, it } from 'vitest'
@@ -25,6 +25,15 @@ describe("the package's manifests", () => {
     const { name: npm, version, mcpName } = packageManifests['package.json']
     expect(mcpName).toBe(name)
     expect(packages[0]).toMatchObject({ identifier: npm, version })
+  })
+
+  it('show an icon in the MCP Registry that the site has', () => {
+    const [icon] = packageManifests['server.json'].icons
+    const { origin, pathname } = new URL(icon!.src)
+    expect(origin).toBe('https://stellaroptimizer.com')
+    expect(
+      existsSync(resolve(__dirname, '../../../frontend/public', `.${pathname}`))
+    ).toBe(true)
   })
 
   it('keep to the lengths that the directories take', () => {

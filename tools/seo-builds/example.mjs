@@ -7,9 +7,8 @@
  */
 import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { keyOf, ROOT, readJson } from './agent.mjs'
+import { keyOf, ROOT, readJson, TEAMS } from './agent.mjs'
 
-const TEAMS = resolve(ROOT, 'apps/frontend/seo-teams.json')
 const OUT = resolve(ROOT, 'libs/gi/page-mcp/src/example.json')
 
 const MEMBERS = ['Raiden Shogun', 'Bennett', 'Xingqiu', 'Xiangling']

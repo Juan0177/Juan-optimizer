@@ -1,0 +1,51 @@
+{
+  "social": {
+    "paypal": "PayPal",
+    "patreon": "Patreon",
+    "discord": "Discord"
+  },
+  "unselect": "Odznacz",
+  "inventory": "Ekwipunek",
+  "ascending": "Rosnąco",
+  "descending": "Malejąco",
+  "sortBy": "Sortuj według: ",
+  "loading": "Wczytywanie…",
+  "edit": "Edytuj",
+  "error": "Błąd",
+  "reset": "Resetuj",
+  "info": "Informacje",
+  "close": "Zamknij",
+  "delete": "Usuń",
+  "clear": "Wyczyść",
+  "locked": "Zablokowane",
+  "unlocked": "Odblokowane",
+  "excluded": "Wykluczone",
+  "included": "Uwzględnione",
+  "selectlevel": "Wybierz poziom",
+  "gender": {
+    "F": "Kobieta",
+    "M": "Mężczyzna"
+  },
+  "storage": {
+    "title": "Użycie pamięci",
+    "info": "Pamięć lokalna ma limit 5 MB, wspólny dla wszystkich aplikacji na tej stronie. Każda zapisana baza danych zajmuje trochę miejsca, a aktywna zajmuje go więcej.\n\nW pobliżu limitu dane mogą się nie zapisać albo zostać usunięte bez ostrzeżenia.",
+    "infoIndexedDb": "Zapisane w bazie danych tej przeglądarki",
+    "warning": "Zbliżasz się do limitu pamięci lokalnej: dane mogą się nie zapisać albo zostać usunięte bez ostrzeżenia.",
+    "category": "Kategoria",
+    "size": "Zajęte miejsce",
+    "activeGo": "Aktywna baza danych",
+    "goDb": "Baza danych {{n}}",
+    "notSaved": "Zmiany jeszcze niezapisane: ponawianie próby",
+    "diskFull": "Na urządzeniu brakuje miejsca, więc zmiany nie są zapisywane. Zwolnij trochę miejsca, a zostaną zapisane.",
+    "blocked": "Przeglądarka blokuje zapis danych tej strony: po jej zamknięciu wszystko przepadnie. Aby zachować dane, zezwól tej stronie na pliki cookie w ustawieniach przeglądarki."
+  },
+  "autocomplete": {
+    "open": "Otwórz",
+    "none": "Brak opcji"
+  },
+  "link": {
+    "download": "Link do pobrania",
+    "discord": "Zaproszenie na Discorda"
+  },
+  "randomize": "Losuj"
+}

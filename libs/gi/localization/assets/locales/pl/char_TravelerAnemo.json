@@ -1,0 +1,9 @@
+{
+  "p1": "Obrażenia wietrznego ostrza",
+  "c4": "Redukcja obrażeń podczas użycia",
+  "c6": "Przeciwnika trafił <strong>Gust Surge</strong>",
+  "initialEleDmg": "Początkowe obrażenia pochłonięcia żywiołu (cięcie)",
+  "maxEleDmg": "Maks. obrażenia pochłonięcia żywiołu (cięcie)",
+  "stormEleDmg": "Początkowe obrażenia pochłonięcia żywiołu (burza)",
+  "stormEleMaxDmg": "Maks. obrażenia pochłonięcia żywiołu (burza)"
+}

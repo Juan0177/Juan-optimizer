@@ -1,0 +1,10 @@
+{
+  "a1Name": "Шкода Thundering Retribution від зарядженого пострілу",
+  "a2Name": "Шкода Thundering Retribution",
+  "c1Name": "Шкода спільної атаки",
+  "c4AoeDmg": "Додаткова шкода по площі",
+  "c6OzDmg": "Шкода скоординованої атаки",
+  "lockEcLcCond": "Після реакції <electrocharged>Електризація</electrocharged> або <lunarcharged>Місячна електризація</lunarcharged> від когось із команди",
+  "c6Cond": "Після скоординованої атаки Oz",
+  "c6Text": "Посилення ефектів <strong>Witch's Eve Rite: Phantasmal Nocturne</strong>"
+}

@@ -1,0 +1,27 @@
+{
+  "paramita": {
+    "enter": "W stanie <strong>Paramita Papilio</strong>",
+    "end": "Po zakończeniu stanu <strong>Paramita Papilio</strong>"
+  },
+  "constellation2": {
+    "applyBloodBlossom": "Nakłada efekt <strong>Blood Blossom</strong>"
+  },
+  "constellation4": {
+    "condName": "Po pokonaniu przeciwnika pod efektem <strong>Blood Blossom</strong>"
+  },
+  "constellation6": {
+    "condName": "Gdy HP spadnie poniżej 25% lub po śmiertelnym ciosie"
+  },
+  "enlightened": {
+    "regenSingle": "Regeneracja HP ze skilla (jeden przeciwnik)",
+    "lowHpRegenSingle": "Regeneracja ze skilla przy niskim HP (jeden przeciwnik)",
+    "a1Papilio": "Postacie Enlightened, gdy działa <strong>Paramita Papilio</strong>",
+    "a4Linger": "Bonus 44% trwa po wzroście HP powyżej 50%",
+    "normalMult": "Obrażenia ataku normalnego w <strong>Paramita Papilio</strong>",
+    "chargedMult": "Obrażenia ataku naładowanego w <strong>Paramita Papilio</strong>",
+    "c1Umbra": "Ładunki <strong>Umbra Papilionis</strong> zużyte przez atak naładowany",
+    "c2BloodBlossom": "Przeciwnik pod efektem <strong>Blood Blossom</strong>",
+    "c6Threshold": "Działa, gdy HP spadnie do",
+    "c6FatalHeal": "Leczenie przy śmiertelnych obrażeniach (raz na 60 s)"
+  }
+}

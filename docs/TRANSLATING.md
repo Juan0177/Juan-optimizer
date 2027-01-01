@@ -1,6 +1,6 @@
 # Translating the site
 
-How to bring a language up to date, and what went wrong when all fourteen were done (December 2026, v1.130.0: about 5,400 texts each). French came first and is the model. Each language's terms and open points: `docs/glossaries/<lng>.md`.
+How to bring a language up to date, and what went wrong when all fourteen were done (December 2026, v1.130.0: about 5,400 texts each). French came first and is the model. Arabic, Polish and Ukrainian, which the game does not have, followed in January 2027. A new text needs all seventeen. Each language's terms and open points: `docs/glossaries/<lng>.md`.
 
 ## Where text comes from
 
@@ -43,10 +43,28 @@ Game terms come from the game's own text in that language, never from memory or 
 - **Rotation notation is not translated**: `E`, `Q`, `CA`, `HP`/`LP` (high and low plunge), `hE[stacks=1]`, `entry`. In French, `HP` the plunge and `PV` the stat sit in the same sentence.
 - Tips name the controls of their own window. Translate the labels first, then quote them exactly ("Énergie bonus", "Qui ramasse les particules").
 
+## Languages the game does not have
+
+Arabic, Polish and Ukrainian: players of these play in English (some in another language), so there is no official text to copy.
+
+- **Names stay English**, as on the player's screen: characters, weapons, sets, talents, their effects, bosses, and a kit's own states. They have no `*_gen.json` of their own in `dm-localization`; `localeLoadPath.ts` and `locales-missing.mts` send those to the English files.
+- **General terms are translated**: stats, elements, reactions, attack kinds, weapon kinds. These are in six game files, for these languages our own, in `libs/gi/localization/assets/locales/<lng>/`: `statKey_gen`, `weaponKey_gen`, `sheet_gen`, `reaction_gen`, `elementalResonance_gen`, `teams_gen`. The generator does not write them: a new stat or reaction needs them by hand.
+- The word is the one players use, also where that is the English one. The glossaries say where each comes from and which are unconfirmed.
+- No endings on English names: let the name stand alone or give it a noun of the language ("postać {{name}}").
+
+## From right to left (Arabic)
+
+- The page is mirrored by itself: `PageDirection` swaps left and right in every `sx` and style. An inline `style` is not swapped. Arrow icons that lead somewhere are turned in `index.css`.
+- **What runs from left to right in every language goes in `<LeftToRight>`**: a timeline, a chart, a rotation, anything placed by percent or with `translateX`. Around it nothing changes on other pages.
+- Texts from `t` are laid out by `layRightToLeft`: arrows point the way it is read, `+20%` keeps its sign. Text put together in the code does not go through it: use one key with placeholders, or call it.
+- A list of names: the comma goes beside the name's element, not inside it (`<Fragment>`, not `<span>`), or it lands on the wrong side.
+- Arrow keys: `arrowKey(event)`, so that the key moves the way it points.
+- Arabic letters join. No letter spacing, no drawing a word letter by letter (`setTextDirection`, `isArabic` in the share pictures).
+
 ## Gotchas
 
 - **A key cannot be a text and a parent.** With `t('teamOpt.kqm.share', …)` and `t('teamOpt.kqm.share.team', …)` English works (both come from the code), but no language file can hold both: 40 keys, the whole Share menu among them, stayed English. Rename one (`damageShare`). The check reports these as `key clash`.
-- **Plurals follow the language.** French needs `_one`, `_other` and `_many`; Spanish and Portuguese as French; Russian `_one`, `_few`, `_many`, `_other`; Chinese, Japanese and Korean only `_other`. With a form missing, that number shows in English. French uses `_one` for 0 as well.
+- **Plurals follow the language.** French needs `_one`, `_other` and `_many`; Spanish and Portuguese as French; Russian, Polish and Ukrainian `_one`, `_few`, `_many`, `_other` (`_other` is the one for 2.5); Arabic all six; Chinese, Japanese and Korean only `_other`. With a form missing, that number shows in English: the check lists these as `plural`. French uses `_one` for 0 as well.
 - **Languages with one form** (Chinese, Japanese, Korean, Indonesian, Vietnamese, Thai) have only `_other`; a `_one` there is never read. The site's Chinese codes are `chs` and `cht`, which browsers do not know: `Intl.*` and the plurals need `htmlLang(code)`, dates `dateLocale(code)`. Without it they follow the browser's language, and a count of 1 turned English.
 - **Rewording a sentence of the simulator** changes its key in every `simText.json`: rename it there in the same change, or it turns English everywhere. The check lists the old key as unused and the new one as missing.
 - **Endings on names.** Russian, Turkish, Korean and others change a word's end after a name or number that is filled in. Let the placeholder stand alone or give it a noun of its own ("персонаж {{name}}", "{{name}} adlı karakter").

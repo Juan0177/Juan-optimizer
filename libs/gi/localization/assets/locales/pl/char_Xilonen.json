@@ -1,0 +1,10 @@
+{
+  "sourceCond": "Punkty Nightsoul osiągnęły maksimum",
+  "sourceActive": "Source Samples aktywne",
+  "geoSourceActive": "<geo>Geo</geo> Source Sample aktywny",
+  "c4Cond": "Pod efektem Blooming Blessing",
+  "c6Cond": "W stanie Imperishable Night's Blessing",
+  "ns_dmg": "Obrażenia kolizji Blade Roller",
+  "ns_low": "Obrażenia niskiego ataku z powietrza Blade Roller",
+  "ns_high": "Obrażenia wysokiego ataku z powietrza Blade Roller"
+}

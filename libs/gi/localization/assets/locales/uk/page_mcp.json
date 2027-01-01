@@ -1,0 +1,28 @@
+{
+  "title": "Додайте Stellar Optimizer своєму ШІ-агенту",
+  "app": "Ваш застосунок",
+  "others": "Інші",
+  "desktop": "У застосунку для Mac або Windows",
+  "web": "У браузері або на телефоні",
+  "chat": "Надішліть це в чаті:",
+  "say": "Установи npm-пакет {{npm}} і порахуй ним DPS команди {{team}}.",
+  "terminal": "Запустіть це в терміналі:",
+  "settings": "Додайте це в налаштування MCP свого застосунку:",
+  "connector": "Додайте цю адресу як конектор, наприклад у Gemini, Grok чи Perplexity:",
+  "addTo": "Додати в {{app}}",
+  "node": "Потрібен <node>Node.js</node> 18 або новіший.",
+  "claude": {
+    "download": "Завантажити для Claude",
+    "open": "Відкрийте файл, і Claude запитає, чи встановити його."
+  },
+  "chatgpt": {
+    "open": "У його налаштуваннях відкрийте «MCP servers», виберіть «Add server» і введіть:",
+    "save": "Збережіть і перезапустіть ChatGPT."
+  },
+  "demo": {
+    "question": "Скільки DPS у команди {{team}}?",
+    "calculated": "Розраховано у Stellar Optimizer",
+    "rotation": "ротація {{seconds}} с",
+    "again": "Програти знову"
+  }
+}

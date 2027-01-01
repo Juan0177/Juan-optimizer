@@ -1,0 +1,7 @@
+{
+  "frostfallStorm_dmgInc": "Приріст шкоди Frostfall Storm",
+  "iceStorm_dmgInc": "Приріст шкоди Ice Storm",
+  "a1Cond": "Коли Itzpapa на полі, а хтось із команди поблизу викликає реакцію <shattered>Заморожування</shattered> або <vaporize>Танення</vaporize>",
+  "c1Cond": "Витрачається Stellar Blade",
+  "c2Cond": "Персонаж під щитом Opal Shield"
+}

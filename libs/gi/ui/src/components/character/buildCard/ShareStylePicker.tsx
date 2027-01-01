@@ -1,3 +1,4 @@
+import { arrowKey } from '@genshin-optimizer/common/ui'
 import {
   readShareStyle,
   type SavedShareStyle,
@@ -167,12 +168,14 @@ function Choices<T extends string>({
       | HTMLElement
       | undefined
     if (strip && chosen && strip.scrollWidth > strip.clientWidth)
-      strip.scrollLeft =
-        chosen.offsetLeft - (strip.clientWidth - chosen.offsetWidth) / 2
+      strip.scrollLeft +=
+        chosen.getBoundingClientRect().left -
+        strip.getBoundingClientRect().left -
+        (strip.clientWidth - chosen.offsetWidth) / 2
   }, [ids, value])
   const onKeyDown = (e: KeyboardEvent) => {
     const by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[
-      e.key
+      arrowKey(e)
     ]
     if (!by) return
     e.preventDefault()

@@ -1,0 +1,12 @@
+{
+  "c1DMG": "Шкода Thundering Might",
+  "recast": "Після повторного застосування <strong>Stellar Restoration</strong>",
+  "enlightened": {
+    "thunderbrand": "Тривалість Thunderbrand (від Lightning Stiletto)",
+    "starslashDmg": "Шкода Sublime Starslash",
+    "autoMult": "Шкода звичайної та зарядженої атаки (від початкової)",
+    "skillBurstMult": "Шкода стихійної навички та вибуху (від початкової)",
+    "c1Thunderbrand": "Після накладання <strong>Thunderbrand</strong>",
+    "c4Thunderbrand": "Персонаж поза полем влучає у ворога під дією <strong>Thunderbrand</strong>"
+  }
+}

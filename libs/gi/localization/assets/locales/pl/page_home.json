@@ -1,0 +1,104 @@
+{
+  "intro": "<strong>Najlepszy</strong> kalkulator do <3><i>Genshin Impact</i></3>: Stellar Optimizer przechowuje twoje artefakty, bronie i postacie i pomaga stworzyć najlepszy build dla twojego stylu gry z tego, co masz.",
+  "quickLinksCard": {
+    "title": "Szybkie linki",
+    "buttons": {
+      "tyGuide": {
+        "title": "Playlista z poradnikami na YouTube",
+        "tooltip": "Jak korzystać ze strony"
+      },
+      "scanners": {
+        "title": "Automatyczne skanery",
+        "tooltip": "Zewnętrzne programy, które automatycznie skanują artefakty z gry"
+      },
+      "kqm": {
+        "title": "Keqing Mains",
+        "tooltip": "Społeczność theorycraftu i poradników"
+      },
+      "devDiscord": {
+        "title": "Genshin Dev Discord",
+        "tooltip": "Społeczność twórców narzędzi do Genshin"
+      },
+      "good": {
+        "title": "Dokumentacja GOOD",
+        "tooltip": "Dokumentacja Genshin Open Object Descriptor"
+      },
+      "patchNotes": {
+        "title": "Informacje o aktualizacji",
+        "tooltip": "Wszystkie aktualizacje"
+      }
+    }
+  },
+  "inventoryCard": {
+    "title": "Twój ekwipunek",
+    "loadouts_one": "{{count}} loadout postaci",
+    "loadouts_few": "{{count}} loadouty postaci",
+    "loadouts_many": "{{count}} loadoutów postaci",
+    "loadouts_other": "{{count}} loadouty postaci",
+    "versions_one": "+ {{count}} wariant",
+    "versions_few": "+ {{count}} warianty",
+    "versions_many": "+ {{count}} wariantów",
+    "versions_other": "+ {{count}} warianty",
+    "recentTeams": "Ostatnie drużyny",
+    "allTeams": "Wszystkie drużyny"
+  },
+  "vidGuideCard": {
+    "title": "Poradniki wideo"
+  },
+  "teamCard": {
+    "title": "Poznaj zespół",
+    "jobTitle": {
+      "leadDev": "Główny programista",
+      "dev": "Programista",
+      "admin": "Administrator",
+      "mod": "Moderator",
+      "translator": "Koordynator tłumaczeń",
+      "TC": "Kontakt ds. TC"
+    }
+  },
+  "gettingStarted": {
+    "title": "Przygotuj pierwszy build",
+    "subtitle": "Cztery kroki od pustego ekwipunku do zoptymalizowanej drużyny. Wszystko zapisuje się w tej przeglądarce.",
+    "hide": "Ukryj",
+    "done": "Zrobione",
+    "steps": {
+      "characters": {
+        "title": "Dodaj swoje postacie",
+        "description": "Zaimportuj je po UID z gabloty w grze (Character Showcase), razem z noszonymi broniami i artefaktami. Albo wybierz je ręcznie.",
+        "action": "Dodaj ręcznie",
+        "enka": "Importuj z Enka"
+      },
+      "artifacts": {
+        "title": "Dodaj artefakty i bronie",
+        "description": "Zaimportuj plik GOOD ze skanera artefaktów albo dodaj artefakty ręcznie na stronie „Artefakty”.",
+        "action": "Importuj plik",
+        "scanners": "Znajdź skaner"
+      },
+      "team": {
+        "title": "Zbuduj drużynę",
+        "description": "Połącz maksymalnie cztery postacie, aby liczyły się buffy drużyny, rezonans i reakcje.",
+        "action": "Utwórz drużynę"
+      },
+      "optimize": {
+        "title": "Zoptymalizuj build",
+        "description": "Wybierz, które obrażenia mają być jak największe, a optymalizacja przeszuka twoje artefakty.",
+        "action": "Otwórz „Optymalizację”"
+      }
+    }
+  },
+  "hero": {
+    "title": "Planuj buildy z tego, co masz",
+    "addCharacters": "Dodaj postacie",
+    "createTeam": "Utwórz drużynę",
+    "openTeams": "Otwórz swoje drużyny",
+    "importData": "Importuj dane",
+    "openTeam": "Otwórz drużynę"
+  },
+  "recent": {
+    "edited": "Edytowano {{ago}}"
+  },
+  "agents": {
+    "title": "Zapytaj ChatGPT lub Claude o swoją drużynę",
+    "setUp": "Skonfiguruj"
+  }
+}

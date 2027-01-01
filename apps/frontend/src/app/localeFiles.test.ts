@@ -56,6 +56,25 @@ describe('locale files a language does not have', () => {
     expect(missingLocales([gi], isBeta)).toEqual({ fr: ['char_Odette'] })
   })
 
+  it('lists the game text of a language the game does not have as one, but for our own files', () => {
+    const ours = folder({
+      en: ['ui'],
+      fr: ['ui'],
+      pl: ['statKey_gen', 'ui'],
+      uk: ['ui'],
+    })
+    const names = ['charNames_gen', 'char_Odette_gen', 'statKey_gen']
+    const game = folder({ en: names, fr: names })
+    const missing = missingLocales([ours, game])
+    expect(missing).toEqual({ pl: ['*_gen', '!statKey_gen'], uk: ['*_gen'] })
+    const loadPath = localeLoadPath(missing)
+    expect(loadPath(['pl'], ['char_Odette_gen'])).toBe('')
+    expect(loadPath(['pl'], ['statKey_gen'])).toBe(LOCALE_LOAD_PATH)
+    expect(loadPath(['uk'], ['statKey_gen'])).toBe('')
+    expect(loadPath(['uk'], ['ui'])).toBe(LOCALE_LOAD_PATH)
+    expect(loadPath(['fr'], ['char_Odette_gen'])).toBe(LOCALE_LOAD_PATH)
+  })
+
   it('requests none of them (French Team page text), and every other file', () => {
     const loadPath = localeLoadPath({ fr: ['page_team', 'keymap'] })
     expect(loadPath(['fr'], ['page_team'])).toBe('')

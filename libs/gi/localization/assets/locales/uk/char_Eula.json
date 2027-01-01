@@ -1,0 +1,17 @@
+{
+  "burstC": {
+    "name": "Стеки енергії Lightfall Sword",
+    "dmg": "Шкода вибуху Lightfall Sword",
+    "start5": "Починати з 5 стеків енергії Lightfall Sword",
+    "addStacks": "Шанс 50% отримати додаткові стеки енергії від звичайних атак, стихійних навичок і вибухів стихій",
+    "bonusScaling": "Додатковий множник Lightfall Sword"
+  },
+  "c1C": {
+    "name": "Після витрати стеків <strong>Grimheart</strong>",
+    "durationStack": "6 с + 6 с за стек, до 18 с"
+  },
+  "c4C": {
+    "dmgBonus": "Бонус шкоди вибуху Lightfall Sword"
+  },
+  "passive1": "Шкода розбитого Lightfall Sword"
+}

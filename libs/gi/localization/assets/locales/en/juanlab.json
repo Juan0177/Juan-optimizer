@@ -141,6 +141,43 @@
     "entries": [
       {
         "date": "2027-01-01",
+        "title": "Update to Stellar Optimizer 2.15.0",
+        "summary": "Character, team and number pages get a new look, with portraits, talents and shorter addresses; with the 7.4 beta's numbers; the app is now also in Arabic, Polish and Ukrainian; Nefer and Columbina play with counted frames.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Character, team and number pages**: a new look, with portraits, talents and constellations with their numbers at every level, and addresses without \"-optimizer\" (for example `/danica/`); the old addresses lead to the new ones.",
+              "**7.4 beta numbers** on the pages: teams with the beta's characters (Pingmo, Qingping and others) and what the beta changes for released ones.",
+              "**Three more languages**: the app is also in Arabic (right to left), Polish and Ukrainian."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Nefer and Columbina**: their teams are calculated with counted frames, on better rotations."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Simulator**: Nefer's frames and Columbina's Charged Attacks follow the frames counted in videos; Nefer's note no longer says her frames are estimates.",
+              "**Talents in English**: the talent numbers of ten characters (including Clorinde, Fischl, Lyney and Mona) stand beside the right names."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The new pages show Juan-optimizer's logo and name at the top instead of Stellar's wordmark.",
+              "On GitHub Pages the old `/<name>-optimizer/` addresses lead to the new page through a forwarding page.",
+              "Stellar's page for AI agents, Privacy and Terms stay out, also as links in the team data; the number pages stay in English only.",
+              "The 4 new Italian texts (the names of the three new languages and the simulator note for Nefer) come from Stellar."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2027-01-01",
         "title": "Update to Stellar Optimizer 2.13.6",
         "summary": "Fixes: rotation search works again after replacing the main DPS and no longer suggests useless waits during Skills that attack by themselves; Mizuki's time out of range goes to gcsim and comes back; copying a share picture in Safari no longer shows an error.",
         "sections": [

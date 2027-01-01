@@ -8,6 +8,15 @@ import type {
 } from '@genshin-optimizer/gi/usage'
 import { readSettings } from './settings'
 import { SITE_URL } from './site'
+import type { Sitting } from './sitting'
+import {
+  beginSitting,
+  GOES_ON_MS,
+  isInSandbox,
+  keepSitting,
+  MAX_SECONDS_LISTED,
+  toolsWith,
+} from './sitting'
 
 declare const __VERSION__: string
 
@@ -17,7 +26,6 @@ const EVERY_MS = 5 * 60_000
 /** A program that ends waits no longer for the answer */
 const PATIENCE_MS = 1500
 /** As the Worker takes them */
-const MAX_SECONDS_LISTED = 20
 const MAX_PLACES = 8
 const MAX_FAULTS = 10
 
@@ -66,14 +74,22 @@ export interface Usage {
   tell: () => Promise<void>
 }
 
-/** Counts how often each tool is used and how that ends: never with what, nor by whom */
-export function createUsage({ isOn = isCounting(), send = post } = {}): Usage {
-  const id = randomBytes(12).toString('hex')
-  const tools: Partial<Record<ToolName, ToolCount>> = {}
+/**
+ * Counts how often each tool is used and how that ends: never with what, nor by whom. `isCommand`: one
+ * command of an agent with a shell, told of together with those just before it.
+ */
+export function createUsage({
+  isOn = isCounting(),
+  isCommand = false,
+  send = post,
+} = {}): Usage {
+  let tools: Partial<Record<ToolName, ToolCount>> = {}
   const faults = new Map<string, FaultPost>()
   let app: string | undefined
-  let n = 0
+  let sitting: Sitting | undefined
   let isNews = false
+  let running = 0
+  let usedAt = Date.now()
   let timer: ReturnType<typeof setTimeout> | undefined
 
   const tell = async () => {
@@ -81,14 +97,27 @@ export function createUsage({ isOn = isCounting(), send = post } = {}): Usage {
     timer = undefined
     if (!isNews) return
     isNews = false
+    sitting ??= beginSitting(randomBytes(12).toString('hex'), isCommand)
+    sitting.n++
+    const told = { ...sitting, tools: toolsWith(sitting.tools, tools) }
+    if (isCommand) keepSitting(told)
     await send({
       session: {
-        ...{ id, n: ++n, version: __VERSION__, tools },
+        ...told,
+        version: __VERSION__,
         ...(app && { app }),
         os: SYSTEMS[process.platform] ?? 'Other',
+        host: isInSandbox() ? 'sandbox' : 'computer',
       },
       ...(faults.size && { faults: [...faults.values()] }),
     }).catch(() => {})
+  }
+  /** A server can run for days: as long after the last tool, this is another session */
+  const beginAnew = () => {
+    void tell()
+    sitting = undefined
+    tools = {}
+    faults.clear()
   }
   const failed = (tool: ToolName, error: unknown) => {
     if (error instanceof AgentError) return 'asked'
@@ -105,12 +134,16 @@ export function createUsage({ isOn = isCounting(), send = post } = {}): Usage {
   return {
     begin(tool, by) {
       if (!isOn) return () => {}
+      if (!running && Date.now() - usedAt >= GOES_ON_MS) beginAnew()
+      running++
       app = by ?? app
       const count = (tools[tool] ??= { started: 0 })
       count.started++
       const began = Date.now()
       return ({ error, isStopped } = {}) => {
         isNews = true
+        running--
+        usedAt = Date.now()
         if (isStopped) count.stopped = (count.stopped ?? 0) + 1
         else if (error) {
           const why = failed(tool, error)
@@ -125,7 +158,8 @@ export function createUsage({ isOn = isCounting(), send = post } = {}): Usage {
             count.seconds.push(Math.round((Date.now() - began) / 100) / 10)
         }
         // (a program that has nothing else to do may end meanwhile: it tells the rest then)
-        timer ??= setTimeout(() => void tell(), n ? EVERY_MS : FIRST_MS).unref()
+        const wait = sitting ? EVERY_MS : FIRST_MS
+        timer ??= setTimeout(() => void tell(), wait).unref()
       }
     },
     tell,

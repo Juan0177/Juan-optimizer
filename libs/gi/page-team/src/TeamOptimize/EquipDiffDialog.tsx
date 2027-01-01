@@ -33,7 +33,7 @@ import {
   useTheme,
 } from '@mui/material'
 import type { ReactNode } from 'react'
-import { useId, useMemo, useState } from 'react'
+import { Fragment, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   type EquipGearChange,
@@ -785,10 +785,10 @@ function LeftOut({ left }: { left: ReturnType<typeof leftOut> }) {
   const { gender } = useDBMeta()
   const names = (keys: readonly CharacterKey[]) =>
     keys.map((key, i) => (
-      <span key={key}>
+      <Fragment key={key}>
         {i > 0 && ', '}
         <CharacterName characterKey={key} gender={gender} />
-      </span>
+      </Fragment>
     ))
   const lines = [
     [left.worn, t('equipDiff.leftWorn', 'Already wearing their build')],

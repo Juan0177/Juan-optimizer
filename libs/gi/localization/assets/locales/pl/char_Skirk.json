@@ -1,0 +1,11 @@
+{
+  "burstSerpentCond": "Zużyte Serpent's Subtlety ponad 50",
+  "burstVoidCond": "Void Rifts wchłonięte podczas <strong>Havoc: Extinction</strong>",
+  "a4Cond": "Ładunki Death's Crossing",
+  "c2AddlSerpentFactor": "Maks. uwzględniane Serpent's Subtlety",
+  "c2Cond": "Po użyciu <strong>Havoc: Extinction</strong> w trybie <strong>Seven-Phase Flash</strong>",
+  "c2Atk_blurb": "Ten buff ATK nie dotyczy ataku normalnego i bursta postaci Skirk ani obrażeń jej bursta z C6",
+  "c6BurstDmg": "Obrażenia bursta",
+  "c6NormalDmg": "Obrażenia ataku normalnego",
+  "c6ChargedDmg": "Obrażenia ataku naładowanego"
+}

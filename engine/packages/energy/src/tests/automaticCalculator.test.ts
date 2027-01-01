@@ -5,6 +5,7 @@
  */
 import type { TeamOptEnergyCalculator } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
+import { automaticEnergyCalculator } from '../automaticEnergy'
 import {
   defaultEnergyCalculator,
   resetEnergyCalcMember,
@@ -13,7 +14,6 @@ import {
 } from '../calculatorSettings'
 import { calculateEnergyRecharge } from '../energyCalc'
 import type { RotationEnergy } from '../rotationEnergy'
-import { automaticEnergyCalculator } from '../rotationEnergy'
 
 const keys = ['Bennett', 'Xiangling'] as const
 const saved = (): TeamOptEnergyCalculator => {

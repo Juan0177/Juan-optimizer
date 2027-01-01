@@ -32,33 +32,42 @@ const amount = (value: number, digits: number) =>
   String(Number(value.toFixed(digits)))
 
 /**
- * A talent's numbers at one level: "1-Hit DMG": "48.4%". `params`: its values per level, as the
- * placeholders of `skillParamsEncoding` count them ("{{0, percent(fixed: 1)}}", from 0)
+ * A talent's number at one level: "{{0, percent(fixed: 1)}}%" is "48.4%". `params`: the talent's
+ * values per level, as the placeholders count them (from 0)
  */
-export function talentNumbers(
+export const talentNumber = (
+  written: string,
+  params: readonly (readonly number[])[],
+  level: number
+) =>
+  plainText(
+    written.replace(
+      /\{\{\s*(\d+)\s*(?:,\s*(\w+)\s*(?:\(fixed:\s*(\d+)\))?)?\s*\}\}/g,
+      (_, index: string, kind?: string, digits?: string) => {
+        const values = params[Number(index)]
+        const at = values?.[Math.min(level, values.length) - 1]
+        if (at === undefined) return '?'
+        return kind === 'percent'
+          ? amount(100 * at, digits ? Number(digits) : 0)
+          : amount(at, digits ? Number(digits) : 0)
+      }
+    )
+  )
+
+/** What a talent's table says at one level: "1-Hit DMG": "48.4%" */
+export const talentNumbers = (
   { skillParams = {}, skillParamsEncoding = {} }: TalentText,
   params: readonly (readonly number[])[],
   level: number
-): Record<string, string> {
-  return Object.fromEntries(
+): Record<string, string> =>
+  Object.fromEntries(
     Object.entries(skillParams).flatMap(([line, label]) => {
       const written = skillParamsEncoding[line]
-      if (!label || !written) return []
-      const value = written.replace(
-        /\{\{\s*(\d+)\s*(?:,\s*(\w+)\s*(?:\(fixed:\s*(\d+)\))?)?\s*\}\}/g,
-        (_, index: string, kind?: string, digits?: string) => {
-          const values = params[Number(index)]
-          const at = values?.[Math.min(level, values.length) - 1]
-          if (at === undefined) return '?'
-          return kind === 'percent'
-            ? amount(100 * at, digits ? Number(digits) : 0)
-            : amount(at, digits ? Number(digits) : 0)
-        }
-      )
-      return [[plainText(label), plainText(value)]]
+      return label && written
+        ? [[plainText(label), talentNumber(written, params, level)]]
+        : []
     })
   )
-}
 
 /** A talent's text: its description, or a Normal Attack's by part */
 export const talentText = ({ description, fields }: TalentText) =>

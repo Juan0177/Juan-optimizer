@@ -1,0 +1,12 @@
+{
+  "fpLow": "ضرر الانقضاض المنخفض في Fiery Passion",
+  "fpHigh": "ضرر الانقضاض العالي في Fiery Passion",
+  "fpImpact_dmgInc": "زيادة ضرر ارتطام الانقضاض في Fiery Passion",
+  "a1RainbowCond": "تحت تأثير Rainbow Crash",
+  "a1FpCond": "في حالة Fiery Passion",
+  "c1Text": "الموهبة السلبية \"Tag-Team Triple Jump!\" معززة",
+  "c1Effect": "زيادة ضرر ارتطام الانقضاض في Fiery Passion من الموهبة السلبية 1 تنطبق الآن على ضرر Volcano Kablam",
+  "c4DiligentCond": "تحت تأثير Diligent Refinement",
+  "c4FpApexCond": "في حالة Fiery Passion أو Apex Drive",
+  "volcanoDmg_": "مكافأة ضرر Volcano Kablam"
+}

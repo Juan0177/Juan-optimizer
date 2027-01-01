@@ -1,0 +1,14 @@
+{
+  "cleansingCond": "To trafienie zużywa ładunek Cleansing",
+  "cleansingReceivers": "Cleansing: własne ładunki postaci Pingmo; przy Accord postacie Enlightened dostają tyle samo ładunków (C2: każda postać z drużyny). Zużywają po jednym na trafienie ataki normalne, naładowane i z powietrza aktywnej postaci albo skill i burst postaci poza polem.",
+  "lotusCd": "CD aktywacji Lake Lotus",
+  "pavilionCd": "CD aktywacji Mountain Pavilion",
+  "a1Stacks": "Inne postacie z Liyue w drużynie (maks. 2)",
+  "a4Cond": "Preserved Panorama",
+  "accordCleansing": "Każdy ładunek Cleansing, który zdobywa Pingmo, dostają też pozostałe postacie Enlightened z drużyny",
+  "c1Cond": "Pojawienia się Enigma w ostatnich 6 s (jeden ładunek na scenerię)",
+  "c4Cond": "Przeciwnik w pobliżu Enigma, która się pojawiła",
+  "c6CritCond": "Zdobyto Cleansing w ostatnich 3 s",
+  "c6Hits": "Liczba trafień ataku normalnego",
+  "cleansingAtk": "ATK używany dla Cleansing"
+}

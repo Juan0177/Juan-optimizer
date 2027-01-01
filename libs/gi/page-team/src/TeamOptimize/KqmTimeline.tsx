@@ -1,4 +1,5 @@
 import { section } from '@genshin-optimizer/common/react-util'
+import { LeftToRight } from '@genshin-optimizer/common/ui'
 import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
 import { previewRotation } from '@genshin-optimizer/engine/optimizers/team'
 import type {
@@ -702,29 +703,7 @@ export const KqmTimeline = section(function KqmTimeline({
       >
         {t('teamOpt.kqm.timeline', 'Rotation timeline')}
       </SubsectionTitle>
-      <RotationTimeline
-        members={memberKeys}
-        rotation={shownRotation}
-        sim={shownSim ?? result.sim}
-        countedFrom={countedFrom}
-        energy={energySim ? energy : undefined}
-        energyToggle={energyToggle}
-        edited={NONE}
-        onSelect={noop}
-        onAction={openAction}
-        onHit={openHit}
-        teamData={teamData}
-        buffs={kqmBuffs}
-        damage={shownHitDamage}
-        measure={measure}
-        actions={hitsExport}
-      />
-      <TimelineDetailDialog
-        open={detailOpen}
-        onClose={() => setDetailOpen(false)}
-        seconds={length}
-        text={applied}
-      >
+      <LeftToRight>
         <RotationTimeline
           members={memberKeys}
           rotation={shownRotation}
@@ -741,11 +720,37 @@ export const KqmTimeline = section(function KqmTimeline({
           damage={shownHitDamage}
           measure={measure}
           actions={hitsExport}
-          detail
-          stats={stats}
-          effects={effects}
-          onMoment={overrides ? setMoment : undefined}
         />
+      </LeftToRight>
+      <TimelineDetailDialog
+        open={detailOpen}
+        onClose={() => setDetailOpen(false)}
+        seconds={length}
+        text={applied}
+      >
+        <LeftToRight>
+          <RotationTimeline
+            members={memberKeys}
+            rotation={shownRotation}
+            sim={shownSim ?? result.sim}
+            countedFrom={countedFrom}
+            energy={energySim ? energy : undefined}
+            energyToggle={energyToggle}
+            edited={NONE}
+            onSelect={noop}
+            onAction={openAction}
+            onHit={openHit}
+            teamData={teamData}
+            buffs={kqmBuffs}
+            damage={shownHitDamage}
+            measure={measure}
+            actions={hitsExport}
+            detail
+            stats={stats}
+            effects={effects}
+            onMoment={overrides ? setMoment : undefined}
+          />
+        </LeftToRight>
       </TimelineDetailDialog>
       {/* the attack a bar opened: its damage and the buffs during it, as the KQM builds have them */}
       {opened && (

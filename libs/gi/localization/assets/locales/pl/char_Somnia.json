@@ -1,0 +1,141 @@
+{
+  "name": "Somnia",
+  "title": "Creation of Simulated Cognition",
+  "description": "Połączenie wielu różnych koncepcji. Istnieje w najróżniejszych stanach i fazach. Czy w ogóle jest prawdziwa?",
+  "constellationName": "Mathematica Felina",
+  "auto": {
+    "name": "Astral Abacus",
+    "fields": {
+      "normal": {
+        "0": "<strong><strong>Atak normalny</strong>",
+        "1": "Wykonuje do 4 ataków z rzędu, wystrzeliwując z Astral Abacus koraliki, które zadają <electro>obrażenia Electro</electro>."
+      },
+      "charged": {
+        "0": "<strong>Atak naładowany</strong>",
+        "1": "Zużywa pewną ilość wytrzymałości, aby naładować i wypuścić ciągły strumień koralików Electro, który co 0.3 s zadaje <electro>obrażenia Electro</electro> maksymalnie 4 celom.",
+        "2": "Podczas ataku naładowanego Somnia jest odporniejsza na przerwanie i może się swobodnie poruszać."
+      },
+      "plunging": {
+        "0": "<strong>Atak z powietrza</strong>",
+        "1": "Strzela koralikami Electro w ziemię, zadając przy uderzeniu <electro>obszarowe obrażenia Electro</electro>."
+      }
+    },
+    "skillParams": {
+      "0": "Obrażenia 1. ciosu",
+      "1": "Obrażenia 2. ciosu",
+      "2": "Obrażenia 3. ciosu",
+      "3": "Obrażenia 4. ciosu",
+      "4": "Obrażenia strumienia ataku naładowanego",
+      "5": "Koszt wytrzymałości ataku naładowanego",
+      "6": "Obrażenia kolizji",
+      "7": "Obrażenia niskiego/wysokiego ataku z powietrza"
+    }
+  },
+  "skill": {
+    "name": "Cosmic Calculator",
+    "description": {
+      "0": "Somnia skupia ogromną energię z Astral Abacus, tworząc eksplozję, która zadaje <electro>obszarowe obrażenia Electro</electro>, a nad jej głową pojawia się Self-Containing Sigil o nieokreślonej zawartości.",
+      "1": "Self-Containing Sigil daje jej efekt Schrödinger Superposition.",
+      "2": "<br/>",
+      "3": "<strong>Schrödinger Superposition</strong>",
+      "4": "Obrażenia ataków normalnych i naładowanych postaci Somnia rosną zależnie od jej maestrii żywiołów.",
+      "5": "Schrödinger Superposition wygasa, gdy skończy się czas działania Self-Containing Sigil lub gdy Somnia zejdzie z pola."
+    },
+    "skillParams": {
+      "0": "Obrażenia skilla",
+      "1": "Czas działania",
+      "2": "CD"
+    }
+  },
+  "burst": {
+    "name": "Parallax Paws",
+    "description": {
+      "0": "Somnia przywołuje wokół siebie Celestial Cyclone w kształcie gwiazdy, który przy rozszerzaniu się zadaje silne <electro>obrażenia Electro</electro>. Pole utrzymuje się i co 1 s zadaje znajdującym się w nim przeciwnikom <electro>obszarowe obrażenia Electro</electro>.",
+      "1": "Gdy działa Celestial Cyclone, maestria żywiołów postaci Somnia jest zwiększona multiplikatywnie.",
+      "2": "Ponadto, gdy działa Celestial Cyclone, Somnia otrzymuje Stellar Statistics. W tym stanie może ustawić Astral Abacus w tryb Multiplication, Addition lub Subtraction; każdy daje jej atakom i Celestial Cyclone inne buffy. Jednocześnie może działać tylko jeden tryb Abacus ze Stellar Statistics.",
+      "3": "<br/>",
+      "4": "Tryby Abacus",
+      "5": [
+        "<strong>Multiplication</strong>: w Celestial Cyclone postaci Somnia broń wszystkich postaci z mieczem, claymore lub włócznią otrzymuje infuzję <electro>Electro</electro>. Trafienia ataków normalnych lub naładowanych w tym polu aktywują Star Sunder, skoordynowany wybuch Electro, który zadaje <electro>obszarowe obrażenia Electro</electro> zależne od maestrii żywiołów postaci Somnia. Star Sunder może się aktywować raz na 1.5 s.",
+        "<strong>Addition</strong>: obszar i obrażenia Celestial Cyclone są zwiększone. Gdy ataki normalne i naładowane postaci Somnia trafią przeciwnika, aktywują Supernova, która zadaje <electro>obszarowe obrażenia Electro</electro> zależne od jej maestrii żywiołów. Ten efekt może się aktywować raz na 0.75 s.",
+        "<strong>Subtraction</strong>: obszar i obrażenia Celestial Cyclone są zmniejszone, ale nakłada on na przeciwników w polu efekt „Less Than Three”. „Less Than Three” obniża RES żywiołów i fizyczną RES przeciwników zależnie od maestrii żywiołów postaci Somnia. Ponadto jej ataki normalne i naładowane zadają większe obrażenia zależnie od jej maestrii żywiołów."
+      ]
+    },
+    "skillParams": {
+      "0": "Obrażenia skilla",
+      "1": "Maestria żywiołów",
+      "2": "Obrażenia okresowe Celestial Cyclone (Multiplication)",
+      "3": "Obrażenia Star Sunder",
+      "4": "Obrażenia okresowe Celestial Cyclone (Addition)",
+      "5": "Obrażenia Supernova",
+      "6": "Obrażenia okresowe Celestial Cyclone (Subtraction)"
+    }
+  },
+  "passive1": {
+    "name": "Quick Calculation",
+    "description": {
+      "0": "Ataki naładowane postaci Somnia zużywają o 20% mniej wytrzymałości i ładują się o 20% szybciej."
+    }
+  },
+  "passive2": {
+    "name": "Math Whiz",
+    "description": {
+      "0": "Gdy działa Celestial Cyclone, maestria żywiołów postaci Somnia rośnie o 5% za każde trafienie Celestial Cyclone, Star Sunder i Supernova, maksymalnie o 25%."
+    }
+  },
+  "passive3": {
+    "name": "Insomniac Iteration",
+    "description": {
+      "0": "W nocy (18:00–6:00) Stellar Optimizer oblicza buildy o 10% szybciej."
+    }
+  },
+  "constellation1": {
+    "name": "Decimal Point",
+    "description": {
+      "0": "Ataki normalne i naładowane postaci Somnia mają 25% szans na zadanie podwójnych obrażeń."
+    }
+  },
+  "constellation2": {
+    "name": "Prime Number",
+    "description": {
+      "0": "Gdy Somnia jest pod efektem Schrödinger Superposition, każde trafienie atakiem normalnym lub naładowanym daje jej ładunek Natural Number. Gdy liczba ładunków Natural Number jest pierwsza, następny atak normalny lub naładowany postaci Somnia otrzymuje podwójne zwiększenie obrażeń ze Schrödinger Superposition."
+    }
+  },
+  "constellation3": {
+    "name": "Infinite Series",
+    "description": {
+      "0": "Podnosi poziom <strong>Parallax Paws</strong> o 3.",
+      "1": "Maksymalny poziom ulepszenia to 15."
+    }
+  },
+  "constellation4": {
+    "name": "Perfect Square",
+    "description": {
+      "0": "Gdy Somnia wywoła reakcję Electro, przywraca 4 energii sobie i wszystkim pobliskim postaciom z drużyny, których żywioły biorą udział w reakcji.",
+      "1": "Ten efekt może się aktywować raz na 4 s."
+    }
+  },
+  "constellation5": {
+    "name": "Catnip Coefficient",
+    "description": {
+      "0": "Podnosi poziom <strong>Cosmic Calculator</strong> o 3.",
+      "1": "Maksymalny poziom ulepszenia to 15."
+    }
+  },
+  "constellation6": {
+    "name": "Golden Ratio",
+    "description": {
+      "0": "Gdy atak naładowany postaci Somnia zada obrażenia, jej CRIT Rate i CRIT DMG rosną odpowiednio o 3% i 5%. Ten efekt może się aktywować raz na 0.2 s i kumuluje się do 8 razy. Wszystkie ładunki Golden Ratio znikają 13 s po zdobyciu pierwszego."
+    }
+  },
+  "c1Key": "Mnożnik obrażeń ataku normalnego i naładowanego",
+  "superpositionCond": "Pod efektem Schrödinger Superposition",
+  "cycloneActiveCond": "Celestial Cyclone działa",
+  "multCond": "W trybie Multiplication",
+  "subCond": "W trybie Subtraction",
+  "lessThan3Cond": "Przeciwnik pod efektem „Less Than Three”",
+  "c1Cond": "Częstość aktywacji Decimal Point",
+  "average": "Średnio",
+  "always": "Zawsze",
+  "c2Cond": "Liczba posiadanych ładunków Natural Number jest pierwsza"
+}

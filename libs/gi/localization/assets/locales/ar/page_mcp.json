@@ -1,0 +1,28 @@
+{
+  "title": "إضافة Stellar Optimizer إلى وكيل الذكاء الاصطناعي لديك",
+  "app": "تطبيقك",
+  "others": "أخرى",
+  "desktop": "في التطبيق على Mac أو Windows",
+  "web": "على الويب أو الهاتف",
+  "chat": "إرسال هذا في محادثة:",
+  "say": "ثبّت حزمة npm {{npm}} واحسب بها DPS الفريق {{team}}.",
+  "terminal": "تشغيل هذا في الطرفية:",
+  "settings": "إضافة هذا إلى إعدادات MCP في تطبيقك:",
+  "connector": "إضافة هذا العنوان كموصل (connector)، مثلا في Gemini أو Grok أو Perplexity:",
+  "addTo": "إضافة إلى {{app}}",
+  "node": "يحتاج إلى <node>Node.js</node> 18 أو أحدث.",
+  "claude": {
+    "download": "تنزيل لتطبيق Claude",
+    "open": "بعد فتح الملف يسأل Claude عن تثبيته."
+  },
+  "chatgpt": {
+    "open": "في إعداداته يجب فتح \"MCP servers\" واختيار \"Add server\" وإدخال هذا:",
+    "save": "ثم الحفظ وإعادة تشغيل ChatGPT."
+  },
+  "demo": {
+    "question": "كم DPS يعطي {{team}}؟",
+    "calculated": "محسوب باستخدام Stellar Optimizer",
+    "rotation": "روتيشن {{seconds}} ث",
+    "again": "تشغيل مجددا"
+  }
+}

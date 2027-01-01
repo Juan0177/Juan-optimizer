@@ -1,0 +1,7 @@
+{
+  "afterChili": "بعد التقاط فلفل Guoba الحار",
+  "explosionDMG": "ضرر التفجر",
+  "afterGuobaHit": "بعد إصابة العدو بهجمات Guoba",
+  "duringPyronado": "Pyronado نشط",
+  "c6Exception": "لا يؤثر هذا في <pyro>ضرر الضربة 1</pyro> أو <pyro>ضرر الضربة 2</pyro> أو <pyro>ضرر Pyronado</pyro>"
+}

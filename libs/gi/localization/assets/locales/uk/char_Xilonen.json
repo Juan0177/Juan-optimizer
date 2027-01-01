@@ -1,0 +1,10 @@
+{
+  "sourceCond": "Пункти Nightsoul досягли максимуму",
+  "sourceActive": "Source Samples активовано",
+  "geoSourceActive": "Source Sample <geo>Гео</geo> активовано",
+  "c4Cond": "Під дією Blooming Blessing",
+  "c6Cond": "У стані Imperishable Night's Blessing",
+  "ns_dmg": "Шкода в падінні Blade Roller",
+  "ns_low": "Шкода низької атаки в падінні Blade Roller",
+  "ns_high": "Шкода високої атаки в падінні Blade Roller"
+}

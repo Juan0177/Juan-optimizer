@@ -1,3 +1,4 @@
+import type { Picture } from './markup'
 import type { Texts } from './texts'
 
 /** What the calculator's page has in it for its script (made by seo/calculator.mts) */
@@ -7,6 +8,8 @@ export interface PageData {
   characters: PageCharacter[]
   /** By weapon type, best rarity first */
   weapons: Record<string, PageWeapon[]>
+  /** By their English names */
+  sets: Record<string, PageSet>
   /** On a page that is not in English */
   words?: PageWords
 }
@@ -23,7 +26,8 @@ export interface PageWords {
   percent: string
   /** By their keys, e.g. "enerRech_" */
   stats: Record<string, string>
-  sets: Record<string, string>
+  /** …and as short as main stats are written */
+  shortStats: Record<string, string>
 }
 
 export interface PageCharacter {
@@ -31,6 +35,8 @@ export interface PageCharacter {
   name: string
   /** …in the page's language, where that is not English */
   own?: string
+  /** …and as short as players say it, in English: "Kazuha" */
+  short?: string
   /** What else players call them, where no part of the name gives it away */
   also?: string[]
   element: string
@@ -38,12 +44,18 @@ export interface PageCharacter {
   weapon: string
   /** The one they are usually calculated with */
   constellation: number
-  /** The portrait's address, from the site's root */
+  /** Their page's address, from the site's root, as all here are */
+  page: string
+  /** The portrait */
   icon: string
+  /** The splash art, cut upright */
+  art?: string
 }
 
-export interface PageWeapon {
+export interface PageWeapon extends Picture {
   name: string
   own?: string
-  rarity: number
+}
+export interface PageSet extends Picture {
+  own?: string
 }

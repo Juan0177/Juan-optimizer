@@ -1,5 +1,6 @@
 import { fade, mix, type SharePalette } from './palettes'
 import { FONT } from './shareStyle'
+import { isArabic, setTextDirection } from './textDirection'
 
 export type Picture = HTMLImageElement | undefined
 
@@ -98,8 +99,9 @@ export function shareKit(ctx: CanvasRenderingContext2D, palette: SharePalette) {
     spaced.letterSpacing = `${tracking}px`
   }
 
-  /** A figure's width with every digit as wide as "0" */
+  /** A figure's width with every digit as wide as "0" (joined letters are drawn as one) */
   const tabularWidth = (value: string) => {
+    if (isArabic(value)) return ctx.measureText(value).width
     const zero = ctx.measureText('0').width
     let w = 0
     for (const c of value)
@@ -111,7 +113,7 @@ export function shareKit(ctx: CanvasRenderingContext2D, palette: SharePalette) {
 
   /** `value`'s width in this type */
   const width = (value: string, o: TextOptions) => {
-    font(o.size, o.weight, o.tracking)
+    font(o.size, o.weight, isArabic(value) ? 0 : o.tracking)
     return extent(value, o.tabular)
   }
 
@@ -123,12 +125,14 @@ export function shareKit(ctx: CanvasRenderingContext2D, palette: SharePalette) {
     o: TextOptions
   ): number => {
     let size = o.size
-    font(size, o.weight, o.tracking)
+    const tracking = isArabic(value) ? 0 : o.tracking
+    setTextDirection(ctx, value)
+    font(size, o.weight, tracking)
     let shown = value
     if (o.max !== undefined) {
       const min = o.min ?? o.size
       while (size > min && extent(shown, o.tabular) > o.max)
-        font(--size, o.weight, o.tracking)
+        font(--size, o.weight, tracking)
       if (extent(shown, o.tabular) > o.max) {
         while (shown.length > 1 && extent(`${shown}…`, o.tabular) > o.max)
           shown = shown.slice(0, -1)
@@ -141,7 +145,7 @@ export function shareKit(ctx: CanvasRenderingContext2D, palette: SharePalette) {
     const left =
       o.align === 'right' ? x - w : o.align === 'center' ? x - w / 2 : x
     ctx.textAlign = 'left'
-    if (!o.tabular) {
+    if (!o.tabular || isArabic(value)) {
       ctx.fillText(shown, left, baseline)
       return w
     }

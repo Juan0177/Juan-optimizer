@@ -239,7 +239,9 @@ for (const dir of DIRS)
       if (isText(other) && !other.startsWith('(text')) {
         const [a, b] = [tokens(other), tokens(text)]
         const plural = PLURAL.test(key)
-        if (a !== b && !(plural && a.replace('{{count}}', '').trim() === b))
+        // (a plural form may say its number in words)
+        const rest = (of) => of.replace('{{count}}', '').trim()
+        if (a !== b && !(plural && rest(a) === rest(b)))
           problems.push(
             `placeholders ${ns}:${key}\n    en ${a}\n    ${lang} ${b}`
           )
@@ -251,6 +253,25 @@ for (const dir of DIRS)
       )
         problems.push(
           `shadowed    ${ns}:${key} (a text is stored at its parent key)`
+        )
+    }
+  }
+// (Chinese codes are the site's own; a form for millions is never needed)
+const ownForms = new Intl.PluralRules(
+  { chs: 'zh', cht: 'zh' }[lang] ?? lang
+).resolvedOptions().pluralCategories
+for (const dir of DIRS)
+  for (const file of existsSync(join(dir, lang))
+    ? readdirSync(join(dir, lang))
+    : []) {
+    const own = flat(JSON.parse(readFileSync(join(dir, lang, file), 'utf8')))
+    for (const key of Object.keys(own)) {
+      if (!key.endsWith('_other') || file === 'simText.json') continue
+      const base = key.slice(0, -'_other'.length)
+      const lacks = ownForms.filter((form) => !isText(own[`${base}_${form}`]))
+      if (lacks.length)
+        problems.push(
+          `plural      ${file.slice(0, -5)}:${base} has no ${lacks.join(', ')}`
         )
     }
   }

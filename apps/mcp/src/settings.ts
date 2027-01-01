@@ -8,14 +8,16 @@ export interface Settings {
   usage?: boolean
 }
 
-const settingsFile = () =>
+/** A file of this program's, where the system keeps such */
+export const configFile = (name: string) =>
   join(
     process.env['XDG_CONFIG_HOME'] ||
       (process.platform === 'win32' && process.env['APPDATA']) ||
       join(homedir(), '.config'),
     'stellar-optimizer',
-    'settings.json'
+    name
   )
+const settingsFile = () => configFile('settings.json')
 
 export function readSettings(): Settings {
   try {

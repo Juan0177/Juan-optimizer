@@ -1,0 +1,21 @@
+{
+  "burst": {
+    "lifeDrain_": "Utrata HP",
+    "currentHPPerSec": "(obecnego HP/s)",
+    "incJump": "Znacznie wyższe skoki",
+    "inBurst": "Pod efektem <strong>Bane of All Evil</strong>",
+    "stack": "Czas w <strong>Bane of All Evil</strong>"
+  },
+  "skillStack": "Wcześniejsze użycia <strong>Lemniscatic Wind Cycling</strong>",
+  "enlightened": {
+    "a1HitStack": "Trafienia atakiem z powietrza lub skillem w <strong>Bane of All Evil</strong>",
+    "impactMult": "Obrażenia uderzenia z powietrza (względem oryginału)",
+    "featheredDmg": "Obrażenia Feathered Fight",
+    "featheredStacks": "Maks. ładunki Feathered Fight",
+    "grandAccordEnergy": "Odzyskana energia (raz na walkę)",
+    "c1Energy": "Energia odzyskana przy zużyciu Feathered Fight",
+    "c2Cond": "Ile razy Xiao stracił HP na polu",
+    "c6FeatheredDmg": "Dodatkowe obrażenia Feathered Fight (za zużyty ładunek)",
+    "c1Feathered": "Po zdobyciu <strong>Feathered Fight</strong>"
+  }
+}

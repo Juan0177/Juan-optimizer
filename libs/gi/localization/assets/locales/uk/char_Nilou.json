@@ -1,0 +1,22 @@
+{
+  "skill": {
+    "dance1": "Шкода 1-го удару Sword Dance",
+    "dance2": "Шкода 2-го удару Sword Dance",
+    "whirl1": "Шкода 1-го удару Whirling Steps",
+    "whirl2": "Шкода 2-го удару Whirling Steps",
+    "illusion": "Шкода Luminous Illusion",
+    "wheel": "Шкода Water Wheel"
+  },
+  "passive1": {
+    "underChaliceEffect": "Під дією Golden Chalice's Bounty",
+    "notDendroHydroTeam": "Підказка: щоб побачити додаткові умовні й інші ефекти, зберіть команду лише з персонажів Дендро та Гідро",
+    "condName": "Після отримання <dendro>шкоди Дендро</dendro> під дією Golden Chalice's Bounty",
+    "bountifulCores": "Реакція Цвітіння створює Bountiful Core"
+  },
+  "c1": {
+    "illusion_dmg_": "Бонус шкоди Luminous Illusion"
+  },
+  "c4": {
+    "condName": "Після влучання третього кроку танцю Pirouette у ворогів"
+  }
+}

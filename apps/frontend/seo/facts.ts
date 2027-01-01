@@ -9,11 +9,14 @@ import type { AskedMember, Rotation } from './teamQuery'
 export const INDEX_FILE = 'data/index.json'
 export const RANKING_FILE = 'data/ranking.json'
 export const GEAR_FILE = 'data/gear.json'
-/** `teams/<members>/` has `data/teams/<members>.json`, `<name>-optimizer/` `data/characters/<name>.json` */
+/**
+ * `teams/<members>/` has `data/teams/<members>.json`, `<name>/` `data/characters/<name>.json`
+ * (and so had `<name>-optimizer/`, their address until v2.14)
+ */
 export const factsFile = (page: string) =>
   page.startsWith('teams/')
     ? `data/${page.replace(/\/$/, '')}.json`
-    : `data/characters/${page.replace(/-optimizer\/$/, '')}.json`
+    : `data/characters/${page.replace(/(-optimizer)?\/$/, '')}.json`
 
 /** Who has to be won on a banner: the Traveler, of the same rarity, is everyone's */
 export const isFiveStar = (character: { name: string; rarity: number }) =>
@@ -83,8 +86,7 @@ export interface TeamLine {
   dps: number
   page: string
 }
-export interface KnownCharacter extends PageCharacter {
-  page: string
+export interface KnownCharacter extends Omit<PageCharacter, 'art'> {
   /** They have a file with numbers */
   isCalculated?: true
 }

@@ -1,0 +1,5 @@
+{
+  "skillCond": "У стані Dreamdrifter",
+  "a4Cond": "У стані Dreamdrifter, коли учасники команди поблизу влучають у ворогів атаками <pyro>Піро</pyro>, <hydro>Гідро</hydro>, <cryo>Кріо</cryo> або <electro>Електро</electro>",
+  "c1Cond": "Ворог під дією \"Twenty-Three Nights' Awaiting\""
+}

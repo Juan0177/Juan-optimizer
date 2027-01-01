@@ -1,0 +1,141 @@
+{
+  "name": "Somnia",
+  "title": "Створення змодельованого розуму",
+  "description": "Поєднання цілої низки ідей. Вона існує в багатьох станах і фазах. Чи справжня вона взагалі?",
+  "constellationName": "Mathematica Felina",
+  "auto": {
+    "name": "Astral Abacus",
+    "fields": {
+      "normal": {
+        "0": "<strong><strong>Звичайна атака</strong>",
+        "1": "Виконує до 4 атак поспіль, випускаючи з Astral Abacus намистини, які завдають <electro>шкоди Електро</electro>."
+      },
+      "charged": {
+        "0": "<strong>Заряджена атака</strong>",
+        "1": "Витрачає певну кількість витривалості, щоб зарядити й випустити безперервний потік намистин Електро, який кожні 0.3 с завдає <electro>шкоди Електро</electro> щонайбільше 4 цілям.",
+        "2": "Під час зарядженої атаки Somnia має підвищений опір перериванню та може вільно рухатися."
+      },
+      "plunging": {
+        "0": "<strong>Атака в падінні</strong>",
+        "1": "Випускає намистини Електро в землю, які в момент удару завдають <electro>шкоди Електро по площі</electro>."
+      }
+    },
+    "skillParams": {
+      "0": "Шкода 1-го удару",
+      "1": "Шкода 2-го удару",
+      "2": "Шкода 3-го удару",
+      "3": "Шкода 4-го удару",
+      "4": "Шкода потоку зарядженої атаки",
+      "5": "Витрата витривалості зарядженої атаки",
+      "6": "Шкода в падінні",
+      "7": "Шкода низької/високої атаки в падінні"
+    }
+  },
+  "skill": {
+    "name": "Cosmic Calculator",
+    "description": {
+      "0": "Somnia збирає величезну енергію з Astral Abacus і створює вибух, який завдає <electro>шкоди Електро по площі</electro>, а над її головою з’являється Self-Containing Sigil із невизначеним умістом.",
+      "1": "Self-Containing Sigil дає їй ефект Schrödinger Superposition.",
+      "2": "<br/>",
+      "3": "<strong>Schrödinger Superposition</strong>",
+      "4": "Шкода звичайних і заряджених атак Somnia збільшується залежно від її майстерності стихій.",
+      "5": "Schrödinger Superposition закінчується, коли спливає час дії Self-Containing Sigil або коли Somnia покидає поле."
+    },
+    "skillParams": {
+      "0": "Шкода навички",
+      "1": "Тривалість",
+      "2": "Перезарядка"
+    }
+  },
+  "burst": {
+    "name": "Parallax Paws",
+    "description": {
+      "0": "Somnia викликає навколо себе зореподібний Celestial Cyclone, який, розширюючись, вивільняє спалах <electro>шкоди Електро</electro>. Поле лишається і щосекунди завдає ворогам усередині <electro>шкоди Електро по площі</electro>.",
+      "1": "Поки діє Celestial Cyclone, майстерність стихій Somnia множиться на підвищений коефіцієнт.",
+      "2": "Крім того, поки діє Celestial Cyclone, Somnia отримує Stellar Statistics. У цьому стані вона може перемикати Astral Abacus у режими Multiplication, Addition або Subtraction; кожен дає її атакам і Celestial Cyclone різні бафи. Водночас може діяти лише один режим Abacus зі Stellar Statistics.",
+      "3": "<br/>",
+      "4": "Режими Abacus",
+      "5": [
+        "<strong>Multiplication</strong>: у Celestial Cyclone зброя всіх персонажів із мечем, клеймором чи списом отримує інфузію <electro>Електро</electro>. Удари звичайних і заряджених атак у полі викликають Star Sunder — скоординований вибух Електро, який завдає <electro>шкоди Електро по площі</electro> залежно від майстерності стихій Somnia. Star Sunder може спрацювати раз на 1.5 с.",
+        "<strong>Addition</strong>: площа та шкода Celestial Cyclone збільшуються. Звичайні та заряджені атаки Somnia, влучаючи у ворога, викликають Supernova, яка завдає <electro>шкоди Електро по площі</electro> залежно від її майстерності стихій. Цей ефект може спрацювати раз на 0.75 с.",
+        "<strong>Subtraction</strong>: площа та шкода Celestial Cyclone зменшуються, але на ворогів у ньому діє ефект \"Less Than Three\". \"Less Than Three\" знижує опір стихіям і фізичний опір ворога залежно від майстерності стихій Somnia. Крім того, звичайні та заряджені атаки Somnia завдають більшої шкоди залежно від її майстерності стихій."
+      ]
+    },
+    "skillParams": {
+      "0": "Шкода навички",
+      "1": "Майстерність стихій",
+      "2": "Періодична шкода Celestial Cyclone (Multiplication)",
+      "3": "Шкода Star Sunder",
+      "4": "Періодична шкода Celestial Cyclone (Addition)",
+      "5": "Шкода Supernova",
+      "6": "Періодична шкода Celestial Cyclone (Subtraction)"
+    }
+  },
+  "passive1": {
+    "name": "Quick Calculation",
+    "description": {
+      "0": "Заряджені атаки Somnia витрачають на 20% менше витривалості й заряджаються на 20% швидше."
+    }
+  },
+  "passive2": {
+    "name": "Math Whiz",
+    "description": {
+      "0": "Поки діє Celestial Cyclone, майстерність стихій Somnia зростає на 5% за кожен удар Celestial Cyclone, Star Sunder і Supernova, щонайбільше на 25%."
+    }
+  },
+  "passive3": {
+    "name": "Insomniac Iteration",
+    "description": {
+      "0": "Уночі (18:00–6:00) Stellar Optimizer рахує білди на 10% швидше."
+    }
+  },
+  "constellation1": {
+    "name": "Decimal Point",
+    "description": {
+      "0": "Звичайні та заряджені атаки Somnia мають шанс 25% завдати подвійної шкоди."
+    }
+  },
+  "constellation2": {
+    "name": "Prime Number",
+    "description": {
+      "0": "Коли Somnia під дією Schrödinger Superposition, кожен удар звичайної чи зарядженої атаки дає їй стек Natural Number. Коли кількість стеків Natural Number — просте число, наступна звичайна чи заряджена атака Somnia отримує подвійний приріст шкоди від Schrödinger Superposition."
+    }
+  },
+  "constellation3": {
+    "name": "Infinite Series",
+    "description": {
+      "0": "Підвищує рівень <strong>Parallax Paws</strong> на 3.",
+      "1": "Максимальний рівень — 15."
+    }
+  },
+  "constellation4": {
+    "name": "Perfect Square",
+    "description": {
+      "0": "Коли Somnia викликає реакцію з Електро, вона й усі учасники поблизу, чиї стихії беруть участь у реакції, відновлюють 4 енергії стихій.",
+      "1": "Цей ефект може спрацювати раз на 4 с."
+    }
+  },
+  "constellation5": {
+    "name": "Catnip Coefficient",
+    "description": {
+      "0": "Підвищує рівень <strong>Cosmic Calculator</strong> на 3.",
+      "1": "Максимальний рівень — 15."
+    }
+  },
+  "constellation6": {
+    "name": "Golden Ratio",
+    "description": {
+      "0": "Коли заряджена атака Somnia завдає шкоди, її шанс криту збільшується на 3%, а шкода криту — на 5%. Цей ефект може спрацювати раз на 0.2 с і складається до 8 разів. Усі стеки Golden Ratio зникають через 13 с після отримання першого."
+    }
+  },
+  "c1Key": "Множник шкоди звичайної та зарядженої атаки",
+  "superpositionCond": "Під дією Schrödinger Superposition",
+  "cycloneActiveCond": "Діє Celestial Cyclone",
+  "multCond": "У режимі Multiplication",
+  "subCond": "У режимі Subtraction",
+  "lessThan3Cond": "Ворог під дією \"Less Than Three\"",
+  "c1Cond": "Частота спрацювання Decimal Point",
+  "average": "У середньому",
+  "always": "Завжди",
+  "c2Cond": "Має просту кількість стеків Natural Number"
+}

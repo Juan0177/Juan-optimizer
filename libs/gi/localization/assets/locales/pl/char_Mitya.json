@@ -1,0 +1,11 @@
+{
+  "perBeacon": "(na Gradient Beacon)",
+  "gradientAll": "Obrażenia Gradient Detonation (Overload, wszystkie Gradient Beacons)",
+  "steadyDetonateAll": "Obrażenia detonacji Steady State Core (wszystkie Gradient Beacons)",
+  "coreCond": "Detection Core na polu",
+  "steady": "Steady State",
+  "overloaded": "Overloaded",
+  "beaconsCond": "Gradient Beacons, które ma Mitya",
+  "a4Cond": "Utworzone Gradient Beacons (ostatnie 15 s)",
+  "c4Dmg": "Obrażenia Stellar-Conduct Detection Core (za 5 zużytych Gradient Beacons)"
+}

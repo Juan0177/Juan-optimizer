@@ -1,0 +1,10 @@
+{
+  "willConsumed": "Zużyte <strong>Will to Win</strong>",
+  "a4Cond": "Gdy pobliska postać z drużyny wywoła <cryo>reakcję Cryo</cryo> w trybie <strong>Masterstroke</strong>",
+  "a0Cond": "Pod efektem High Spirits",
+  "lockBuffCond": "<strong>Will to Win</strong> na 50% lub więcej po użyciu specjalnego skilla lub bursta",
+  "c1Text": "Wyższy limit <strong>Will to Win</strong>",
+  "c2Cond": "Wywołano Evilsbane Blade",
+  "etch_critDMG_": "CRIT DMG Etched Into Bone and Soul",
+  "c6Cond": "Tryb <strong>Masterstroke</strong> działa podczas użycia bursta"
+}

@@ -1,0 +1,14 @@
+{
+  "cleansingCond": "Цей удар витрачає стек Cleansing",
+  "cleansingReceivers": "Cleansing: власні стеки Pingmo; з Accord учасники Enlightened отримують стільки ж стеків (C2: усі учасники команди). Звичайна, заряджена атака й атака в падінні активного персонажа або стихійна навичка й вибух персонажа поза полем витрачають по одному за удар.",
+  "lotusCd": "Перезарядка спрацювання Lake Lotus",
+  "pavilionCd": "Перезарядка спрацювання Mountain Pavilion",
+  "a1Stacks": "Інші персонажі з Ліюе в команді (до 2)",
+  "a4Cond": "Preserved Panorama",
+  "accordCleansing": "Кожен стек Cleansing, який отримує Pingmo, отримують також інші учасники Enlightened",
+  "c1Cond": "Появи Enigma за останні 6 с (по стеку за кожен краєвид)",
+  "c4Cond": "Ворог біля Enigma, що з’явилася",
+  "c6CritCond": "Cleansing отримано за останні 3 с",
+  "c6Hits": "Кількість ударів звичайної атаки",
+  "cleansingAtk": "ATK для Cleansing"
+}

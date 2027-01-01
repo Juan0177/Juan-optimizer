@@ -294,3 +294,12 @@ export function passive1(string: string) {
 export function passive4(string: string) {
   return string.replace('{0}', '4')
 }
+
+/** Placeholders count all of a talent's parameters, the stats leave out those that are always 0 */
+export const countFilled = (encoding: string, levels: readonly number[][]) =>
+  encoding.replace(/\{\{(\d+)/g, (_, index) => {
+    const empty = levels[0]
+      .slice(0, Number(index))
+      .filter((_, i) => levels.every((level) => !level[i]))
+    return `{{${Number(index) - empty.length}`
+  })

@@ -1,0 +1,27 @@
+{
+  "paramita": {
+    "enter": "في حالة <strong>Paramita Papilio</strong>",
+    "end": "بعد انتهاء حالة <strong>Paramita Papilio</strong>"
+  },
+  "constellation2": {
+    "applyBloodBlossom": "يطبق تأثير <strong>Blood Blossom</strong>"
+  },
+  "constellation4": {
+    "condName": "بعد هزيمة عدو متأثر بـ <strong>Blood Blossom</strong>"
+  },
+  "constellation6": {
+    "condName": "بعد انخفاض HP تحت 25% أو تلقي ضربة قاتلة"
+  },
+  "enlightened": {
+    "regenSingle": "استعادة HP من المهارة (عدو واحد)",
+    "lowHpRegenSingle": "استعادة HP من المهارة عند HP منخفضة (عدو واحد)",
+    "a1Papilio": "أعضاء Enlightened، أثناء نشاط <strong>Paramita Papilio</strong>",
+    "a4Linger": "تستمر مكافأة 44% بعد ارتفاع HP فوق 50%",
+    "normalMult": "ضرر الهجوم العادي في <strong>Paramita Papilio</strong>",
+    "chargedMult": "ضرر الهجوم المشحون في <strong>Paramita Papilio</strong>",
+    "c1Umbra": "تراكمات <strong>Umbra Papilionis</strong> التي يستهلكها الهجوم المشحون",
+    "c2BloodBlossom": "العدو متأثر بـ <strong>Blood Blossom</strong>",
+    "c6Threshold": "يتفعل عند انخفاض HP إلى",
+    "c6FatalHeal": "الشفاء عند ضرر قاتل (مرة كل 60 ث)"
+  }
+}

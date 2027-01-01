@@ -5,15 +5,7 @@
  */
 import type { MemberFacts, RankedSet, RankedWeapon, Upgrades } from './facts'
 import { ENGLISH } from './language.mts'
-import {
-  CALCULATOR_PATH,
-  type Element,
-  esc,
-  pct,
-  share,
-  slugify,
-  stat,
-} from './shell.mts'
+import { CALCULATOR_PATH, type Element, pct, slugify, stat } from './shell.mts'
 import { teamQuery } from './teamQuery'
 import { fill } from './texts'
 import { legend } from './words'
@@ -42,6 +34,8 @@ export type Team = {
   members: TeamMember[]
   /** opens the team in the app */
   link: string
+  /** calculated with a beta's characters, weapons and talents */
+  isBeta?: boolean
 }
 export type Teams = {
   generated: string
@@ -185,31 +179,5 @@ export const rowsOf = <T,>(
   rows: T[],
   row: (value: T, index: number) => string
 ) => rows.map((value, i) => `<tr>${row(value, i)}</tr>`).join('\n')
-const shareCell = (value: number, missesEnergyNeeds = false) =>
-  `<td class="n">${share(value)}${missesEnergyNeeds ? '<small>not enough Energy</small>' : ''}</td>`
-
 export const legendOf = ({ rotation, opener, guide }: Team) =>
   legend(rotation, opener, guide?.rotation)
-
-export function weaponsTable(member: TeamMember) {
-  const usual = member.bestSets[0]?.sets
-  return `<table><thead><tr><th></th><th>Weapon</th><th>From</th><th class="n">Team DPS</th></tr></thead><tbody>
-${rowsOf(
-  member.bestWeapons,
-  (w) =>
-    `<td class="r">${w.rank}</td><td>${esc(w.weapon)} R${w.refinement}${
-      w.sets === usual ? '' : `<small>with ${esc(w.sets)}</small>`
-    }</td><td>${w.rarity}★, ${esc(w.from)}</td>${shareCell(w.percentOfBest, w.missesEnergyNeeds)}`
-)}
-</tbody></table>`
-}
-
-export const setsTable = (member: TeamMember) =>
-  `<p class="note">With ${esc(member.setsWith)}.</p>
-<table><thead><tr><th></th><th>Set</th><th class="n">Team DPS</th></tr></thead><tbody>
-${rowsOf(
-  member.bestSets,
-  (s, i) =>
-    `<td class="r">${i + 1}</td><td>${esc(s.sets)}<small>${esc(s.mainStats)}</small></td>${shareCell(s.percentOfBest, s.missesEnergyNeeds)}`
-)}
-</tbody></table>`

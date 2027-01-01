@@ -475,25 +475,30 @@ export default defineConfig(({ command }) => ({
     // (la sorveglianza dell'avvio di Stellar: sul nostro sito non manda niente, libs/gi/usage/src/early.ts)
     earlyWatchPlugin(),
     importAgainPlugin(),
-    // static landing pages (/<name>-optimizer/, /optimizers/), sitemap.xml and robots.txt
-    seoPagesPlugin({
-      siteUrl: SITE_URL,
-      siteName: 'Juan-optimizer',
-      englishTexts: `assets/locales/en/${NAMESPACE}.json?v=${hashLocales()}`,
-      // juanlab: niente pagine in altre lingue (né home né pagine dei numeri): la home è già in italiano
-      languagePages: false,
-      // juanlab: la nostra pagina Privacy, insieme a Google Drive (niente conteggi, Feedback come issue)
-      privacyPage: DRIVE_SYNC && juanlabPrivacyPage,
-      // juanlab: niente Termini di Stellar (parlano del suo sito, del suo connettore e del suo programma)
-      termsPage: false,
-      // juanlab: niente pagina /mcp/ di Stellar: il suo programma per gli agenti AI apre i team su stellaroptimizer.com
-      agentsPage: false,
-      upcoming: new Set(beta.characters),
-      // the released-only build: no beta characters' pages, no beta weapons or sets in rankings
-      exclude: released
-        ? new Set([...beta.characters, ...beta.weapons, ...beta.artifactSets])
-        : undefined,
-    }),
+    // static landing pages (/<character>/, /optimizers/), sitemap.xml and robots.txt
+    seoPagesPlugin(
+      {
+        siteUrl: SITE_URL,
+        siteName: 'Juan-optimizer',
+        englishTexts: `assets/locales/en/${NAMESPACE}.json?v=${hashLocales()}`,
+        // juanlab: niente pagine in altre lingue (né home né pagine dei numeri): la home è già in italiano
+        languagePages: false,
+        // juanlab: la nostra pagina Privacy, insieme a Google Drive (niente conteggi, Feedback come issue)
+        privacyPage: DRIVE_SYNC && juanlabPrivacyPage,
+        // juanlab: niente Termini di Stellar (parlano del suo sito, del suo connettore e del suo programma)
+        termsPage: false,
+        // juanlab: niente pagina /mcp/ di Stellar: il suo programma per gli agenti AI apre i team su stellaroptimizer.com
+        agentsPage: false,
+        // juanlab: GitHub Pages non legge `_redirects`: i vecchi indirizzi /<nome>-optimizer/ rimandano con una pagina
+        forwardingPages: true,
+        beta,
+        // the released-only build: no beta characters' pages, no beta weapons or sets in rankings
+        exclude: released
+          ? new Set([...beta.characters, ...beta.weapons, ...beta.artifactSets])
+          : undefined,
+      },
+      webp.originalsOf
+    ),
     // juanlab: niente scheda per ChatGPT e Claude (chatCardPlugin): la carica solo il connettore di Stellar
     react(),
     nxViteTsPaths(),

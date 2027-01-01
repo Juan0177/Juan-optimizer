@@ -5,13 +5,22 @@
  * then, so that they say what the character pages do. teams.mjs writes them; by itself:
  *
  *   node tools/seo-builds/otherRotations.mjs
+ *
+ * With --beta: those of the beta site (otherRotationsBeta.json), without what is the same.
  */
 import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { keyOf, ROOT, readJson } from './agent.mjs'
+import {
+  isBeta,
+  keyOf,
+  ROOT,
+  readJson,
+  readTeams,
+  weaponKeyOf,
+} from './agent.mjs'
 
-const TEAMS = resolve(ROOT, 'apps/frontend/seo-teams.json')
 const OUT = resolve(ROOT, 'libs/gi/agent/src/otherRotations.json')
+const OUT_BETA = resolve(ROOT, 'libs/gi/agent/src/otherRotationsBeta.json')
 const CONSTELLATIONS = [0, 1, 2, 3, 4, 5, 6]
 
 /** From which constellation on each is played; without a text, the team's own again */
@@ -26,8 +35,8 @@ function stepsOf(rotations, on) {
   return steps
 }
 
-export function writeOtherRotations({ teams, upgrades, asMainDps }) {
-  const lines = [upgrades, asMainDps]
+function rotationsOf({ teams, upgrades, asMainDps }) {
+  const entries = [upgrades, asMainDps]
     .flatMap(Object.entries)
     .flatMap(([character, { members, weapon, rotations }]) => {
       const { mainDps } = teams.find(
@@ -36,18 +45,39 @@ export function writeOtherRotations({ teams, upgrades, asMainDps }) {
       if (mainDps !== character || !rotations) return []
       const free = stepsOf(rotations, 'free')
       const withWeapon = stepsOf(rotations, 'withWeapon')
-      return `  ${JSON.stringify(members.map(keyOf).join('-'))}: ${JSON.stringify(
-        {
-          ...(free.length && { free }),
-          // (also where it is only the team's own on that weapon)
-          ...(weapon && { weapon: keyOf(weapon.name) }),
-          ...(withWeapon.length && { withWeapon }),
-        }
-      )}`
+      return [
+        [
+          members.map(keyOf).join('-'),
+          {
+            ...(free.length && { free }),
+            // (also where it is only the team's own on that weapon)
+            ...(weapon && { weapon: weaponKeyOf(weapon.name) }),
+            ...(withWeapon.length && { withWeapon }),
+          },
+        ],
+      ]
     })
-    .sort()
-  writeFileSync(OUT, `{\n${lines.join(',\n')}\n}\n`)
+  return Object.fromEntries(entries)
 }
 
-if (process.argv[1] === import.meta.filename)
-  writeOtherRotations(readJson(TEAMS))
+/** …without what is the same: a team of the released ones that has no others any more has `{}` */
+function changedOf(all) {
+  const released = readJson(OUT)
+  return Object.fromEntries(
+    [...new Set([...Object.keys(all), ...Object.keys(released)])]
+      .map((id) => [id, all[id] ?? {}])
+      .filter(
+        ([id, its]) => JSON.stringify(its) !== JSON.stringify(released[id])
+      )
+  )
+}
+
+export function writeOtherRotations(data) {
+  const all = rotationsOf(data)
+  const lines = Object.entries(isBeta ? changedOf(all) : all)
+    .map(([id, its]) => `  ${JSON.stringify(id)}: ${JSON.stringify(its)}`)
+    .sort()
+  writeFileSync(isBeta ? OUT_BETA : OUT, `{\n${lines.join(',\n')}\n}\n`)
+}
+
+if (process.argv[1] === import.meta.filename) writeOtherRotations(readTeams())
