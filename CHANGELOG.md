@@ -4,6 +4,16 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.18.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.18.0) (2027-01-01)
+
+### Improved
+
+- **Guides.** 231 more teams, and a better team for about half of the characters. The list of all teams starts with the strongest 30.
+
+### Fixed
+
+- **Energy Recharge.** Some particles were counted more often than the game gives them, so the Energy Recharge needed was too low in a few teams.
+
 ## [v2.17.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.17.1) (2027-01-01)
 
 ### Fixed

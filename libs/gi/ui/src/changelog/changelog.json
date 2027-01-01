@@ -1,5 +1,15 @@
 [
   {
+    "version": "2.18.0",
+    "date": "2027-01-01",
+    "improved": [
+      "**Guides.** 231 more teams, and a better team for about half of the characters. The list of all teams starts with the strongest 30."
+    ],
+    "fixed": [
+      "**Energy Recharge.** Some particles were counted more often than the game gives them, so the Energy Recharge needed was too low in a few teams."
+    ]
+  },
+  {
     "version": "2.17.1",
     "date": "2027-01-01",
     "fixed": [
