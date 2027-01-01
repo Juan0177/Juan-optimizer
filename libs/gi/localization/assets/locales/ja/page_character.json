@@ -207,6 +207,7 @@
   },
   "card": {
     "favorite": "お気に入りに追加",
+    "guide": "ガイド",
     "level": "Lv.",
     "noArtifacts": "聖遺物なし",
     "noSet": "セット効果なし",

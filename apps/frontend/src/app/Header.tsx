@@ -2,6 +2,7 @@ import { useDataManagerKeys } from '@genshin-optimizer/common/database-ui'
 import { AnvilIcon } from '@genshin-optimizer/common/svgicons'
 import {
   isPlainLeftClick,
+  LeftToRight,
   useOptimisticValue,
 } from '@genshin-optimizer/common/ui'
 import { shouldShowDevComponents } from '@genshin-optimizer/common/util'
@@ -11,6 +12,7 @@ import {
   useTeamCounts,
 } from '@genshin-optimizer/gi/db-ui'
 import { DriveSyncIcon } from '@genshin-optimizer/gi/drive-sync'
+import { htmlLang } from '@genshin-optimizer/gi/i18n'
 import { FlowerIcon } from '@genshin-optimizer/gi/svgicons'
 import { giTokens, isHolidaySeason } from '@genshin-optimizer/gi/theme'
 import ArticleIcon from '@mui/icons-material/Article'
@@ -20,6 +22,8 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import FeedbackOutlinedIcon from '@mui/icons-material/FeedbackOutlined'
 import GroupsIcon from '@mui/icons-material/Groups'
 import MenuIcon from '@mui/icons-material/Menu'
+import MenuBookRoundedIcon from '@mui/icons-material/MenuBookRounded'
+import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded'
 import PeopleIcon from '@mui/icons-material/People'
 import ScannerIcon from '@mui/icons-material/Scanner'
 import SettingsIcon from '@mui/icons-material/Settings'
@@ -57,6 +61,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink, useMatch } from 'react-router-dom'
+import { BUILDS_PATH, folderOf } from '../../seo/paths'
 import { BETA, BetaBadge } from './BetaSiteLink'
 import { openFeedback } from './Feedback'
 import goLogo from './go_logo.svg'
@@ -137,7 +142,8 @@ const settingsNav: NavEntry = {
 }
 /** The desktop bar's Settings menu: Settings first, then the reference pages. */
 const menuNav: NavEntry[] = [settingsNav, ...secondaryNav]
-const drawerNav = [...primaryNav, mcpNav, ...secondaryNav, settingsNav]
+/** In the mobile drawer, after the guides */
+const drawerNav = [mcpNav, ...secondaryNav, settingsNav]
 
 const { gold, goldLight, parchment, hairline, hairlineStrong } = giTokens
 
@@ -237,6 +243,13 @@ function navItemSx(active: boolean) {
   } as const
 }
 
+/** As wide as the mobile drawer */
+const drawerItemSx = {
+  justifyContent: 'flex-start',
+  width: '100%',
+  height: 44,
+} as const
+
 type NavItemProps = {
   entry: NavEntry
   showLabel: boolean
@@ -272,15 +285,49 @@ const NavLink = memo(function NavLink({
       }}
       aria-current={active ? 'page' : undefined}
       aria-label={showLabel ? undefined : label}
-      sx={[
-        navItemSx(active),
-        block && { justifyContent: 'flex-start', width: '100%', height: 44 },
-      ]}
+      sx={[navItemSx(active), block && drawerItemSx]}
     >
       {entry.icon}
       {showLabel && <span>{label}</span>}
       {entry.count}
       {suffix}
+    </Button>
+  )
+  return showLabel ? link : <Tooltip title={label}>{link}</Tooltip>
+})
+
+/** The characters' guides: static pages with a header of their own, so they open beside the app */
+const GuidesLink = memo(function GuidesLink({
+  showLabel,
+  showArrow,
+  onClick,
+  block = false,
+}: {
+  showLabel: boolean
+  showArrow: boolean
+  onClick?: () => void
+  block?: boolean
+}) {
+  const { t, i18n } = useTranslation('ui')
+  const label = t('tabs.guides')
+  const link = (
+    <Button
+      variant="text"
+      color="inherit"
+      href={folderOf(htmlLang(i18n.resolvedLanguage ?? 'en')) + BUILDS_PATH}
+      target="_blank"
+      rel="noopener"
+      onClick={onClick}
+      aria-label={showLabel ? undefined : label}
+      sx={[navItemSx(false), block && drawerItemSx]}
+    >
+      <MenuBookRoundedIcon />
+      {showLabel && <span>{label}</span>}
+      {showArrow && (
+        <OpenInNewRoundedIcon
+          sx={{ fontSize: '14px !important', opacity: 0.6, ml: -0.25 }}
+        />
+      )}
     </Button>
   )
   return showLabel ? link : <Tooltip title={label}>{link}</Tooltip>
@@ -459,7 +506,6 @@ function Brand({
         borderRadius: 1,
         color: 'text.primary',
         textDecoration: 'none',
-        flexShrink: compact ? 1 : 0,
         minWidth: 0,
       }}
     >
@@ -482,8 +528,10 @@ function Brand({
             minWidth: 0,
           }}
         />
-        <LogoOrbit />
-        {holiday && <HolidayCap />}
+        <LeftToRight>
+          <LogoOrbit />
+          {holiday && <HolidayCap />}
+        </LeftToRight>
       </Box>
       {shouldShowDevComponents && (
         <Box
@@ -550,9 +598,11 @@ function HeaderContent({ anchor }: { anchor: string }) {
 
 /**
  * From which width the entries' names fit beside their icons, in every language and with a big
- * account's counts (narrower, a tooltip has the name); the beta has a tag and a link more
+ * account's counts (narrower, a tooltip has the name); the beta has a tag more
  */
 const LABELS_FROM = BETA ? 1280 : 1200
+/** As above, with the name of the Settings and the arrow of the guides */
+const ALL_FROM = BETA ? 1380 : 1304
 
 const DesktopHeader = memo(function DesktopHeader({
   anchor,
@@ -561,6 +611,7 @@ const DesktopHeader = memo(function DesktopHeader({
 }) {
   const { t } = useTranslation('ui')
   const showLabels = useMediaQuery(`(min-width: ${LABELS_FROM}px)`)
+  const showAll = useMediaQuery(`(min-width: ${ALL_FROM}px)`)
   return (
     <AppBar position="sticky" elevation={0} sx={barSx} id={anchor}>
       <Toolbar
@@ -578,10 +629,11 @@ const DesktopHeader = memo(function DesktopHeader({
         {primaryNav.map((entry) => (
           <NavItem key={entry.value} entry={entry} showLabel={showLabels} />
         ))}
+        <GuidesLink showLabel={showLabels} showArrow={showAll} />
         <Box sx={{ flexGrow: 1 }} />
         <DriveSyncIcon />
         <NavItem entry={mcpNav} showLabel={showLabels} />
-        <SettingsMenu showLabel={showLabels} />
+        <SettingsMenu showLabel={showAll} />
       </Toolbar>
     </AppBar>
   )
@@ -623,6 +675,16 @@ const MobileHeader = memo(function MobileHeader({
             <Box sx={{ px: 1, py: 1.5 }}>
               <Brand onClick={toggle} />
             </Box>
+            {primaryNav.map((entry) => (
+              <NavItem
+                key={entry.value}
+                entry={entry}
+                showLabel
+                block
+                onClick={toggle}
+              />
+            ))}
+            <GuidesLink showLabel showArrow block onClick={toggle} />
             {drawerNav.map((entry) => (
               <NavItem
                 key={entry.value}
@@ -660,6 +722,8 @@ const MobileHeader = memo(function MobileHeader({
         <Toolbar
           sx={{
             minHeight: '56px !important',
+            gap: 0.5,
+            pl: { sm: 2 },
             pr: 'max(16px, env(safe-area-inset-right))',
           }}
         >
