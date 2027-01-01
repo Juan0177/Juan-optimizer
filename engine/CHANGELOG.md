@@ -3,6 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
+- 2027-01-02 02:50 +05:30 · pending · sim: an attack that keeps the stats of its cast and lands after its user left the field keeps what only the active member gets (Diona’s and Fischl’s buffs) also where the same buffs are on at both times: nothing was noted for it then, and it lost them. castStats.test.ts
 - 2027-01-02 02:05 +05:30 · pending · sim, optimizers/team: the Traveler’s story bonuses are listed once (`TRAVELER_STORY`), and the stats as a character screen shows them (`teamOptSheetUIData`) have them, as their switches are: 20 % Energy Recharge among them, which was missing there. sheetStats.test.ts
 - 2027-01-02 01:42 +05:30 · pending · sim: what a hit of the rotation before sets off (Mizuki’s Revelation attack, `SimHit.follows`) counts only there in a whole play cut to its last rotations too (`keptRotations` takes `hitsWithin`, as a play that kept only those did): a KQM run counted it at both ends, 1.7 % too much for her Stellar Swirl teams, and judged her builds by it. keptRotations.test.ts
 - 2027-01-01 12:21 +05:30 · aaf5d275 · sim: Nefer's frames follow her frame count and its video instead of estimates (hits, cancels, Seeds 12 s, what a cancelled Phantasm Performance loses), and out of Verdant Dew she holds her Charged Attack until the next one (`dewWait`); Columbina's Charged Attacks count their windup once, in the hit and in the cancels; the known Nefer rotations have their new lengths.
