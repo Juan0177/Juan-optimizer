@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.18.1",
+    "date": "2027-01-02",
+    "fixed": [
+      "**AI agents.** The artifact search keeps to the minimum stats it is asked for, and says which ones a player's artifacts can't reach."
+    ]
+  },
+  {
     "version": "2.18.0",
     "date": "2027-01-01",
     "improved": [
