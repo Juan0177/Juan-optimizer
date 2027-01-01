@@ -655,7 +655,7 @@
       "members": ["Nefer", "Columbina", "Nahida", "Lauma"],
       "text": "Columbina E Q -> Nahida E Q -> Lauma hE Q -> Nefer E 3[CD] E 3[CD] Q? -> Columbina",
       "opener": "Nefer E -> Columbina E Q -> Nahida E Q -> Lauma hE Q -> Nefer E 3[CD] E 3[CD] Q?",
-      "seconds": 19.3,
+      "seconds": 17.3,
       "source": {
         "name": "KQM Lauma quick guide",
         "url": "https://keqingmains.com/q/lauma-quickguide/"
@@ -666,7 +666,7 @@
       "members": ["Nefer", "Columbina", "Nahida", "Lauma"],
       "text": "Columbina E Q -> Nahida Q E -> Lauma hE Q -> Nefer E 3[CD] E 3[CD] Q? -> Columbina",
       "opener": "Nefer E -> Columbina E Q -> Nahida E Q -> Lauma hE Q -> Nefer E 3[CD] E 3[CD] Q?",
-      "seconds": 19.2,
+      "seconds": 17.3,
       "source": {
         "name": "Stellar Optimizer search",
         "url": ""
@@ -709,8 +709,8 @@
       "kind": "lunarBloom",
       "members": ["Nefer", "Aino", "Nahida", "Lauma"],
       "text": "Aino E Q -> Nahida E Q -> Lauma E Q -> Nefer E 3[CD] E CD C Q? CD -> Aino",
-      "opener": "Nefer E -> Aino E Q -> Nahida E Q -> Lauma E Q -> Nefer E 3[CD] E CD C Q? CD",
-      "seconds": 18.6,
+      "opener": "Aino E Q -> Nahida E Q -> Lauma E Q -> Nefer E 3[CD] E CD C Q? CD",
+      "seconds": 16.9,
       "source": {
         "name": "KQM Nefer and Lauma quick guides",
         "url": "https://keqingmains.com/q/nefer-quickguide/"
@@ -725,8 +725,8 @@
       "kind": "lunarBloom",
       "members": ["Nefer", "Aino", "Nahida", "Lauma"],
       "text": "Nahida Q E -> Aino E Q -> Lauma E Q -> Nefer E 3[CD] E CD C Q? CD -> Aino",
-      "opener": "Nefer E -> Aino E Q -> Nahida E Q -> Lauma E Q -> Nefer E 3[CD] E CD C Q? CD",
-      "seconds": 18.4,
+      "opener": "Aino E Q -> Nahida E Q -> Lauma E Q -> Nefer E 3[CD] E CD C Q? CD",
+      "seconds": 16.9,
       "source": {
         "name": "Stellar Optimizer search",
         "url": ""

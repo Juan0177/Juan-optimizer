@@ -399,6 +399,8 @@ export interface SimContext extends StaminaContext {
   snapshot(characterKey?: CharacterKey): SimSnapshot
   /** Shared Verdant + Moonridge Dew; Lauma and Columbina consume the same party resource. */
   readonly dew: number
+  /** Frames until there is a Dew, if Lunar-Blooms go on (Infinity: none has come lately) */
+  readonly dewWait: number
   consumeDew(amount: number): number
   addMoonridgeDew(): void
   /** Whether a member is in their own Nightsoul's Blessing now */

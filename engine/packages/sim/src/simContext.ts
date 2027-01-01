@@ -145,6 +145,9 @@ class KitContext implements SimContext {
   get dew() {
     return this.reactions?.dewAt?.(this.now) ?? 0
   }
+  get dewWait() {
+    return this.reactions?.dewWaitAt?.(this.now) ?? Number.POSITIVE_INFINITY
+  }
   consumeDew(amount: number) {
     return this.reactions?.consumeDewAt?.(this.now, amount) ?? 0
   }
