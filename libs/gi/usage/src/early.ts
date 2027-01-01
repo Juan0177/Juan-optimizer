@@ -161,7 +161,7 @@ export function watchStart(
         isAhead: rel === 'modulepreload',
       })
       if (isScript) {
-        clearTimeout(slow)
+        clearInterval(slow)
         say('failed')
       }
     } else
@@ -221,14 +221,24 @@ export function watchStart(
   // (the page itself says so then)
   const isTooOld = !supports || !supports('importmap')
   if (isTooOld) tell('The browser is too old: no import maps')
-  const slow = setTimeout(() => {
+  /** Time asleep is none of it: else it would be over before a page that wakes can go on */
+  const afterAwake = (seconds: number, act: () => void) => {
+    let left = seconds
+    const beat = setInterval(() => {
+      if (--left) return
+      clearInterval(beat)
+      act()
+    }, 1000)
+    return beat
+  }
+  const slow = afterAwake(20, () => {
     if (!isTooOld) say('slow')
-  }, 20000)
+  })
   const onLoad = () => setTimeout(tell, 5000)
   const onLeave = () => tell()
-  const late = setTimeout(() => {
+  const late = afterAwake(60, () => {
     if (!document.hidden) tell('The app did not start in 60 seconds')
-  }, 60000)
+  })
   window.addEventListener('error', onError, true)
   window.addEventListener('unhandledrejection', onRejection)
   window.addEventListener('load', onLoad)
@@ -238,8 +248,8 @@ export function watchStart(
     url,
     take: () => {
       isOver = true
-      clearTimeout(late)
-      clearTimeout(slow)
+      clearInterval(late)
+      clearInterval(slow)
       window.removeEventListener('error', onError, true)
       window.removeEventListener('unhandledrejection', onRejection)
       window.removeEventListener('load', onLoad)
