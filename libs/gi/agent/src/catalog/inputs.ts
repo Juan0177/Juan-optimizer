@@ -441,7 +441,7 @@ export const limitsInput = z.object({
       amount
     )
     .optional()
-    .describe('Out of combat. Energy Recharge comes from the rotation'),
+    .describe('Team buffs count. Energy Recharge comes from the rotation'),
 })
 export type LimitsInput = z.infer<typeof limitsInput>
 
