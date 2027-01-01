@@ -98,15 +98,19 @@ const rankingQuestion = z.object({
 
 /** The answer in words; what the chat can put right is said so, the rest is ours */
 async function answered(
-  answer: () => Promise<CallToolResult>
+  answer: () => Promise<CallToolResult>,
+  onEnd: (ending: Ending) => void
 ): Promise<CallToolResult> {
   try {
-    return await answer()
+    const found = await answer()
+    onEnd('done')
+    return found
   } catch (error) {
-    const text =
-      error instanceof QuestionError
-        ? error.message
-        : 'The numbers could not be loaded. Try once more in a moment.'
+    const isAsked = error instanceof QuestionError
+    onEnd(isAsked ? 'asked' : 'broke')
+    const text = isAsked
+      ? error.message
+      : 'The numbers could not be loaded. Try once more in a moment.'
     return { isError: true, content: [{ type: 'text', text }] }
   }
 }
@@ -114,8 +118,20 @@ const inWords = (text: string): CallToolResult => ({
   content: [{ type: 'text', text }],
 })
 
-/** `hasCard`: whether an answer comes with the card. Not every app lets it load. */
-export function createServer(site: Site, hasCard: boolean) {
+/** How a tool answered: `asked`, that the question has to be put another way */
+export type Ending = 'done' | 'asked' | 'broke'
+
+/**
+ * `hasCard`: whether an answer comes with the card. Not every app lets it load. `onAnswer`: told of
+ * each answer, never with what was asked.
+ */
+export function createServer(
+  site: Site,
+  hasCard: boolean,
+  onAnswer: (tool: string, ending: Ending) => void = () => {}
+) {
+  const answer = (tool: string, work: () => Promise<CallToolResult>) =>
+    answered(work, (ending) => onAnswer(tool, ending))
   const server = new McpServer(
     {
       name: 'stellar-optimizer',
@@ -144,7 +160,7 @@ export function createServer(site: Site, hasCard: boolean) {
       }),
     },
     (question) =>
-      answered(async () => {
+      answer('get_team_dps', async () => {
         const { text, reply } = await teamDps(question, site, hasCard)
         return {
           ...inWords(text),
@@ -163,7 +179,9 @@ export function createServer(site: Site, hasCard: boolean) {
       annotations: readsOnly,
     },
     (question) =>
-      answered(async () => inWords(await characterBuild(question, site)))
+      answer('get_character_build', async () =>
+        inWords(await characterBuild(question, site))
+      )
   )
 
   server.registerTool(
@@ -175,7 +193,10 @@ export function createServer(site: Site, hasCard: boolean) {
       inputSchema: gearQuestion,
       annotations: readsOnly,
     },
-    (question) => answered(async () => inWords(await gearUsers(question, site)))
+    (question) =>
+      answer('get_gear_users', async () =>
+        inWords(await gearUsers(question, site))
+      )
   )
 
   server.registerTool(
@@ -188,7 +209,9 @@ export function createServer(site: Site, hasCard: boolean) {
       annotations: readsOnly,
     },
     (question) =>
-      answered(async () => inWords(await dpsRanking(question, site)))
+      answer('get_dps_ranking', async () =>
+        inWords(await dpsRanking(question, site))
+      )
   )
 
   if (hasCard)

@@ -193,8 +193,15 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+const counted: string[][] = []
+const USED = {
+  writeDataPoint: ({ blobs }: { blobs: string[] }) => void counted.push(blobs),
+}
 const send = (init: RequestInit, path = '') =>
-  worker.fetch(new Request(`${SITE}/api/mcp${path}`, init), { SITE })
+  worker.fetch(new Request(`${SITE}/api/mcp${path}`, init), { SITE, USED })
+
+/** What the app that asks calls itself */
+let agent = 'Claude-User'
 
 async function ask(method: string, params: object = {}, path?: string) {
   calls += 1
@@ -205,6 +212,7 @@ async function ask(method: string, params: object = {}, path?: string) {
         'Content-Type': 'application/json',
         Accept: 'application/json, text/event-stream',
         'Mcp-Protocol-Version': '2025-11-25',
+        'User-Agent': agent,
       },
       body: JSON.stringify({ jsonrpc: '2.0', id: calls, method, params }),
     },
@@ -253,6 +261,25 @@ describe('the server', () => {
     expect(serverInfo.icons[0].src).toMatch(/^data:image\/png;base64,/)
     expect(serverInfo.icons[0].src.length).toBeLessThan(10_000)
     expect(instructions).toContain('Stellar Optimizer')
+  })
+
+  it('counts which tool answered in which app, and nothing else', async () => {
+    counted.length = 0
+    await ask('tools/list')
+    await team('Raiden Shogun', 'Bennett', 'Xingqiu', 'Xiangling')
+    for (const [name, answers] of [
+      ['openai-mcp/1.0.0', 'ChatGPT'],
+      ['openai-mcp/1.0.0 (Codex)', 'Codex'],
+      ['Google', 'Gemini'],
+      ['some-scanner/0.2 (mailto:me@example.com)', 'Other'],
+    ]) {
+      agent = name!
+      await call('get_character_build', { character: 'Nobody' })
+      expect(counted.at(-1)).toEqual([answers, 'get_character_build', 'asked'])
+    }
+    agent = 'Claude-User'
+    expect(counted[0]).toEqual(['Claude', 'get_team_dps', 'done'])
+    expect(counted).toHaveLength(5)
   })
 
   it('can be read about before connecting to it', async () => {

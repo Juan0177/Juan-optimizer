@@ -1,6 +1,7 @@
 import type {
   Device,
   FirstOf,
+  HostName,
   PageName,
   ProblemKind,
   RunName,
@@ -82,7 +83,7 @@ export interface ProblemPost {
 
 /**
  * What the MCP server on a player's computer (apps/mcp) tells of a session: which tools were used,
- * never with what
+ * never with what. Tools used within half an hour of each other are one session.
  */
 export interface SessionPost {
   session: {
@@ -93,6 +94,9 @@ export interface SessionPost {
     /** The app that uses it ("Claude Code"), as it calls itself */
     app?: string
     os?: string
+    host?: HostName
+    /** What this is the computer's first session of, from a day it notes for itself */
+    firsts?: FirstOf[]
     tools: Partial<Record<ToolName, ToolCount>>
   }
   faults?: FaultPost[]

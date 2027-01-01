@@ -21,7 +21,8 @@ async function numbersOf(visits, choices = ALL) {
     for (const [i, [more, at = {}, problems = []]] of visits.entries()) {
       const { back = 0, ...place } = at
       if (back !== night) continue
-      const row = where({ day: dayOf(NOW, back), ...place })
+      const minute = NOW / 60_000 - back * 1440
+      const row = where({ day: dayOf(NOW, back), minute, ...place })
       await storeVisit(db, visit({ id: `v${i}`, ...more }), problems, row)
     }
     await countDays(db, NOW - night * 86_400_000)
@@ -341,7 +342,7 @@ it("tells the MCP server's sessions apart from the sites' visits", async () => {
   ]
   const { headline, mcp } = await numbersOf(visits, { days: 7, site: 'all' })
   expect(headline.visits).toBe(1)
-  expect(mcp.headline).toMatchObject({ visits: 2, runs: 6 })
+  expect(mcp.headline).toMatchObject({ visits: 2, runs: 6, perDay: 2 / 7 })
   expect(mcp.days.map(({ runs }) => runs).slice(-2)).toEqual([2, 4])
   expect(named(mcp.runs, 'simulate_team')).toMatchObject({
     ...{ visits: 2, started: 5, done: 4, failed: 1 },
@@ -352,4 +353,68 @@ it("tells the MCP server's sessions apart from the sites' visits", async () => {
   expect(mcp.systems).toEqual([{ name: 'Windows', visits: 2 }])
   const all = await numbersOf(visits, { days: 0, site: 'all' })
   expect(all.mcp.headline).toMatchObject({ visits: 3, runs: 7 })
+})
+
+describe('who uses the MCP server', () => {
+  const MINUTE = 60_000
+  const session = (tools, more = {}) => ({
+    ...{ version: '2.13.7', lang: '', shown: '', firsts: [], seconds: 0 },
+    ...{ pages: {}, uses: {}, hadData: undefined, runs: tools },
+    ...more,
+  })
+  const at = (minutes, more) => ({
+    ...{ site: 'mcp', country: '', device: '', os: 'Linux' },
+    ...{ browser: 'Command line', minute: NOW / MINUTE - minutes },
+    ...more,
+  })
+  const once = (tool = 'simulate_team', done = 1) => ({
+    [tool]: { started: 1, done },
+  })
+
+  it('takes the commands of an older version for one sitting while they go on', async () => {
+    const { mcp } = await numbersOf(
+      [
+        [session(once()), at(300)],
+        [session(once()), at(280)],
+        [session(once('load_inventory')), at(255)],
+        [session(once()), at(260, { os: 'Windows' })],
+        [session(once()), at(200)],
+      ],
+      { days: 7, site: 'all' }
+    )
+    expect(mcp.headline).toMatchObject({ visits: 3, runs: 5 })
+    expect(mcp.people).toEqual({ fresh: 0, back: 0, untold: 3 })
+    expect(mcp.gear).toBe(1)
+    expect(mcp.sizes.map(({ visits }) => visits)).toEqual([2, 1, 0, 0])
+    expect(named(mcp.runs, 'simulate_team')).toMatchObject({
+      visits: 3,
+      started: 4,
+    })
+  })
+
+  it('goes by what newer ones tell: each person once a day', async () => {
+    const own = { device: 'computer', browser: 'Claude Code' }
+    const { mcp } = await numbersOf(
+      [
+        [session(once(), { firsts: ['day', 'ever'] }), at(300, own)],
+        [session(once()), at(295, own)],
+        [
+          session(once(), { firsts: ['day'] }),
+          at(290, { ...own, browser: 'local-agent-mode-Stellar Optimizer' }),
+        ],
+        [
+          session(once(), { firsts: ['day', 'ever'] }),
+          at(100, { device: 'sandbox' }),
+        ],
+      ],
+      { days: 7, site: 'all' }
+    )
+    expect(mcp.headline.visits).toBe(4)
+    expect(mcp.days.at(-1).visitors).toBe(3)
+    expect(mcp.people).toEqual({ fresh: 1, back: 1, untold: 1 })
+    expect(mcp.hosts.map(({ visits }) => visits)).toEqual([3, 1])
+    expect(mcp.apps.map(({ name }) => name)).toEqual([
+      ...['Claude Code', 'Claude Desktop', 'Command line'],
+    ])
+  })
 })

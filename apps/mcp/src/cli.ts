@@ -64,7 +64,7 @@ async function inputOf(given = '{}') {
 }
 
 const COUNTED =
-  'which tools are used, how often, how long they take and how they end; the app that uses them, the version and the system; and for a fault of the program, the kind of error and where in it. Never a team, a character, a UID, a file or a question, nor who you are'
+  'which tools are used, how often, how long they take and how they end; the app that uses them, the version and the system, and whether that is in a container; whether it is the first time today, this week, this month or ever, which only this computer remembers; and for a fault of the program, the kind of error and where in it. Never a team, a character, a UID, a file or a question, nor who you are'
 
 /** Says whether tools used are counted, or changes it for every app on this computer */
 function usageText(wanted: string | undefined) {

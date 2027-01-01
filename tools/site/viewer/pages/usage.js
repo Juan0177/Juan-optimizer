@@ -2,7 +2,9 @@ import {
   bar,
   chart,
   columnsOf,
+  KNOWN,
   legend,
+  NEW,
   padded,
   ranking,
   sortable,
@@ -200,7 +202,7 @@ const RUNS = { title: 'Runs', each: 'Run', of: 'Visits', none: 'Nobody ran' }
 /** Why a tool gave nothing, where that was the program's fault (names.json) */
 const BROKE = 'Broke'
 const TOOLS = {
-  ...{ title: 'Tools', each: 'Tool', of: 'Sessions', none: 'Not used' },
+  ...{ title: 'Tools', each: 'Tool', of: 'Sittings', none: 'Not used' },
 }
 function runsCard({ runs, isAll, seen }, said) {
   const used = runs.filter((run) => run.started)
@@ -578,9 +580,13 @@ const figure = (name, label, value, note) =>
     el('small', {}, note || ' ')
   )
 
-/** What AI agents do with the MCP server on players' computers */
+/** A number of people a day: of few, half a person matters */
+const few = (n) => (n < 10 ? n.toFixed(1).replace('.0', '') : number(n))
+
+/** Who uses the MCP server, on their computers and in chats, and what for */
 function mcpPart({ mcp, isAll }, choices) {
-  const { days, step, headline, before, runs: tools, seen, faults } = mcp
+  const { days, step, headline, before, people, chats } = mcp
+  const { runs: tools, seen, faults } = mcp
   const failed = tools.reduce((sum, x) => sum + x.failed, 0)
   const broke = tools
     .map(({ label, whys }) => ({
@@ -589,10 +595,12 @@ function mcpPart({ mcp, isAll }, choices) {
     }))
     .filter((x) => x.visits)
     .sort((a, b) => b.visits - a.visits)
-  const columns = step
-    ? days.map((x) => ({ ...x, name: clockOf(x.at), mark: clockOf(x.at) }))
-    : columnsOf(padded(days, Number(choices.days) || days.length))
-  const plot = (title, of, color) => {
+  const columnsFor = (list) =>
+    step
+      ? list.map((x) => ({ ...x, name: clockOf(x.at), mark: clockOf(x.at) }))
+      : columnsOf(padded(list, Number(choices.days) || list.length))
+  const plot = (title, of, color, list = days) => {
+    const columns = columnsFor(list)
     const highest = Math.max(0, ...columns.map((x) => x[of] ?? 0))
     return card(
       { title },
@@ -605,45 +613,137 @@ function mcpPart({ mcp, isAll }, choices) {
   const was = (then) =>
     then !== undefined && `${number(then)} in the time before`
   const errors = new URLSearchParams({ days: '30', site: 'mcp' })
+  const kinds = [
+    { ...NEW, visits: people.fresh },
+    { ...KNOWN, visits: people.back },
+    {
+      ...{ name: 'Not known', color: 'var(--quiet-1)' },
+      visits: people.untold,
+    },
+  ]
+  const own = headline.visits
+    ? [
+        el(
+          'div.tiles',
+          {},
+          !step &&
+            figure(
+              'person',
+              'People a day',
+              few(headline.perDay),
+              'about; each once a day'
+            ),
+          figure(
+            'usage',
+            'Sittings',
+            number(headline.visits),
+            was(before?.visits)
+          ),
+          figure(
+            'run',
+            'Tools in a sitting',
+            (headline.runs / headline.visits).toFixed(1),
+            `${number(headline.runs)} in all`
+          ),
+          figure(
+            'data',
+            'With their own gear',
+            percent(share(mcp.gear, headline.visits)),
+            `${counted(mcp.gear, 'sitting')} with a UID or GOOD file`
+          ),
+          figure(
+            'crash',
+            'Gave nothing',
+            percent(share(failed, headline.runs)),
+            `${counted(faults, 'fault')} of the program`
+          )
+        ),
+        el(
+          'div.cards',
+          {},
+          step
+            ? plot('Sittings', 'visits', 'var(--series-1)')
+            : plot('People', 'visitors', 'var(--series-1)'),
+          plot('Tools used', 'runs', 'var(--series-2)'),
+          card(
+            { title: 'New or back again' },
+            split(
+              kinds.map((x) => ({ ...x, value: x.visits })),
+              step ? 'Sittings' : 'People, each once a day'
+            ),
+            el(
+              'div.over.after',
+              {},
+              legend(
+                kinds.map((x) => ({
+                  ...x,
+                  name: `${x.name} ${number(x.visits)}`,
+                }))
+              )
+            ),
+            people.untold > 0 &&
+              el(
+                'p.note',
+                {},
+                'Older versions tell neither, and a sandbox of an AI remembers nothing.'
+              )
+          ),
+          card({ title: 'Tools in a sitting' }, ranking(mcp.sizes)),
+          card({ title: 'Apps' }, ranking(mcp.apps)),
+          card({ title: 'Where it runs' }, ranking(mcp.hosts))
+        ),
+        runsCard({ runs: tools, isAll, seen }, TOOLS),
+        el(
+          'div.cards',
+          {},
+          card({ title: 'Systems' }, ranking(mcp.systems)),
+          card(
+            { title: 'Versions' },
+            ranking(mcp.versions.map((x) => ({ ...x, name: `v${x.name}` })))
+          ),
+          card(
+            { title: 'Broke', link: ['Each error', `/errors?${errors}`] },
+            broke.length ? ranking(broke) : nothing('done', 'Nothing broke')
+          )
+        ),
+      ]
+    : [card({}, nothing('usage', 'No sittings in this time yet'))]
   return [
-    el(
-      'div.tiles',
-      {},
-      figure('usage', 'Sessions', number(headline.visits), was(before?.visits)),
-      figure('run', 'Tools used', number(headline.runs), was(before?.runs)),
-      figure(
-        'trend',
-        'In a session',
-        (headline.runs / headline.visits).toFixed(1)
-      ),
-      figure(
-        'crash',
-        'Gave nothing',
-        percent(share(failed, headline.runs)),
-        `${counted(faults, 'fault')} of the program`
-      )
-    ),
-    el(
-      'div.cards',
-      {},
-      plot('Sessions', 'visits', 'var(--series-1)'),
-      plot('Tools used', 'runs', 'var(--series-2)'),
-      card({ title: 'Apps' }, ranking(mcp.apps))
-    ),
-    runsCard({ runs: tools, isAll, seen }, TOOLS),
-    el(
-      'div.cards',
-      {},
-      card({ title: 'Systems' }, ranking(mcp.systems)),
-      card(
-        { title: 'Versions' },
-        ranking(mcp.versions.map((x) => ({ ...x, name: `v${x.name}` })))
-      ),
-      card(
-        { title: 'Broke', link: ['Each error', `/errors?${errors}`] },
-        broke.length ? ranking(broke) : nothing('done', 'Nothing broke')
-      )
-    ),
+    el('h2.part', {}, "On people's computers"),
+    ...own,
+    el('h2.part', {}, 'In ChatGPT, Claude and other chats'),
+    ...(chats.answers
+      ? [
+          el(
+            'div.tiles',
+            {},
+            figure(
+              'feedback',
+              'Answers',
+              number(chats.answers),
+              'of the connector'
+            ),
+            figure(
+              'crash',
+              'Gave nothing',
+              percent(share(chats.failed, chats.answers)),
+              `${number(chats.broke)} broke, the others were not possible as asked`
+            )
+          ),
+          el(
+            'div.cards',
+            {},
+            plot('Answers', 'answers', 'var(--series-1)', chats.days),
+            card({ title: 'Chats' }, ranking(chats.apps)),
+            card({ title: 'Asked for' }, ranking(chats.tools))
+          ),
+        ]
+      : [
+          card(
+            {},
+            nothing('feedback', chats.error ?? 'No answers in this time yet')
+          ),
+        ]),
   ]
 }
 
@@ -747,17 +847,9 @@ export function openUsage(root) {
     fill(
       shown,
       numbers.step && hoursNote(numbers),
-      (choices.tab === 'mcp' ? numbers.mcp : numbers).headline.visits
+      choices.tab === 'mcp' || numbers.headline.visits
         ? parts(numbers, choices, choose)
-        : card(
-            {},
-            nothing(
-              'usage',
-              choices.tab === 'mcp'
-                ? 'No sessions in this time yet'
-                : 'No visits in this choice yet'
-            )
-          )
+        : card({}, nothing('usage', 'No visits in this choice yet'))
     )
   }
   function follow() {

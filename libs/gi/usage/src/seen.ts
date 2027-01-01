@@ -1,4 +1,5 @@
 import { readStored, store } from './browser'
+import { dayOf, firstsOf } from './firsts'
 import type { FirstOf, StepName } from './names'
 
 const KEY = 'stellar-usage'
@@ -19,14 +20,12 @@ export const forgetSeen = () => store('localStorage', KEY, undefined)
 
 /** Notes a visit: what it is this browser's first one of */
 export function noteVisit(hadData: boolean): FirstOf[] {
-  const today = new Date().toISOString().slice(0, 10)
+  const today = dayOf()
   const seen = read()
-  const firsts: FirstOf[] = []
-  if (seen?.last !== today) firsts.push('day')
-  if (!seen || weekOf(seen.last) !== weekOf(today)) firsts.push('week')
-  if (seen?.last.slice(0, 7) !== today.slice(0, 7)) firsts.push('month')
   // (with data, but no visit noted: here since before the counts, so no newcomer)
-  if (!seen && !hadData) firsts.push('ever')
+  const firsts = firstsOf(seen?.last, today).filter(
+    (first) => first !== 'ever' || !hadData
+  )
   write({
     first: seen?.first ?? today,
     last: today,
@@ -48,7 +47,3 @@ export function noteStep(step: StepName) {
   write({ ...seen, done: [...seen.done, step] })
   return true
 }
-
-/** The week (from Monday) a day is in */
-const weekOf = (day: string) =>
-  Math.floor((Date.parse(day) / (24 * 60 * 60 * 1000) + 3) / 7)

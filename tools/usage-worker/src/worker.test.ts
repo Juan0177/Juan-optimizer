@@ -581,6 +581,18 @@ describe('takes what the MCP server tells', () => {
     ])
   })
 
+  it('keeps what it is the first session of, and whether in a container', async () => {
+    const firsts = ['day', 'ever', 'name']
+    await told({ session: { ...session, host: 'sandbox', firsts } })
+    await told({
+      session: { ...session, id: 'ab0123456789ab0123456789', host: 'Mine' },
+    })
+    expect(rows('SELECT device, firsts FROM visit ORDER BY firsts')).toEqual([
+      { device: 'sandbox', firsts: '["day","ever"]' },
+      { device: '', firsts: '[]' },
+    ])
+  })
+
   it('keeps of a fault its kind and place, whatever is sent', async () => {
     const faults = [
       {
