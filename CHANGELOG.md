@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.13.8](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.13.8) (2027-01-01)
+
+### Fixed
+
+- **Rotations.** Some attack timings now match frame-by-frame recordings of the game, so the rotation length and DPS of a few teams change. The ready-made rotations of these teams are updated too.
+
 ## [v2.13.6](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.13.6) (2027-01-01)
 
 ### Fixed

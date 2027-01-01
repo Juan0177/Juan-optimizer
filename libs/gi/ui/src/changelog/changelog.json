@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.13.8",
+    "date": "2027-01-01",
+    "fixed": [
+      "**Rotations.** Some attack timings now match frame-by-frame recordings of the game, so the rotation length and DPS of a few teams change. The ready-made rotations of these teams are updated too."
+    ]
+  },
+  {
     "version": "2.13.7",
     "date": "2027-01-01"
   },
