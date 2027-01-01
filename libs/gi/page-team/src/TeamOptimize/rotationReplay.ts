@@ -195,6 +195,15 @@ export function enemyReplay(
   return 'replay'
 }
 
+/** Whether a tab's writer is about to play its saved attacks again */
+export const isReplayDue = (
+  database: Database,
+  teamId: string,
+  kqm?: boolean
+) =>
+  cadenceReplay(database, teamId, kqm) === 'replay' ||
+  enemyReplay(database, teamId, kqm) === 'replay'
+
 type SavedRotationSettings = {
   kqm?: boolean
   i18n: i18n

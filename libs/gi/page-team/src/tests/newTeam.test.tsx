@@ -18,13 +18,14 @@ beforeEach(() => {
 })
 
 function Address() {
-  return <output>{useLocation().pathname}</output>
+  const { pathname, search } = useLocation()
+  return <output>{pathname + search}</output>
 }
-async function teamsPage() {
+async function teamsPage(asked = '') {
   const database = new ArtCharDatabase(1, new SandboxStorage())
   render(
     <InApp database={database}>
-      <MemoryRouter initialEntries={['/teams']}>
+      <MemoryRouter initialEntries={[`/teams${asked}`]}>
         <Address />
         <Routes>
           <Route path="/teams" element={<PageTeams />} />
@@ -36,7 +37,7 @@ async function teamsPage() {
     act(async () => {
       fireEvent.click(screen.getAllByRole('button', { name })[0])
     })
-  await press(/Create team/i)
+  if (!asked) await press(/Create team/i)
   const pick = (name: string) => {
     const search = screen.getByRole('textbox', { name: /Search by name/ })
     fireEvent.change(search, { target: { value: name } })
@@ -65,5 +66,18 @@ it('makes the team with Done, and opens its page', async () => {
   expect(
     teamOptMembers(database, teamId).map(({ characterKey }) => characterKey)
   ).toEqual(['HuTao', 'Xingqiu'])
+  expect(address()).toBe(`/teams/${teamId}`)
+})
+
+it('starts a team with the character of a guide, whose places the player fills', async () => {
+  const { database, press, pick } = await teamsPage('?new=,Bennett')
+  expect(address()).toBe('/teams')
+  pick('Hu Tao')
+  pick('Xingqiu')
+  await press(/^Done/)
+  const [teamId] = database.teams.keys
+  expect(
+    teamOptMembers(database, teamId).map(({ characterKey }) => characterKey)
+  ).toEqual(['HuTao', 'Bennett', 'Xingqiu'])
   expect(address()).toBe(`/teams/${teamId}`)
 })

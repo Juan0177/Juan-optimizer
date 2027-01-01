@@ -37,6 +37,8 @@ import { click, control, text } from './onPage'
 import { InApp, standInForBrowser } from './openTeam'
 import { testTeam } from './testTeam'
 
+vi.mock('../featureFlags', () => ({ kqmTheorycraftingEnabled: true }))
+
 const settings = {
   i18n: i18nStub,
   gender: 'F' as const,
@@ -76,6 +78,23 @@ vi.setConfig({ testTimeout: 60_000 })
 
 const nobodys = () => new ArtCharDatabase(1, new SandboxStorage({}))
 const MEMBERS: CharacterKey[] = ['Bennett', 'Sucrose']
+/** The same team in a guide: its link is in what its page says */
+const GUIDE = 'bennett-sucrose'
+const keepGuide = () => {
+  const team = {
+    name: 'Two of a guide',
+    members: MEMBERS.map((character) => ({ character })),
+    // (how often her Burst comes is worked out once the team is open: the rotation is played again)
+    rotation: { text: 'Bennett E N1 W18 -> Sucrose E Q? N2' },
+  }
+  const data = encodeTeamLink({
+    format: TEAM_LINK_FORMAT,
+    version: 1,
+    teams: [team],
+  } as never)
+  const link = `https://guides.test/#/teams/import?data=${data}`
+  kept.set(`${GUIDE}.json`, JSON.stringify({ link }))
+}
 /** A team with a rotation, played */
 function playedTeam() {
   const made = replayTeam(MEMBERS, 'Bennett Q E N1 W15 -> Sucrose E N2', 2)
@@ -351,6 +370,29 @@ describe('a link opened', () => {
     )
   })
 
+  it('of a guide opens on the KQM tab, also after a reload', async () => {
+    keepGuide()
+    const own = nobodys()
+    const first = await open(own, GUIDE)
+    const guest = guestOf(first.result.current.state)
+    expect(guest).toMatchObject({
+      tab: 'kqm',
+      teamId: `team_shared-${GUIDE}`,
+    })
+    const copy = guest.database.teams.duplicate(guest.teamId)
+    expect(shareIdOfTeam(copy)).toBe(GUIDE)
+    guest.database.teams.set(guest.teamId, { name: 'Changed' })
+    keepGuest(GUIDE, guest)
+    first.unmount()
+    const { database, teamId } = playedTeam()
+    const data = await teamToShare(database, teamId, inventory)
+    for (let i = 0; i < 3; i++) (await open(own, keep(data))).unmount()
+    const again = guestOf((await open(own, GUIDE)).result.current.state)
+    expect(again.database).not.toBe(guest.database)
+    expect(again.tab).toBe('kqm')
+    expect(again.database.teams.get(again.teamId)!.name).toBe('Changed')
+  })
+
   it('says when there is none, and tries again after a failure', async () => {
     const own = nobodys()
     expect((await open(own, 'Nothere')).result.current.state.status).toBe(
@@ -432,6 +474,19 @@ describe('its page', () => {
     await waitFor(() => expect(own.teams.keys).toEqual([]))
     expect(address).toBe(`/teams/team_shared-${id}/optimize`)
     expect(own.chars.keys).toEqual([])
+  })
+
+  it('finds the builds of a guide’s team by itself', async () => {
+    keepGuide()
+    sessionStorage.clear()
+    const own = nobodys()
+    openPage(own, GUIDE)
+    await waitFor(() => expect(text()).toContain('Team builds'), {
+      timeout: 50_000,
+    })
+    expect(address).toBe(`/teams/team_shared-${GUIDE}/kqm`)
+    expect(text()).not.toContain('Setup changed')
+    expect(own.teams.keys).toEqual([])
   })
 
   it('says so when nothing is there', async () => {

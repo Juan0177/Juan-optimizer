@@ -128,6 +128,7 @@ import {
   tileStrip,
   tileSx,
 } from './bento'
+import { useCalculateOnOpen } from './calculateOnOpen'
 import { DamageShare } from './DamageShare'
 import { kqmEnergyEstimate } from './energyEstimate'
 import { useCocoonEvaluations } from './fightHooks'
@@ -174,7 +175,7 @@ import { ResultLayoutSwitch } from './ResultLayoutSwitch'
 import { elementColor } from './RunMembers'
 import { useResultView } from './resultView'
 import { conditionsKey } from './rotationConditionsStore'
-import { enemyPrint } from './rotationReplay'
+import { enemyPrint, isReplayDue } from './rotationReplay'
 import {
   kqmRotationId,
   playedRotationKey,
@@ -825,6 +826,17 @@ export function KqmSettings({
     ready: () => team === database.teams.get(teamId) && !erUpdating,
     can: canRun && !disabled && !blocked && !calculatorDirty,
     start: () => onStart(teamOpt),
+  })
+  useCalculateOnOpen(teamId, {
+    tab: 'kqm',
+    isIdle: !hasResult && !disabled,
+    can: canRun && !blocked,
+    // (its ER and how often each Burst is used are worked out, and the rotation is played with them)
+    isSettled: () =>
+      team === database.teams.get(teamId) &&
+      !!kqm.energySource &&
+      !isReplayDue(database, teamId, true),
+    start,
   })
   const problem = !canRun
     ? t('teamOpt.kqm.addAttacks', 'Add rotation attacks above')

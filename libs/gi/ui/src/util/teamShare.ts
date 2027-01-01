@@ -1,6 +1,8 @@
 /*
  * Short links to teams: the site's Worker (tools/share-worker) keeps a team link's data and gives it
  * out again by a short id. The same data always has the same id.
+ *
+ * A guide's team has such a link too, with its page's address for an id: its data are on the site.
  */
 
 /** The route a short link opens: `/t/<id>` */
@@ -12,6 +14,10 @@ const WORKER = /^(localhost|127\.0\.0\.1)$/.test(
   ? 'http://localhost:8795/api/share'
   : 'https://stellaroptimizer.com/api/share'
 const ID = '[1-9A-HJ-NP-Za-km-z]{7,12}'
+/** "hu-tao-yelan-xingqiu-zhongli": `teams/<it>/` is its page, `data/teams/<it>.json` what that says */
+const GUIDE_TEAM = '[a-z]+(?:-[a-z]+)+'
+export const isGuideTeam = (id: string) =>
+  new RegExp(`^${GUIDE_TEAM}$`).test(id)
 /** How long to wait for the Worker */
 const TIMEOUT = 20_000
 
@@ -23,8 +29,8 @@ export class TeamShareError extends Error {
   }
 }
 
-async function ask(path = '', init?: RequestInit) {
-  const answer = await fetch(`${WORKER}${path}`, {
+async function ask(url: string, init?: RequestInit) {
+  const answer = await fetch(url, {
     ...init,
     signal: AbortSignal.timeout(TIMEOUT),
   }).catch(() => undefined)
@@ -36,17 +42,22 @@ async function ask(path = '', init?: RequestInit) {
 
 /** Keeps a team link's data; its short link */
 export async function shareTeamData(data: string): Promise<string> {
-  const answer = await ask('', { method: 'POST', body: data })
+  const answer = await ask(WORKER, { method: 'POST', body: data })
   const { url } = (await answer.json()) as { url: string }
   return url
 }
 
 /** The data a short link stands for */
-export const sharedTeamData = async (id: string): Promise<string> =>
-  (await ask(`/${encodeURIComponent(id)}`)).text()
+export async function sharedTeamData(id: string): Promise<string> {
+  if (!isGuideTeam(id))
+    return (await ask(`${WORKER}/${encodeURIComponent(id)}`)).text()
+  const answer = await ask(`data/teams/${id}.json`)
+  const { link } = (await answer.json()) as { link: string }
+  return link.split('data=')[1]!
+}
 
 /** The id in a short link pasted whole; undefined when the text is none */
 export const teamShareIdOf = (text: string): string | undefined =>
-  new RegExp(`^(?:https?://)?[^\\s/]+/(?:#/)?t/(${ID})/?$`).exec(
+  new RegExp(`^(?:https?://)?[^\\s/]+/(?:#/)?t/(${ID}|${GUIDE_TEAM})/?$`).exec(
     text.trim()
   )?.[1]

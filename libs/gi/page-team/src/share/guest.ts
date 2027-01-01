@@ -1,7 +1,11 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
 import type { GenderKey } from '@genshin-optimizer/gi/consts'
 import { ArtCharDatabase, packTeamAttacks } from '@genshin-optimizer/gi/db'
-import { sharedTeamData, TeamShareError } from '@genshin-optimizer/gi/ui'
+import {
+  isGuideTeam,
+  sharedTeamData,
+  TeamShareError,
+} from '@genshin-optimizer/gi/ui'
 import type { i18n } from 'i18next'
 import { useEffect, useRef, useState } from 'react'
 import { calculateOnOpen } from '../TeamOptimize/calculateOnOpen'
@@ -28,7 +32,7 @@ export type GuestState =
   | { status: 'import'; payload: string }
   | ({ status: 'ready' } & Guest)
 
-const TEAM_ID = /^team_shared-([A-Za-z\d]+)(-\d+)?$/
+const TEAM_ID = /^team_shared-([A-Za-z\d]+(?:-[a-z]+)*)(-\d+)?$/
 /** The short link's id in the id of a team opened by one, or made from it there */
 export const shareIdOfTeam = (teamId: string | undefined) =>
   TEAM_ID.exec(teamId ?? '')?.[1]
@@ -50,11 +54,11 @@ function guestDatabase(own: ArtCharDatabase, shareId: string) {
 
 /** In this browser tab: a reload, or a phone that let the tab go, costs no changes */
 const keptAt = (shareId: string) => `stellar-shared-${shareId}`
-export function keepGuest(shareId: string, { database, teamId }: Guest) {
+export function keepGuest(shareId: string, { database, teamId, tab }: Guest) {
   if (!database.teams.get(teamId)) return
   const { team, results } = ownTeamOf(database, teamId, { withResults: true })
-  const packed = packTeamAttacks(team)
-  for (const own of [{ team: packed, results }, { team: packed }])
+  const packed = { team: packTeamAttacks(team), tab }
+  for (const own of [{ ...packed, results }, packed])
     try {
       sessionStorage.setItem(keptAt(shareId), JSON.stringify(own))
       return
@@ -67,10 +71,10 @@ function keptGuest(own: ArtCharDatabase, shareId: string): Guest | undefined {
     const kept = sessionStorage.getItem(keptAt(shareId))
     if (!kept) return undefined
     const database = guestDatabase(own, shareId)
-    const teamId = addOwnTeam(database, JSON.parse(kept) as OwnTeam)
+    const team = JSON.parse(kept) as OwnTeam
+    const teamId = addOwnTeam(database, team)
     if (!teamId) return undefined
-    calculateOnOpen(database, teamId)
-    return { database, teamId, tab: 'optimize' }
+    return calculated({ database, teamId, tab: team.tab ?? 'optimize' })
   } catch {
     return undefined
   }
@@ -81,6 +85,14 @@ function forgetGuest(shareId: string) {
   } catch {
     // storage unavailable
   }
+}
+
+/** What it has no results for is worked out by itself once it is on the page */
+function calculated(guest: Guest): Guest {
+  const { database, teamId, tab } = guest
+  calculateOnOpen(database, teamId)
+  if (tab === 'kqm') calculateOnOpen(database, teamId, tab)
+  return guest
 }
 
 async function openShared(
@@ -104,8 +116,8 @@ async function openShared(
       ...settings,
       source: link.source,
     }))
-  calculateOnOpen(database, teamId)
-  return { status: 'ready', database, teamId, tab: whole?.tab ?? 'optimize' }
+  const tab = whole?.tab ?? (isGuideTeam(shareId) ? 'kqm' : 'optimize')
+  return { status: 'ready', ...calculated({ database, teamId, tab }) }
 }
 
 /** What was opened in this visit, as it is now: it is still there after another page */
