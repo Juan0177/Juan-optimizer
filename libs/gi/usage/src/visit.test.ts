@@ -217,6 +217,52 @@ describe('a visit', () => {
     expect(posts[1].visit.firsts).toEqual([])
   })
 
+  describe('come from a site', () => {
+    const KEPT = 'stellar-from'
+    const openFrom = async (link: string, how?: string) => {
+      vi.spyOn(document, 'referrer', 'get').mockReturnValue(link)
+      load(how)
+      await pass(11_000)
+    }
+
+    it('whose link opened the app', async () => {
+      await openFrom('https://www.reddit.com/r/x/')
+      expect(last().visit.from).toBe('reddit.com')
+    })
+
+    it('whose link opened another page of this site first', async () => {
+      sessionStorage.setItem(KEPT, '"google.com"')
+      await openFrom(`${location.origin}/teams/`)
+      expect(last().visit.from).toBe('google.com')
+    })
+
+    it('that is another one than earlier in this tab', async () => {
+      sessionStorage.setItem(KEPT, '"google.com"')
+      await openFrom('https://discord.com/')
+      expect(last().visit.from).toBe('discord.com')
+    })
+
+    it('once: the next visit has none of it', async () => {
+      sessionStorage.setItem(KEPT, '"google.com"')
+      await openFrom('')
+      leavePage()
+      await pass(31 * MINUTE)
+      await openFrom('')
+      expect(last().visit.from).toBeUndefined()
+    })
+
+    it('not when a visit goes on, nor is it kept for a later one', async () => {
+      await openFrom('')
+      leavePage()
+      sessionStorage.setItem(KEPT, '"google.com"')
+      await openFrom('', 'reload')
+      touch()
+      await pass(6 * MINUTE)
+      expect(last().visit.from).toBeUndefined()
+      expect(sessionStorage.getItem(KEPT)).toBeNull()
+    })
+  })
+
   it('gets a run that ends in it, also one from the visit before', async () => {
     load()
     const end = countRun('kqm')

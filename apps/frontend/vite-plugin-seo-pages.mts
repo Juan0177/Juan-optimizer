@@ -55,6 +55,7 @@ import {
   esc,
   fmtInt,
   isPublic,
+  KEEP_SOURCE,
   LEAVE_WWW,
   LOC,
   list,
@@ -1113,7 +1114,10 @@ export function seoPagesPlugin(opts: Options): Plugin {
       handler: (html) =>
         linkLanguages(
           isPublic(opts)
-            ? html.replace('<head>', (head) => `${head}\n    ${LEAVE_WWW}`)
+            ? html.replace(
+                '<head>',
+                (head) => `${head}\n    ${LEAVE_WWW}\n    ${KEEP_SOURCE}`
+              )
             : html,
           opts,
           publicUrl(opts)

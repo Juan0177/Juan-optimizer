@@ -5,9 +5,9 @@ import {
   isReload,
   randomId,
   readStored,
-  referrer,
   send,
   store,
+  takeSource,
 } from './browser'
 import type {
   PageName,
@@ -283,10 +283,12 @@ export function isAlso(key: string, kind: ProblemKind, components?: string) {
 
 function resume() {
   const kept = readStored<Kept>('sessionStorage', VISIT_KEY)
+  // (taken also where a visit goes on, or a later one would tell it as its own)
+  const from = takeSource()
   const now = Date.now()
   // (on screen, but this page is no reload: the copy a duplicated tab gets of another's visit)
   if (!kept || (kept.isShown && !isReload()) || now - kept.at > VISIT_ENDS)
-    return begin(referrer())
+    return begin(from)
   open = {
     visit: kept.visit,
     began: kept.began,

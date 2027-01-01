@@ -125,8 +125,13 @@ footer{margin-top:48px;padding:24px 20px 40px;border-top:1px solid #22222a;color
  * The site's address has no www. A browser keeps data by address: who has some with www stays there,
  * and who has none, as search engines, goes on to the other.
  */
-export const LEAVE_WWW =
-  "<script>try{if(location.hostname.startsWith('www.')&&!localStorage.length){stop();location.replace(location.href.replace('//www.','//'))}}catch{}</script>"
+export const LEAVE_WWW = `<script>try{if(location.hostname.startsWith('www.')&&!localStorage.length){stop();let u=new URL(location.href.replace('//www.','//')),h=document.referrer&&new URL(document.referrer).host;if(h&&h!==location.host&&h!==u.host)u.search+=(u.search?'&':'?')+'came='+h;location.replace(u)}}catch{}</script>`
+
+/**
+ * These pages count nothing: the site whose link was followed here is kept in the tab for the app
+ * (`takeSource` in libs/gi/usage), which a visitor may open from here. `came`: from `LEAVE_WWW`.
+ */
+export const KEEP_SOURCE = `<script>try{let l=location,m=/[?&]came=([\\w.:-]+)$/.exec(l.search),r=document.referrer,h=m?m[1]:r&&new URL(r).host;if(m)history.replaceState(history.state,'',l.pathname+l.search.slice(0,m.index)+l.hash);if(h&&h.replace(/^www\\./,'')!==l.host.replace(/^www\\./,'')&&!localStorage.getItem('stellar-notrack')&&!/[?&]notrack/.test(l.search))sessionStorage.setItem('stellar-from',JSON.stringify(h.replace(/^www\\./,'')))}catch{}</script>`
 
 /** Search engines show (and Bing checks) up to 160 characters of a meta description */
 const MAX_DESCRIPTION = 160
@@ -247,7 +252,8 @@ ${isTranslated && index ? `${alternates(opts.siteUrl, name).join('\n')}\n` : ''}
 <meta name="twitter:image" content="${opts.siteUrl}og-image.png?v=2" />
 <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 <style>${CSS.trim()}</style>
-${isPublic(opts) ? `${LEAVE_WWW}\n` : ''}${head}</head>
+${isPublic(opts) ? `${LEAVE_WWW}\n` : ''}${KEEP_SOURCE}
+${head}</head>
 <body>
 <header><a href="${home}"><img src="${up}favicon.svg" alt="Logo" />${esc(opts.siteName)}</a></header>
 <main>
