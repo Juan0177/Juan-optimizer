@@ -1,5 +1,6 @@
 /** `/privacy/` and `/terms/` */
 import { DATA_JSON } from './data.mts'
+import { doc } from './doc.mts'
 import { esc, type Options, page } from './shell.mts'
 
 const REPOSITORY = 'https://github.com/s-naveen/stellar-optimizer'
@@ -7,10 +8,11 @@ const QUESTIONS = `<p>Use the Feedback button in the app, or <a href="${REPOSITO
 
 export function privacyPage(opts: Options) {
   const name = esc(opts.siteName)
-  const body = `<h1>Privacy</h1>
+  const body = doc(
+    `<h1>Privacy</h1>
 <p class="lead">What you enter in ${name} stays in your browser. With Google Drive sync, a copy is in your own Google Drive as well.</p>
-<p class="note">Last changed on January 1, 2027</p>
-<h2>Your characters, gear and teams</h2>
+<p class="note">Last changed on January 1, 2027</p>`,
+    `<h2>Your characters, gear and teams</h2>
 <p>They are kept in your browser's storage on your own device. There is no account, and nobody else can see them unless you share a team. You can download them as a file or delete them in Settings at any time.</p>
 <h2>Google Drive sync</h2>
 <p>It is off until you connect Google Drive in Settings.</p>
@@ -39,7 +41,8 @@ export function privacyPage(opts: Options) {
 <p>What the chat itself keeps is up to the company that makes it.</p>
 <h2>Questions</h2>
 ${QUESTIONS}
-<a class="cta" href="../">Open ${name}</a>`
+<p class="go"><a class="cta" href="../">Open ${name}</a></p>`
+  )
   return page({
     opts,
     path: 'privacy/',
@@ -55,10 +58,11 @@ ${QUESTIONS}
 
 export function termsPage(opts: Options) {
   const name = esc(opts.siteName)
-  const body = `<h1>Terms of use</h1>
+  const body = doc(
+    `<h1>Terms of use</h1>
 <p class="lead">${name} is free to use, as it is and without any guarantee.</p>
-<p class="note">Last changed on December 31, 2026</p>
-<p>These terms are for this site, its connector for ChatGPT, Claude and other chats, and its program for AI agents.</p>
+<p class="note">Last changed on December 31, 2026</p>`,
+    `<p>These terms are for this site, its connector for ChatGPT, Claude and other chats, and its program for AI agents.</p>
 <h2>No guarantee</h2>
 <p>The numbers come from a simulation of the game. They can be wrong, and an update of the game can change them. Everything here comes without any warranty, and you use it at your own risk. It can change, stop working for a time or end.</p>
 <p>What you enter is kept in your browser, so keep a copy of it: <em>Settings</em> saves it as a file. The <a href="../privacy/">privacy page</a> says what happens with your data.</p>
@@ -70,6 +74,7 @@ export function termsPage(opts: Options) {
 <p>${name} is made by players. HoYoverse has not made, checked or approved it. Genshin Impact, its characters, names and pictures belong to their owners.</p>
 <h2>Questions</h2>
 ${QUESTIONS}`
+  )
   return page({
     opts,
     path: 'terms/',

@@ -2,8 +2,12 @@
 
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { transformSync } from 'esbuild'
 // biome-ignore lint/style/noRestrictedImports: build-time Node code, by the same rule as the app
 import { directionOf } from '../../../libs/gi/i18n/src/siteLanguage'
+import type { BetaContent } from '../vite-plugin-released.mts'
+import { fontTags } from './fonts.mts'
+import { drawingsFor } from './icons.mts'
 import {
   alternates,
   ENGLISH,
@@ -12,8 +16,8 @@ import {
   type Language,
   numberLinks,
 } from './language.mts'
-import { folderOf } from './paths'
-import { esc, pct } from './words'
+import { BUILDS_PATH, folderOf } from './paths'
+import { esc } from './words'
 
 export * from './paths'
 export { esc, fmtInt, list, pct, stat } from './words'
@@ -32,11 +36,11 @@ export type Options = {
   englishTexts: string
   /** HTML injected at the end of every page's <body> (e.g. the analytics snippet) */
   bodyEndHtml?: string
-  /** characters not released yet (their pages say the kit follows beta data) */
-  upcoming?: Set<string>
+  /** What is not released yet: the pages of these characters say so */
+  beta?: Pick<BetaContent, 'label' | 'characters' | 'kitUpdates' | 'kitRows'>
   /**
    * keys left out entirely: characters get no page, weapons and artifact sets leave the rankings
-   * (the released-only build, without beta content)
+   * (the released-only build, without what the beta changes of released characters either)
    */
   exclude?: Set<string>
 }
@@ -76,50 +80,21 @@ export const readLoc = (file: string) =>
 /** Something to copy: a command, settings, a rotation */
 export const code = (text: string) => `<pre><code>${esc(text)}</code></pre>`
 
-const CSS = `
-*{box-sizing:border-box}
-body{margin:0;background:#08080a;color:#ece5d8;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-a{color:#ece5d8;text-decoration-color:rgba(236,229,216,.35);text-underline-offset:3px}
-header,main,footer{max-width:780px;margin:0 auto;padding:0 20px}
-header{display:flex;align-items:center;gap:10px;height:64px;border-bottom:1px solid #22222a}
-header a{display:flex;align-items:center;gap:10px;color:#ece5d8;text-decoration:none;font-weight:700}
-header img{width:26px;height:26px}
-h1{font-size:2rem;line-height:1.2;margin:32px 0 8px}
-h2{font-size:1.15rem;margin:32px 0 8px}
-h3{font-size:1rem;margin:22px 0 4px}
-code{font:.88em/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
-pre{margin:8px 0;padding:10px 14px;border:1px solid #2c2c36;border-radius:10px;background:#101014;white-space:pre-wrap}
-.lead{color:#b8b2a7;font-size:1.05rem}
-.note{color:#8f8a80;font-size:.9rem}
-.badge{display:inline-block;padding:2px 10px;border-radius:999px;background:rgba(236,229,216,.1);color:#ece5d8;font-size:.8rem;font-weight:600}
-.cta{display:inline-block;margin:16px 0;padding:12px 22px;border-radius:10px;background:#ece5d8;color:#121214;font-weight:700;text-decoration:none}
-ul{padding-inline-start:20px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}
-.chips a{display:inline-block;padding:4px 12px;border:1px solid #2c2c36;border-radius:999px;text-decoration:none;color:#ece5d8}
-.summary{margin:20px 0 4px;padding:6px 20px 10px;border:1px solid #2c2c36;border-radius:12px;background:#101014}
-.summary h2{margin:12px 0 4px}
-.summary dl{display:grid;grid-template-columns:fit-content(45%) 1fr;gap:6px 18px;margin:10px 0}
-.summary dt{color:#8f8a80}
-.summary dd{margin:0}
-table{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:.95rem}
-th,td{text-align:start;padding:7px 10px;border-bottom:1px solid #1d1d24;vertical-align:top}
-th{color:#8f8a80;font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
-th.n,td.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
-td.r{width:2.2em;color:#8f8a80}
-td small{display:block;margin-top:4px;color:#8f8a80}
-th[scope=row]{color:inherit;font-size:inherit;text-transform:none;letter-spacing:0}
-.bar{display:inline-block;height:6px;border-radius:3px;background:#ece5d8;vertical-align:middle;opacity:.6}
-.of{display:inline-block;min-width:3.9em}
-.gear td:first-child{width:32%}
-.gear td:nth-child(2):not(:last-child){width:27%}
-dl.faq dt{margin-top:22px;font-weight:700}
-dl.faq dd{margin:6px 0 0;color:#cfc8bb}
-[dir=rtl] *{unicode-bidi:plaintext;letter-spacing:0}[dir=rtl] :is(body,th,td){text-align:right}[dir=rtl] :is(th,td).n{text-align:left}
-footer{margin-top:48px;padding:24px 20px 40px;border-top:1px solid #22222a;color:#8f8a80;font-size:.85rem}
-@media(max-width:600px){main{padding:0 16px}table{font-size:.88rem}table:has(th:nth-child(4)){font-size:clamp(.76rem,3.4vw,.88rem)}table:has(th:nth-child(5)){font-size:clamp(.74rem,3.25vw,.88rem)}th,td{padding:7px 3px}th{font-size:.72rem;letter-spacing:0}th.n,td.n{white-space:normal}td.r{width:1.4em}.bar{display:none}.of{min-width:0}html:not([lang=en]) :is(th,td){-webkit-hyphens:auto;hyphens:auto}}
-@media(max-width:380px){th{font-size:.68rem}th,td{padding:7px 2px}}
-@media(max-width:340px){th,td{-webkit-hyphens:auto;hyphens:auto}td{overflow-wrap:anywhere}}
-`
+/** A style sheet of this folder, as it stands in a page's head */
+export function styleTag(file: string) {
+  const css = readFileSync(resolve(import.meta.dirname, file), 'utf8')
+  const { code } = transformSync(css, { loader: 'css', minify: true })
+  return `<style>${code.trim()}</style>`
+}
+const STYLE = styleTag('pages.css')
+/** …and a script of this folder, as it stands at the end of a page's body */
+export function scriptTag(file: string) {
+  const js = readFileSync(resolve(import.meta.dirname, file), 'utf8')
+  const { code } = transformSync(js, { format: 'esm', minify: true })
+  return `<script type="module">${code.trim()}</script>`
+}
+
+const COPY = scriptTag('copy.js')
 
 /**
  * The site's address has no www. A browser keeps data by address: who has some with www stays there,
@@ -146,6 +121,20 @@ export function fitDescription(text: string, path: string) {
   return fitted
 }
 
+/** What fits beside the name in the header, in Latin letters */
+const MAX_LETTERS = 108
+/** Whether the header's links need a line of their own: Cyrillic letters are wider, Chinese ones twice as wide */
+function isLong(texts: readonly string[]) {
+  const letters = texts.join('')
+  const count = (script: RegExp) => letters.match(script)?.length ?? 0
+  return (
+    letters.length +
+      0.2 * count(/[\u0400-\u04ff]/g) +
+      count(/[\u1100-\uffdc]/g) >
+    MAX_LETTERS
+  )
+}
+
 /** With a space before small print, which has a line of its own here: many readers drop the tags */
 const spaced = (body: string) => body.replace(/(\S)<small>/g, '$1 <small>')
 
@@ -161,6 +150,7 @@ export function page({
   dateModified,
   extraLd = [],
   head = '',
+  isAnywhere = false,
 }: {
   opts: Options
   /** Of the page in English */
@@ -176,6 +166,8 @@ export function page({
   extraLd?: object[]
   /** At the end of its <head> */
   head?: string
+  /** It is shown at any address: its links cannot start from there */
+  isAnywhere?: boolean
 }) {
   const { lang, folder, texts, html } = language
   const { shell } = texts
@@ -184,19 +176,17 @@ export function page({
   if (!isPublic(opts)) index = false
   const description = fitDescription(fullDescription, path)
   const depth = path.split('/').filter(Boolean).length
-  const up = '../'.repeat(depth)
+  const up = isAnywhere ? '/' : '../'.repeat(depth)
   const home = up + folder
   const isTranslated = isInEveryLanguage(name)
-  const links = [
-    ...numberLinks(texts),
-    ['mcp/', 'MCP'],
-    ['faq/', shell.faq],
-    ['privacy/', shell.privacy],
-    ['terms/', shell.terms],
-  ].map(
-    ([to, words]) =>
-      `<a href="${isInEveryLanguage(to) ? home : up}${to}">${esc(words)}</a>`
-  )
+  const link = (to: string, words: string, attributes = '') =>
+    `<a href="${isInEveryLanguage(to) ? home : up}${to}"${attributes}>${esc(words)}</a>`
+  const [, section] = breadcrumb
+  const nav = [
+    [BUILDS_PATH, texts.builds.short] as const,
+    ...numberLinks(texts).slice(1),
+  ]
+  const open = html(shell.open, { site: opts.siteName })
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -251,31 +241,44 @@ ${isTranslated && index ? `${alternates(opts.siteUrl, name).join('\n')}\n` : ''}
 <meta name="twitter:description" content="${esc(description)}" />
 <meta name="twitter:image" content="${opts.siteUrl}og-image.png?v=2" />
 <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
-<style>${CSS.trim()}</style>
+${fontTags(lang, up)}${STYLE}
 ${isPublic(opts) ? `${LEAVE_WWW}\n` : ''}${KEEP_SOURCE}
 ${head}</head>
 <body>
-<header><a href="${home}"><img src="${up}favicon.svg" alt="Logo" />${esc(opts.siteName)}</a></header>
+${drawingsFor(body)}<header class="top"><div${isLong([...nav.map(([, words]) => words), open]) ? ' class="long"' : ''}>
+<a class="brand" href="${home}"><img src="${up}favicon.svg" alt="" width="26" height="26" /><img class="word" src="${up}wordmark.svg" alt="${esc(opts.siteName)}" width="149" height="18" /></a>
+<nav>${nav.map(([to, words]) => link(to, words, to === section?.path ? ` aria-current="${to === name ? 'page' : 'true'}"` : '')).join('')}</nav>
+<a class="cta quiet" href="${home}">${open}</a>
+</div></header>
 <main>
-${spaced(body)}
+${
+  breadcrumb.length > 2
+    ? `<nav class="crumbs">${breadcrumb
+        .slice(0, -1)
+        .map(({ name: words, path: to }) => link(to, words))
+        .join('')}<span>${esc(breadcrumb.at(-1)!.name)}</span></nav>\n`
+    : ''
+}${spaced(body)}
 </main>
-<footer>
-<p>${links.join(' · ')} · <a href="${home}">${html(shell.open, { site: opts.siteName })}</a></p>
-${isTranslated ? `<p>${LANGUAGES.map((known) => (known.lang === lang ? known.name : `<a href="${up}${folderOf(known.lang)}${name}" lang="${known.lang}" hreflang="${known.lang}">${known.name}</a>`)).join(' · ')}</p>\n` : ''}<p>${html(shell.notAffiliated, { site: opts.siteName })}</p>
-</footer>
+${language === ENGLISH && body.includes('<pre>') ? COPY : ''}
+<footer class="end"><div>
+<ul>${[
+    ...numberLinks(texts),
+    ['mcp/', 'MCP'],
+    ['faq/', shell.faq],
+    ['privacy/', shell.privacy],
+    ['terms/', shell.terms],
+  ]
+    .map(([to, words]) => `<li>${link(to!, words!)}</li>`)
+    .join('')}</ul>
+${isTranslated ? `<ul class="languages">${LANGUAGES.map((known) => `<li>${known.lang === lang ? `<span aria-current="true">${known.name}</span>` : `<a href="${up}${folderOf(known.lang)}${name}" lang="${known.lang}" hreflang="${known.lang}">${known.name}</a>`}</li>`).join('')}</ul>\n` : ''}<p>${html(shell.notAffiliated, { site: opts.siteName })}</p>
+</div></footer>
 ${opts.bodyEndHtml ?? ''}
 </body>
 </html>
 `
 }
 
-/** A share of the best (%), with its bar */
-export const share = (rel: number) =>
-  `<span class="bar" style="width:${Math.max(4, Math.round((rel - 60) * 1.6))}px"></span><span class="of">${pct(rel)}</span>`
-export const relCell = (rel: number | undefined) =>
-  rel === undefined
-    ? '<td class="n">–</td>'
-    : `<td class="n">${share(rel)}</td>`
 export const isPublic = (opts: Options) =>
   !opts.publicSiteUrl || opts.publicSiteUrl === opts.siteUrl
 export const publicUrl = (opts: Options) => opts.publicSiteUrl ?? opts.siteUrl

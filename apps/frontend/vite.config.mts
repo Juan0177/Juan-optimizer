@@ -510,19 +510,22 @@ export default defineConfig(({ command }) => ({
     earlyWatchPlugin(),
     importAgainPlugin(),
     cloudflareWebAnalyticsPlugin(siteHost),
-    // static landing pages (/<name>-optimizer/, /optimizers/), sitemap.xml and robots.txt
-    seoPagesPlugin({
-      siteUrl: `https://${siteHost}/`,
-      publicSiteUrl: `https://${PUBLIC_HOST}/`,
-      siteName: 'Stellar Optimizer',
-      englishTexts: `assets/locales/en/${NAMESPACE}.json?v=${hashLocales()}`,
-      bodyEndHtml: `<script>${cfBeacon(siteHost)}</script>`,
-      upcoming: new Set(beta.characters),
-      // the released-only build: no beta characters' pages, no beta weapons or sets in rankings
-      exclude: released
-        ? new Set([...beta.characters, ...beta.weapons, ...beta.artifactSets])
-        : undefined,
-    }),
+    // static landing pages (/<character>/, /optimizers/), sitemap.xml and robots.txt
+    seoPagesPlugin(
+      {
+        siteUrl: `https://${siteHost}/`,
+        publicSiteUrl: `https://${PUBLIC_HOST}/`,
+        siteName: 'Stellar Optimizer',
+        englishTexts: `assets/locales/en/${NAMESPACE}.json?v=${hashLocales()}`,
+        bodyEndHtml: `<script>${cfBeacon(siteHost)}</script>`,
+        beta,
+        // the released-only build: no beta characters' pages, no beta weapons or sets in rankings
+        exclude: released
+          ? new Set([...beta.characters, ...beta.weapons, ...beta.artifactSets])
+          : undefined,
+      },
+      webp.originalsOf
+    ),
     // the card with a team's DPS that ChatGPT and Claude show
     chatCardPlugin(),
     react(),

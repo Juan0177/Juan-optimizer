@@ -27,7 +27,7 @@ const known = (
   weapon: 'polearm',
   constellation,
   icon: `assets/${name}.png`,
-  page: `${name.toLowerCase().replace(/ /g, '-')}-optimizer/`,
+  page: `${name.toLowerCase().replace(/ /g, '-')}/`,
   ...more,
 })
 const member = (
@@ -95,7 +95,7 @@ const raiden: RankedCharacter = {
   name: 'Raiden Shogun',
   element: 'electro',
   rarity: 5,
-  page: 'raiden-shogun-optimizer/',
+  page: 'raiden-shogun/',
   teamPage: national.page,
   members: national.members.map((m) => m.character),
   free: [75_379, 77_000, 90_000, 91_000, 92_000, 93_000, 99_000],
@@ -114,7 +114,7 @@ const ranking: Ranking = { game: '7.3', characters: [raiden] }
 const build: CharacterFacts = {
   name: 'Raiden Shogun',
   game: '7.3',
-  page: 'raiden-shogun-optimizer/',
+  page: 'raiden-shogun/',
   teams: [{ ...index.teams[0]!, sharePercent: 21, energyNeed: 250 }],
   energyRecharge: '180% to 250%',
   weapons: [
@@ -545,7 +545,7 @@ describe('builds and rankings', () => {
       'Another one does more at C2 to C6, with Engulfing Lightning at C6: Raiden Q'
     )
     expect(text).toContain('- 250% in Raiden National')
-    expect(text).toContain(`${SITE}/raiden-shogun-optimizer/`)
+    expect(text).toContain(`${SITE}/raiden-shogun/`)
   })
 
   it('says so for someone without numbers', async () => {

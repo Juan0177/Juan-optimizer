@@ -94,10 +94,10 @@ function rankedCharacter(
     : []
 }
 
-/** `page`: the calculator's data, with its characters in the order of `characters`; `engine`: its worker */
+/** `page`: the calculator's data; `engine`: its worker */
 export function factFiles(
   data: Teams,
-  characters: SiteCharacter[],
+  characters: readonly SiteCharacter[],
   page: PageData,
   engine: string
 ): Record<string, string> {
@@ -110,11 +110,10 @@ export function factFiles(
     calculatedOn: generated,
     engine,
     texts: page.texts,
-    characters: characters.map(
-      ({ name, path }, i): KnownCharacter => ({
-        ...page.characters[i]!,
-        page: path,
-        ...(calculated.some((facts) => facts.name === name) && {
+    characters: page.characters.map(
+      ({ art: _, ...character }): KnownCharacter => ({
+        ...character,
+        ...(calculated.some(({ name }) => name === character.name) && {
           isCalculated: true,
         }),
       })

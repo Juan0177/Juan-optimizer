@@ -5,27 +5,37 @@
 import { asCommand } from './agents.mts'
 import { DATA_CSV, DATA_JSON, datasetLd } from './data.mts'
 import { isFiveStar } from './facts'
+import { setsTable, weaponsTable } from './gearTables.mts'
 import { ENGLISH, type Language } from './language.mts'
+import { memberCard } from './markup'
+import {
+  characterOf,
+  face,
+  finder,
+  portrait,
+  type Site,
+  setTiles,
+  teamRows,
+  type View,
+  viewAt,
+  viewIn,
+  weaponTile,
+} from './parts.mts'
 import {
   CALCULATOR_PATH,
   code,
   esc,
   fmtInt,
   list,
-  type Options,
   page,
   pct,
   TEAMS_PATH,
 } from './shell.mts'
 import {
   calculatorLink,
-  energyNeed,
   legendOf,
-  mainsText,
   names,
-  rowsOf,
   type SiteCharacter,
-  setsTable,
   shortName,
   type Team,
   type TeamMember,
@@ -33,25 +43,73 @@ import {
   teamLabel,
   teamName,
   teamPath,
-  weaponsTable,
 } from './teams.mts'
 import { fill } from './texts'
-import { ENEMY, setsText } from './words'
+import { ENEMY, setsText, shortStat } from './words'
+import { written } from './written.mts'
 
 /** What every page of numbers says of how they came about */
 export const method = (
   { generated: date, version }: Teams,
   { texts, html } = ENGLISH
-) => `<ul>
+) => `<ul class="how">
 ${texts.method.map((text) => `<li>${html(text, { enemy: texts.words.enemy, version, date })}</li>`).join('\n')}
 </ul>`
 
-function memberRankings(member: TeamMember) {
+/** A member's card, with the picture at once where it is in the first screen */
+function cardOf(view: View, member: TeamMember, isFirst: boolean) {
+  const { character, constellation, dps, sharePercent, weapon, sets } = member
+  const { element, path } = characterOf(view, character)
+  const { has, needs } = member.energyRecharge
+  const { hp, atk, eleMas, critRate_, critDMG_ } = member.stats
+  const worn = setsText(sets)
+  return memberCard({
+    element,
+    to: view.to(path),
+    art: portrait(view, member, isFirst),
+    name: character,
+    constellation: `C${constellation}`,
+    figure: fmtInt(dps),
+    unit: 'DPS',
+    aside: pct(sharePercent),
+    share: sharePercent,
+    weapon: {
+      picture: weaponTile(view, weapon.name, 44),
+      name: weapon.name,
+      refinement: `R${weapon.refinement}`,
+    },
+    sets: { picture: setTiles(view, worn, 44), name: worn },
+    mains: [member.sands, member.goblet, member.circlet].map(shortStat),
+    numbers: [
+      ['HP', fmtInt(hp)],
+      ['ATK', fmtInt(atk)],
+      ['EM', fmtInt(eleMas)],
+      ['CRIT', `${pct(critRate_)} / ${pct(critDMG_)}`],
+      ['Energy Recharge', pct(has)],
+      ['Energy Recharge needed', pct(Math.max(100, needs))],
+    ],
+  })
+}
+
+/** Open for whom the team is built around, and with the best of both to see on the others */
+function memberRankings(view: View, member: TeamMember, isOpen: boolean) {
+  const { element } = characterOf(view, member.character)
   const name = esc(member.character)
-  return `<h3>Best weapons for ${name} in this team</h3>
-${weaponsTable(member)}
+  const [[weapon], [sets]] = [member.bestWeapons, member.bestSets]
+  return `<details class="compared ${element}"${isOpen ? ' open' : ''}>
+<summary>${face(view, member.character, { size: 48, isNamed: true })}<b>${name}</b><span>${weaponTile(view, weapon.weapon, 36)}${setTiles(view, sets.sets, 36)}</span></summary>
+<div class="columns">
+<section>
+<h3>Best weapons for ${name} in this team</h3>
+${weaponsTable(view, member)}
+</section>
+<section>
 <h3>Best artifact sets for ${name} in this team</h3>
-${setsTable(member)}`
+${setsTable(view, member)}
+<p class="note">With ${esc(member.setsWith)}.</p>
+</section>
+</div>
+</details>`
 }
 
 /** The team as a command: something to change and compare with */
@@ -63,75 +121,68 @@ const commandFor = (team: Team) =>
 const sourceLink = ({ name, url }: Team['source']) =>
   url ? `<a href="${esc(url)}">${esc(name)}</a>` : esc(name)
 
-export function teamPage(
-  opts: Options,
-  data: Teams,
-  team: Team,
-  characters: SiteCharacter[]
-) {
+export function teamPage(site: Site, team: Team) {
+  const { opts, data } = site
+  const view = viewAt(site, 2)
   const { members, source, guide } = team
   const path = teamPath(team)
   const main = members.find((m) => m.character === team.mainDps) ?? members[0]
-  const linked = (name: string) => {
-    const found = characters.find((c) => c.name === name)
-    return found ? `<a href="../../${found.path}">${esc(name)}</a>` : esc(name)
-  }
+  const { element } = characterOf(site, main.character)
   const related = data.teams.filter(
     (other) => other !== team && names(other).includes(team.mainDps)
   )
   const label = teamLabel(team)
   const everyone = names(team)
-  const body = `<h1>${esc(label)} DPS: ${esc(teamName(team))}</h1>
-<p class="lead"><strong>${esc(label)} does ${fmtInt(team.dps)} DPS</strong>: ${esc(list(everyone))} deal ${fmtInt(team.damagePerRotation)} damage in a rotation of ${team.rotationSeconds} s against ${ENEMY}, with KQM-standard artifacts and no weapons from limited banners.</p>
-<section class="summary">
-<h2>Damage and Energy Recharge</h2>
-<table><thead><tr><th>Character</th><th class="n">DPS</th><th class="n">Share</th><th class="n">Energy Recharge</th></tr></thead><tbody>
-${rowsOf(
-  members,
-  (m) =>
-    `<td>${linked(m.character)} C${m.constellation}</td><td class="n">${fmtInt(m.dps)}</td><td class="n">${pct(m.sharePercent)}</td><td class="n">${pct(m.energyRecharge.has)}<small>${energyNeed(m)}</small></td>`
-)}
-</tbody></table>
+  const body = `<section class="opening ${element}">
+<div>
+<h1>${esc(label)} DPS<i>: </i><span>${esc(teamName(team))}</span></h1>
+<p class="lead">${fmtInt(team.damagePerRotation)} damage in a rotation of ${team.rotationSeconds} s, against ${ENEMY}, with KQM-standard artifacts and no weapons from limited banners.</p>${
+    team.isBeta
+      ? `\n<p class="note">Calculated with the characters and talents of ${esc(data.game)}, which can still change.</p>`
+      : ''
+  }
+</div>
+<div>
+<strong class="figure">${fmtInt(team.dps)}<small>DPS</small></strong>
+<p class="go"><a class="cta" href="${esc(team.link)}">Open this team and use your own builds</a> <a class="cta quiet" href="${view.to(esc(calculatorLink(team)))}">Change it in the DPS calculator</a></p>
+</div>
 </section>
-<h2>Builds</h2>
-<table><thead><tr><th>Character</th><th>Weapon</th><th>Artifacts</th></tr></thead><tbody>
-${rowsOf(
-  members,
-  (m) =>
-    `<td>${esc(m.character)}</td><td>${esc(m.weapon.name)} R${m.weapon.refinement}</td><td>${esc(setsText(m.sets))}<small>${esc(mainsText(m))}</small><small>${fmtInt(m.stats.hp)} HP, ${fmtInt(m.stats.atk)} ATK, ${fmtInt(m.stats.eleMas)} EM, CRIT ${pct(m.stats.critRate_)} / ${pct(m.stats.critDMG_)}</small></td>`
-)}
-</tbody></table>
+<h2>Damage, builds and Energy Recharge</h2>
+<ul class="cards builds">
+${members.map((member, i) => cardOf(view, member, i < 2)).join('\n')}
+</ul>
 <p class="note">Weapons that are not from a limited banner. The rankings below have the others.</p>
-<a class="cta" href="${esc(team.link)}">Open this team and use your own builds</a>
-<p>Another member, weapon or constellation? <a href="../../${esc(calculatorLink(team))}">Change it in the DPS calculator</a>.</p>
 <h2>Rotation</h2>
-${code(team.rotation)}
-${team.opener ? `<p>The first time:</p>\n${code(team.opener)}\n` : ''}<p>${team.rotationSeconds} s long. From ${sourceLink(source)}.${
+<p>${team.rotationSeconds} s long. From ${sourceLink(source)}.${
     team.notes.length ? ` ${esc(team.notes.join(' '))}` : ''
   }</p>
+${written(view, everyone, team, legendOf(team))}
 ${
   guide
-    ? `<p>The rotation from ${sourceLink(guide.source)} does ${fmtInt(guide.dps)} DPS, with builds made for it:</p>\n${code(guide.rotation)}\n`
+    ? `<h3>The rotation from ${sourceLink(guide.source)}</h3>
+<p>It does ${fmtInt(guide.dps)} DPS, with builds made for it.</p>
+${written(view, everyone, guide)}\n`
     : ''
-}<p class="note">${esc(legendOf(team))}</p>
-<h2>Weapons and artifacts compared</h2>
+}<h2>Weapons and artifacts compared</h2>
 <p>How the whole team's DPS changes with one member's weapon or artifact set. Each has its own best main stats and substats. Less than about 2% apart is a tie. What leaves someone short of Energy comes last.</p>
-${[main, ...members.filter((m) => m !== main)].map(memberRankings).join('\n')}
+${[main, ...members.filter((m) => m !== main)].map((member) => memberRankings(view, member, member === main)).join('\n')}
 <h2>How this was calculated</h2>
 ${method(data)}
 <h2>With your own builds</h2>
-<p>Your artifacts, constellations and weapons change the result. <a href="${esc(team.link)}">Open the team in ${esc(opts.siteName)}</a> to use them. <a href="../../mcp/">An AI agent</a> can calculate it too, on your own computer, with a command like this one. Add a weapon, a constellation or another character to compare:</p>
-${code(commandFor(team))}
+<p>Your artifacts, constellations and weapons change the result. <a href="${esc(team.link)}">Open the team in ${esc(opts.siteName)}</a> to use them.${
+    team.isBeta
+      ? '</p>'
+      : ` <a href="${view.to('mcp/')}">An AI agent</a> can calculate it too, on your own computer, with a command like this one. Add a weapon, a constellation or another character to compare:</p>
+${code(commandFor(team))}`
+  }
 ${
   related.length
-    ? `<h2>More teams with ${esc(team.mainDps)}</h2>\n<ul>${related
-        .map(
-          (other) =>
-            `<li><a href="../../${teamPath(other)}">${esc(teamLabel(other))}: ${esc(teamName(other))}</a>, ${fmtInt(other.dps)} DPS</li>`
-        )
-        .join('\n')}</ul>\n`
+    ? `<h2>More teams with ${esc(team.mainDps)}</h2>
+<table class="teams"><thead><tr><th></th><th>Team, and who does how much of the damage</th><th class="n">DPS</th></tr></thead><tbody>
+${teamRows(view, related)}
+</tbody></table>\n`
     : ''
-}<p><a href="../">All teams</a></p>`
+}<p><a href="${view.to(TEAMS_PATH)}">All teams</a></p>`
   return page({
     opts,
     path,
@@ -141,52 +192,33 @@ ${
     dateModified: data.generated,
     breadcrumb: [
       { name: opts.siteName, path: '' },
-      { name: 'Team DPS', path: 'teams/' },
+      { name: 'Team DPS', path: TEAMS_PATH },
       { name: teamName(team), path },
     ],
   })
 }
 
 /** Constellations of 5★ characters beyond C0: they make teams hard to compare */
-const extras = (
-  team: Team,
-  characters: SiteCharacter[],
-  { texts, character, constellation }: Language
-) =>
+const extras = (site: Site, team: Team, language: Language) =>
   team.members
     .filter(
-      (m) =>
-        m.constellation > 0 &&
-        characters.find((c) => c.name === m.character)?.rarity === 5
+      (m) => m.constellation > 0 && characterOf(site, m.character).rarity === 5
     )
     .map((m) =>
-      fill(texts.words.characterAt, {
-        constellation: constellation(m.constellation),
-        character: character(m.character),
+      fill(language.texts.words.characterAt, {
+        constellation: language.constellation(m.constellation),
+        character: language.character(m.character),
       })
     )
-
-function teamsTable(
-  teams: Team[],
-  characters: SiteCharacter[],
-  language: Language
-) {
-  const { texts, html, to, character, percent } = language
-  const { teams: t, words } = texts
-  return `<table><thead><tr><th>${words.team}</th><th>${t.mostDamage}</th><th class="n">DPS</th></tr></thead><tbody>
-${rowsOf(teams, (team) => {
-  const [top] = [...team.members].sort((a, b) => b.dps - a.dps)
-  const more = extras(team, characters, language)
-  return `<td><a href="${to(teamPath(team))}">${esc(teamLabel(team, language))}<small>${esc(teamName(team, language))}</small></a>${more.length ? `<small>${html(t.with, { names: language.list(more) })}</small>` : ''}</td><td>${esc(character(top.character))}&nbsp;${percent(top.sharePercent)}</td><td class="n">${fmtInt(team.dps)}</td>`
-})}
-</tbody></table>`
-}
 
 /** As many as the lists of teams with few 5★ characters have */
 const TOP = 10
 
 /** The best teams for players who have few 5★ characters, most DPS first */
-export function fewFiveStars({ teams }: Teams, characters: SiteCharacter[]) {
+export function fewFiveStars(
+  { teams }: Teams,
+  characters: readonly SiteCharacter[]
+) {
   const fiveStars = new Set(
     characters.filter(isFiveStar).map(({ name }) => name)
   )
@@ -203,19 +235,13 @@ export function fewFiveStars({ teams }: Teams, characters: SiteCharacter[]) {
   }
 }
 
-const teamAndDps = (team: Team, language: Language) =>
-  `<a href="${language.to(teamPath(team))}">${esc(teamName(team, language))}</a>: ${fmtInt(team.dps)} DPS`
-
-export function teamsPage(
-  opts: Options,
-  data: Teams,
-  characters: SiteCharacter[],
-  language: Language
-) {
+export function teamsPage(site: Site, language: Language) {
+  const { opts, data, characters } = site
+  const view = viewIn(site, language)
   const { texts, html, to, list, character } = language
   const { teams: t, words, shell } = texts
   const { teams, game } = data
-  const { siteName: site } = opts
+  const { siteName } = opts
   const [first] = teams
   const { one, none } = fewFiveStars(data, characters)
   const few = [
@@ -233,14 +259,34 @@ export function teamsPage(
     },
   ]
   const nameList = (team: Team) => list(names(team).map(character))
+  const table = (shown: readonly Team[]) =>
+    `<table class="teams"><thead><tr><th></th><th>${words.team}</th><th class="n">DPS</th></tr></thead><tbody>
+${teamRows(view, shown, {
+  below(team) {
+    const more = extras(site, team, language)
+    return more.length
+      ? `<small class="with">${html(t.with, { names: list(more) })}</small>`
+      : ''
+  },
+})}
+</tbody></table>`
   const section = ({ id, title, teams }: (typeof few)[number]) => {
     const [best] = teams
     const [isCut, count] = [teams.length > TOP, teams.length]
-    return `<h2 id="${id}">${html(title)}</h2>
+    return `<section data-group>
+<h2 id="${id}">${html(title)}</h2>
 <p>${html(t.most, { names: nameList(best), dps: fmtInt(best.dps) })} ${isCut ? html(t.someShown, { count: TOP, of: count }) : html(t.allShown, { count })} ${html(t.traveler)}</p>
-${teamsTable(teams.slice(0, TOP), characters, language)}`
+${table(teams.slice(0, TOP))}
+</section>`
   }
-  const body = `<h1>${html(t.heading)}</h1>
+  const pick = (who: string, team: Team, more: string) => `<li>
+<h3>${html(who)}</h3>
+<a href="${to(teamPath(team))}"><span class="strip">${team.members.map((member) => `<span class="${characterOf(site, member.character).element}">${portrait(view, member)}</span>`).join('')}</span>
+<strong class="figure">${fmtInt(team.dps)}<small>DPS</small></strong>
+<span>${esc(teamName(team, language))}</span></a>
+${more}</li>`
+  const body = `<section class="opening plain">
+<h1>${html(t.heading)}</h1>
 <p class="lead">${html(t.lead, {
     count: teams.length,
     enemy: words.enemy,
@@ -248,28 +294,33 @@ ${teamsTable(teams.slice(0, TOP), characters, language)}`
     dps: fmtInt(first.dps),
     game,
   })}</p>
-<section class="summary">
+</section>
 <h2>${html(t.bestWith)}</h2>
-<dl>
-<dt>${html(t.any)}</dt><dd>${teamAndDps(first, language)}</dd>
+<ul class="picks">
+${pick(t.any, first, `<a href="#all">${html(t.allTeams)}</a>`)}
 ${few
-  .map(
-    ({ id, who, teams }) =>
-      `<dt>${html(who)}</dt><dd>${teamAndDps(teams[0], language)}<br /><a href="#${id}">${teams.length > TOP ? html(t.theBest, { count: TOP }) : html(t.all, { count: teams.length })}</a></dd>`
+  .map(({ id, who, teams }) =>
+    pick(
+      who,
+      teams[0],
+      `<a href="#${id}">${teams.length > TOP ? html(t.theBest, { count: TOP }) : html(t.all, { count: teams.length })}</a>`
+    )
   )
   .join('\n')}
-</dl>
-</section>
-<h2>${html(t.allTeams)}</h2>
-${teamsTable(teams, characters, language)}
+</ul>
+${finder(view)}
+<section data-group>
+<h2 id="all">${html(t.allTeams)}</h2>
 <p class="note">${html(t.noTierList)}</p>
+${table(teams)}
+</section>
 ${few.map(section).join('\n')}
 <h2>${html(words.howCalculated)}</h2>
 ${method(data, language)}
 <h2>${html(t.use)}</h2>
-<p>${html(t.useText, { site }, [to(DATA_CSV), to(DATA_JSON)])}</p>
+<p>${html(t.useText, { site: siteName }, [to(DATA_CSV), to(DATA_JSON)])}</p>
 <h2>${html(t.another)}</h2>
-<p>${html(t.anotherText, { site }, [to(CALCULATOR_PATH), to(''), to('mcp/')])}</p>`
+<p>${html(t.anotherText, { site: siteName }, [to(CALCULATOR_PATH), to(''), to('mcp/')])}</p>`
   return page({
     opts,
     path: TEAMS_PATH,
@@ -279,7 +330,7 @@ ${method(data, language)}
     body,
     dateModified: data.generated,
     breadcrumb: [
-      { name: opts.siteName, path: '' },
+      { name: siteName, path: '' },
       { name: shell.teams, path: TEAMS_PATH },
     ],
     extraLd: [

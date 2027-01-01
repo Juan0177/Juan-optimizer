@@ -25,3 +25,10 @@ export function byId(id: string) {
   if (!element) throw new Error(`#${id} is not in the page`)
   return element
 }
+
+/** What `markup` is as elements. Whatever comes from a link has to be escaped in it: seo/markup.ts does */
+export function drawn(markup: string) {
+  const template = el('template')
+  template.innerHTML = markup
+  return template.content
+}

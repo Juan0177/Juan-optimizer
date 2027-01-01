@@ -8,6 +8,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 // biome-ignore lint/style/noRestrictedImports: build-time Node code tells the same commands as the app's page
 import * as install from '../../../libs/gi/page-mcp/src/install'
+import { doc } from './doc.mts'
 import {
   CALCULATOR_PATH,
   code,
@@ -63,6 +64,28 @@ export const COMMANDS = [asCommand('simulate_team', NATIONAL), `${RUN} help`]
 const moreTime = `[mcp_servers.${PACKAGE}]
 tool_timeout_sec = 300`
 
+/** Where on the page an app's setup is */
+const SETUPS: Record<string, Record<string, string>> = {
+  'On the web or on your phone': {
+    ChatGPT: 'chatgpt',
+    Claude: 'claude',
+    Gemini: 'more-chats',
+    Grok: 'more-chats',
+    Perplexity: 'more-chats',
+    'Le Chat': 'more-chats',
+  },
+  'On your computer': {
+    'ChatGPT app': 'chatgpt-app',
+    'Claude Desktop': 'claude-desktop',
+    'Claude Code': 'claude-code',
+    Codex: 'codex',
+    Cursor: 'cursor',
+    'VS Code': 'vs-code',
+    Windsurf: 'more-apps',
+    'Gemini CLI': 'more-apps',
+  },
+}
+
 const megabytes = (bytes: number) => `${(bytes / 1e6).toFixed(1)} MB`
 
 export function agentsPage(
@@ -74,9 +97,21 @@ export function agentsPage(
   const site = publicUrl(opts)
   const download = (file: string) =>
     `<a href="${site}${PAGE}${file}">${file}</a> (${megabytes(downloads?.files[file].length ?? 0)})`
-  const body = `<h1>Genshin Impact DPS in ChatGPT, Claude and other AI agents</h1>
+  const body = doc(
+    `<h1>Genshin Impact DPS in ChatGPT, Claude and other AI agents</h1>
 <p class="lead"><strong>${name} is a free MCP server for Genshin Impact.</strong> Ask an AI how much damage a team does, and it usually guesses from memory. With this it answers with calculated numbers: each team is played hit by hit, with the game's own data. It needs no account.</p>
-<h2>What you can ask</h2>
+<dl class="setups">
+${Object.entries(SETUPS)
+  .map(
+    ([where, apps]) =>
+      `<div><dt>${where}</dt><dd class="jump">${Object.entries(apps)
+        .filter(([, id]) => downloads || id !== 'claude-desktop')
+        .map(([app, id]) => `<a href="#${id}">${app}</a>`)
+        .join('')}</dd></div>`
+  )
+  .join('\n')}
+</dl>`,
+    `<h2>What you can ask</h2>
 <ul>
 ${EXAMPLES.map((example) => `<li>${esc(example)}</li>`).join('\n')}
 </ul>
@@ -85,7 +120,7 @@ ${EXAMPLES.map((example) => `<li>${esc(example)}</li>`).join('\n')}
 <p>Add this address to the chat as a connector:</p>
 ${code(CONNECTOR)}
 <p>It answers from ${teams.length} <a href="../teams/">calculated teams</a> (version ${game}). For any other team it shows a card in the chat, which calculates it on your device in 10 to 30 seconds.</p>
-<h3>ChatGPT</h3>
+<h3 id="chatgpt">ChatGPT</h3>
 <ol>
 <li>On <a href="https://chatgpt.com/plugins">ChatGPT's Plugins page</a>, select the plus button, then "Add custom MCP server".</li>
 <li>Enter the name ${name}, the address above as the server URL, and "No authentication".</li>
@@ -93,9 +128,9 @@ ${code(CONNECTOR)}
 </ol>
 <p>Not every plan has this. Where it is missing, ask ChatGPT to get the program below:</p>
 ${code(`Install the npm package ${PACKAGE} and calculate the team DPS of Raiden, Xingqiu, Bennett and Xiangling with it.`)}
-<h3>Claude</h3>
+<h3 id="claude">Claude</h3>
 <p><a href="${esc(claudeLink)}">Add it to Claude</a>: the name and the address are filled in, so you only confirm. On the free plan you can have one connector of this kind. On a Team or Enterprise plan, an owner adds it.</p>
-<h3>Gemini, Grok, Perplexity and Le Chat</h3>
+<h3 id="more-chats">Gemini, Grok, Perplexity and Le Chat</h3>
 <table><tbody>
 <tr><td>Gemini</td><td>On <a href="https://gemini.google.com">gemini.google.com</a>, open Settings, then "Connected Apps", and select "Add a custom app". So far only in the US, for adults, in English.</td></tr>
 <tr><td>Grok</td><td>On <a href="https://grok.com/connectors">grok.com/connectors</a>, select "New Connector", then "Custom".</td></tr>
@@ -104,7 +139,7 @@ ${code(`Install the npm package ${PACKAGE} and calculate the team DPS of Raiden,
 </tbody></table>
 <h2>On your computer</h2>
 <p>The program does more than the connector. You can also ask it to find a better rotation, or give it your GOOD file or UID and ask who should wear which of your artifacts.</p>
-<h3>The ChatGPT desktop app</h3>
+<h3 id="chatgpt-app">The ChatGPT desktop app</h3>
 <p>In its settings, open "MCP servers", select "Add server" and enter this. Then save it and restart ChatGPT.</p>
 <table><tbody>
 ${chatGptForm.map(([field, values]) => `<tr><td>${field}</td><td>${values.map((value) => `<code>${value}</code>`).join('<br>')}</td></tr>`).join('\n')}
@@ -112,24 +147,24 @@ ${chatGptForm.map(([field, values]) => `<tr><td>${field}</td><td>${values.map((v
 <p>It needs <a href="https://nodejs.org">Node.js</a> 18 or newer. The program is small and downloads on first use.</p>
 ${
   downloads
-    ? `<h3>Claude Desktop</h3>
+    ? `<h3 id="claude-desktop">Claude Desktop</h3>
 <p>Download ${download(claudeFile)} and open it. Claude asks whether to install it. If nothing happens, drag the file into Claude's window. After an update of the game, download it again.</p>
 `
     : ''
-}<h3>Claude Code</h3>
+}<h3 id="claude-code">Claude Code</h3>
 <p>This and the ones below need Node.js 18 or newer too.</p>
 ${code(commands.claudeCode)}
-<h3>Codex</h3>
+<h3 id="codex">Codex</h3>
 <p>It shares its settings with the ChatGPT app, so this adds it to both:</p>
 ${code(commands.codex)}
 <p>They stop a tool after 60 seconds. On a slow computer, give it longer in the file <code>.codex/config.toml</code> in your home folder:</p>
 ${code(moreTime)}
-<h3>Cursor</h3>
+<h3 id="cursor">Cursor</h3>
 <p><a href="${esc(cursorLink)}">Add it to Cursor</a>, or add this to the file <code>.cursor/mcp.json</code> in your home folder:</p>
 ${code(settingsJson)}
-<h3>VS Code</h3>
+<h3 id="vs-code">VS Code</h3>
 <p><a href="${esc(vsCodeLink)}">Add it to VS Code</a>, or run "MCP: Add Server" from the Command Palette, select "Command (stdio)" and enter <code>${RUN}</code>.</p>
-<h3>Windsurf, Gemini CLI and others</h3>
+<h3 id="more-apps">Windsurf, Gemini CLI and others</h3>
 <p>Add what Cursor's file has above to their MCP settings.</p>
 ${
   downloads
@@ -171,6 +206,7 @@ await stellarOptimizer.call('simulate_team', ${JSON.stringify(NATIONAL)})`)}
 <p>An agent that can run commands needs no setup at all:</p>
 ${code(COMMANDS.join('\n'))}
 <p>The program is open source: <a href="${SOURCE}">${name} on GitHub</a>. To open a team with its builds and rotation in ${name} from your own site or tool, use the <a href="../import-spec/">team link format</a>.</p>`
+  )
   return page({
     opts,
     path: PAGE,

@@ -8,12 +8,12 @@ export const plain = (text: string) =>
 
 export const wordsOf = (text: string) =>
   text.split(/[^\p{L}\p{N}]+/u).map(plain)
-const namesOf = ({ name, own = name, key, also = [] }: PageCharacter) => [
+export const namesOf = ({
   name,
-  own,
+  own = name,
   key,
-  ...also,
-]
+  also = [],
+}: PageCharacter) => [name, own, key, ...also]
 
 /**
  * Whom a name means, where it is easy to tell: the engine knows more ways to write one, and its

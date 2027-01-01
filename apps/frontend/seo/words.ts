@@ -39,6 +39,10 @@ export const STAT_NAMES: Record<string, string> = {
   ),
 }
 export const stat = (key: string) => STAT_NAMES[key] ?? key
+/** "EM", "Pyro": where there is little room */
+export const shortStat = (key: string) =>
+  ({ eleMas: 'EM', enerRech_: 'ER' })[key] ??
+  stat(key).replace(/ (DMG )?Bonus$/, '')
 
 /** 75,379 (toLocaleString takes 10 ms the first time: all a request to tools/mcp-worker may) */
 export const fmtInt = (n: number) =>

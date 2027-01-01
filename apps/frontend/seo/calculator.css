@@ -1,0 +1,422 @@
+/* biome-ignore-all lint/style/noDescendingSpecificity: its rules are in the order of what is on the page */
+/* The calculator in a page (seo/calculator.mts, src/calculator), after pages.css */
+.calculator {
+  margin: 32px 0 0;
+}
+button,
+select,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+button,
+select {
+  cursor: pointer;
+}
+.slots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.slot {
+  position: relative;
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 8px 12px;
+  min-height: 132px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+.slot:has(> .g0) {
+  display: flex;
+  padding: 0;
+}
+.face {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.slot > .face {
+  grid-row: span 2;
+  align-self: center;
+}
+.slot > .face:hover .tile {
+  box-shadow: 0 0 0 2px var(--mute);
+}
+.slot > .g0 {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;
+  justify-content: center;
+  gap: 8px;
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+.slot:has(> .g0:hover) {
+  border-color: var(--mute);
+}
+.slot > .g0:hover {
+  color: var(--text);
+}
+.plus {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--raised);
+  color: var(--text);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.slot > .face:not(.g0) .plus {
+  width: 84px;
+  height: 84px;
+  border-radius: 9px;
+  background: #3a3a42;
+}
+.slot > b {
+  padding-inline-end: 24px;
+  font-weight: 620;
+  line-height: 1.3;
+}
+.remove {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 6px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--mute);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.remove:hover {
+  background: var(--edge);
+  color: var(--text);
+}
+.fields {
+  display: grid;
+  grid-column: 2;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: end;
+  gap: 6px;
+}
+.fields select {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding-block: 0;
+  padding-inline: 10px 24px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background:
+    var(--raised)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='m1 1 4 4 4-4' fill='none' stroke='%23958f85' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat right 9px center / 10px 6px;
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+}
+[dir="rtl"] .fields select {
+  background-position: left 9px center;
+}
+.fields select:hover {
+  border-color: var(--mute);
+}
+.fields select:first-child,
+.fields select:last-child:nth-child(2) {
+  grid-column: 1 / -1;
+}
+.calculator details {
+  margin: 16px 0 0;
+}
+.calculator label {
+  display: block;
+  margin-top: 14px;
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+.calculator textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  font: 0.875rem / 1.6 var(--mono);
+  resize: vertical;
+}
+.calculator .go {
+  align-items: center;
+  gap: 10px 20px;
+  margin-top: 18px;
+}
+.calculator .go .note {
+  flex: 1 1 240px;
+  margin: 0;
+}
+button.cta {
+  font-size: 1rem;
+}
+.try {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  max-width: none !important;
+  margin: 26px 0 0;
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+.try a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 5px;
+  padding-inline: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--text);
+  text-decoration: none;
+}
+.try a:hover {
+  border-color: var(--mute);
+}
+.try a > span {
+  display: flex;
+  gap: 3px;
+}
+.try .tile {
+  border-radius: 7px;
+}
+#output {
+  scroll-margin-top: 24px;
+}
+.progress,
+.problem {
+  max-width: none !important;
+  margin: 28px 0 0;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+}
+.progress .note {
+  margin: 0 0 10px;
+  color: var(--soft);
+}
+.track {
+  display: block;
+  overflow: hidden;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line);
+}
+.track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--text);
+  transition: width 0.3s;
+}
+.result {
+  margin-top: 48px;
+}
+.sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px 40px;
+}
+.sum > :first-child {
+  flex: 1 1 380px;
+}
+.sum .figure {
+  margin: 0;
+  font-size: 4rem;
+}
+.sum h2 {
+  margin: 0;
+}
+.sum .note {
+  max-width: 62ch;
+  margin: 8px 0 0;
+}
+.sum .go {
+  margin: 0;
+}
+.warnings {
+  margin: 20px 0 0;
+  padding-block: 14px;
+  padding-inline: 34px 18px;
+  border: 1px solid #54431f;
+  border-radius: 12px;
+  background: #1c1810;
+  color: #ecd3a0;
+  font-size: 0.9375rem;
+}
+.result > h2 {
+  margin-top: 48px;
+}
+.picker {
+  flex-direction: column;
+  width: min(880px, 100vw - 24px);
+  height: min(760px, 100dvh - 24px);
+  padding: 0;
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  background: var(--card);
+  color: inherit;
+}
+.picker[open] {
+  display: flex;
+}
+.picker::backdrop {
+  background: rgba(4, 4, 6, 0.76);
+}
+.picker-head {
+  padding: 18px 22px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.picker h2 {
+  margin: 0;
+  font-size: 1.375rem;
+}
+.picker .cta {
+  padding: 8px 18px;
+  font-size: 0.9375rem;
+}
+.picker input {
+  width: 100%;
+  margin: 14px 0;
+  padding: 11px 16px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  outline: 0;
+  background: var(--ink);
+  color: var(--text);
+  font: inherit;
+}
+.picker input:focus {
+  border-color: var(--text);
+}
+.elements {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.element {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding-block: 6px;
+  padding-inline: 9px 13px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: none;
+  font-size: 0.875rem;
+}
+.element:hover {
+  border-color: var(--mute);
+}
+.element .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--own);
+}
+.element[aria-pressed="true"] {
+  border-color: var(--own);
+  background: var(--raised);
+}
+.faces {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  align-content: start;
+  gap: 16px 12px;
+  margin: 0;
+  padding: 20px 22px;
+  list-style: none;
+  overflow-y: auto;
+}
+.faces .face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  font-size: 0.8125rem;
+  line-height: 1.25;
+}
+.faces .tile {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+.faces .face:hover:enabled .tile {
+  box-shadow: 0 0 0 2px var(--text);
+}
+.faces .face:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.picker > .note {
+  margin: 0;
+  padding: 24px 22px 0;
+}
+@media (max-width: 1000px) {
+  .slots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .slots {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .slot:has(> .g0) {
+    min-height: 60px;
+  }
+  .slot > .g0 {
+    flex-direction: row;
+  }
+  .fields select {
+    font-size: 1rem;
+  }
+  .sum .figure {
+    font-size: 3.25rem;
+  }
+  .sum .go {
+    width: 100%;
+  }
+  .picker-head,
+  .faces {
+    padding-inline: 16px;
+  }
+  .faces {
+    grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+    gap: 14px 10px;
+  }
+}
