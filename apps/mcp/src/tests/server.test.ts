@@ -9,6 +9,12 @@ import { createServer } from '../server'
 vi.stubGlobal('__VERSION__', '1.2.3')
 
 const LINK = 'https://stellaroptimizer.com/#/teams/import?data=z.abc'
+const KQM = {
+  dps: 49_000,
+  rotationSeconds: 20,
+  damagePerRotation: 980_000,
+  members: [{ dps: 49_000, damagePerRotation: 980_000, sharePercent: 100 }],
+}
 
 /** Answers without calculating */
 const pool: EnginePool = {
@@ -20,7 +26,7 @@ const pool: EnginePool = {
     return {
       data: { dps: 50_000 },
       text: '50,000 DPS',
-      ...(name === 'simulate_team' && { link: LINK }),
+      ...(name === 'simulate_team' && { link: LINK, kqm: KQM }),
     }
   },
   close: async () => {},
@@ -73,6 +79,14 @@ describe('the MCP server', () => {
     }
     // (every conversation carries the list: it has to stay small)
     expect(JSON.stringify(tools).length).toBeLessThan(42_000)
+  })
+
+  it('hands the KQM tab’s own numbers on for the site’s pages, not as the answer', async () => {
+    const { content, structuredContent, _meta } = await simulate(
+      await connected()
+    )
+    expect(_meta?.['stellaroptimizer.com/kqm']).toEqual(KQM)
+    expect(JSON.stringify([content, structuredContent])).not.toContain('49')
   })
 
   it('gives each team a name, and shows the team by it', async () => {

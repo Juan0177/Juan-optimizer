@@ -18,6 +18,8 @@ import type {
   TeamOpt,
   TeamOptKqm,
 } from '@genshin-optimizer/gi/db'
+import type { KqmFigures } from './catalog/types'
+import { rounded } from './describe'
 import { tabRotation } from './fight'
 import { fillSettings } from './fill'
 import type { AgentNames } from './names'
@@ -73,6 +75,7 @@ export interface StandardBuildsRun {
   result: KqmResult
   database: ArtCharDatabase
   teamId: string
+  /** What it was run with, and what the rotation changed of that */
   teamOpt: TeamOpt
 }
 
@@ -94,6 +97,28 @@ export const runSeconds = ({ result, teamOpt }: StandardBuildsRun) =>
 
 export const runDps = (run: StandardBuildsRun) =>
   run.result.after.total / runSeconds(run)
+
+/** What the KQM tab shows for the run, its members in this order */
+export function runFigures(
+  run: StandardBuildsRun,
+  keys: readonly CharacterKey[]
+): KqmFigures {
+  const { total, members } = run.result.after
+  const seconds = runSeconds(run)
+  return {
+    dps: rounded(runDps(run)),
+    rotationSeconds: seconds,
+    damagePerRotation: rounded(total),
+    members: keys.map((key) => {
+      const damage = members[key] ?? 0
+      return {
+        dps: rounded(damage / seconds),
+        damagePerRotation: rounded(damage),
+        sharePercent: rounded((100 * damage) / (total || 1), 1),
+      }
+    }),
+  }
+}
 
 /** Who can't have the Energy Recharge their Bursts need */
 export const shortOfEnergy = ({
@@ -160,7 +185,9 @@ export async function standardBuilds(
       database,
     },
   })
-  return run?.result && { ...standard, result: run.result }
+  return (
+    run?.result && { ...standard, result: run.result, teamOpt: run.teamOpt }
+  )
 }
 
 /** A team with each build that is not whole completed with the KQM-standard one found */

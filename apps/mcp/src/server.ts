@@ -62,19 +62,23 @@ const failed = (text: string): CallToolResult => ({
   content: [{ type: 'text', text }],
 })
 
+/** In an answer's `_meta`, which clients don't show: for the scripts of the site's own pages */
+const KQM_FIGURES = 'stellaroptimizer.com/kqm'
+
 function shown(
   answer: AgentAnswer,
   teams: AnsweredTeams,
   tool: AgentToolDef,
   input: unknown
 ) {
-  const { data, text, link } = answer
+  const { data, text, link, kqm } = answer
   const name = link && teams.add(answer, tool, input)
   return {
     content: [
       { type: 'text' as const, text: name ? `${text}\nName: ${name}` : text },
     ],
     structuredContent: name ? { name, ...data } : data,
+    ...(kqm && { _meta: { [KQM_FIGURES]: kqm } }),
   }
 }
 

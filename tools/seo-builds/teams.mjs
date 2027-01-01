@@ -142,7 +142,10 @@ async function answerOf({ name, kind, mainDps, members, rotations }) {
     ...played
   } = await call('simulate_team', { members: named })
   const { link } = await call('open_team', { team: id, onlyLink: true })
-  const { source } = rotations.find((each) => each.rotation === team.rotation)
+  // (none: one found for its constellations, which does more in the team as it is too)
+  const { source } = rotations.find(
+    (each) => each.rotation === team.rotation
+  ) ?? { source: { name: FOUND_BY_US } }
   const guide =
     source.name === FOUND_BY_US &&
     rotations.find((each) => each.source.name !== FOUND_BY_US)
@@ -264,10 +267,10 @@ async function byConstellation(character, team, weapon, known) {
   })
   /** Much faster: nobody's builds are made anew */
   const playOnBuildsOf = async (
-    { team, weapon: worn },
+    { team, weapon: worn, byItself = 1 },
     { weapon, constellation }
-  ) => ({
-    ...(await call('simulate_team', {
+  ) => {
+    const { dps, ...played } = await call('simulate_team', {
       ...team,
       members: team.members.map((m) =>
         m.character === character
@@ -278,9 +281,9 @@ async function byConstellation(character, team, weapon, known) {
             }
           : m
       ),
-    })),
-    weapon,
-  })
+    })
+    return { ...played, dps: Math.round(dps / byItself), byItself, weapon }
+  }
   /** The better one stays, where it is better by more than a tie or `isListed` for others anyway */
   const take = (cell, played, isListed) => {
     const { most, isTeam } = cell
@@ -333,12 +336,14 @@ async function byConstellation(character, team, weapon, known) {
     )
   const before = ({ weapon, constellation }) =>
     (weapon ? onWeapon : free)[constellation - 1]
+  const after = ({ weapon, constellation }) =>
+    (weapon ? onWeapon : free)[constellation + 1]
   const onOther = ({ weapon, constellation }) =>
     (weapon ? free : onWeapon)[constellation]
-  /** Now and then the rotation or builds of the constellation before, or on the other weapon, do more */
+  /** Now and then the rotation or builds of the constellation next to it, or on the other weapon, do more */
   const tryBuildsOfOthers = async ({ keepsRotations = false } = {}) => {
     for (const cell of cells)
-      for (const other of [before(cell), onOther(cell)]) {
+      for (const other of [before(cell), onOther(cell), after(cell)]) {
         const isSame = other?.most.team.rotation === cell.most.team.rotation
         if (other && (isSame || !keepsRotations))
           take(cell, await playOnBuildsOf(other.most, cell), true)
@@ -493,6 +498,41 @@ const teams = [...kept, ...(await each(asked, answerOf))].sort(
   (a, b) => b.dps - a.dps
 )
 const upgrades = { ...before?.upgrades }
+/** A team with another rotation now: its former one stays known for the constellations it was played at */
+for (const { members, rotation, opener } of before?.teams ?? []) {
+  const order = members.map((m) => m.character).join()
+  const now = teams.find(
+    (team) => team.members.map((m) => m.character).join() === order
+  )
+  if (!now || now.rotation === rotation) continue
+  for (const [character, byRole] of Object.entries(upgrades))
+    upgrades[character] = Object.fromEntries(
+      Object.entries(byRole).map(([id, table]) => [
+        id,
+        table.members.join() === order
+          ? withFormer(table, { rotation, opener })
+          : table,
+      ])
+    )
+}
+function withFormer(table, { rotation, opener }) {
+  const { rotations = [] } = table
+  const playedAt = (on) =>
+    (table[on] ?? []).flatMap((_, constellation) =>
+      rotations.some((each) => each[on]?.includes(constellation))
+        ? []
+        : [constellation]
+    )
+  const [free, withWeapon] = [playedAt('free'), playedAt('withWeapon')]
+  if (!free.length && !withWeapon.length) return table
+  const former = {
+    rotation,
+    ...(opener && { opener }),
+    ...(free.length && { free }),
+    ...(withWeapon.length && { withWeapon }),
+  }
+  return { ...table, rotations: [...rotations, former] }
+}
 
 const lines = (entries) => entries.map((entry) => `    ${entry}`).join(',\n')
 const byName = (values) =>

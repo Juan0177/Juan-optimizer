@@ -54,6 +54,28 @@ export const weaponKeyOf = (name) =>
   Object.keys(WEAPON_NAMES).find((key) => WEAPON_NAMES[key] === name) ??
   keyOf(name)
 
+/** Where an answer has the KQM tab's own numbers for the team (apps/mcp/src/server.ts) */
+const KQM_FIGURES = 'stellaroptimizer.com/kqm'
+
+/**
+ * An answer with the numbers of the KQM tab, which a team's page opens. `byItself`: how much of them
+ * the same builds do when they are given and only played, over more random hits.
+ */
+function asInTab({ structuredContent: answer, _meta }) {
+  const kqm = _meta?.[KQM_FIGURES]
+  return kqm
+    ? {
+        ...answer,
+        ...kqm,
+        members: answer.members.map((member, i) => ({
+          ...member,
+          ...kqm.members[i],
+        })),
+        byItself: answer.dps / kqm.dps,
+      }
+    : answer
+}
+
 export async function startAgent() {
   // (the name a team opened from its page says it is from)
   const client = new Client({ name: 'Stellar Optimizer', version: '1' })
@@ -72,12 +94,12 @@ export async function startAgent() {
   return {
     version: client.getServerVersion().version,
     async call(name, input) {
-      const { isError, content, structuredContent } = await client.callTool(
+      const answer = await client.callTool(
         { name, arguments: input },
         { timeout: 600_000 }
       )
-      if (isError) throw new Error(`${name}: ${content[0].text}`)
-      return structuredContent
+      if (answer.isError) throw new Error(`${name}: ${answer.content[0].text}`)
+      return asInTab(answer)
     },
     close: () => client.close(),
   }
