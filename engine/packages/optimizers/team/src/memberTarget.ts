@@ -8,6 +8,7 @@ import {
   hasTeamAttacks,
   memberPage,
   pagesRotation,
+  sharedPartNode,
   sheetStatesByHand,
   teamOptCurrentWeapons,
   teamOptExtraBuffs,
@@ -50,6 +51,7 @@ import {
   forEachNodes,
   optimize,
   precompute,
+  prod,
   sum,
 } from '@genshin-optimizer/gi/wr'
 import type { evaluateTeamRotation } from './evaluate'
@@ -95,7 +97,7 @@ export function teamOptCurrentSettings(
 export interface MemberRotationTarget {
   /** The team's damage per rotation, with the member's artifact stats as `dyn` reads */
   team: OptNode
-  /** The member's own hits' damage per rotation, likewise */
+  /** The member's own damage per rotation (`TeamOptEvaluation.members`), likewise */
   member: OptNode
   /** The member's requirements as Team optimize sets them (Energy Recharge from the rotation) */
   constraints: { value: OptNode; min: number; path: string[] }[]
@@ -125,15 +127,29 @@ export function memberRotationTarget(
     ),
     ...overrides,
     dyn: characterKey,
+    shares: true,
   })
   if (!nodes) return undefined
-  const total = (terms: typeof nodes.terms) =>
-    terms.length ? sum(...terms.map((t) => t.node)) : constant(0)
+  const total = (damage: OptNode[]) =>
+    damage.length ? sum(...damage) : constant(0)
+  const ownDamage = nodes.terms.flatMap(
+    ({ characterKey: from, node, shared }) =>
+      shared
+        ? [
+            prod(
+              shared.hits,
+              sharedPartNode(shared.contributions, characterKey)
+            ),
+          ]
+        : from === characterKey
+          ? [node]
+          : []
+  )
   const own = nodes.constraints.filter((c) => c.characterKey === characterKey)
   const [team, member, ...values] = optimize(
     [
-      total(nodes.terms),
-      total(nodes.terms.filter((t) => t.characterKey === characterKey)),
+      total(nodes.terms.map((t) => t.node)),
+      total(ownDamage),
       ...own.map((c) => c.value),
     ],
     {},

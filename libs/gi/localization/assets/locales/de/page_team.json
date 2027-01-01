@@ -850,7 +850,8 @@
       "noAttacks": "Keine Angriffe",
       "parts_one": "{{count}} Teil",
       "parts_other": "{{count}} Teile",
-      "showAttacks": "Angriffe zeigen: {{name}}"
+      "showAttacks": "Angriffe zeigen: {{name}}",
+      "triggeredBy": "Ausgelöst von {{names}}"
     },
     "run": {
       "allKept": "Alle Mitglieder behalten ihren Build: nichts zu optimieren.",
@@ -3472,7 +3473,8 @@
       "title": "Figuren, von denen Artefakte kommen dürfen"
     },
     "staminaWaits": "Das Team hat 240 Ausdauer, und sie erholt sich um 25 pro Sekunde ab 1.5 s nach dem letzten Verbrauch. Ein heftiger Schlag oder Sprint, der mehr braucht, als übrig ist, wartet darauf, und das senkt die DPS. Nutze weniger davon, brich mit einem Sprung (J) statt mit einem Sprint ab oder lass dazwischen jemanden spielen, der keine verbraucht.",
-    "noSig": "Ohne Sig."
+    "noSig": "Ohne Sig.",
+    "sharedCredit": "Eine Reaktion, die sich mehrere Mitglieder teilen (Mond-Kristallisation, Mond unter Strom, Stellar-Verwirbelung), zählt für jedes so viel, wie seine Werte zu ihr beitragen, egal wer sie auslöst."
   },
   "buffState": {
     "autoAverage": "Aus der Rotation: {{share}} der Treffer dieser Figur haben ihn. Der Wert ändert sich von Treffer zu Treffer: Das hier ist etwa der Durchschnitt.",

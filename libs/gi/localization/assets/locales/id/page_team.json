@@ -792,7 +792,8 @@
       "moreConditions_other": "{{count}} buff lagi: buka serangan untuk melihatnya",
       "noAttacks": "Tanpa serangan",
       "parts_other": "{{count}} bagian",
-      "showAttacks": "Tampilkan serangan: {{name}}"
+      "showAttacks": "Tampilkan serangan: {{name}}",
+      "triggeredBy": "Dipicu oleh {{names}}"
     },
     "run": {
       "allKept": "Build semua anggota dipertahankan: tidak ada yang dioptimasi.",
@@ -3340,7 +3341,8 @@
       "title": "Karakter untuk diambil artefaknya"
     },
     "staminaWaits": "Party punya 240 Stamina, dan pulih 25 per detik mulai 1.5 s setelah terakhir dipakai. Charged Attack atau dash yang butuh lebih dari yang tersisa akan menunggunya, sehingga DPS turun. Pakai lebih sedikit, cancel dengan lompatan (J) alih-alih dash, atau selingi dengan karakter yang tidak memakainya.",
-    "noSig": "Tanpa sig"
+    "noSig": "Tanpa sig",
+    "sharedCredit": "Reaksi yang dibagi beberapa anggota (Lunar-Crystallize, Lunar-Charged, Stellar Swirl) dihitung untuk tiap anggota sebesar tambahan dari stat-nya, siapa pun yang memicunya."
   },
   "buffState": {
     "autoAverage": "Dari rotasi: {{share}} hit karakter ini mendapatkannya. Angkanya berubah dari hit ke hit: ini kira-kira rata-ratanya.",

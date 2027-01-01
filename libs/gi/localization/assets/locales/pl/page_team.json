@@ -992,7 +992,8 @@
       "parts_few": "{{count}} części",
       "parts_many": "{{count}} części",
       "parts_other": "{{count}} części",
-      "showAttacks": "Pokaż ataki: {{name}}"
+      "showAttacks": "Pokaż ataki: {{name}}",
+      "triggeredBy": "Wywołuje: {{names}}"
     },
     "run": {
       "allKept": "Buildy wszystkich postaci zostają bez zmian: nie ma czego optymalizować.",
@@ -3762,7 +3763,8 @@
       "title": "Postacie, którym można zabrać artefakty"
     },
     "staminaWaits": "Drużyna ma 240 wytrzymałości, która odnawia się o 25 na sekundę od 1.5 s po ostatnim użyciu. Atak naładowany lub dash, który wymaga więcej, niż zostało, czeka na nią, a to obniża DPS. Używaj ich mniej, anuluj skokiem (J) zamiast dashem albo daj w międzyczasie grać komuś, kto jej nie zużywa.",
-    "noSig": "Bez ded."
+    "noSig": "Bez ded.",
+    "sharedCredit": "Reakcja wspólna dla kilku postaci (Lunar-Crystallize, Lunar-Charged, Stellar Swirl) liczy się każdej z nich tyle, ile dodają do niej jej statystyki, niezależnie od tego, kto ją wywołuje."
   },
   "buffState": {
     "autoAverage": "Z rotacji: ma to {{share}} trafień tej postaci. Liczba zmienia się między trafieniami: to mniej więcej średnia.",

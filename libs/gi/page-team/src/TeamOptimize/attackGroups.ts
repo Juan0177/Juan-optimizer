@@ -32,6 +32,10 @@ export function groupAttacks(attacks: readonly TeamOptAttack[]): AttackGroup[] {
   return [...groups].map(([key, indices]) => ({ key, indices }))
 }
 
+/** What a shared reaction's damage counts as, for its tooltips */
+export const SHARED_CREDIT =
+  'A reaction that several members share (Lunar-Crystallize, Lunar-Charged, Stellar Swirl) counts for each of them by how much their stats add to it, whoever triggers it.'
+
 /** Hits per rotation over the attacks */
 export const totalHits = (attacks: readonly TeamOptAttack[]) =>
   attacks.reduce((sum, { hits }) => sum + hits, 0)

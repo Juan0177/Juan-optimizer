@@ -13,6 +13,7 @@ interface Attack {
   withCrit?: number
   damagePerRotation: number
   sharePercent: number
+  sharedBy?: { character: string; percent: number }[]
 }
 interface Listed {
   dps: number
@@ -113,6 +114,34 @@ describe('the attacks of a team', () => {
     await expect(
       list({ change: [{ character: 'Raiden', attack: 'Kick', hits: 1 }] })
     ).rejects.toThrow('Raiden Shogun has no attack "Kick" in this rotation: "')
+  })
+})
+
+describe('a reaction that several members share', () => {
+  const team = {
+    members: ['Flins', 'Ineffa', 'Aino', 'Sucrose'].map((character) => ({
+      character,
+    })),
+    rotation: 'Ineffa E Q -> Aino E Q -> Sucrose E -> Flins E N3 N3 Q N3',
+  }
+  it('counts for each of them by their stats', async () => {
+    const { members, damagePerRotation } = await simulate(team)
+    const { attacks } = await list(team)
+    const shared = attacks.filter((one) => one.sharedBy)
+    expect(shared.length).toBeGreaterThan(0)
+    const own = new Map<string, number>()
+    for (const { character, damagePerRotation: dealt, sharedBy } of attacks)
+      for (const { character: from, percent } of sharedBy ?? [
+        { character, percent: 100 },
+      ])
+        own.set(from, (own.get(from) ?? 0) + (dealt * percent) / 100)
+    for (const { character, damagePerRotation: dealt } of members)
+      near(own.get(character)!, dealt, 0.005)
+    near(
+      sum(members.map((one) => one.damagePerRotation)),
+      damagePerRotation,
+      0.001
+    )
   })
 })
 

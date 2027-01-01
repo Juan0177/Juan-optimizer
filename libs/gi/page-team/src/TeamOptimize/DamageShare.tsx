@@ -14,6 +14,7 @@ import { alpha, Box, Tooltip, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
 import { memo, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { SHARED_CREDIT } from './attackGroups'
 import type { ElementApplied } from './elementApplication'
 import { formatRateFull } from './format'
 import { MemberAvatar } from './MemberAvatar'
@@ -205,10 +206,21 @@ export const DamageShare = memo(function DamageShare({
       }}
     >
       <SubsectionTitle
-        info={t(
-          'teamOpt.kqm.shareTip',
-          'How the team’s damage splits: by who deals it, and by the element it deals (a reaction’s damage counts as its element; Stellar and Lunar damage are apart from their element’s other damage, and Stellar Swirl’s vortex detonations apart from both).'
-        )}
+        info={
+          <>
+            <Box>
+              {t(
+                'teamOpt.kqm.shareTip',
+                'How the team’s damage splits: by who deals it, and by the element it deals (a reaction’s damage counts as its element; Stellar and Lunar damage are apart from their element’s other damage, and Stellar Swirl’s vortex detonations apart from both).'
+              )}
+            </Box>
+            {evaluation.shared && (
+              <Box sx={{ mt: 0.75 }}>
+                {t('teamOpt.sharedCredit', SHARED_CREDIT)}
+              </Box>
+            )}
+          </>
+        }
       >
         {t('teamOpt.kqm.damageShare', 'Damage share')}
       </SubsectionTitle>

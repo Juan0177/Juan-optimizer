@@ -128,6 +128,7 @@ export {
   kqmWeapons,
   kqmWithEveryWeapon,
 } from './kqmWeapons'
+export { kqmResultWithShares } from './savedShares'
 export {
   backgroundSensitivity,
   sensitivitySnapshot,

@@ -792,7 +792,8 @@
       "moreConditions_other": "另有{{count}}项增益：打开攻击即可查看",
       "noAttacks": "无攻击",
       "parts_other": "{{count}}个部分",
-      "showAttacks": "显示攻击：{{name}}"
+      "showAttacks": "显示攻击：{{name}}",
+      "triggeredBy": "由{{names}}触发"
     },
     "run": {
       "allKept": "所有成员的配装都已保留：没有可优化的内容。",
@@ -3340,7 +3341,8 @@
       "title": "可取用圣遗物的角色"
     },
     "staminaWaits": "队伍有240点体力，上次消耗1.5秒后每秒恢复25点。重击或冲刺所需体力超过剩余量时会等待，从而降低DPS。请减少使用、用跳跃（J）代替冲刺取消，或在其间安排不消耗体力的角色。",
-    "noSig": "无专武"
+    "noSig": "无专武",
+    "sharedCredit": "由多名成员共享的反应（月结晶、月感电、星扩散），按各成员属性所贡献的伤害分别计入，与由谁触发无关。"
   },
   "buffState": {
     "autoAverage": "来自循环：该角色{{share}}的命中拥有此增益。数值随命中变化，此处约为平均值。",

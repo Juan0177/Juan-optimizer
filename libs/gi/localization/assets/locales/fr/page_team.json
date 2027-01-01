@@ -908,7 +908,8 @@
       "parts_one": "{{count}} partie",
       "parts_other": "{{count}} parties",
       "parts_many": "{{count}} parties",
-      "showAttacks": "Afficher les attaques : {{name}}"
+      "showAttacks": "Afficher les attaques : {{name}}",
+      "triggeredBy": "Déclenchée par {{names}}"
     },
     "run": {
       "allKept": "Le build de chaque membre est gardé : rien à optimiser.",
@@ -3606,7 +3607,8 @@
       "title": "Personnages à qui prendre des artéfacts"
     },
     "staminaWaits": "L’équipe a 240 d’endurance, et en récupère 25 par seconde à partir de 1.5 s après la dernière utilisation. Une attaque chargée ou un sprint qui en demande plus qu’il n’en reste l’attend, ce qui baisse le DPS. Utilisez-en moins, annulez par un saut (J) au lieu d’un sprint, ou faites jouer entre-temps quelqu’un qui n’en consomme pas.",
-    "noSig": "Sans signature"
+    "noSig": "Sans signature",
+    "sharedCredit": "Une réaction partagée par plusieurs membres (Sélénocristallisation, Sélénocution, Astrodispersion) compte pour chacun selon ce que ses stats y ajoutent, peu importe qui la déclenche."
   },
   "buffState": {
     "autoAverage": "D’après la rotation : {{share}} des coups de ce personnage en profitent. La valeur change d’un coup à l’autre : ceci est la moyenne approximative.",

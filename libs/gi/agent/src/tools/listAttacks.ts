@@ -180,6 +180,7 @@ export async function listAttacks(
       damage: number
       normal: number
       crit: number
+      shared: Map<CharacterKey, number>
     }
   >()
   for (const key of keys.filter((one) => asked.includes(one)))
@@ -198,6 +199,7 @@ export async function listAttacks(
         damage: 0,
         normal: 0,
         crit: 0,
+        shared: new Map<CharacterKey, number>(),
       }
       const rolls = oneHit(key, attack)
       const scale = rolls?.average ? damage / rolls.average : 0
@@ -205,23 +207,38 @@ export async function listAttacks(
       group.damage += damage
       group.normal += (rolls?.normal ?? 0) * scale
       group.crit += (rolls?.crit ?? 0) * scale
+      const by = evaluation.shared?.[key]?.[i] ?? {}
+      for (const from of keys) {
+        const part = by[from]
+        if (part) group.shared.set(from, (group.shared.get(from) ?? 0) + part)
+      }
       groups.set(id, group)
     }
   const listed = [...groups.values()]
     .sort((a, b) => b.damage - a.damage)
-    .map(({ hits, damage, normal, crit, element, reaction, ...own }) => ({
-      ...own,
-      ...(element && { element }),
-      ...(reaction && { reaction }),
-      hits: rounded(hits, 2),
-      averageHit: rounded(damage / hits),
-      ...(crit > normal && {
-        withoutCrit: rounded(normal / hits),
-        withCrit: rounded(crit / hits),
-      }),
-      damagePerRotation: rounded(damage),
-      sharePercent: rounded((100 * damage) / evaluation.total, 1),
-    }))
+    .map(
+      ({ hits, damage, normal, crit, element, reaction, shared, ...own }) => ({
+        ...own,
+        ...(element && { element }),
+        ...(reaction && { reaction }),
+        hits: rounded(hits, 2),
+        averageHit: rounded(damage / hits),
+        ...(crit > normal && {
+          withoutCrit: rounded(normal / hits),
+          withCrit: rounded(crit / hits),
+        }),
+        damagePerRotation: rounded(damage),
+        sharePercent: rounded((100 * damage) / evaluation.total, 1),
+        ...(shared.size && {
+          sharedBy: [...shared]
+            .sort((a, b) => b[1] - a[1])
+            .map(([from, part]) => ({
+              character: names.characterName(from),
+              percent: rounded((100 * part) / damage, 1),
+            })),
+        }),
+      })
+    )
   const dps = evaluation.total / seconds
   const before = played.evaluation.total / seconds
 
@@ -258,7 +275,7 @@ export async function listAttacks(
         : `${thousands(dps)} DPS, ${thousands(evaluation.total)} damage per ${seconds} s rotation. By attack:`,
       ...listed.map(
         (one) =>
-          `- ${one.character}, ${one.attack}${one.element ? ` (${[one.element, one.reaction].filter(Boolean).join(', ')})` : ''}: ${one.hits} × ${thousands(one.averageHit)}${one.withCrit ? ` (${thousands(one.withoutCrit!)} without a CRIT, ${thousands(one.withCrit)} with)` : ''}, ${one.sharePercent}%`
+          `- ${one.character}, ${one.attack}${one.element ? ` (${[one.element, one.reaction].filter(Boolean).join(', ')})` : ''}: ${one.hits} × ${thousands(one.averageHit)}${one.withCrit ? ` (${thousands(one.withoutCrit!)} without a CRIT, ${thousands(one.withCrit)} with)` : ''}, ${one.sharePercent}%${one.sharedBy ? ` (shared by their stats: ${one.sharedBy.map(({ character, percent }) => `${character} ${percent}%`).join(', ')})` : ''}`
       ),
       ...(rows
         ? [

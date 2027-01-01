@@ -5,6 +5,7 @@ import type {
 import {
   backgroundKqmReplay,
   kqmResultStandardChanged,
+  kqmResultWithShares,
   runTeamKqm,
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import {
@@ -150,13 +151,16 @@ function lastRun(database: ArtCharDatabase, teamId: string): KqmRunState {
       saved.members.length === members.length &&
       saved.members.every((member) => members.includes(member)) &&
       fits(run as KqmDone)
-    )
+    ) {
+      const runTeamOpt = run.runTeamOpt ?? run.teamOpt
       remember(key, {
         ...(run as KqmDone),
-        runTeamOpt: run.runTeamOpt ?? run.teamOpt,
+        result: kqmResultWithShares(database, teamId, runTeamOpt, run.result),
+        runTeamOpt,
         rotation: run.rotation ?? 'entered',
         savedAt: saved.savedAt,
       })
+    }
   }
   return lastRuns.get(key) ?? { type: 'idle' }
 }

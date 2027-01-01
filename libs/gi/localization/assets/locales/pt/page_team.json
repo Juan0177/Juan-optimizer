@@ -908,7 +908,8 @@
       "parts_one": "{{count}} parte",
       "parts_other": "{{count}} partes",
       "parts_many": "{{count}} partes",
-      "showAttacks": "Mostrar os ataques: {{name}}"
+      "showAttacks": "Mostrar os ataques: {{name}}",
+      "triggeredBy": "Ativada por {{names}}"
     },
     "run": {
       "allKept": "A build de todos os membros é mantida: nada para otimizar.",
@@ -3604,7 +3605,8 @@
       "title": "Personagens de quem pegar artefatos"
     },
     "staminaWaits": "A equipe tem 240 de Stamina, que recupera 25 por segundo a partir de 1.5 s depois do último uso. Um Ataque Carregado ou uma corrida que precisa de mais do que resta espera por ela, o que reduz o DPS. Use menos deles, cancele com um pulo (J) em vez de uma corrida ou deixe alguém que não gasta jogar no meio.",
-    "noSig": "Sem assin."
+    "noSig": "Sem assin.",
+    "sharedCredit": "Uma reação compartilhada por vários membros (Cristalização Lunar, Carga Lunar, Redemoinho Estelar) conta para cada um conforme o que seus atributos somam a ela, não importa quem a ative."
   },
   "buffState": {
     "autoAverage": "Da rotação: {{share}} dos golpes deste personagem o têm. O número muda de golpe para golpe: esta é mais ou menos a média.",

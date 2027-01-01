@@ -792,7 +792,8 @@
       "moreConditions_other": "另有 {{count}} 個增益：開啟攻擊以查看",
       "noAttacks": "沒有攻擊",
       "parts_other": "{{count}} 個部分",
-      "showAttacks": "顯示攻擊：{{name}}"
+      "showAttacks": "顯示攻擊：{{name}}",
+      "triggeredBy": "由{{names}}觸發"
     },
     "run": {
       "allKept": "所有成員都保留配裝：沒有可最佳化的項目。",
@@ -3340,7 +3341,8 @@
       "title": "可取用聖遺物的角色"
     },
     "staminaWaits": "隊伍有 240 點體力，上次使用 1.5 秒後開始恢復，每秒 25 點。重擊或衝刺所需體力高於剩餘量時會等待，因而降低 DPS。請減少使用、以跳躍（J）取代衝刺來取消，或在其間安排不消耗體力的角色。",
-    "noSig": "無專武"
+    "noSig": "無專武",
+    "sharedCredit": "由多位成員共享的反應（月結晶、月感電、星擴散），依各成員屬性所貢獻的傷害分別計入，與由誰觸發無關。"
   },
   "buffState": {
     "autoAverage": "依循環：此角色 {{share}} 的命中有此效果。數值隨每次命中變化：此為大約的平均。",

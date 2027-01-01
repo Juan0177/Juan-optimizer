@@ -228,6 +228,7 @@ vi.mock('@genshin-optimizer/engine/fight', () => ({
 }))
 vi.mock('@genshin-optimizer/engine/optimizers/kqm', () => ({
   kqmTeamOverrides: () => ({}),
+  kqmResultWithShares: (...args: unknown[]) => args.at(-1),
   // (Automatic ER: the rotation's alone, nothing of the saved members kept)
   kqmAutomaticCalculator: (
     members: { characterKey: string }[],

@@ -5,7 +5,11 @@
  */
 import { teamRotationNodes } from '@genshin-optimizer/engine/team'
 import { describe, expect, it, vi } from 'vitest'
-import { evaluateNodes, evaluateTeamRotation } from '../evaluate'
+import {
+  evaluateNodes,
+  evaluateTeamRotation,
+  triggeredDamage,
+} from '../evaluate'
 import {
   createFormulaCache,
   createTeamFormulas,
@@ -52,7 +56,7 @@ describe('createTeamFormulas', () => {
       const found = formulas.evaluate(arts)
       near(found.total, direct.total)
       for (const key of members) {
-        near(found.members[key]!, direct.members[key]!)
+        near(found.members[key]!, triggeredDamage(direct, key))
         expect(found.attacks[key]!.length).toBe(direct.attacks[key]!.length)
         found.attacks[key]!.forEach((v, j) => {
           near(v, direct.attacks[key]![j])

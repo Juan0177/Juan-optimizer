@@ -123,6 +123,7 @@ export {
   teamRuleInputs,
   teamRuleOptions,
 } from './ruleConditionals'
+export { sharedPartNode, sharedParts } from './sharedDamage'
 export { simTeamPrint } from './simTeamPrint'
 export { sheetStatesByHand, withStatesByHand } from './statesByHand'
 export {

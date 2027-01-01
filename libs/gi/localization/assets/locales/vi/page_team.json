@@ -792,7 +792,8 @@
       "moreConditions_other": "{{count}} buff nữa: mở đòn để xem",
       "noAttacks": "Không có đòn",
       "parts_other": "{{count}} phần",
-      "showAttacks": "Hiện các đòn: {{name}}"
+      "showAttacks": "Hiện các đòn: {{name}}",
+      "triggeredBy": "Do {{names}} kích hoạt"
     },
     "run": {
       "allKept": "Build của mọi thành viên đều được giữ: không có gì để tối ưu.",
@@ -3340,7 +3341,8 @@
       "title": "Nhân vật có thể lấy Thánh Di Vật"
     },
     "staminaWaits": "Đội có 240 thể lực, hồi 25 mỗi giây từ 1.5 s sau lần dùng cuối. Trọng Kích hoặc lướt cần nhiều hơn phần còn lại thì phải chờ, làm giảm DPS. Hãy dùng ít hơn, cancel bằng nhảy (J) thay vì lướt, hoặc để người không tốn thể lực chơi xen giữa.",
-    "noSig": "Không trấn"
+    "noSig": "Không trấn",
+    "sharedCredit": "Phản ứng do nhiều thành viên cùng góp (Nguyệt-Kết Tinh, Nguyệt-Điện Cảm, Tinh-Khuếch Tán) tính cho mỗi người theo phần chỉ số của người đó góp vào, bất kể ai kích hoạt."
   },
   "buffState": {
     "autoAverage": "Từ rotation: {{share}} số đòn của nhân vật này có nó. Con số thay đổi theo từng đòn: đây là khoảng trung bình.",

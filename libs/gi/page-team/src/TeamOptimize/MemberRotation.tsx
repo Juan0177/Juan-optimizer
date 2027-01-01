@@ -5,6 +5,7 @@ import {
   SuspenseTooltip,
 } from '@genshin-optimizer/common/ui'
 import type { TeamOptEvaluation } from '@genshin-optimizer/engine/optimizers/team'
+import { damageParts } from '@genshin-optimizer/engine/optimizers/team'
 import type {
   BuffRef,
   TeamDataOverrides,
@@ -15,7 +16,11 @@ import {
   type CharacterKey,
   charKeyToLocGenderedCharKey,
 } from '@genshin-optimizer/gi/consts'
-import type { TeamOptAttack, TeamOptBuffOwner } from '@genshin-optimizer/gi/db'
+import type {
+  TeamOpt,
+  TeamOptAttack,
+  TeamOptBuffOwner,
+} from '@genshin-optimizer/gi/db'
 import {
   initTeamOptAttack,
   TEAM_OPT_MAX_ATTACKS,
@@ -66,9 +71,11 @@ import { AttackEditor, AttackFiguresContext } from './AttackEditor'
 import { AttackName } from './AttackName'
 import {
   type AttackGroup,
+  attackGroupKey,
   groupAttacks,
   holdsItem,
   type MemberGear,
+  SHARED_CREDIT,
   totalHits,
 } from './attackGroups'
 import type { TeamBuff } from './buffs'
@@ -79,6 +86,7 @@ import { MemberAvatar } from './MemberAvatar'
 import {
   EmptyLine,
   focusSx,
+  memberName,
   numSx,
   quickSx,
   selectedSx,
@@ -99,6 +107,7 @@ export const MemberRotation = section(function MemberRotation({
   members,
   onField,
   rotationTime,
+  teamAttacks,
   footer,
   expanded = true,
   expandStore,
@@ -116,6 +125,8 @@ export const MemberRotation = section(function MemberRotation({
   member: TeamOptMember
   teamData: TeamData | undefined
   attacks: TeamOptAttack[]
+  /** Every member's, as the evaluation counts them (a shared reaction others trigger is listed) */
+  teamAttacks?: TeamOpt['attacks']
   setAttacks: (update: (attacks: TeamOptAttack[]) => TeamOptAttack[]) => void
   evaluation: TeamOptEvaluation | undefined
   /** The buffs that can affect this member's attacks */
@@ -254,6 +265,32 @@ export const MemberRotation = section(function MemberRotation({
       ? damage / evaluation.total
       : undefined
   const full = attacks.length >= TEAM_OPT_MAX_ATTACKS
+  const fromOthers = useMemo(() => {
+    const groups = new Map<string, SharedFromOthers>()
+    for (const part of evaluation
+      ? damageParts(evaluation, characterKey)
+      : []) {
+      const { trigger, attack: i, damage } = part
+      const attack =
+        trigger === characterKey ? undefined : teamAttacks?.[trigger]?.[i]
+      if (!attack) continue
+      const key = attackGroupKey(attack)
+      const group = groups.get(key)
+      if (group) {
+        group.hits += attack.hits
+        group.damage += damage
+        if (!group.triggers.includes(trigger)) group.triggers.push(trigger)
+      } else
+        groups.set(key, {
+          key,
+          attack,
+          triggers: [trigger],
+          hits: attack.hits,
+          damage,
+        })
+    }
+    return [...groups.values()]
+  }, [evaluation, teamAttacks, characterKey])
 
   // (a buff the rotation times is on only where an attack lists it: a new one has those most of the
   // member's hits have)
@@ -545,9 +582,13 @@ export const MemberRotation = section(function MemberRotation({
               }
               const [first] = indices
               const damageOf = (of: readonly number[]) => {
-                const all = of.map(
-                  (i) => evaluation?.attacks[characterKey]?.[i]
-                )
+                // (of a shared reaction: what this member's stats add to it)
+                const all = of.map((i) => {
+                  const shared = evaluation?.shared?.[characterKey]?.[i]
+                  return shared
+                    ? (shared[characterKey] ?? 0)
+                    : evaluation?.attacks[characterKey]?.[i]
+                })
                 return all.every((d) => d !== undefined)
                   ? all.reduce<number>((sum, d) => sum + (d ?? 0), 0)
                   : undefined
@@ -616,7 +657,16 @@ export const MemberRotation = section(function MemberRotation({
                 </AttackGroupRow>
               )
             })}
-            {!attacks.length && (
+            {fromOthers.map((shared) => (
+              <SharedRow
+                key={shared.key}
+                shared={shared}
+                data={data}
+                figures={figures || !!evaluation}
+                besideRemove={!played && !selecting}
+              />
+            ))}
+            {!attacks.length && !fromOthers.length && (
               <EmptyLine
                 sx={{ mx: 0.75 }}
                 info={t(
@@ -1272,6 +1322,85 @@ const AttackGroupRow = memo(function AttackGroupRow({
         </Box>
       </Fold>
     </>
+  )
+})
+
+/** A shared reaction that teammates trigger, and what the member's stats add to it */
+interface SharedFromOthers {
+  key: string
+  attack: TeamOptAttack
+  triggers: CharacterKey[]
+  hits: number
+  damage: number
+}
+
+const SharedRow = memo(function SharedRow({
+  shared: { attack, triggers, hits, damage },
+  data,
+  figures,
+  besideRemove,
+}: {
+  shared: SharedFromOthers
+  data: UIData | undefined
+  figures: boolean
+  /** The rows above have a remove button: its room is kept, so the figures line up */
+  besideRemove: boolean
+}) {
+  const { t } = useTranslation(['page_team', 'charNames_gen'])
+  const { gender } = useDBMeta()
+  const who = t('teamOpt.rotation.triggeredBy', {
+    defaultValue: 'Triggered by {{names}}',
+    names: triggers.map((key) => memberName(t, key, gender)).join(', '),
+  })
+  return (
+    <Tooltip
+      placement="top"
+      title={
+        <>
+          <Box>{who}</Box>
+          <Box>{t('teamOpt.sharedCredit', SHARED_CREDIT)}</Box>
+        </>
+      }
+    >
+      <Box sx={(theme) => rowSx(theme, false)}>
+        <Box
+          sx={{
+            ...rowButtonSx,
+            cursor: 'default',
+            pr: 0.25,
+            mr: besideRemove ? '26px' : 0,
+          }}
+        >
+          <Box
+            sx={{
+              flex: '1 1 0',
+              minWidth: 0,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 0.75,
+            }}
+          >
+            <AttackName
+              data={data}
+              path={attack.path}
+              oneLine
+              wrap
+              playedElement={attack.element}
+            />
+            <Box
+              role="img"
+              aria-label={who}
+              sx={{ display: 'inline-flex', flexShrink: 0, gap: 0.25 }}
+            >
+              {triggers.map((key) => (
+                <MemberAvatar key={key} characterKey={key} size={18} />
+              ))}
+            </Box>
+          </Box>
+          <RowFigures figures={figures} damage={damage} hits={hits} />
+        </Box>
+      </Box>
+    </Tooltip>
   )
 })
 

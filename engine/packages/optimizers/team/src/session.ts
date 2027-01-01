@@ -44,7 +44,7 @@ export function sessionOf(
   ): Promise<TeamOptGearComparison[]>
 } {
   const { found, database, rotationForWeapons } = request
-  const { artsIn, evaluateIn, keepsSetRules, shownIn, weaponsIn } = run
+  const { artsIn, evaluateIn, keepsSetRules, publishedIn, weaponsIn } = run
   const sessionSearch = createSessionSearch(run, request)
   const {
     best,
@@ -169,7 +169,7 @@ export function sessionOf(
       const view: TeamOptPickView = {
         builds: s.builds,
         weapons: { ...s.weaponIds },
-        after: shownIn(s, ev),
+        after: publishedIn(s, ev),
         ...(played && {
           attacks: played.attacks,
           rotationTime: played.rotationTime,

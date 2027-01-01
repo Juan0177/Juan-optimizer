@@ -35,6 +35,7 @@ type BuildSettings = Omit<
 /** A rotation's damage with some builds */
 export interface RotationDamage {
   total: number
+  /** What each member's attacks deal (a shared reaction's: who triggers it) */
   members: ByMember<number>
   /** Each member's damage by talent (its attacks' first path key: normal, skill, burst…) */
   talents: ByMember<Record<string, number>>

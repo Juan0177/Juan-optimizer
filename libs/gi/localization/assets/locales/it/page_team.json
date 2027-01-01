@@ -908,7 +908,8 @@
       "parts_one": "{{count}} parte",
       "parts_other": "{{count}} parti",
       "parts_many": "{{count}} parti",
-      "showAttacks": "Mostra gli attacchi: {{name}}"
+      "showAttacks": "Mostra gli attacchi: {{name}}",
+      "triggeredBy": "Innescata da {{names}}"
     },
     "run": {
       "allKept": "La build di ogni membro viene mantenuta: niente da ottimizzare.",
@@ -3604,7 +3605,8 @@
       "title": "Personaggi da cui prendere manufatti"
     },
     "staminaWaits": "La squadra ha 240 di vigore e ne recupera 25 al secondo da 1.5 s dopo l'ultimo uso. Un attacco caricato o uno scatto che ne richiede più di quanto ne resti aspetta, e il DPS cala. Usane di meno, fai cancel con un salto (J) invece che con uno scatto, o fai giocare nel mezzo chi non ne usa.",
-    "noSig": "No signature"
+    "noSig": "No signature",
+    "sharedCredit": "Una reazione condivisa da più membri (Cristallizzazione lunare, Carica lunare, Turbinio astrale) conta per ognuno quanto vi aggiungono le sue statistiche, chiunque la inneschi."
   },
   "buffState": {
     "autoAverage": "Dalla rotazione: ce l'ha il {{share}} dei colpi di questo personaggio. Il numero cambia da colpo a colpo: questo è circa la media.",

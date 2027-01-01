@@ -908,7 +908,8 @@
       "parts_one": "{{count}} parte",
       "parts_other": "{{count}} partes",
       "parts_many": "{{count}} partes",
-      "showAttacks": "Mostrar los ataques: {{name}}"
+      "showAttacks": "Mostrar los ataques: {{name}}",
+      "triggeredBy": "Provocada por {{names}}"
     },
     "run": {
       "allKept": "Se mantiene la build de todos los miembros: no hay nada que optimizar.",
@@ -3604,7 +3605,8 @@
       "title": "Personajes de los que tomar artefactos"
     },
     "staminaWaits": "El equipo tiene 240 de Aguante y recupera 25 por segundo desde 1.5 s después del último uso. Un Ataque Cargado o esprint que necesita más de lo que queda espera a tenerlo, lo que baja el DPS. Usa menos, cancela con un salto (J) en vez de un esprint o deja que juegue entre medias alguien que no lo gaste.",
-    "noSig": "Sin exclusiva"
+    "noSig": "Sin exclusiva",
+    "sharedCredit": "Una reacción que comparten varios miembros (Cristalización Lunar, Electrocargado Lunar, Torbellino Estelar) cuenta para cada uno según lo que aportan sus atributos, la provoque quien la provoque."
   },
   "buffState": {
     "autoAverage": "Según la rotación: lo tienen el {{share}} de los golpes de este personaje. El número cambia de un golpe a otro: esta es aproximadamente la media.",
