@@ -15,7 +15,7 @@ const SOURCES = ['apps/frontend/src', 'libs']
 // (unreleased bosses' texts: the released site cannot tell a translation of them from any other
 // text, so they are translated once the bosses are live)
 const LATER =
-  /betaFightText\.ts|^enemy\.(geovishap|construct|summonLine|summonKeptLine|layersLine|layersNoneLine|mechanicsScopeBeta)|^enemy\.fight\.(summon|layer|shower|hitHeal|finisherHeal)/
+  /betaFightText\.ts|^enemy\.(geovishap|construct|summonLine|summonsLine|summonKeptLine|layersLine|layersNoneLine|mechanicsScopeBeta)|^enemy\.fight\.(summon|layer|shower|hitHeal|finisherHeal)/
 const PLURAL = /_(zero|one|two|few|many|other)$/
 const [lang, ...flags] = process.argv.slice(2)
 if (!lang) {

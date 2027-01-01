@@ -20,8 +20,11 @@ export {
 } from './enlightened'
 export {
   burstCycle,
+  cadencePlayed,
   cadenceStart,
+  EVERY_OTHER_BURST,
   everyNthBursts,
+  isUnpacedBurst,
 } from './everyNth'
 export {
   actionFrameProfiles,

@@ -37,6 +37,7 @@ import { shareIdOfTeam } from './share/guest'
 import { ShareLinkPopover, useShareLink } from './share/ShareLink'
 import { TeamBuildsDialog } from './TeamBuildsDialog'
 import { hasKqmBuilds, kqmTcBuilds } from './TeamOptimize/kqmShownBuilds'
+import { versionsOf } from './TeamOptimize/kqmVersions'
 import { teamExportSettings } from './teamExport'
 
 /**
@@ -83,10 +84,13 @@ export function TeamActions({
   const [withKqm, setWithKqm] = useState(false)
   const openMenu = (set: (anchor: HTMLElement) => void, at: HTMLElement) => {
     setWithKqm(kqm && hasKqmBuilds(database, teamId))
+    setVersionCount(versionsOf(database, teamId).length)
     set(at)
   }
   // (each member's build in use, or every build of the characters)
   const [allBuilds, setAllBuilds] = useState(false)
+  const [versionCount, setVersionCount] = useState(0)
+  const [withVersions, setWithVersions] = useState(true)
   // the export button's short-lived note: copied, or saved as a file instead
   const [note, setNote] = useState<string>()
   useEffect(() => {
@@ -99,22 +103,26 @@ export function TeamActions({
 
   const exported = () => {
     countUse('team-export')
+    const settingsOf = (id: string) =>
+      teamExportSettings(database, id, {
+        everyBuild: allBuilds,
+        buildsInUse: withKqm
+          ? kqmTcBuilds(
+              database,
+              id,
+              t('kqmSave.name', {
+                defaultValue: 'KQM · {{team}}',
+                team: database.teams.get(id)?.name ?? '',
+              })
+            )
+          : undefined,
+      })
+    const versions = withVersions ? versionsOf(database, teamId) : []
     return JSON.stringify(
       database.teams.export(
         teamId,
-        teamExportSettings(database, teamId, {
-          everyBuild: allBuilds,
-          buildsInUse: withKqm
-            ? kqmTcBuilds(
-                database,
-                teamId,
-                t('kqmSave.name', {
-                  defaultValue: 'KQM · {{team}}',
-                  team: name,
-                })
-              )
-            : undefined,
-        })
+        settingsOf(teamId),
+        versions.map((id) => ({ teamId: id, settings: settingsOf(id) }))
       )
     )
   }
@@ -226,6 +234,28 @@ export function TeamActions({
         secondaryTypographyProps={{ fontSize: 12 }}
       />
     </MenuItem>,
+    versionCount > 0 && (
+      <MenuItem
+        key="versions"
+        role="menuitemcheckbox"
+        aria-checked={withVersions}
+        onClick={() => setWithVersions((on) => !on)}
+      >
+        <ListItemIcon>
+          {withVersions ? (
+            <CheckBoxIcon fontSize="small" color="primary" />
+          ) : (
+            <CheckBoxOutlineBlankIcon fontSize="small" />
+          )}
+        </ListItemIcon>
+        <ListItemText>
+          {t('teamOpt.versions.teamVariantsCount', {
+            defaultValue: 'Team variants ({{count}})',
+            count: versionCount,
+          })}
+        </ListItemText>
+      </MenuItem>
+    ),
   ]
   const dialogs = (
     <>

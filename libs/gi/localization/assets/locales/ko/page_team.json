@@ -2904,7 +2904,15 @@
       "yoursShortMember": "{{name}}: 필요 {{needs}}%, 현재 {{reached}}%",
       "yoursShortNever": "{{name}}: 제때 원소폭발을 준비할 수 없음",
       "yoursShortTweaks": "내 로테이션의 DPS에는 준비되지 않을 원소폭발이 포함되어 있으며, 여기 표시된 변경도 마찬가지입니다. \"모든 로테이션\"은 빌드가 감당할 수 있는 로테이션을 찾습니다.",
-      "minutes": "{{n}}분"
+      "minutes": "{{n}}분",
+      "bursts": "원소폭발",
+      "burstsAuto": "자동",
+      "burstsEvery": "매 로테이션",
+      "burstsOther": "2회에 1번",
+      "burstsTip": "찾은 로테이션에서 각 캐릭터가 원소폭발을 쓰는 빈도입니다. 자동: 피해가 가장 큰 빈도.",
+      "burstsFixed": "원충 계산기에서 직접 설정됨",
+      "yoursOtherBursts": "내 로테이션은 이 검색에서 설정한 대로 원소폭발을 쓰지 않아, 여기 표시된 로테이션과 비교하지 않습니다.",
+      "noneWithBursts": "설정한 원소폭발 빈도에 맞는 로테이션을 찾지 못했습니다. 시간을 늘리거나 더 많은 캐릭터를 자동으로 두세요."
     },
     "directStats": {
       "close": "닫기",

@@ -10,8 +10,9 @@ import { GCSIM, type NormalHit, normalString, templateJump } from './common'
  * Qingping (7.4 beta, 10000144): mechanics from the beta's game text (CHS authoritative) and game
  * files, element applications from the game's attack data (Normal Attacks 1U on standard ICD; her
  * Charged Attack, plunges, Skill, Capture and Burst 1U with no ICD); no reference sim has her yet.
- * Frames are Yanfei's (gcsim, AGPLv3, internal/characters/yanfei), the nearest 4★ Liyue catalyst:
- * her real animations are unknown.
+ * Measured from hit logs of beta runs: her Skill into her Burst, the Burst, and N2 into a Charged
+ * Attack and back. The rest, N3 and most cancels, are Yanfei's frames (gcsim, AGPLv3,
+ * internal/characters/yanfei), the nearest 4★ Liyue catalyst.
  */
 
 const params = allStats.char.skillParam.Qingping
@@ -33,15 +34,18 @@ const A1_ACCORD_MAX = 6
 const C2_MAX = 3
 /** Game files: a Capture lands 0.2 s after its 4th White Stone */
 const CAPTURE_DELAY = 12
-/** Game files: the Burst drops its first White Stone as it starts, then one every 0.1 s */
+/** The Burst's first White Stone (hit logs: its first Capture comes 40-56 frames after the button) */
+const BURST_STONE_START = 18
+/** Game files: then one every 0.1 s */
 const BURST_STONE_INTERVAL = 6
-/** The Skill's hit: the Game Board appears with it (Yanfei's Signed Edict frames) */
-const SKILL_HIT = 32
-const BURST_HIT = 24
+/** The Skill's hit: the Game Board appears with it, before the Burst it is cancelled into */
+const SKILL_HIT = 20
+const BURST_HIT = 74
+const BURST_FRAMES = 76
 
 const normals: NormalHit[] = [
-  { hitmarks: [22], toNormal: 26, toCharged: 21, toAbil: 12, frames: 26 },
-  { hitmarks: [26], toNormal: 28, toCharged: 16, toAbil: 16, frames: 28 },
+  { hitmarks: [27], toNormal: 26, toCharged: 21, toAbil: 12, frames: 26 },
+  { hitmarks: [20], toNormal: 28, toCharged: 20, toAbil: 16, frames: 28 },
   { hitmarks: [47], toNormal: 73, toCharged: 42, toAbil: 37, frames: 73 },
 ]
 
@@ -224,9 +228,9 @@ function act(
         label: 'Charged Attack',
       })
       return {
-        frames: 79,
+        frames: 97,
         framesInto: {
-          charged: 78,
+          charged: 96,
           skill: 63,
           burst: 63,
           dash: 51,
@@ -249,12 +253,12 @@ function act(
       return {
         cooldown: { key: 'skill', frames: SKILL_CD, delay: 28 },
         frames: 46,
-        framesInto: { charged: 35, burst: 43, dash: 29, jump: 34, swap: 44 },
+        framesInto: { charged: 35, burst: 29, dash: 29, jump: 34, swap: 44 },
       }
     case 'burst':
       s.wakeUp = true
       for (let i = 0; i < burstStones(ctx); i++)
-        ctx.at(i * BURST_STONE_INTERVAL, (c) => {
+        ctx.at(BURST_STONE_START + i * BURST_STONE_INTERVAL, (c) => {
           const b = s.board
           if (b && c.now < b.end) dropStone(c, s, b)
         })
@@ -271,8 +275,7 @@ function act(
       })
       return {
         cooldown: { key: 'burst', frames: BURST_CD },
-        frames: 58,
-        framesInto: { charged: 47, skill: 55, dash: 33, jump: 32, swap: 46 },
+        frames: BURST_FRAMES,
       }
     case 'dash':
       return { frames: 20, framesInto: { jump: 4 } }

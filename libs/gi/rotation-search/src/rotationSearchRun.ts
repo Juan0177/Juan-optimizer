@@ -1,5 +1,6 @@
 import { isOutOfMemory } from '@genshin-optimizer/common/util'
 import type {
+  BurstPaces,
   ClimbThread,
   ErPrice,
   FightScore,
@@ -25,6 +26,7 @@ import {
   heldWeapons,
   isSetUpApart,
   keepRule,
+  keepsPaces,
   likelyRotations,
   loopKey,
   loopSeconds,
@@ -187,6 +189,8 @@ export interface RotationSearchRun {
   longest?: number
   /** …or yours does, where that is longer still */
   asLongAsYours?: boolean
+  /** How often members use their Bursts in what it finds, unless only yours is changed */
+  bursts?: BurstPaces
   /** How the tab's fight begins, and how long it lasts (s) */
   start: FightStart
   fightSeconds: number
@@ -338,8 +342,8 @@ class RotationSearch {
   private readonly behind = new Map<string, FoundRotation>()
   /** …and yours as it is written */
   private mine?: Built
-  /** The one the first builds are for, where it is longer than any may be */
-  private tooLong?: Built
+  /** The one the first builds are for, where it is none a search may find */
+  private outside?: Built
   /** What those tried are changes of: yours, or with `only` what its first builds are for */
   private written?: WrittenRotation
   /** The loops there is nothing more to find out about, and the plans that have builds */
@@ -512,13 +516,13 @@ class RotationSearch {
         undefined
       ) ??
       mine ??
-      this.tooLong!
+      this.outside!
     )
   }
 
   /**
-   * Whether others are measured by it: not where it is longer than they may be, or yours and its
-   * Bursts can't be ready
+   * Whether others are measured by it: not where it is none they may be, or yours and its Bursts
+   * can't be ready
    */
   private counts({ row }: Built) {
     return !!yoursToBeat(row, !!this.args.only)
@@ -529,16 +533,26 @@ class RotationSearch {
     return loopSeconds(play) > this.longest
   }
 
+  /** Whether its members use their Bursts as often as they are to */
+  private keepsBursts(text: string) {
+    const { only, bursts } = this.args
+    return !!only || !bursts || keepsPaces(this.wordsOf(text), bursts)
+  }
+
+  private isOutside(text: string, play: RotationScore) {
+    return this.isLong(play) || !this.keepsBursts(text)
+  }
+
   /**
    * The limit a search has, or a little more than one lap of the team takes where that is longer:
    * one that waits for a 25 s cooldown takes 25.3 s. It has to be one the search keeps: one it does
    * not may be shorter than all of those, which would then be too long
    */
   private async longestOf(player: RotationSearchPlayer) {
-    const { thread, names: members, main, only, longest } = this.args
+    const { thread, names: members, main, bursts, only, longest } = this.args
     if (only || !longest) return Number.POSITIVE_INFINITY
     const texts = await this.withLess(() =>
-      likelyRotations(thread, { members, main }, LAPS_ASKED)
+      likelyRotations(thread, { members, main, bursts }, LAPS_ASKED)
     )
     const single = texts.filter((text) => isOneLap(this.wordsOf(text), main))
     const played = await Promise.all(
@@ -706,10 +720,10 @@ class RotationSearch {
 
   /** What first builds are looked for: the rotation written, else those its team would likely play */
   private async *firstTries(): AsyncGenerator<RotationPlayed> {
-    const { thread, names: members, main, only } = this.args
+    const { thread, names: members, main, bursts, only } = this.args
     if (this.own) yield this.own
     if (only) return
-    const team = { members, main }
+    const team = { members, main, bursts }
     const texts = await this.withLess(() =>
       likelyRotations(thread, team, FIRST_TRIES)
     )
@@ -797,10 +811,11 @@ class RotationSearch {
       this.longest = Math.max(this.longest, loopSeconds(base.row.play))
     this.builtFor = base.worth
     base.row.isLong = this.isLong(base.row.play)
+    base.row.hasOtherBursts = !this.keepsBursts(text)
     if (isYours) {
       base.row.short = this.shortOf(source, base.row.play.er)
       this.mine = base
-    } else if (base.row.isLong) this.tooLong = base
+    } else if (this.isOutside(text, base.row.play)) this.outside = base
     else this.built.set(this.loopOf(text), base)
     // (others may need as much Energy as yours, unless nobody can play that)
     const { short } = base.row
@@ -873,7 +888,7 @@ class RotationSearch {
     starts: ClimbStarts
   ): Climb {
     const { more = [], fromKits, goesOn } = starts
-    const { names, main, only, thread, onTried } = this.args
+    const { names, main, only, bursts, thread, onTried } = this.args
     const { longest } = this
     const { setup, funded } = base.source
     let stopped = false
@@ -907,6 +922,7 @@ class RotationSearch {
         written: this.written,
         only,
         longest,
+        bursts,
         prices: this.reach.priced(prices),
         funded,
         fixedCadence: handSetCadence(setup),
@@ -1199,7 +1215,7 @@ class RotationSearch {
     if (
       !at ||
       !own ||
-      this.isLong(at.play) ||
+      this.isOutside(text, at.play) ||
       this.isKnown(climb, own) ||
       this.expected(climb, text, own.estimate) <= least
     ) {
@@ -1520,7 +1536,7 @@ class RotationSearch {
       run,
     })
     player?.release()
-    if (this.isLong(own.row.play)) return undefined
+    if (this.isOutside(text, own.row.play)) return undefined
     own.isUnfinished = !!quick.found
     return own
   }

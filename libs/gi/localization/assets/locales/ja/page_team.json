@@ -2904,7 +2904,15 @@
       "yoursShortMember": "{{name}}は{{needs}}%必要で、現在{{reached}}%",
       "yoursShortNever": "{{name}}の元素爆発は間に合いません",
       "yoursShortTweaks": "そのDPSには間に合わない元素爆発も含まれ、ここに表示される変更のDPSも同じです。「自由なローテ」なら、今のビルドで回せるものを検索します。",
-      "minutes": "{{n}}分"
+      "minutes": "{{n}}分",
+      "bursts": "元素爆発",
+      "burstsAuto": "自動",
+      "burstsEvery": "毎周",
+      "burstsOther": "2周に1回",
+      "burstsTip": "見つかるローテで、各キャラクターが元素爆発を使う頻度です。自動：最もダメージが出る頻度。",
+      "burstsFixed": "「元チャ計算」で手動設定されています",
+      "yoursOtherBursts": "現在のローテは、この検索で設定した頻度で元素爆発を使っていないため、ここに表示されるローテとは比較しません。",
+      "noneWithBursts": "設定した元素爆発の頻度に合うローテは見つかりませんでした。時間を延ばすか、「自動」にするキャラクターを増やしてください。"
     },
     "directStats": {
       "close": "閉じる",

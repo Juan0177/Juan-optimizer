@@ -4,6 +4,8 @@ import type {
 } from '@genshin-optimizer/engine/sim'
 import { rotationWords } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { BurstPaces } from './burstPaces'
+import { keepsPaces, withPaces } from './burstPaces'
 import type { RotationScore } from './rotationCandidate'
 import { loopSeconds } from './rotationCandidate'
 import type { ClimbRules, ClimbStart } from './rotationClimbRules'
@@ -58,6 +60,8 @@ export interface RotationSearchJob {
   only?: RotationEditKinds
   /** The longest a rotation may be (s), unless only the written one is changed; none: any length */
   longest?: number
+  /** How often members use their Bursts in all it plays, unless only the written one is changed */
+  bursts?: BurstPaces
   /** What Energy Recharge costs the builds, and what they have (%) */
   prices?: Partial<Record<CharacterKey, ErPrice>>
   funded?: Partial<Record<CharacterKey, number>>
@@ -170,7 +174,7 @@ const hasFreeBurst = (
 
 /** What a search may write: everyone plays, the main DPS on the field, supports only briefly */
 function writeRule(
-  { members, main, only }: RotationSearchJob,
+  { members, main, only, bursts = {} }: RotationSearchJob,
   parts: ReturnType<typeof rotationParts>,
   written: readonly RotationWordStep[] | undefined
 ) {
@@ -204,6 +208,7 @@ function writeRule(
     needed.every((key) => plays(steps, key)) &&
     memberHits(steps, main) > 0 &&
     !burstsOnce.some((key) => hasFreeBurst(steps, key)) &&
+    keepsPaces(steps, bursts) &&
     [...most].every(([key, hits]) => memberHits(steps, key) <= hits)
 }
 
@@ -216,7 +221,7 @@ export function searchRules(job: RotationSearchJob): {
   worth: RotationWorth
   starts: ClimbStart[]
 } {
-  const { members, main, base, written, only, prices, funded } = job
+  const { members, main, base, written, only, prices, funded, bursts } = job
   const parts = rotationParts(members, main, job.constellations)
   const writtenSteps = written && rotationWords(written.text, members)
   const given = job.starts.map((text) => rotationWords(text, members))
@@ -229,7 +234,9 @@ export function searchRules(job: RotationSearchJob): {
       : given
     ).map((steps) => [steps]),
     ...(job.fromKits ? startRotations(parts, undefined, setup) : []),
-  ]
+  ].map((ways) =>
+    bursts && !only ? ways.map((steps) => withPaces(steps, bursts)) : ways
+  )
   const from = writtenSteps ?? starts[0]?.[0] ?? []
   const worth = rotationWorth(base, {
     prices,

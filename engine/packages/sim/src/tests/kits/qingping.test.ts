@@ -94,21 +94,37 @@ describe('Qingping', () => {
     for (const { t } of captures(own)) expect(stones(own)).not.toContain(t)
   })
 
-  it('her Burst drops its White Stones from its start, one every 0.1 s, while a board stands', () => {
+  it('her Burst drops its White Stones one every 0.1 s, while a board stands', () => {
     const sim = run('Qingping E Q', ['Qingping'])
     const start = sim.actions.find((a) => a.text === 'Q')!.start
-    // (the 5th is the Burst's own hit, on the active cooldown)
-    expect(stones(sim)).toEqual([0, 6, 12, 18, 24].map((d) => start + d))
-    expect(captures(sim)[0].t).toBe(start + 18 + 12)
+    // (the Skill's hit, and the board with it, comes before the Burst it is cancelled into)
+    expect(start).toBe(29)
+    expect(hitsOf(sim, 'Qingping', 'skill.dmg')[0].t).toBe(20)
+    // (the 5th is the Capture's own; the Burst's hit comes within the active cooldown)
+    expect(stones(sim)).toEqual([18, 24, 30, 36, 48].map((d) => start + d))
+    expect(captures(sim)[0].t).toBe(start + 36 + 12)
     // (no board, or one that starts after them: none)
     expect(stones(run('Qingping Q', ['Qingping']))).toEqual([])
     const late = run('Qingping Q E N1', ['Qingping'])
     expect(captures(late)).toEqual([])
   })
 
+  it('her Burst and her N2C take as long as in the hit logs of beta runs', () => {
+    const sim = run('Qingping E Q N2C N2C -> Fischl N1', ['Qingping', 'Fischl'])
+    const burst = sim.actions.find((a) => a.text === 'Q')!.start
+    expect(hitsOf(sim, 'Qingping', 'burst.dmg')[0].t).toBe(burst + 74)
+    const at = (path: string) => hitsOf(sim, 'Qingping', path).map((h) => h.t)
+    const [n1, n2, ca] = ['normal.0', 'normal.1', 'charged.dmg'].map(at)
+    expect(n1[0]).toBe(burst + 76 + 27)
+    expect([n2[0] - n1[0], ca[0] - n2[0], n1[1] - ca[0]]).toEqual([19, 63, 61])
+    const swapped = run('Qingping E Q -> Fischl N1', ['Qingping', 'Fischl'])
+    const out = swapped.actions.find((a) => a.characterKey === 'Fischl')!.start
+    expect(out).toBeGreaterThanOrEqual(burst + 76)
+  })
+
   it('Wake-Up Call goes to the Capture that lands, one completed just before the Burst too; its C2 stack to the next ones', () => {
     // (C1's stones every 3 s complete a Capture 12 s into the board, 5 frames before the Burst)
-    const sim = run('Qingping E W12.13 Q', ['Qingping'], 2)
+    const sim = run('Qingping E W11.93 Q', ['Qingping'], 2)
     const board = hitsOf(sim, 'Qingping', 'skill.dmg')[0].t
     const start = sim.actions.find((a) => a.text === 'Q')!.start
     expect(start).toBe(board + 725)
@@ -116,7 +132,7 @@ describe('Qingping', () => {
     // (3 of the Burst's stones and the first Capture's own complete the second)
     expect(caps.map((h) => [h.t, h.path.join('.')])).toEqual([
       [board + 732, 'passive2.captureBlackDmg'],
-      [start + 12 + 12, 'skill.captureDmg'],
+      [start + 30 + 12, 'skill.captureDmg'],
     ])
     expect(
       stateWindows(sim, 'c2Stacks').map(([from, , value]) => [from, value])

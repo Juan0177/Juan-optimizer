@@ -8,6 +8,7 @@ import type { FoundRotation } from '@genshin-optimizer/gi/rotation-search'
 import { firstTold } from '@genshin-optimizer/gi/rotation-search'
 import { createTheme, ThemeProvider } from '@mui/material'
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -18,7 +19,7 @@ import {
 import { createInstance } from 'i18next'
 import type { ReactNode } from 'react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { EnemyScopeContext } from '../Enemy/enemyScope'
+import { EnemyScopeContext, setScopedEnemy } from '../Enemy/enemyScope'
 import { formatDamage } from './format'
 import { CandidateRow } from './RotationCandidateRow'
 import { SearchNow } from './RotationSearchNow'
@@ -75,6 +76,8 @@ describe('the search settings column', () => {
       length: 25,
       lengths: [20, 25, 30, 0] as const,
       onLength: vi.fn(),
+      bursts: {},
+      onBursts: vi.fn(),
       onBudget: vi.fn(),
       kinds: allRotationEdits,
       kindList,
@@ -92,7 +95,7 @@ describe('the search settings column', () => {
         </EnemyScopeContext.Provider>
       </DatabaseContext.Provider>
     )
-    return { ...props, team: () => database.teams.get(teamId)! }
+    return { ...props, database, team: () => database.teams.get(teamId)! }
   }
   // (its translations load first)
   beforeAll(async () => {
@@ -146,6 +149,55 @@ describe('the search settings column', () => {
       true,
       true,
     ])
+  })
+  describe('how often members use their Bursts', () => {
+    const field = () => screen.getByRole('button', { name: /^Bursts: / })
+    const choices = (name: string) =>
+      within(screen.getByRole('radiogroup', { name })).getAllByRole('radio')
+    const chosen = (name: string) =>
+      choices(name).find((r) => r.getAttribute('aria-checked') === 'true')
+        ?.textContent
+
+    it('is left to the search, or set for each', () => {
+      const props = pane({})
+      expect(field().textContent).toBe('Auto')
+      fireEvent.click(field())
+      expect(choices('Furina').map((r) => r.textContent)).toEqual([
+        'Auto',
+        'Every rotation',
+        'Every other',
+      ])
+      expect(chosen('Furina')).toBe('Auto')
+      fireEvent.click(choices('Furina')[2])
+      expect(props.onBursts).toHaveBeenCalledWith({ Furina: 'other' })
+    })
+    it('says what is set, and puts one back', () => {
+      const props = pane({ bursts: { Furina: 'other', Neuvillette: 'every' } })
+      expect(field().getAttribute('aria-label')).toBe(
+        'Bursts: Every rotation: Neuvillette, Every other: Furina'
+      )
+      fireEvent.click(field())
+      expect(chosen('Furina')).toBe('Every other')
+      fireEvent.click(choices('Furina')[0])
+      expect(props.onBursts).toHaveBeenCalledWith({ Neuvillette: 'every' })
+    })
+    it('is as the ER calculator has it where it is set there by hand', () => {
+      pane({ fixedBursts: { Furina: 2, Neuvillette: 3 } })
+      expect(field().textContent).toBe('Auto')
+      fireEvent.click(field())
+      expect(chosen('Furina')).toBe('Every other')
+      expect(chosen('Neuvillette')).toBeUndefined()
+      expect(
+        [...choices('Furina'), ...choices('Neuvillette')].every(isDisabled)
+      ).toBe(true)
+    })
+    it('can’t be set where only yours is changed, or while it runs', () => {
+      pane({ canKeep: true, scope: 'yours' })
+      expect(isDisabled(field())).toBe(true)
+      cleanup()
+      pane({ running: true })
+      expect(isDisabled(field())).toBe(true)
+    })
   })
   it('nothing may change: no search', () => {
     pane({
@@ -203,6 +255,28 @@ describe('the search settings column', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Stygian' }))
     expect(team().teamOpt?.energyCalculator?.enemyParticles).toBe(0)
     expect(team().fightSettings?.fullEnergy).toBe(false)
+  })
+  it.each([
+    'team',
+    'kqm',
+  ] as const)('the enemy is at the mode’s level; one typed in stays while the mode does (%s)', (tab) => {
+    const { team, teamId, database } = pane({}, tab)
+    const enemy = () => (tab === 'kqm' ? team().teamOpt?.kqm?.enemy : team())
+    const level = () => enemy()?.enemyOverride.enemyLevel
+    const click = (name: string) =>
+      fireEvent.click(screen.getByRole('radio', { name }))
+    click('Stygian')
+    expect(level()).toBe(110)
+    if (tab === 'kqm') expect(team().enemyOverride.enemyLevel).toBe(100)
+    act(() => {
+      setScopedEnemy(database, teamId, tab, (enemy) => {
+        enemy.enemyOverride.enemyLevel = 103
+      })
+    })
+    click('Stygian')
+    expect(level()).toBe(103)
+    click('Abyss')
+    expect(level()).toBe(100)
   })
   it('the rotations counted, whether the first one is, and the player’s skill', async () => {
     const timing = { edits: {}, rotations: 6 }

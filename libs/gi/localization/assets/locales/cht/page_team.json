@@ -2904,7 +2904,15 @@
       "yoursShortMember": "{{name}}需要 {{needs}}%，目前為 {{reached}}%",
       "yoursShortNever": "{{name}}的爆發來不及就緒",
       "yoursShortTweaks": "其 DPS 計入了來不及就緒的爆發，此處列出的變更也是如此。「任意」會尋找你的配裝能維持的循環。",
-      "minutes": "{{n}} 分"
+      "minutes": "{{n}} 分",
+      "bursts": "元素爆發",
+      "burstsAuto": "自動",
+      "burstsEvery": "每次循環",
+      "burstsOther": "隔次一次",
+      "burstsTip": "找到的循環中，各角色施放元素爆發的頻率。自動：以傷害最高的頻率施放。",
+      "burstsFixed": "已在充能計算器中手動設定",
+      "yoursOtherBursts": "你的循環沒有依此次搜尋的設定施放元素爆發，因此此處列出的循環不與它比較。",
+      "noneWithBursts": "未找到符合所設元素爆發頻率的循環。請增加時間，或將更多角色設為「自動」。"
     },
     "directStats": {
       "close": "關閉",

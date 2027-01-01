@@ -89,6 +89,8 @@ function open(
       counted: false,
       budget: 120,
       length: 25,
+      bursts: {},
+      fixedBursts: undefined,
       kinds: allRotationEdits,
     },
     setMain: vi.fn(),
@@ -97,6 +99,7 @@ function open(
     setCounted: vi.fn(),
     setBudget: vi.fn(),
     setLength: vi.fn(),
+    setBursts: vi.fn(),
     setKinds: vi.fn(),
     start: vi.fn(),
     stop: vi.fn(),
@@ -424,6 +427,45 @@ describe('the rotation search dialog', () => {
       cleanup()
       open({ searched, view: { found: [], yours, played: 10 } })
       expect(screen.getByText('None of them beats yours.')).toBeTruthy()
+    })
+  })
+  describe('how often members use their Bursts', () => {
+    const searched = {
+      main: 'Neuvillette' as const,
+      scope: 'any' as const,
+      longest: 25,
+      bursts: { Furina: 'other' as const },
+      saved,
+    }
+    const other = { ...found(written, 200), hasOtherBursts: true }
+
+    it('is set beside its other settings', () => {
+      const { search } = open()
+      fireEvent.click(screen.getByRole('button', { name: 'Bursts: Auto' }))
+      fireEvent.click(
+        within(screen.getByRole('radiogroup', { name: 'Furina' })).getByRole(
+          'radio',
+          { name: 'Every other' }
+        )
+      )
+      expect(search.setBursts).toHaveBeenCalledWith({ Furina: 'other' })
+    })
+    it('yours uses them otherwise: says so, and compares the others with the best of them', () => {
+      open({
+        searched,
+        view: { found: [best, second], yours: other, played: 10 },
+      })
+      expect(
+        screen.getByText(/doesn’t use its Bursts the way/).textContent
+      ).toMatch(/aren’t compared/)
+      expect(uses()).toHaveLength(2)
+      expect(screen.queryByText(/· yours/)).toBeNull()
+    })
+    it('none that does', () => {
+      open({ searched, view: { found: [], yours: other, played: 10 } })
+      expect(
+        screen.getByText(/^It found no rotation with the Bursts/)
+      ).toBeTruthy()
     })
   })
   it('one that can’t be used says so, and yours stays', async () => {

@@ -30,6 +30,7 @@ const KINDS = { bug: 'Bug', idea: 'Idea', other: 'Other' }
 const SAYS = {
   done: 'Marked as done',
   deferred: 'Deferred',
+  notbug: 'Marked as not a bug',
   seen: 'Open again',
   new: 'Marked as new',
 }
@@ -118,8 +119,13 @@ function pictures({ key, images = 0 }) {
 }
 
 const NOTHING = {
-  open: ['done', 'Nothing open', 'Every message is done or deferred.'],
+  open: [
+    'done',
+    'Nothing open',
+    'Every message is done, deferred or not a bug.',
+  ],
   deferred: ['defer', 'Nothing deferred'],
+  notbug: ['checked', 'None here', 'Reports checked and found to be no bug.'],
 }
 
 export function openFeedback(root) {
@@ -133,6 +139,7 @@ export function openFeedback(root) {
     tabs: [
       ['open', 'Open', isOpenMessage],
       ['deferred', 'Deferred', ({ status }) => status === 'deferred'],
+      ['notbug', 'Not a bug', ({ status }) => status === 'notbug'],
       ['done', 'Done', ({ status }) => status === 'done'],
       ['all', 'All', () => true],
     ],
@@ -208,7 +215,8 @@ export function openFeedback(root) {
             item.status === 'done' &&
               chip('Done', { icon: 'done', look: 'good' }),
             item.status === 'deferred' &&
-              chip('Deferred', { icon: 'defer', look: 'warn' })
+              chip('Deferred', { icon: 'defer', look: 'warn' }),
+            item.status === 'notbug' && chip('Not a bug', { icon: 'checked' })
           )
         )
       ),
@@ -249,6 +257,12 @@ export function openFeedback(root) {
               ...{ text: 'Defer', icon: 'defer', keys: 'F' },
               status: 'deferred',
             },
+        (isOpenMessage(item) || item.status === 'deferred') &&
+          item.kind !== 'idea' && {
+            ...{ text: 'Not a bug', icon: 'checked', keys: 'N' },
+            title: 'Checked, and it works as it should',
+            status: 'notbug',
+          },
         {
           ...{ text: 'Copy', icon: 'copy', keys: 'C' },
           title: 'Copy the message and where it is from, to paste it in a chat',

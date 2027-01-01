@@ -220,6 +220,61 @@ describe('Export team on the KQM tab', () => {
   })
 })
 
+describe('Export team of a team with variants', () => {
+  const family = () => {
+    const made = team()
+    const { database, teamId } = made
+    const id = database.teams.duplicate(teamId)
+    database.teams.set(id, { name: 'Raiden C3', versionOf: teamId })
+    const run = database.teamKqmResults.getRun(teamId)!
+    database.teamKqmResults.setRun(id, {
+      ...run,
+      run: {
+        ...run.run,
+        result: resultOf({
+          RaidenShogun: raiden('TheCatch'),
+          Bennett: bennett,
+        }),
+      } as never,
+    })
+    return { ...made, id }
+  }
+  const names = () => {
+    const database = new ArtCharDatabase(1, new SandboxStorage({}))
+    const root = database.teams.import(JSON.parse(copied))
+    return database.teams.values.map(({ name, versionOf, loadoutData }) => [
+      name,
+      versionOf === root,
+      database.buildTcs.get(loadoutData[0]?.buildTcId)?.weapon.key,
+    ])
+  }
+
+  it('takes them along, each on its KQM builds, unless they are unticked', () => {
+    open(family(), true)
+    click('Copy to clipboard')
+    expect(names()).toEqual([
+      ['Raiden team (Imported)', false, 'EngulfingLightning'],
+      ['Raiden C3', true, 'TheCatch'],
+    ])
+    click(/Export/)
+    fireEvent.click(
+      screen.getByRole('menuitemcheckbox', { name: 'Team variants (1)' })
+    )
+    click('Copy to clipboard')
+    expect(names()).toHaveLength(1)
+  })
+
+  it('gives a variant’s own export alone', () => {
+    const { database, id } = family()
+    open({ database, teamId: id } as ReturnType<typeof team>, true)
+    expect(screen.queryByRole('menuitemcheckbox', { name: /variants/ })).toBe(
+      null
+    )
+    click('Copy to clipboard')
+    expect(names()).toEqual([['Raiden C3 (Imported)', false, 'TheCatch']])
+  })
+})
+
 describe('gcsim config of a team', () => {
   const config = () =>
     text(document.querySelector('pre[aria-label="gcsim config"]')!)

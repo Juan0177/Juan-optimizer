@@ -53,6 +53,7 @@ import {
   validateImportedFrom,
   validateVersionCons,
 } from './teamFields'
+import type { ImportedLoadouts } from './teamLoadouts'
 import {
   fillFirstPlace,
   followBuild,
@@ -76,6 +77,9 @@ import {
 } from './teamText'
 import type { ICachedWeapon } from './WeaponDataManager'
 import { defaultInitialWeapon } from './WeaponDataManager'
+
+/** A file's versions beyond these are not added (no family comes near) */
+const MAX_IMPORTED_VERSIONS = 200
 
 export class TeamDataManager extends DataManager<
   string,
@@ -495,9 +499,11 @@ export class TeamDataManager extends DataManager<
       team.loadoutData = isolatedLoadoutData(this.database, team.loadoutData)
     return this.new(team)
   }
+  /** `versions`: its versions that go along, each with what its members take */
   export(
     teamId: string,
-    loadoutDataExportSetting: LoadoutDataExportSetting
+    loadoutDataExportSetting: LoadoutDataExportSetting,
+    versions: { teamId: string; settings: LoadoutDataExportSetting }[] = []
   ): object {
     const team = this.database.teams.get(teamId)
     if (!team) return {}
@@ -527,9 +533,38 @@ export class TeamDataManager extends DataManager<
             loadoutData
           )
       ),
+      ...(versions.length && {
+        versions: versions.flatMap((version) => {
+          const { versionCons, showInTeams } = this.get(version.teamId) ?? {}
+          const exported = this.export(version.teamId, version.settings)
+          return 'loadoutData' in exported
+            ? [
+                {
+                  ...exported,
+                  ...(versionCons && { versionCons }),
+                  ...(showInTeams && { showInTeams }),
+                },
+              ]
+            : []
+        }),
+      }),
     }
   }
+  /** An exported team as a new one, with the versions that came along: its id, or '' */
   import(data: unknown): string {
+    const family: ImportedLoadouts = new Map()
+    const teamId = this.importOne(data, family)
+    const versions = teamId && (data as { versions?: unknown }).versions
+    if (Array.isArray(versions))
+      for (const version of versions.slice(0, MAX_IMPORTED_VERSIONS))
+        this.importOne(version, family, teamId)
+    return teamId
+  }
+  private importOne(
+    data: unknown,
+    family: ImportedLoadouts,
+    versionOf?: string
+  ): string {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return ''
     const { loadoutData, ...rest } = structuredClone(
       unpackTeamAttacks(data)
@@ -584,10 +619,18 @@ export class TeamDataManager extends DataManager<
       ''
     )
     if (!team) return ''
-    const imported = importedLoadoutData(this.database, loadoutData)
+    const imported = importedLoadoutData(this.database, loadoutData, family)
+    const name = typeof rest.name === 'string' ? rest.name : team.name
     return this.new({
       ...team,
-      name: `${typeof rest.name === 'string' ? rest.name : team.name} (Imported)`,
+      ...(versionOf
+        ? {
+            name,
+            versionOf,
+            versionCons: rest.versionCons,
+            showInTeams: rest.showInTeams,
+          }
+        : { name: `${name} (Imported)` }),
       lastEdit: Date.now(),
       loadoutData: imported.loadoutData,
       // (members on the exporter's builds: Team optimize offers each the player's own gear)

@@ -3572,8 +3572,8 @@
       "withTeamBuilds": "Con le loro build dal tuo inventario",
       "yourRotation": "La tua rotazione",
       "yoursShort": "La tua rotazione richiede più Ricarica di energia di quanta ne abbiano le sue build: {{members}}.",
-      "yoursShortAny": "Il suo DPS conta Tripudi che non saranno pronti, quindi le rotazioni elencate qui non si confrontano con lei.",
-      "yoursLong": "La tua rotazione dura {{seconds}} s, più dei {{longest}} s che questa ricerca permette, quindi le rotazioni elencate qui non si confrontano con lei.",
+      "yoursShortAny": "Il suo DPS conta Tripudi che non saranno pronti, quindi le rotazioni elencate qui non sono confrontabili con la tua.",
+      "yoursLong": "La tua rotazione dura {{seconds}} s, più dei {{longest}} s che questa ricerca permette, quindi le rotazioni elencate qui non sono confrontabili con la tua.",
       "yoursShortMember": "A {{name}} serve {{needs}}% e ha {{reached}}%",
       "yoursShortNever": "{{name}} non può avere un Tripudio pronto in tempo",
       "yoursShortTweaks": "Il suo DPS conta Tripudi che non saranno pronti, e così quello delle modifiche elencate qui. Qualsiasi trova rotazioni che le tue build possono sostenere.",
@@ -3683,7 +3683,15 @@
       "yourFirstShort": "Prima rotazione, contata",
       "yourSetupShort": "Apertura",
       "kqmNoStart": "Nessuna build KQM rispetta i tuoi requisiti per una rotazione da cui partire. Abbassa un requisito o libera un set o un'arma che hai bloccato, poi cerca di nuovo.",
-      "teamNoStart": "Nessuna build dall'inventario rispetta i tuoi requisiti per una rotazione da cui partire. Abbassa un requisito, libera un set o un'arma che richiedi o aggiungi manufatti, poi cerca di nuovo."
+      "teamNoStart": "Nessuna build dall'inventario rispetta i tuoi requisiti per una rotazione da cui partire. Abbassa un requisito, libera un set o un'arma che richiedi o aggiungi manufatti, poi cerca di nuovo.",
+      "bursts": "Tripudi",
+      "burstsAuto": "Auto",
+      "burstsEvery": "Ogni rotazione",
+      "burstsOther": "Una sì, una no",
+      "burstsTip": "Quanto spesso ogni personaggio usa il suo Tripudio nelle rotazioni trovate. Auto: tanto spesso quanto fa più danni.",
+      "burstsFixed": "Impostato a mano nel calcolatore RE",
+      "yoursOtherBursts": "La tua rotazione non usa i Tripudi come impostato in questa ricerca, quindi le rotazioni elencate qui non sono confrontabili con la tua.",
+      "noneWithBursts": "Nessuna rotazione trovata con i Tripudi come li hai impostati. Dai più tempo alla ricerca, o rimettine altri su Auto."
     },
     "directStats": {
       "close": "Chiudi",

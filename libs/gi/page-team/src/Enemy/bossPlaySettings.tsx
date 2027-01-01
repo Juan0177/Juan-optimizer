@@ -1,7 +1,6 @@
 import type { FightTeam } from '@genshin-optimizer/engine/fight'
 import { enemyFight, IMMORTAL_CONSTRUCT } from '@genshin-optimizer/engine/fight'
 import type { Team, TeamFightSettings } from '@genshin-optimizer/gi/db'
-import { formatDuration } from '@genshin-optimizer/gi/ui'
 import type { TFunction } from 'i18next'
 import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -31,7 +30,7 @@ function useFightSetting(teamId: string) {
 const later = (t: TFunction) =>
   t('enemy.playLater', 'From the rotation, once there are builds')
 
-/** Whether the Primo Geovishap's summon is defeated in time, and the shield up at its Showers */
+/** Whether the Primo Geovishap's summons are defeated in time, and the shield up at its Showers */
 function GeovishapSettings({ teamId, team, fight, disabled }: SettingsProps) {
   const { t } = useTranslation('page_team')
   const set = useFightSetting(teamId)
@@ -44,10 +43,11 @@ function GeovishapSettings({ teamId, team, fight, disabled }: SettingsProps) {
       ? undefined
       : !parts
         ? later(t)
-        : summon?.key === 'summon' && summon.defeated
+        : summon?.key === 'summon' && summon.defeatedAt.length
           ? t('enemy.geovishap.summonAuto', {
-              defaultValue: 'Yes, at {{time}} with this team',
-              time: formatDuration(t, summon.goneAt),
+              defaultValue: '{{defeated}} of {{count}} in time with this team',
+              defeated: summon.defeatedAt.length,
+              count: summon.count,
             })
           : t('enemy.geovishap.summonAutoKept', 'Not in time with this team')
   const shieldHint =
@@ -64,8 +64,8 @@ function GeovishapSettings({ teamId, team, fight, disabled }: SettingsProps) {
             : t('enemy.geovishap.shieldAuto', 'Another one with this team')
           : t('enemy.geovishap.shieldAutoNone', 'None with this team')
   const auto = t('enemy.playAuto', 'Auto')
-  const summonLabel = t('enemy.geovishap.summon', 'Geovishap defeated')
-  const shieldLabel = t('enemy.geovishap.shield', 'Shield at its Shower')
+  const summonLabel = t('enemy.geovishap.summon', 'Geovishaps defeated')
+  const shieldLabel = t('enemy.geovishap.shield', 'Shield at its Showers')
   return (
     <>
       <Row label={summonLabel} hint={summonHint}>

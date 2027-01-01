@@ -109,19 +109,30 @@ describe('the Primo Geovishap’s fight as told', () => {
     cleanup()
     const text = breakdown(team, of)
     expect(text).toContain('an Enlightened character’s hit with Grand Accord')
-    expect(text).toContain('12% of the boss’s HP')
+    expect(text).toMatch(/1 of 1 defeated in time, at \d+s\..+: 12% of its HP/)
     expect(text).toContain('Primordial Showers')
     expect(text).not.toContain('undefined')
     expect(text).not.toContain('{{')
+  })
+
+  it('counts both Geovishaps of a longer fight', () => {
+    const team = enemy(PRIMO_GEOVISHAP_BOSS)
+    const of = fight({ dps: { cryo: 150_000 }, accord: true })
+    shown(<EnemyFigures team={team} fight={of} />)
+    expect(screen.getByText('2 of 2 Geovishaps defeated in time')).toBeTruthy()
+    cleanup()
+    expect(breakdown(team, of)).toMatch(
+      /2 of 2 defeated in time, at \d+s, [\dm s]+\..+: 24% of its HP/
+    )
   })
 
   it('says the team leaves it alone when it can’t fall in time', () => {
     const team = enemy(PRIMO_GEOVISHAP_BOSS)
     const of = fight({ dps: { cryo: 60_000 } })
     shown(<EnemyFigures team={team} fight={of} />)
-    expect(screen.getByText('Its Geovishap not defeated in time')).toBeTruthy()
+    expect(screen.getByText('No Geovishap defeated in time')).toBeTruthy()
     cleanup()
-    expect(breakdown(team, of)).toContain('the team stays on the boss')
+    expect(breakdown(team, of)).toContain('The team stays on the boss')
   })
 })
 

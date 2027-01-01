@@ -173,6 +173,8 @@ describe('what was done', () => {
     })
     feedback.mark(OLD, 'new')
     expect(state()).toEqual({})
+    feedback.mark(OLD, 'notbug')
+    expect((await feedback.list()).items[1].status).toBe('notbug')
     expect(() => feedback.mark(OLD, 'gone')).toThrow()
     expect(() => feedback.mark('fb:none', 'done')).toThrow()
   })

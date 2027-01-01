@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 
+import { defaultEnergyCalculator } from '@genshin-optimizer/engine/energy'
 import { fightStart } from '@genshin-optimizer/engine/optimizers/rotation'
 import type { RotationTimingSettings } from '@genshin-optimizer/engine/sim'
 import { tabStartsWithoutEnergy } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { initTeamOpt } from '@genshin-optimizer/gi/db'
+import { defaultTeamOptKqm, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { DatabaseContext, useTeam } from '@genshin-optimizer/gi/db-ui'
 import type {
   RotationSearchStart,
@@ -65,7 +66,8 @@ function open(
   timing: RotationTimingSettings,
   opener = '',
   keys: CharacterKey[] = ['Furina', 'Neuvillette'],
-  text = 'Furina E Q -> Neuvillette Q E CA'
+  text = 'Furina E Q -> Neuvillette Q E CA',
+  teamOpt = initTeamOpt()
 ) {
   const { database, teamId } = replayTeam(keys, '')
   const names = keys.map((characterKey) => ({
@@ -80,7 +82,7 @@ function open(
         teamId,
         text,
         names,
-        teamOpt: initTeamOpt(),
+        teamOpt,
         savedOverride: { opener, timing, frameData: {} },
         onTiming,
       }),
@@ -443,4 +445,39 @@ it('the last few searches keep the builds they found, others only the rotations'
     ({ found, yours }) => !!yours?.run && found.every((r) => r.run)
   )
   expect(hasBuilds).toEqual([false, false, true, true, true])
+})
+
+describe('how often members use their Bursts in what a search finds', () => {
+  it('is as it is set, for any rotation', async () => {
+    const { search, start } = open(first6)
+    expect((await start()).bursts).toBeUndefined()
+    act(() => search().setBursts({ Furina: 'other' }))
+    expect(search().settings.bursts).toEqual({ Furina: 'other' })
+    expect((await start()).bursts).toEqual({ Furina: 'other' })
+    expect(search().searched?.bursts).toEqual({ Furina: 'other' })
+    act(() => search().setScope('yours'))
+    expect((await start()).bursts).toBeUndefined()
+  })
+
+  it('leaves those set by hand on the ER calculator as they are there', async () => {
+    const teamOpt = initTeamOpt()
+    const calculator = defaultEnergyCalculator(['Furina', 'Neuvillette'])
+    calculator.members.Furina = {
+      ...calculator.members.Furina!,
+      burstEvery: 2,
+      edited: ['burstEvery'],
+    }
+    teamOpt.kqm = {
+      ...defaultTeamOptKqm,
+      energySource: 'calculator',
+      energyCalculator: calculator,
+    }
+    const { search, start } = open(first6, '', undefined, undefined, teamOpt)
+    act(() => search().setBursts({ Furina: 'every', Neuvillette: 'every' }))
+    expect(search().settings).toMatchObject({
+      bursts: { Neuvillette: 'every' },
+      fixedBursts: { Furina: 2 },
+    })
+    expect((await start()).bursts).toEqual({ Neuvillette: 'every' })
+  })
 })

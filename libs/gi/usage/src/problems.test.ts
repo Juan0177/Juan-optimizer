@@ -83,6 +83,20 @@ describe('errors are told by themselves', () => {
     })
   })
 
+  it('with the memory in use and the most the browser gives, where it tells', async () => {
+    uncaught({ error: errorAt('boom'), message: 'boom', filename: own })
+    expect(await one()).not.toHaveProperty('limit')
+    vi.stubGlobal(
+      'performance',
+      Object.assign(Object.create(performance), {
+        memory: { usedJSHeapSize: 9.1e8, jsHeapSizeLimit: 1_073_741_824 },
+      })
+    )
+    uncaught({ error: errorAt('again'), message: 'again', filename: own })
+    const problems = await told()
+    expect(problems.at(-1)).toMatchObject({ heap: 910, limit: 1074 })
+  })
+
   it('one thrown as a text, by the place alone', async () => {
     uncaught({ message: 'Uncaught gone', filename: own, lineno: 3, colno: 9 })
     expect(await one()).toMatchObject({

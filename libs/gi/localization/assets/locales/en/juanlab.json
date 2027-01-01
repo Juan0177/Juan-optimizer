@@ -140,6 +140,45 @@
     },
     "entries": [
       {
+        "date": "2027-01-01",
+        "title": "Update to Stellar Optimizer 2.13.3",
+        "summary": "In a rotation search choose who uses their Burst every rotation and who every other one; Export team takes the team variants along; the game mode sets the enemy's level; Bursts used when ready (\"Q?\") are played as often as their Energy is counted; measured timings for Qingping (7.4 beta) and a new fight for the Primo Geovishap.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Search rotations: Bursts**: choose who uses their Burst every rotation and who every other one (or leave it on Auto); the rotations it finds keep to that.",
+              "**Export team with its variants**: an exported team takes its team variants along, and importing it brings them back."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Enemy level**: changing the game mode sets the enemy's level (110 for Stygian Onslaught, 100 for the Spiral Abyss). You can still change it by hand, and a Stygian boss you picked keeps the level of its difficulty.",
+              "**Auto-rank**: turning it on also ranks the equipment of the result on screen, not only the next one's.",
+              "**Share pictures**: the note for Stygian Onslaught says what the mode changes.",
+              "**Stygian Onslaught: Primo Geovishap**: its fight has two Geovishaps, each followed by a Primordial Shower, so the time to defeat it and the fight timeline change. DPS and builds stay the same.",
+              "**7.4 beta: Qingping**: her Skill, Burst, Normal and Charged Attacks take as long as in recordings from the game, so the rotation length and DPS of her teams change.",
+              "**AI agents**: a rotation search can be told how often each member uses their Burst."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Bursts used when ready (\"Q?\")**: with Automatic ER they are used as often as the Energy Recharge is worked out for: no more long waits, Bursts that are never used, or Bursts for free. The ER and DPS of such teams change: optimize again for builds that fit.",
+              "**Rotations**: Crimson Witch of Flames and Martial Artist last through hitlag, as in gcsim, so the DPS of some teams changes slightly.",
+              "**What raises team damage**: better artifacts no longer show as a loss for teams with a Favonius weapon."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The new Italian texts (8, those of the Burst search) come from Stellar; one was reworded."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-31",
         "title": "Update to Stellar Optimizer 2.12.0",
         "summary": "Button timings closer to real play for the Normal and Casual player skills; Automatic ER with Sacrificial weapons is measured on the rotation as it is played, Skill resets included; the cells of What raises team damage show the DPS; fewer Team optimize runs that end with a minimum out of reach.",

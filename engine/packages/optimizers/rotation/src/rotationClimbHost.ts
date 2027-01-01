@@ -149,7 +149,7 @@ export function climbThread(): ClimbThread {
  */
 export async function likelyRotations(
   thread: ClimbThread,
-  team: Pick<RotationSearchJob, 'members' | 'main'>,
+  team: Pick<RotationSearchJob, 'members' | 'main' | 'bursts'>,
   most: number
 ): Promise<string[]> {
   const starts = thread.start({ starts: team }, most)

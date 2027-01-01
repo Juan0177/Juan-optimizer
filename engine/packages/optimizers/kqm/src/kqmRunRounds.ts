@@ -355,8 +355,11 @@ export function createKqmRunRounds(
         )
         const beforeScore =
           problem && !conflict ? scoreOf(problem, kqmValues(before)) : undefined
+        // (where its search starts is no build to keep: without rolls a Favonius holder can ask
+        // less Energy Recharge of the team than any build of it)
+        const isStart = !Object.keys(before.rolls).length
         const taken =
-          best && (!beforeScore || better(best.score, beforeScore))
+          best && (isStart || !beforeScore || better(best.score, beforeScore))
             ? best
             : undefined
         if (taken) builds[ck] = taken.build

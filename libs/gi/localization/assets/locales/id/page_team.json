@@ -2904,7 +2904,15 @@
       "yoursShortMember": "{{name}} butuh {{needs}}% dan punya {{reached}}%",
       "yoursShortNever": "{{name}} tidak bisa menyiapkan Burst tepat waktu",
       "yoursShortTweaks": "DPS-nya menghitung Burst yang tidak akan siap, begitu juga DPS perubahan yang tercantum di sini. Rotasi apa pun mencari yang sanggup dijalankan build-mu.",
-      "minutes": "{{n}} mnt"
+      "minutes": "{{n}} mnt",
+      "bursts": "Burst",
+      "burstsAuto": "Otomatis",
+      "burstsEvery": "Setiap rotasi",
+      "burstsOther": "Selang-seling",
+      "burstsTip": "Seberapa sering tiap karakter memakai Burst dalam rotasi yang ditemukan. Otomatis: sesering yang memberi damage terbanyak.",
+      "burstsFixed": "Diatur manual di kalkulator ER",
+      "yoursOtherBursts": "Rotasimu tidak memakai Burst seperti yang diatur untuk pencarian ini, jadi rotasi yang tercantum di sini tidak dibandingkan dengannya.",
+      "noneWithBursts": "Tidak ditemukan rotasi dengan Burst seperti yang kamu atur. Beri lebih banyak waktu, atau kembalikan lebih banyak ke Otomatis."
     },
     "directStats": {
       "close": "Tutup",

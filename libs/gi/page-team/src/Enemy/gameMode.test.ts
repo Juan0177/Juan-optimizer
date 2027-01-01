@@ -1,3 +1,8 @@
+import {
+  stygianBosses,
+  stygianEnemy,
+  stygianPresetKey,
+} from '@genshin-optimizer/engine/fight'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamEnemy } from '@genshin-optimizer/gi/db'
 import { initTeamOpt } from '@genshin-optimizer/gi/db'
@@ -8,6 +13,7 @@ import {
   picturedGameMode,
   setGameMode,
   setGameModeEnergy,
+  setGameModeLevel,
 } from './gameMode'
 
 const keys: CharacterKey[] = ['Anastasya', 'Danica', 'Alyosha', 'Odette']
@@ -26,13 +32,22 @@ describe('the game mode: Spiral Abyss or Stygian Onslaught (a player request)', 
   })
 
   it('is named on a picture only when it is not the usual one', () => {
-    const t = ((_: string, name: string) => name) as unknown as TFunction
+    const t = ((
+      _: string,
+      says: string | { defaultValue: string; count: number }
+    ) =>
+      typeof says === 'string'
+        ? says
+        : says.defaultValue.replace(
+            '{{count}}',
+            `${says.count}`
+          )) as unknown as TFunction
     const teamOpt = initTeamOpt()
     expect(picturedGameMode(t, undefined)).toBeUndefined()
     setGameMode(teamOpt, true, keys, 'stygian')
     expect(picturedGameMode(t, teamOpt.energyCalculator)).toBeUndefined()
     expect(picturedGameMode(t, teamOpt.kqm?.energyCalculator)).toBe(
-      'Stygian Onslaught'
+      'Stygian Onslaught (Enemy particles 0)'
     )
     setGameMode(teamOpt, true, keys, 'abyss')
     expect(picturedGameMode(t, teamOpt.kqm?.energyCalculator)).toBeUndefined()
@@ -77,5 +92,32 @@ describe('the game mode: Spiral Abyss or Stygian Onslaught (a player request)', 
     } as unknown as TeamEnemy
     setGameModeEnergy(full, 'abyss')
     expect(full.fightSettings).toEqual({ fullEnergy: true })
+  })
+
+  it('an enemy is level 110 in Stygian Onslaught and 100 in the Abyss', () => {
+    const enemy = { enemyOverride: { enemyLevel: 95 } } as TeamEnemy
+    setGameModeLevel(enemy, 'stygian')
+    expect(enemy.enemyOverride.enemyLevel).toBe(110)
+    setGameModeLevel(enemy, 'abyss')
+    expect(enemy.enemyOverride.enemyLevel).toBe(100)
+  })
+
+  it('a Stygian boss keeps its difficulty’s level; the custom enemy behind it takes the mode’s', () => {
+    const { id, main } = stygianBosses[0]
+    const enemy: TeamEnemy = {
+      enemyOverride: stygianEnemy(id, main, 105),
+      enemyPreset: stygianPresetKey(id, main),
+      customEnemy: { enemyOverride: { enemyLevel: 100, pyro_enemyRes_: 30 } },
+    }
+    setGameModeLevel(enemy, 'stygian')
+    expect(enemy.enemyOverride.enemyLevel).toBe(105)
+    expect(enemy.customEnemy?.enemyOverride).toEqual({
+      enemyLevel: 110,
+      pyro_enemyRes_: 30,
+    })
+    delete enemy.customEnemy
+    setGameModeLevel(enemy, 'abyss')
+    expect(enemy.enemyOverride.enemyLevel).toBe(105)
+    expect(enemy.customEnemy).toEqual({ enemyOverride: { enemyLevel: 100 } })
   })
 })

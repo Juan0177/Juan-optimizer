@@ -91,17 +91,68 @@ export function isolatedLoadoutData(
   })
 }
 
+/** The loadouts of one file, by what they hold: its id, and its builds' by what each holds */
+export type ImportedLoadouts = Map<
+  string,
+  { teamCharId: string; builds: Map<string, string> }
+>
+
+/** An exported loadout as `importLoadout` adds it, or the same one added before with its builds */
+function importedLoadout(
+  database: ArtCharDatabase,
+  entry: object,
+  family: ImportedLoadouts
+) {
+  const {
+    buildTcs,
+    activeBuildTc: _active,
+    ...rest
+  } = entry as {
+    key: CharacterKey
+    buildTcs?: unknown
+    activeBuildTc?: unknown
+  }
+  const builds = Array.isArray(buildTcs) ? buildTcs : []
+  const id = JSON.stringify(rest)
+  const known = family.get(id)
+  if (!known) {
+    const added = database.teamChars.importLoadout(entry)
+    if (added)
+      family.set(id, {
+        teamCharId: added.teamCharId,
+        builds: new Map(
+          builds.map((build, i) => [JSON.stringify(build), added.buildTcIds[i]])
+        ),
+      })
+    return added
+  }
+  const { teamCharId } = known
+  return {
+    teamCharId,
+    buildTcIds: builds.map((build) => {
+      const holds = JSON.stringify(build)
+      const buildTcId =
+        known.builds.get(holds) ??
+        database.teamChars.importBuildTc(build, rest.key, teamCharId)
+      known.builds.set(holds, buildTcId)
+      return buildTcId
+    }),
+  }
+}
+
 /**
  * An exported team's members, imported: each on the build it was on when exported (marked by the
- * export), as a theorycraft build; `onImported` when one is
+ * export), as a theorycraft build; `onImported` when one is. A loadout already in `family` (a
+ * version shares its original's) is not added twice.
  */
 export function importedLoadoutData(
   database: ArtCharDatabase,
-  entries: readonly unknown[]
+  entries: readonly unknown[],
+  family: ImportedLoadouts = new Map()
 ) {
   const loadoutData = entries.map((entry) => {
     if (entry == null) return undefined
-    const loadout = database.teamChars.importLoadout(entry)
+    const loadout = importedLoadout(database, entry, family)
     if (!loadout) return undefined
     const active = (entry as { activeBuildTc?: unknown }).activeBuildTc
     const buildTcId =

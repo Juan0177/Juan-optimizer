@@ -32,7 +32,9 @@ export function hardware() {
   const { deviceMemory, hardwareConcurrency } = navigator as Navigator & {
     deviceMemory?: number
   }
+  const { memory } = performance as { memory?: { jsHeapSizeLimit: number } }
   return {
+    ...(memory && { limit: Math.round(memory.jsHeapSizeLimit / 1e6) }),
     ...(deviceMemory && { memory: deviceMemory }),
     ...(hardwareConcurrency && { cores: hardwareConcurrency }),
   }

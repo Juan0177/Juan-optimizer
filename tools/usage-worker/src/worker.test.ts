@@ -41,6 +41,7 @@ const problem = {
   running: ['kqm'],
   trail: ['0 home', '12 run kqm', '14 kqm failed: memory'],
   heap: 900,
+  limit: 1074,
   memory: 8,
   cores: 12,
 }
@@ -265,6 +266,7 @@ describe('errors', () => {
         running: '["kqm"]',
         trail: '["0 home","12 run kqm","14 kqm failed: memory"]',
         heap: 900,
+        heap_limit: 1074,
         memory: 8,
         cores: 12,
       },

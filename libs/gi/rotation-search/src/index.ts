@@ -29,6 +29,7 @@ export {
 } from './rotationSearchSource'
 export type { RotationSearchStart, SearchFight } from './rotationSearchStart'
 export {
+  fixedBursts,
   searchSettings,
   sharedThreads,
   startRotationSearch,
