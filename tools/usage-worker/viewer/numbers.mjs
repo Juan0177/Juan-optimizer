@@ -2,6 +2,7 @@
 // The Usage page's numbers: from the visits (the last 90 days) and, before those, the days' totals.
 import names from '../../../libs/gi/usage/src/names.json' with { type: 'json' }
 import { callsOf, sittingsOf } from './sittings.mjs'
+import { isNew, newcomersFrom, stepsOf, withSameDay } from './sources.mjs'
 import { daysUpTo } from './store.mjs'
 
 const DAY = 86_400_000
@@ -110,7 +111,6 @@ const usualSeconds = (visits) =>
     0.5
   )
 
-const isNew = (visit) => visit.firsts.includes('ever')
 const VISITORS = {
   all: () => true,
   new: isNew,
@@ -190,19 +190,10 @@ const languagesOf = (visits, languages) =>
     })
 
 /** How far newcomers get in their first visit */
-function pathOf(visits) {
-  const first = visits.filter(isNew)
-  const took = (step) =>
-    first.filter((visit) => visit.steps.includes(step)).length
-  return {
-    visits: first.length,
-    left: first.filter((visit) => visit.seconds < 10).length,
-    data: took('data'),
-    team: took('team'),
-    run: took('run'),
-    back: visits.filter((visit) => visit.steps.includes('return')).length,
-  }
-}
+const pathOf = (visits) => ({
+  ...stepsOf(visits.filter(isNew)),
+  back: visits.filter((visit) => visit.steps.includes('return')).length,
+})
 
 /**
  * The visits of the last `hours` until all was read: those going on in that time, from when they were
@@ -401,6 +392,10 @@ export function usageNumbers(
     Object.entries(labels)
       .map(([name, label]) => ({ name, label, ...totals.of(kind, name) }))
       .map((x) => ({ ...x, share: share(x.visits, count) }))
+  const ranked = (fact) =>
+    fact === 'source'
+      ? withSameDay(totals.ranked(fact), own)
+      : totals.ranked(fact)
   const mostFirst = (list) => list.sort((a, b) => b.visits - a.visits)
   return {
     isAll,
@@ -414,6 +409,7 @@ export function usageNumbers(
     mcp: mcpNumbers(read, { days, hours }, now),
     languages: languagesOf(own, languages),
     path: pathOf(own),
+    newcomersFrom: newcomersFrom(own),
     /** What visits are like on each kind of device */
     devices: Object.entries(names.devices).map(([name, label]) => {
       const its = own.filter((visit) => visit.device === name)
@@ -430,9 +426,7 @@ export function usageNumbers(
     facts: Object.fromEntries(
       FACTS.filter((fact) => fact !== 'lang').map((fact) => [
         fact,
-        totals
-          .ranked(fact)
-          .map((x) => ({ ...x, share: share(x.visits, count) })),
+        ranked(fact).map((x) => ({ ...x, share: share(x.visits, count) })),
       ])
     ),
     /** The languages there are to choose from */

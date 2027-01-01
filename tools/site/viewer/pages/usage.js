@@ -511,6 +511,45 @@ const folded = (title, ...content) =>
     el('summary', {}, icon('expand', 16), title),
     content
   )
+const sourceName = (name) =>
+  ({ '': 'No link', 'same day': 'Came back the same day' })[name] ?? name
+
+/** What the newcomers from each site do in their first visit */
+function newcomersPart({ newcomersFrom: sources }) {
+  const step = (name, key) => ({
+    name,
+    of: (x) => share(x[key], x.visits),
+    show: (x) => [
+      number(x[key]),
+      el('small', {}, ` ${percent(share(x[key], x.visits))}`),
+    ],
+  })
+  return card(
+    { title: 'The first visit, by where it came from' },
+    sources.length
+      ? sortable(
+          [
+            {
+              ...{ name: 'From', isText: true },
+              of: (x) => sourceName(x.name),
+              show: (x) => sourceName(x.name),
+            },
+            {
+              name: 'Newcomers',
+              of: (x) => x.visits,
+              show: (x) => number(x.visits),
+            },
+            step('Left within 10 s', 'left'),
+            step('Added data', 'data'),
+            step('Made or opened a team', 'team'),
+            step('Ran something', 'run'),
+          ],
+          sources,
+          { by: 1, most: 10 }
+        )
+      : nothing('newcomer', 'No newcomers', 'Nobody came for the first time.')
+  )
+}
 function visitorsPart(numbers) {
   const { facts } = numbers
   const list = (title, found, most = 10) =>
@@ -534,12 +573,10 @@ function visitorsPart(numbers) {
         'div.stack',
         {},
         devicesPart(numbers),
-        list(
-          'Where they come from',
-          named('source', (site) => site || 'No link')
-        )
+        list('Where they come from', named('source', sourceName))
       )
     ),
+    newcomersPart(numbers),
     el(
       'div.cards',
       {},

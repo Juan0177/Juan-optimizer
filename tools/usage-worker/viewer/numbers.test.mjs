@@ -274,6 +274,29 @@ it('tells how far newcomers get', async () => {
   })
 })
 
+it('tells how far those from each site get, and who came back the same day', async () => {
+  const { newcomersFrom, facts } = await numbersOf([
+    [{ ...newcomer, source: 'reddit.com', steps: ['data', 'team', 'run'] }],
+    [{ ...newcomer, source: 'old.reddit.com', seconds: 4 }],
+    [{ ...newcomer, source: 'google.com', steps: ['data'] }],
+    [{ ...newcomer }],
+    [{ source: 'google.com' }],
+    [{ firsts: [], seconds: 20 }],
+    [{ firsts: [], source: 'discord.com' }],
+    // (a page that never started: nobody knows)
+    [{ hadData: undefined, firsts: [] }],
+  ])
+  expect(newcomersFrom).toEqual([
+    { name: 'Reddit', visits: 2, left: 1, data: 1, team: 1, run: 1 },
+    { name: '', visits: 1, left: 0, data: 0, team: 0, run: 0 },
+    { name: 'Google', visits: 1, left: 0, data: 1, team: 0, run: 0 },
+  ])
+  const source = (name) => named(facts.source, name)?.visits
+  expect([source(''), source('same day')]).toEqual([2, 1])
+  expect(named(facts.source, 'same day').seconds).toBe(20)
+  expect(facts.source.reduce((sum, x) => sum + x.visits, 0)).toBe(8)
+})
+
 it('has each day by itself, and each kind of device', async () => {
   const { days, devices } = await numbersOf([
     [{ seconds: 10 }, { back: 1 }, [problem({ kind: 'crash' })]],
