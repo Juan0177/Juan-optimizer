@@ -1,0 +1,10 @@
+{
+  "burstHits": "عدد تفعيلات Muji-Muji Daruma",
+  "p2Heal": "شفاء الشخصيات القريبة",
+  "c1Text": "يتجاهل Muji-Muji Daruma حدود HP، ويمكنه مهاجمة الأعداء القريبين وشفاء الشخصيات في الوقت نفسه",
+  "c2KickPressDmg_": "مكافأة ضرر Fuufuu Whirlwind Kick بالضغطة",
+  "c2KickDmg_": "مكافأة ضرر Fuufuu Whirlwind Kick",
+  "c2Cond": "الوقت في حالة <strong>Fuufuu Windwheel</strong>",
+  "c6DarumaDmgInc": "زيادة ضرر Muji-Muji Daruma",
+  "c6DarumaHealInc": "زيادة شفاء Muji-Muji Daruma"
+}

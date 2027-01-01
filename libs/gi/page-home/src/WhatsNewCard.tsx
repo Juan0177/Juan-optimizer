@@ -1,3 +1,4 @@
+import { LeftToRight } from '@genshin-optimizer/common/ui'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import {
   ChangelogDialog,
@@ -96,41 +97,43 @@ export default function WhatsNewCard() {
                 {releaseDate(date, i18n.language)}
               </Box>
             </Box>
-            {title ? (
-              <Highlights title={title} notes={notes} />
-            ) : (
-              <Box
-                component="ul"
-                sx={{
-                  m: 0,
-                  mt: 1.25,
-                  p: 0,
-                  display: 'grid',
-                  gap: 1,
-                  listStyle: 'none',
-                  '& li': {
-                    position: 'relative',
-                    pl: 2,
-                    '&::before': {
-                      content: '""',
-                      position: 'absolute',
-                      left: 0,
-                      top: '0.62em',
-                      width: 5,
-                      height: 5,
-                      borderRadius: '50%',
-                      bgcolor: giTokens.hairlineStrong,
+            <LeftToRight>
+              {title ? (
+                <Highlights title={title} notes={notes} />
+              ) : (
+                <Box
+                  component="ul"
+                  sx={{
+                    m: 0,
+                    mt: 1.25,
+                    p: 0,
+                    display: 'grid',
+                    gap: 1,
+                    listStyle: 'none',
+                    '& li': {
+                      position: 'relative',
+                      pl: 2,
+                      '&::before': {
+                        content: '""',
+                        position: 'absolute',
+                        left: 0,
+                        top: '0.62em',
+                        width: 5,
+                        height: 5,
+                        borderRadius: '50%',
+                        bgcolor: giTokens.hairlineStrong,
+                      },
                     },
-                  },
-                }}
-              >
-                {notes.map((note) => (
-                  <li key={note}>
-                    <ReleaseNote>{note}</ReleaseNote>
-                  </li>
-                ))}
-              </Box>
-            )}
+                  }}
+                >
+                  {notes.map((note) => (
+                    <li key={note}>
+                      <ReleaseNote>{note}</ReleaseNote>
+                    </li>
+                  ))}
+                </Box>
+              )}
+            </LeftToRight>
             {more > 0 && hasEarlierReleases && (
               <Link
                 component="button"

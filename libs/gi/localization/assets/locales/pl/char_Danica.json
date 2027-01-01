@@ -1,0 +1,13 @@
+{
+  "anchorCond": "Storm Anchor jest na polu",
+  "maidCond": "Attendant Form",
+  "defenseMaid": "Maid: Royal Guard (po Will to Protect)",
+  "battleMaid": "Maid: Cleaner (po Will to Purge)",
+  "burstEnhCond": "Burst użyty w Radiance: Stellar-Conduct (wzmocniona Attendant Form)",
+  "hit1ScDmg": "Obrażenia Stellar-Conduct 1. ciosu (Radiance)",
+  "hit5ScDmg": "Obrażenia Stellar-Conduct 5. ciosu (Radiance)",
+  "a4Cond": "Użycia Will to Purge w Maid: Cleaner (ładunki szybkości ataku)",
+  "c2ToastCond": "Ładunek „Raise a Chorus” zużyty przez reakcję Stellar-Conduct",
+  "c2SelfToastCond": "Ładunki „Raise a Chorus” zużywane przez trafienie Stellar-Conduct postaci Danica (Maid: Cleaner, do 2)",
+  "c2DecreeDmg": "Will to Purge z Cleansing Edict (nie ponownie, dopóki trwa Storm Anchor, 150%)"
+}

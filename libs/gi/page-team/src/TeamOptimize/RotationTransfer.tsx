@@ -27,7 +27,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material'
-import { useEffect, useId, useMemo, useState } from 'react'
+import { Fragment, useEffect, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MemberAvatar } from './MemberAvatar'
 import { focusSx, quickSx, tokens, type } from './ui'
@@ -265,10 +265,10 @@ function ImportModal({
   const usable = !!rotation && (inTeam.length > 0 || !!rotation.rotationTime)
   const names = (list: CharacterKey[]) =>
     list.map((k, i) => (
-      <span key={k}>
+      <Fragment key={k}>
         {i > 0 && ', '}
         <CharacterName characterKey={k} gender={gender} />
-      </span>
+      </Fragment>
     ))
 
   return (

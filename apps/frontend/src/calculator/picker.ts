@@ -1,8 +1,10 @@
 import { charactersWith } from '../../seo/characterNames'
+import { icon } from '../../seo/markup'
 import type { PageCharacter } from '../../seo/pageData'
-import { el } from './dom'
+import { drawn, el } from './dom'
 import type { Words } from './words'
 
+/** The drawings of their icons are in the page (seo/calculator.mts) */
 const ELEMENTS = [
   'pyro',
   'hydro',
@@ -25,7 +27,8 @@ interface Choice {
 /** The dialog the team's characters are picked in */
 export function createPicker(
   characters: readonly PageCharacter[],
-  { live, elements: elementNames }: Words
+  { live, elements: elementNames }: Words,
+  addressOf: (path: string) => string
 ) {
   let choice: Choice | undefined
   let element: string | undefined
@@ -51,6 +54,7 @@ export function createPicker(
           show()
         },
       },
+      drawn(icon(name)),
       elementNames[name]
     )
   )
@@ -61,7 +65,7 @@ export function createPicker(
         'button',
         {
           type: 'button',
-          className: `face g${character.rarity}`,
+          className: 'face',
           onclick: () => {
             if (choice?.onPick(character)) dialog.close()
             else {
@@ -71,10 +75,11 @@ export function createPicker(
           },
         },
         el('img', {
-          src: character.icon,
+          className: `tile g${character.rarity}`,
+          src: addressOf(character.icon),
           alt: '',
-          width: 64,
-          height: 64,
+          width: 84,
+          height: 84,
           loading: 'lazy',
         }),
         el('span', {}, character.own ?? character.name)
@@ -93,15 +98,19 @@ export function createPicker(
         title,
         el(
           'button',
-          { type: 'button', className: 'quiet', onclick: () => dialog.close() },
+          {
+            type: 'button',
+            className: 'cta quiet',
+            onclick: () => dialog.close(),
+          },
           live.done
         )
       ),
       search,
       el('div', { className: 'elements' }, ...elements)
     ),
-    faces,
-    nobody
+    nobody,
+    faces
   )
 
   function show() {

@@ -7,8 +7,8 @@ import { createNodePool } from './threads'
 import { createUsage } from './usage'
 
 const pool = createNodePool({ script: packagedFile('engine.mjs') })
-const usage = createUsage()
 const args = process.argv.slice(2)
+const usage = createUsage({ isCommand: !!args.length })
 
 if (args.length)
   void runCommand(args, pool, usage).then((code) => {

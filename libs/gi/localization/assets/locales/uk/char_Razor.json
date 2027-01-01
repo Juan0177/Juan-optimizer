@@ -1,0 +1,14 @@
+{
+  "soulCompanion": {
+    "1": "Шкода 1-го удару Soul Companion",
+    "2": "Шкода 2-го удару Soul Companion",
+    "3": "Шкода 3-го удару Soul Companion",
+    "4": "Шкода 4-го удару Soul Companion"
+  },
+  "electroSigil": "Electro Sigil",
+  "electroSigilAbsorbed": "Енергія, якщо Electro Sigil витрачено",
+  "opHitWithClawAndThunder": "Ворога вражає <strong>Claw and Thunder</strong> (натискання)",
+  "electroSigilPerProc": "Electro Sigil за спрацювання",
+  "wolf_dmgInc": "Дод. приріст шкоди <strong>The Wolf Within</strong>",
+  "c6LockCond": "Після витрати Electro Sigil"
+}

@@ -1,0 +1,10 @@
+{
+  "skillTotalShardDmg": "Łączne obrażenia Rosula Shardshot",
+  "shot_dmg_": "Bonus do obrażeń Rosula Shardshot",
+  "shot_mult_": "Mnożnik Rosula Shardshot",
+  "shot_critRate_": "CRIT Rate Rosula Shardshot",
+  "shot_critDMG_": "CRIT DMG Rosula Shardshot",
+  "chargesCond": "Zużyte Crystal Shrapnel",
+  "shotsFired": "Wystrzelone Rosula Shardshots",
+  "shotsHitCond": "Trafione Rosula Shardshots"
+}

@@ -1,0 +1,14 @@
+{
+  "blossomCD": "Перезарядка Transient Blossom",
+  "blossomDmg_": "Бонус шкоди Transient Blossom",
+  "isotomaOnField": "Solar Isotoma на полі",
+  "enerPerBlossom": "Енергія за кожен Transient Blossom",
+  "c2Stacks": "Витрачено стеків Fatal Reckoning",
+  "transBlossom_dmgInc": "Дод. приріст шкоди Transient Blossom",
+  "a1LockCond": "Silver Isotoma на полі",
+  "createSolar": "Після створення Solar Isotoma",
+  "createSilver": "Після появи Silver Isotoma",
+  "c4JumpCond": "Коли активний учасник стрибає біля Silver Isotoma",
+  "fatalBlossom_dmgInc": "Дод. приріст шкоди Fatal Blossom",
+  "c6Cond": "Після вибуху стихій, який знищує Silver Isotoma"
+}

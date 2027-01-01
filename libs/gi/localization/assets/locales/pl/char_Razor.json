@@ -1,0 +1,14 @@
+{
+  "soulCompanion": {
+    "1": "Obrażenia 1. ciosu Soul Companion",
+    "2": "Obrażenia 2. ciosu Soul Companion",
+    "3": "Obrażenia 3. ciosu Soul Companion",
+    "4": "Obrażenia 4. ciosu Soul Companion"
+  },
+  "electroSigil": "Electro Sigil",
+  "electroSigilAbsorbed": "Energia odzyskana po usunięciu Electro Sigils",
+  "opHitWithClawAndThunder": "Przeciwnika trafił <strong>Claw and Thunder</strong> (naciśnięcie)",
+  "electroSigilPerProc": "Electro Sigils na aktywację",
+  "wolf_dmgInc": "Dalsze dodatkowe obrażenia <strong>The Wolf Within</strong>",
+  "c6LockCond": "Po zużyciu Electro Sigils"
+}

@@ -201,6 +201,12 @@
 .after {
   margin-top: 14px;
 }
+.part {
+  font-size: 16px;
+}
+.part:not(:first-child) {
+  margin-top: 16px;
+}
 
 .tiles {
   display: grid;

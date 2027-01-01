@@ -1,0 +1,10 @@
+{
+  "c2BrillianceCond": "تحت تأثير <strong>Lunar Brilliance</strong>",
+  "c2lunarchargedCond": "فعّلت <strong>Gravity Interference</strong> لونار تشارجد",
+  "c2lunarbloomCond": "فعّلت <strong>Gravity Interference</strong> لونار بلوم",
+  "c2lunarcrystallizeCond": "فعّلت <strong>Gravity Interference</strong> لونار كريستالايز",
+  "c4Cond": "باف Gravity Interference نشط",
+  "c6lunarchargedCond": "بعد أن يفعّل عضو تفاعل <lunarcharged>لونار تشارجد</lunarcharged> داخل <strong>Lunar Domain</strong>",
+  "c6lunarbloomCond": "بعد أن يفعّل عضو تفاعل <lunarbloom>لونار بلوم</lunarbloom> داخل <strong>Lunar Domain</strong>",
+  "c6lunarcrystallizeCond": "بعد أن يفعّل عضو تفاعل <lunarcrystallize>لونار كريستالايز</lunarcrystallize> داخل <strong>Lunar Domain</strong>"
+}

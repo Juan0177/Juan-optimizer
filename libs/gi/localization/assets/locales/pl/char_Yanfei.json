@@ -1,0 +1,39 @@
+{
+  "seals": [
+    "0 pieczęci",
+    "1 pieczęć",
+    "2 pieczęcie",
+    "3 pieczęcie",
+    "4 pieczęcie"
+  ],
+  "perSeal": "(za pieczęć)",
+  "maxSeals": "Maksymalna liczba Scarlet Seals",
+  "charged": {
+    "0": "Obrażenia przy 0 pieczęci",
+    "1": "Obrażenia przy 1 pieczęci",
+    "2": "Obrażenia przy 2 pieczęciach",
+    "3": "Obrażenia przy 3 pieczęciach",
+    "4": "Obrażenia przy 4 pieczęciach"
+  },
+  "burst": {
+    "grantMax": "Daje maksymalną liczbę Scarlet Seals"
+  },
+  "passive1": {
+    "sealsConsumed": "Pieczęcie zużyte przez atak naładowany"
+  },
+  "passive2": {
+    "key": "Obrażenia Blazing Eye",
+    "probabilisticSuffix": "(z uwzględnieniem CRIT Rate)"
+  },
+  "c1": {
+    "sealChargedStam_": "Mniejsze zużycie wytrzymałości przez atak naładowany"
+  },
+  "c6": {
+    "maxSealInc": "Więcej maks. Scarlet Seals"
+  },
+  "enlightened": {
+    "chargedMult": "Obrażenia ataku naładowanego (względem oryginału)",
+    "sealedVerdict": "<strong>Sealed Verdict</strong> (osiągnięto najwięcej Scarlet Seals)",
+    "c6CritRatePerSeal": "CRIT Rate ataku naładowanego za zużytą Scarlet Seal"
+  }
+}

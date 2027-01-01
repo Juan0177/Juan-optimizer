@@ -19,7 +19,7 @@ export type BetaContent = {
   characters: string[]
   weapons: string[]
   artifactSets: string[]
-  /** the beta characters' page slugs ("danica" for /danica-optimizer/, and aliases) */
+  /** the beta characters' page slugs ("danica" for /danica/, and aliases) */
   pageSlugs: string[]
   /** names the leak scan looks for, besides the keys */
   leakNames: string[]
@@ -31,6 +31,11 @@ export type BetaContent = {
    * left out; the code gates the kit changes on `__GO_BETA_KITS__`
    */
   kitUpdates?: string[]
+  /**
+   * the lines a beta adds to the tables of such a character's talents, by talent (their numbers in
+   * `skillParams`): the static pages of the released site leave them out, as they do its texts
+   */
+  kitRows?: Record<string, Record<string, number[]>>
   /**
    * released artifact sets whose 4-piece effect a beta extends (7.4's Enlightened effects): their
    * 4-piece text keeps its first paragraph, the live effect; the code gates the rest on
@@ -95,6 +100,16 @@ const BETA_KIT_TEXT = new Set([
   'upgradedFields',
   'enlightened',
 ])
+/** Leaves of a released character's texts only what the live game has, its talents' tables too */
+export function keepLive(
+  key: string,
+  texts: Partial<Record<string, { skillParams?: Record<string, string> }>>,
+  { kitUpdates = [], kitRows = {} }: Pick<BetaContent, 'kitUpdates' | 'kitRows'>
+) {
+  stripKitUpdate(`char_${key}_gen.json`, texts, kitUpdates)
+  for (const [talent, rows] of Object.entries(kitRows[key] ?? {}))
+    for (const row of rows) delete texts[talent]?.skillParams?.[row]
+}
 /** Strips a kit-updated character's beta texts from its char_<Key>(_gen).json; true if any went */
 export function stripKitUpdate(
   file: string,
@@ -215,7 +230,7 @@ export function releasedOnlyPlugin(
     return depth === 0
   }
   const pageLink = new RegExp(
-    `<a href="(?:${beta.pageSlugs.join('|')})-optimizer/">[^<]*</a>\\s*·\\s*`,
+    `<a href="(?:${beta.pageSlugs.join('|')})/">[^<]*</a>\\s*·\\s*`,
     'g'
   )
   let outDir = ''
@@ -230,6 +245,8 @@ export function releasedOnlyPlugin(
       const path = normalizePath(id).split('?')[0]
       if (!/\/(libs|engine)\//.test(path) || path.includes('/node_modules/'))
         return null
+      // (the teams and rotations a beta adds and changes)
+      if (path.endsWith('Beta.json')) return { code: '{}', map: null }
       if (path.endsWith('.json')) {
         const data = JSON.parse(code)
         let changed = stripBetaKeys(data, isBeta)

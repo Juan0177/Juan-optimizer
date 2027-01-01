@@ -1,0 +1,12 @@
+{
+  "biteDmg": "Шкода Sharky's Bite",
+  "bite_dmgInc": "Приріст шкоди Sharky's Bite",
+  "wave1": "Шкода з 1 Wave Momentum",
+  "wave2": "Шкода з 2 Wave Momentum",
+  "surgingDmg": "Шкода Sharky's Surging Bite",
+  "surging_dmgInc": "Приріст шкоди Sharky's Surging Bite",
+  "surging_critRate_": "Шанс криту Sharky's Surging Bite",
+  "surging_critDMG_": "Шкода криту Sharky's Surging Bite",
+  "a4Cond": "Wavechaser's Exploits",
+  "c1FirstSurgingDmg": "Шкода першого Sharky's Surging Bite"
+}

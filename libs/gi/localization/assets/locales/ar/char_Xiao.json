@@ -1,0 +1,21 @@
+{
+  "burst": {
+    "lifeDrain_": "استنزاف الحياة",
+    "currentHPPerSec": "(HP الحالية/ث)",
+    "incJump": "زيادة كبيرة في ارتفاع القفز",
+    "inBurst": "تحت تأثير <strong>Bane of All Evil</strong>",
+    "stack": "الوقت في <strong>Bane of All Evil</strong>"
+  },
+  "skillStack": "استخدامات <strong>Lemniscatic Wind Cycling</strong> السابقة",
+  "enlightened": {
+    "a1HitStack": "ضربات الانقضاض أو المهارة في <strong>Bane of All Evil</strong>",
+    "impactMult": "ضرر ارتطام الانقضاض بالأرض (من الأصل)",
+    "featheredDmg": "ضرر Feathered Fight",
+    "featheredStacks": "أقصى تراكمات Feathered Fight",
+    "grandAccordEnergy": "الطاقة المستعادة (مرة لكل قتال)",
+    "c1Energy": "الطاقة المستعادة عند استهلاك Feathered Fight",
+    "c2Cond": "عدد مرات فقدانه HP في الساحة",
+    "c6FeatheredDmg": "ضرر Feathered Fight الإضافي (لكل تراكم مستهلك)",
+    "c1Feathered": "بعد الحصول على <strong>Feathered Fight</strong>"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "flameNormal_dmgInc": "Приріст шкоди звичайної атаки Flamestrider",
+  "flameCharged_dmgInc": "Приріст шкоди зарядженої атаки Flamestrider",
+  "flameBurst_dmgInc": "Приріст шкоди зарядженої атаки Flamestrider",
+  "burstCond": "Витрачено Fighting Spirit",
+  "a4Cond": "Час від застосування вибуху",
+  "c1Cond": "Після отримання Fighting Spirit",
+  "c2RingCond": "У формі Ring of Searing Radiance",
+  "c2FlameCond": "У формі Flamestrider",
+  "flamestriderDmg": "Шкода Flamestrider",
+  "c2Exception": "До C6 зниження DEF ворога не діє на удари Flamestrider і вибуху"
+}

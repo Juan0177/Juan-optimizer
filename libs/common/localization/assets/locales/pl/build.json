@@ -1,0 +1,118 @@
+{
+  "buildCard": {
+    "source": "Źródło: {{name}}"
+  },
+  "buildEqCard": {
+    "copy": {
+      "nameReal": "Duplikat założonego",
+      "nameTc": "Założony build – kopia",
+      "desc": "Skopiowano z założonego buildu"
+    },
+    "name": "Założony build"
+  },
+  "buildRealCard": {
+    "copy": {
+      "nameReal": "Duplikat {{name}}",
+      "nameTc": "{{name}} – kopia",
+      "equipped": "Założony"
+    },
+    "edit": {
+      "label": "Nazwa buildu",
+      "desc": "Opis buildu",
+      "title": "Ustawienia buildu",
+      "placeholder": "Nazwa buildu"
+    }
+  },
+  "buildTcCard": {
+    "copy": {
+      "nameTc": "Duplikat {{name}}"
+    },
+    "edit": {
+      "title": "Ustawienia buildu",
+      "label": "Nazwa buildu",
+      "placeholder": "Nazwa buildu",
+      "desc": "Opis buildu"
+    }
+  },
+  "equipBuildModal": {
+    "label": "Nazwa buildu",
+    "newName": "Duplikat {{currentName}}",
+    "cancel": "Anuluj",
+    "equip": "Załóż",
+    "done": "Założony",
+    "after": "Potem",
+    "change": "Zmień ten build",
+    "changed": "Zmieniono „{{name}}”",
+    "keepCopy": "Zachowaj kopię tego buildu w obecnej postaci",
+    "now": "Teraz",
+    "saveCurrent": "Najpierw zapisz obecne wyposażenie jako build",
+    "savedOnly": "Zmienia się tylko ten zapisany build: żadna część nie przechodzi między postaciami.",
+    "takenFrom": "Zabiera wyposażenie postaci",
+    "takenSwap": "Dostają części, które zastępuje, albo nic, jeśli ich nie ma.",
+    "titleBuild": "Zmień „{{name}}”",
+    "titleCharacter": "Załóż postaci <2></2>",
+    "title": "Potwierdź zmianę wyposażenia: <2>{{currentName}}</2>",
+    "desc": "Czy wprowadzić zmiany pokazane poniżej?",
+    "overwrite": "Skopiuj obecne wyposażenie z <2>{{currentName}}</2> do nowego buildu. W przeciwnym razie zostanie nadpisane."
+  },
+  "compareBtn": {
+    "compare": "Porównaj",
+    "equipped": "Założony ",
+    "crrBadge": "Obecny",
+    "tcBadge": "TC"
+  },
+  "buildDisplay": {
+    "equipped": "Założony",
+    "equippedBadge": "(założony)",
+    "currentBadge": "(obecny build)",
+    "equipToCrr": "Załóż w obecnym buildzie",
+    "oldWeapon": "Stara broń",
+    "tcWeapon": "Broń TC",
+    "newWeapon": "Nowa broń"
+  },
+  "delete": {
+    "asActive": "w użyciu",
+    "asCompare": "do porównania",
+    "asPrevious": "link powrotny z theorycraftu",
+    "cancel": "Anuluj",
+    "confirm": "Usuń",
+    "done": "Usunięto „{{name}}”",
+    "doneTeams_one": "{{count}} drużyna wróciła do buildu „Założony”",
+    "doneTeams_few": "{{count}} drużyny wróciły do buildu „Założony”",
+    "doneTeams_many": "{{count}} drużyn wróciło do buildu „Założony”",
+    "doneTeams_other": "{{count}} drużyny wróciły do buildu „Założony”",
+    "title": "Usunąć „{{name}}”?",
+    "unused": "Nie używa go żadna drużyna.",
+    "used_one": "Używa go {{count}} drużyna. Wróci do założonego buildu.",
+    "used_few": "Używają go {{count}} drużyny. Każda wróci do założonego buildu.",
+    "used_many": "Używa go {{count}} drużyn. Każda wróci do założonego buildu.",
+    "used_other": "Używają go {{count}} drużyny. Każda wróci do założonego buildu."
+  },
+  "buildDropdown": {
+    "tcBadge": "TC",
+    "equipped": "Założony build"
+  },
+  "buildCardTip": {
+    "edit": "Edytuj ustawienia buildu",
+    "copyTc": "Kopiuj do buildów TC",
+    "duplicate": "Duplikuj build",
+    "equip": "Załóż build",
+    "delete": "Usuń build"
+  },
+  "createBuildTc": {
+    "button": "Nowy build TC",
+    "title": "Nowy build teoretyczny",
+    "desc": "Skopiuj ten build do nowego buildu TC",
+    "label": "Nazwa buildu TC",
+    "cancel": "Anuluj",
+    "create": "Utwórz"
+  },
+  "createBuildReal": {
+    "cancel": "Anuluj",
+    "create": "Utwórz",
+    "button": "Nowy build",
+    "title": "Nowy build",
+    "desc": "Skopiuj ten build do nowego",
+    "label": "Nazwa buildu"
+  }
+}

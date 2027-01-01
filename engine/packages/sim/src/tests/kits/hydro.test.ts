@@ -64,6 +64,48 @@ describe('Columbina (gcsim frames and Gravity)', () => {
     // reaches 60; the Lunar-Charged hit lands 43 frames after the tick
     expect(ticks[0]).toBe(first + 119 * 3 + 43)
   })
+
+  const charged = (sim: ReturnType<typeof run>, label: string) => {
+    const starts = sim.actions
+      .filter((a) => a.characterKey === 'Columbina')
+      .map((a) => a.start)
+    const hits = sim.hits.filter((h) => h.label === label).map((h) => h.t)
+    return { starts, hits }
+  }
+  it('counts the windup of her Charged Attack once, in its hit and its cancels (frame count)', () => {
+    const { starts, hits } = charged(
+      run('Columbina CA CA CA N1 CA W1'),
+      'Charged Attack'
+    )
+    // standing, twice after another one, after a Normal Attack
+    expect(hits.map((t, i) => t - starts[[0, 1, 2, 4][i]])).toEqual([
+      57, 45, 45, 41,
+    ])
+    expect(starts.slice(1, 4).map((t, i) => t - starts[i])).toEqual([
+      101, 89, 82,
+    ])
+  })
+  it('plays her Moondew Cleanses 83 frames apart (frame count’s video)', () => {
+    const sim = simulateRotation({
+      rotation: parseRotation(
+        'Lauma E Q -> Nahida E N2 -> Columbina E W5 CA CA N1 W1',
+        (['Lauma', 'Nahida', 'Columbina'] as const).map((characterKey) => ({
+          characterKey,
+          name: characterKey,
+        }))
+      ),
+      members: ['Lauma', 'Nahida', 'Columbina'],
+      elements: { Lauma: 'dendro', Nahida: 'dendro', Columbina: 'hydro' },
+      constellations: {},
+      repeats: 1,
+      keep: 'all',
+    })
+    const start = sim.actions.find(
+      (a) => a.characterKey === 'Columbina' && a.text === 'CA'
+    )!.start
+    const { hits } = charged(sim, 'Moondew Cleanse (Lunar-Bloom)')
+    expect(hits.map((t) => t - start)).toEqual([67, 75, 90, 150, 158, 173])
+  })
 })
 
 describe('Tartaglia', () => {

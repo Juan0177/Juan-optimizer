@@ -1,0 +1,10 @@
+{
+  "a1Name": "ضرر Thundering Retribution للطلقة المشحونة",
+  "a2Name": "ضرر Thundering Retribution",
+  "c1Name": "ضرر الهجوم المشترك",
+  "c4AoeDmg": "ضرر AoE إضافي",
+  "c6OzDmg": "ضرر الهجوم المنسق",
+  "lockEcLcCond": "بعد أن يفعّل عضو تفاعل <electrocharged>إلكترو تشارجد</electrocharged> أو <lunarcharged>لونار تشارجد</lunarcharged>",
+  "c6Cond": "بعد هجوم منسق من Oz",
+  "c6Text": "زيادة تأثيرات <strong>Witch's Eve Rite: Phantasmal Nocturne</strong>"
+}

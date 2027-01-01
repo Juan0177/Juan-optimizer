@@ -15,3 +15,37 @@ code {
 a {
   color: white;
 }
+
+/*
+  Arabic: the page is mirrored (PageDirection), and each element is laid out in the direction of its
+  first letter, so the game's English stays readable in it. All of it lines up on the right.
+*/
+:where([dir="rtl"]) * {
+  unicode-bidi: plaintext;
+}
+:where([dir="rtl"]) :where(body, input, textarea) {
+  text-align: right;
+}
+:where([dir="ltr"] [dir="ltr"], [dir="rtl"] [dir="ltr"]) {
+  text-align: left;
+}
+/* arrows that say where something leads (the others, as on a closed section, are turned) */
+[dir="rtl"]
+  :is(
+    [data-testid="ArrowBackIcon"],
+    [data-testid="ArrowBackRoundedIcon"],
+    [data-testid="ArrowForwardIcon"],
+    [data-testid="ArrowForwardRoundedIcon"],
+    [data-testid="ChevronLeftRoundedIcon"],
+    [data-testid="ChevronRightIcon"],
+    [data-testid="ChevronRightRoundedIcon"],
+    [data-testid="SendRoundedIcon"],
+    [data-testid="UndoIcon"],
+    [data-testid="UndoRoundedIcon"]
+  ) {
+  scale: -1 1;
+}
+/* (a bar moved by its inline style: it fills from the right) */
+[dir="rtl"] .mirrored-bar {
+  scale: -1 1;
+}

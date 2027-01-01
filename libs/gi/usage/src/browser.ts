@@ -5,13 +5,19 @@ export function device(): Device {
   return Math.min(screen.width, screen.height) < 600 ? 'phone' : 'tablet'
 }
 
-/** The site whose link was followed here: its name, not the page */
-export function referrer() {
+/** This tab's source, from a page of the site before the app (`KEEP_SOURCE` in the SEO pages) */
+const FROM_KEY = 'stellar-from'
+const withoutWww = (host: string) => host.replace(/^www\./, '')
+
+/** The site whose link was followed here: its name, not the page. Each is told once */
+export function takeSource() {
+  const kept = readStored<string>('sessionStorage', FROM_KEY)
+  store('sessionStorage', FROM_KEY, undefined)
   try {
-    const { host } = new URL(document.referrer)
-    return host === location.host ? undefined : host.replace(/^www\./, '')
+    const host = withoutWww(new URL(document.referrer).host)
+    return host === withoutWww(location.host) ? kept : host
   } catch {
-    return undefined
+    return kept
   }
 }
 

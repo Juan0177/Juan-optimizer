@@ -1,4 +1,8 @@
-import { Fold, InfoTooltipInline } from '@genshin-optimizer/common/ui'
+import {
+  Fold,
+  InfoTooltipInline,
+  LeftToRight,
+} from '@genshin-optimizer/common/ui'
 import type {
   KqmCatchUp,
   KqmOption,
@@ -212,36 +216,40 @@ function ShareBar({
 }) {
   const hidden = `${Math.round((1 - Math.max(0, Math.min(1, share))) * 1000) / 10}%`
   return (
-    <Box
-      aria-hidden
-      sx={{
-        flex: '1 1 auto',
-        minWidth: 40,
-        height: 10,
-        borderRadius: '5px',
-        bgcolor: alpha(giTokens.parchment, 0.07),
-        overflow: 'hidden',
-      }}
-    >
+    <LeftToRight>
+      {' '}
       <Box
-        className="rank-bar"
-        style={{ transform: `translateX(-${hidden})` }}
-        sx={(theme) => ({
-          height: '100%',
+        aria-hidden
+        className="mirrored-bar"
+        sx={{
+          flex: '1 1 auto',
+          minWidth: 40,
+          height: 10,
           borderRadius: '5px',
-          bgcolor:
-            tone === 'unmet'
-              ? alpha(theme.palette.warning.main, 0.42)
-              : alpha(giTokens.parchment, tone === 'best' ? 0.72 : 0.36),
-          '@keyframes rankBarGrow': {
-            from: { transform: 'translateX(-100%)' },
-          },
-          animation: `rankBarGrow .5s ${ease.silk} ${Math.min(rank, 8) * 25}ms backwards`,
-          transition: `transform ${MOVE_MS}ms ${ease.silk}, background-color .15s`,
-          [reducedMotion]: { animation: 'none', transition: 'none' },
-        })}
-      />
-    </Box>
+          bgcolor: alpha(giTokens.parchment, 0.07),
+          overflow: 'hidden',
+        }}
+      >
+        <Box
+          className="rank-bar"
+          style={{ transform: `translateX(-${hidden})` }}
+          sx={(theme) => ({
+            height: '100%',
+            borderRadius: '5px',
+            bgcolor:
+              tone === 'unmet'
+                ? alpha(theme.palette.warning.main, 0.42)
+                : alpha(giTokens.parchment, tone === 'best' ? 0.72 : 0.36),
+            '@keyframes rankBarGrow': {
+              from: { transform: 'translateX(-100%)' },
+            },
+            animation: `rankBarGrow .5s ${ease.silk} ${Math.min(rank, 8) * 25}ms backwards`,
+            transition: `transform ${MOVE_MS}ms ${ease.silk}, background-color .15s`,
+            [reducedMotion]: { animation: 'none', transition: 'none' },
+          })}
+        />
+      </Box>
+    </LeftToRight>
   )
 }
 

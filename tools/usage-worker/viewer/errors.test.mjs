@@ -233,7 +233,10 @@ describe('what was done about it', () => {
   it.each([
     ['done', '1.99.0', 'done'],
     ['done', '1.100.0', 'back'],
-    ['ignored', '1.100.0', 'ignored'],
+    ['unexplained', '1.99.0', 'unexplained'],
+    ['unexplained', '1.100.0', 'back'],
+    ['notbug', '1.100.0', 'notbug'],
+    ['cantfix', '1.100.0', 'cantfix'],
     ['seen', '1.100.0', 'seen'],
   ])('%s in 1.99.0, seen in %s: %s', (status, version, now) => {
     const marks = { [key]: { status, version: '1.99.0' } }

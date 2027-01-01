@@ -1,4 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { allCharacterKeys } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '../ArtCharDatabase'
 import type {
   ArtifactData,
@@ -138,6 +139,39 @@ function importedLoadout(
       return buildTcId
     }),
   }
+}
+
+/** Whether they are an exported team's members: up to four, each once, with what can be read */
+export function areExportedLoadouts(
+  database: ArtCharDatabase,
+  entries: unknown
+): entries is unknown[] {
+  if (!Array.isArray(entries) || entries.length > 4) return false
+  const roster = new Set<CharacterKey>()
+  return entries.every((entry) => {
+    if (entry == null) return true
+    if (typeof entry !== 'object' || Array.isArray(entry)) return false
+    const { key, customMultiTargets, buildTcs, optConfig } = entry
+    if (
+      !allCharacterKeys.includes(key) ||
+      roster.has(key) ||
+      (customMultiTargets != null && !Array.isArray(customMultiTargets)) ||
+      (buildTcs != null &&
+        (!Array.isArray(buildTcs) ||
+          buildTcs.some(
+            (build) =>
+              !build ||
+              typeof build !== 'object' ||
+              Array.isArray(build) ||
+              !database.buildTcs.validate({ ...build, characterKey: key })
+          ))) ||
+      (optConfig != null &&
+        (typeof optConfig !== 'object' || Array.isArray(optConfig)))
+    )
+      return false
+    roster.add(key)
+    return true
+  })
 }
 
 /**

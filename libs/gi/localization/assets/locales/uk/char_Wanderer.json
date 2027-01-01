@@ -1,0 +1,11 @@
+{
+  "windfavoredState": "У стані <strong>Windfavored</strong>",
+  "p1": {
+    "pyroCondName": "<strong>Hanega: Song of the Wind</strong> зустріла <pyro>Піро</pyro>",
+    "cryoCondName": "<strong>Hanega: Song of the Wind</strong> зустріла <cryo>Кріо</cryo>"
+  },
+  "p2Dmg": "Шкода Wind Arrow",
+  "c1BonusKey": "Множник бонусу шкоди Wind Arrow",
+  "c2CondName": "Різниця між найбільшою та поточною кількістю пунктів Kuugoryoku",
+  "c6Key": "Множник Shugen: The Curtains' Melancholic Sway"
+}

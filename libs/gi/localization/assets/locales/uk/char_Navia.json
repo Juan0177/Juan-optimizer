@@ -1,0 +1,10 @@
+{
+  "skillTotalShardDmg": "Загальна шкода Rosula Shardshot",
+  "shot_dmg_": "Бонус шкоди Rosula Shardshot",
+  "shot_mult_": "Множник Rosula Shardshot",
+  "shot_critRate_": "Шанс криту Rosula Shardshot",
+  "shot_critDMG_": "Шкода криту Rosula Shardshot",
+  "chargesCond": "Витрачено зарядів Crystal Shrapnel",
+  "shotsFired": "Випущено Rosula Shardshot",
+  "shotsHitCond": "Влучило Rosula Shardshot"
+}

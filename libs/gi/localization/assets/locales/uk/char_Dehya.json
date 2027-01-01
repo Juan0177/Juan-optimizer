@@ -1,0 +1,7 @@
+{
+  "inFieldAndTakeDmg": "Після того, як активний персонаж отримує шкоду в полі Fiery Sanctum",
+  "field_dmg_": "Бонус шкоди Fiery Sanctum",
+  "initialHeal": "Початкове лікування",
+  "dotHeal": "Додаткове лікування",
+  "critHitDuringBurst": "Після критичного удару Flame-Mane's Fist"
+}

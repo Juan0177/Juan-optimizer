@@ -1,3 +1,4 @@
+import { LeftToRight } from '@genshin-optimizer/common/ui'
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
 import CloseIcon from '@mui/icons-material/Close'
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
@@ -165,7 +166,9 @@ export function TimedErExplainer({
               cost: EXAMPLE.cost,
             })}
           />
-          <RotationStrip gain={play.gain} />
+          <LeftToRight>
+            <RotationStrip gain={play.gain} />
+          </LeftToRight>
           <Box
             sx={{
               display: 'flex',
@@ -259,7 +262,9 @@ export function TimedErExplainer({
               needed: play.needed,
             })}
           >
-            <AverageBar total={play.total} needed={play.needed} />
+            <LeftToRight>
+              <AverageBar total={play.total} needed={play.needed} />
+            </LeftToRight>
           </MethodCard>
           <MethodCard
             n={3}
@@ -292,7 +297,9 @@ export function TimedErExplainer({
             }
           >
             <Box sx={{ width: '100%' }}>
-              <GaugeSketch play={play} />
+              <LeftToRight>
+                <GaugeSketch play={play} />
+              </LeftToRight>
               <BurstTiles
                 tiles={EXAMPLE.bursts.map((at, i) => {
                   const until = EXAMPLE.bursts[i + 1] ?? EXAMPLE.length

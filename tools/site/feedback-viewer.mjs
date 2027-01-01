@@ -16,13 +16,15 @@
 //
 // A script asks the same as the pages: GET /api/feedback, /api/feedback/details?key=…,
 // /picture?key=…&n=0, /data?key=…, /api/errors?days=30&site=all, and marks with
-// POST /api/feedback/state {"key", "status": new | seen | deferred | notbug | done}.
+// POST /api/feedback/state {"key", "status": new | seen | deferred | notbug | done} and
+// POST /api/errors/state {"key", "status": new | seen | done | notbug | cantfix | unexplained}.
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { basename, extname, join } from 'node:path'
 import { createReports } from '../usage-worker/viewer/reports.mjs'
 import { createFeedback } from './viewer/feedback.mjs'
 import { artOf, gameFacts } from './viewer/game.mjs'
+import { CLOSED } from './viewer/pages/errorStates.js'
 
 const PAGES = join(import.meta.dirname, 'viewer', 'pages')
 const PUBLIC = join(import.meta.dirname, '../../apps/frontend/public')
@@ -35,7 +37,7 @@ const TYPES = {
   '.js': 'text/javascript; charset=utf-8',
   '.svg': 'image/svg+xml',
 }
-const ERROR_STATUSES = ['new', 'seen', 'done', 'ignored']
+const ERROR_STATUSES = ['new', 'seen', ...Object.keys(CLOSED)]
 
 const feedback = createFeedback({ where: WHERE })
 const reports = createReports(WHERE)

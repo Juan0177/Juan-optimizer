@@ -1,0 +1,14 @@
+{
+  "addAimed": "Obrażenia dodatkowego strzału wymierzonego",
+  "addFullAimed": "Obrażenia dodatkowego w pełni naładowanego strzału wymierzonego",
+  "upcurrentDuration": "Czas działania prądu wznoszącego",
+  "regenEner": "Po zakończeniu efektu Venti odzyskuje 15 energii",
+  "c6": "Przeciwnika trafiła <strong>Wind's Grand Ode</strong>",
+  "q": "Wszystkie postacie z drużyny o pochłoniętym żywiole odzyskują 15 energii.",
+  "c2": {
+    "hit": "Przeciwnik trafiony",
+    "launched": "Przeciwnik wyrzucony w powietrze"
+  },
+  "lockCond": "Stormeye działa, a pobliska aktywna postać wywoła reakcję Swirl",
+  "stormeye_mult_": "Mnożnik obrażeń Stormeye"
+}

@@ -28,6 +28,7 @@ import FavoriteRoundedIcon from '@mui/icons-material/FavoriteRounded'
 import type { Theme } from '@mui/material'
 import { alpha, styled } from '@mui/material'
 import type { ReactNode } from 'react'
+import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import { talentBoosts } from '../../util'
 import { iconAsset } from '../../util/iconAsset'
@@ -233,12 +234,12 @@ function CharacterGear({ characterKey }: { characterKey: CharacterKey }) {
       <span className="c-sets">
         {sets.length
           ? sets.map(({ setKey, n }, i) => (
-              <span key={setKey}>
+              <Fragment key={setKey}>
                 {i > 0 && ' · '}
                 <span data-tip-set={`${setKey}:${n}`}>
                   <b>{n}×</b> <ArtifactSetName setKey={setKey as never} />
                 </span>
-              </span>
+              </Fragment>
             ))
           : pieces.size
             ? t('card.noSet', 'No set effect')

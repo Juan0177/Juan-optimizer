@@ -1,0 +1,19 @@
+{
+  "c2": {
+    "dmg": "Шкода Taking All Comers"
+  },
+  "c4": {
+    "condName": "Вороги, позначені Lifeline"
+  },
+  "c6": {
+    "dmg": "Шкода Breakthrough Barb зі стану Mastermind"
+  },
+  "enlightened": {
+    "a4OffField": "Бонус шкоди учасників поза полем",
+    "exquisiteBarb": "Шкода Exquisite Breakthrough Barb",
+    "barbDmg": "Бонус шкоди Breakthrough Barb / Exquisite Breakthrough Barb",
+    "c2A4Stacks": "Влучання Breakthrough Barb / Exquisite Breakthrough Barb",
+    "c2A4Dmg": "Збільшення бонусу й межі Adapt With Ease",
+    "c6CritDMG": "Шкода криту Breakthrough Barb / Exquisite Breakthrough Barb"
+  }
+}

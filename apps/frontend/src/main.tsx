@@ -1,8 +1,13 @@
 import { stopAppStorage } from '@genshin-optimizer/common/database'
 import { isOnlyAhead } from '@genshin-optimizer/common/react-util'
+import { loadRightToLeft } from '@genshin-optimizer/common/ui'
 import { isDev } from '@genshin-optimizer/common/util'
 import { readSignInAnswer } from '@genshin-optimizer/gi/drive-sync'
-import { askForLostTexts, i18n } from '@genshin-optimizer/gi/i18n'
+import {
+  askForLostTexts,
+  i18n,
+  isRightToLeft,
+} from '@genshin-optimizer/gi/i18n'
 import { markDecorativeImages } from '@genshin-optimizer/gi/ui' // juanlab: WCAG, icone decorative
 import { reportProblem } from '@genshin-optimizer/gi/usage'
 import React from 'react'
@@ -89,10 +94,14 @@ const failed = (error: unknown, isWaiting = false) => {
     </React.StrictMode>
   )
 }
+const styled = isRightToLeft(i18n.language ?? '')
+  ? loadRightToLeft().catch(() => undefined)
+  : undefined
 // (slow to open: the page says so, and the app still comes once they are open)
 openStorage((error) => failed(error, true)).then(
-  () => {
+  async () => {
     clearTimeout(late)
+    await styled
     if (mode !== 'main') return
     bootStep('start')
     root.render(

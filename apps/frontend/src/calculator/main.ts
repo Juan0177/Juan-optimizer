@@ -5,11 +5,12 @@ import type { AskedMember, Rotation } from '../../seo/teamQuery'
 import { readTeam, teamQuery } from '../../seo/teamQuery'
 import { fill } from '../../seo/texts'
 import { fmtInt } from '../../seo/words'
+import { createTeamView } from './cards'
 import { byId, el } from './dom'
 import { createEngine, NotLoaded } from './engine'
 import { createPicker } from './picker'
 import { progressView } from './progress'
-import type { TeamAnswer } from './result'
+import type { ShownTeam, TeamAnswer } from './result'
 import { createViews } from './result'
 import { wordsOf } from './words'
 
@@ -32,18 +33,16 @@ const data = JSON.parse(byId('calculator-data').textContent ?? '') as PageData
 const { weapons } = data
 const words = wordsOf(data)
 const { live } = words
-const { answeredTeam, detailsView, energyView, sharesView, warningsView } =
-  createViews(words)
+const { answeredTeam, warningsView } = createViews(words)
 // (a page in another language is in that language's folder)
 const root = new URL(data.words ? '../..' : '..', location.href)
-const characters = data.characters.map((character) => ({
-  ...character,
-  icon: new URL(character.icon, root).href,
-}))
+const addressOf = (path: string) => new URL(path, root).href
+const { characters } = data
+const { cardsView, rotationView } = createTeamView(data, words, addressOf)
 const engine = createEngine(
   {
     siteUrl: root.href.replace(/\/$/, ''),
-    textUrl: new URL(data.texts, root).href,
+    textUrl: addressOf(data.texts),
   },
   () =>
     // @ts-expect-error TS1470: Vite builds this as a module.
@@ -51,7 +50,7 @@ const engine = createEngine(
       type: 'module',
     })
 )
-const picker = createPicker(characters, words)
+const picker = createPicker(characters, words, addressOf)
 const pageTitle = document.title
 
 const form = byId('calculator') as HTMLFormElement
@@ -220,15 +219,21 @@ function slotView(slot: Slot, at: number) {
       'button',
       {
         type: 'button',
-        className: `face g${character?.rarity ?? 0}`,
+        className: 'face',
         'aria-label': fill(live.pickAnother, { name }),
         onclick: () => pick(at),
       },
       character
-        ? el('img', { src: character.icon, alt: '', width: 96, height: 96 })
-        : el('span', { className: 'plus' }, '?'),
-      el('span', {}, name)
+        ? el('img', {
+            className: `tile g${character.rarity}`,
+            src: addressOf(character.icon),
+            alt: '',
+            width: 84,
+            height: 84,
+          })
+        : el('span', { className: 'plus' }, '?')
     ),
+    el('b', {}, name),
     el(
       'button',
       {
@@ -269,6 +274,7 @@ function slotView(slot: Slot, at: number) {
   )
 }
 
+/** As the page has them at first (seo/calculator.mts) */
 const emptySlot = () =>
   el(
     'li',
@@ -298,7 +304,11 @@ function showProgress() {
 }
 
 function copyButton() {
-  const button = el('button', { type: 'button', className: 'quiet' }, live.copy)
+  const button = el(
+    'button',
+    { type: 'button', className: 'cta quiet' },
+    live.copy
+  )
   button.onclick = async () => {
     await navigator.clipboard.writeText(location.href)
     button.textContent = live.copied
@@ -322,6 +332,27 @@ function learnNames(members: readonly Slot[], { team }: TeamAnswer) {
   drawSlots()
 }
 
+const dpsSum = ({ dps, damagePerRotation, rotationSeconds }: ShownTeam) => [
+  el('strong', { className: 'figure' }, fmtInt(dps), el('small', {}, 'DPS')),
+  el(
+    'p',
+    { className: 'note' },
+    fill(live.against, {
+      damage: fmtInt(damagePerRotation),
+      seconds: rotationSeconds,
+      enemy: words.enemy,
+    })
+  ),
+]
+const energySum = ({ dps, rotationSeconds }: ShownTeam) => [
+  el('h2', {}, live.energyNeeded),
+  el(
+    'p',
+    { className: 'note' },
+    fill(live.energyNote, { seconds: rotationSeconds, dps: fmtInt(dps) })
+  ),
+]
+
 function showAnswer(answer: AgentAnswer, members: readonly Slot[]) {
   const result = resultOf(answer)
   learnNames(members, result)
@@ -335,30 +366,35 @@ function showAnswer(answer: AgentAnswer, members: readonly Slot[]) {
     el(
       'section',
       { className: 'result', 'aria-label': live.result },
-      ...(showsEnergy ? energyView : sharesView)(team, looks),
       el(
         'div',
-        { className: 'actions' },
+        { className: 'sum' },
+        el('div', {}, ...(showsEnergy ? energySum : dpsSum)(team)),
         el(
-          'a',
-          { className: 'cta', href: answer.link ?? root.href },
-          fill(live.open, { site: SITE_NAME })
-        ),
-        !showsEnergy &&
+          'div',
+          { className: 'go' },
           el(
-            'button',
-            {
-              type: 'button',
-              className: 'quiet',
-              title: fill(live.betterTakes, { seconds: SEARCH_SECONDS + 10 }),
-              onclick: () => void findRotation(result),
-            },
-            live.better
+            'a',
+            { className: 'cta', href: answer.link ?? root.href },
+            fill(live.open, { site: SITE_NAME })
           ),
-        copyButton()
+          !showsEnergy &&
+            el(
+              'button',
+              {
+                type: 'button',
+                className: 'cta quiet',
+                title: fill(live.betterTakes, { seconds: SEARCH_SECONDS + 10 }),
+                onclick: () => void findRotation(result),
+              },
+              live.better
+            ),
+          copyButton()
+        )
       ),
       warningsView(team),
-      ...detailsView(team, looks)
+      cardsView(team, looks, showsEnergy),
+      ...rotationView(team, looks)
     )
   )
 }
@@ -386,9 +422,7 @@ async function run(
     shown.set(url, answer)
     if (url !== location.search) history.pushState(null, '', url)
     showAnswer(answer, members)
-    output
-      .querySelector('.shares')
-      ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    output.scrollIntoView({ behavior: 'smooth' })
   } catch (error) {
     if (ask !== asks) return
     output.replaceChildren(

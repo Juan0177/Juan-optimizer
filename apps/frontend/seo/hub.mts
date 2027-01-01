@@ -2,6 +2,20 @@
 import { bestBuild, energyRange } from './characterTeams.mts'
 import type { RankedWeapon } from './facts'
 import type { Language } from './language.mts'
+import { icon } from './markup'
+import {
+  alsoCalled,
+  beside,
+  characterTiles,
+  face,
+  finder,
+  mainStats,
+  type Site,
+  setTiles,
+  type View,
+  viewIn,
+  weaponTile,
+} from './parts.mts'
 import {
   ARTIFACTS_PATH,
   BUILDS_PATH,
@@ -9,55 +23,49 @@ import {
   ENERGY_PATH,
   esc,
   fmtInt,
-  type Options,
   page,
   RANKING_PATH,
   TEAMS_PATH,
   WEAPONS_PATH,
 } from './shell.mts'
-import { rowsOf, type SiteCharacter, type Teams, teamPath } from './teams.mts'
+import { type SiteCharacter, teamPath } from './teams.mts'
 import { fill } from './texts'
 
-const chips = (characters: SiteCharacter[], { to, character }: Language) =>
-  `<ul class="chips">${characters
-    .map(
-      ({ name, path }) =>
-        `<li><a href="${to(path)}">${esc(character(name))}</a></li>`
-    )
-    .join('')}</ul>`
-
-function buildsTable(
-  characters: SiteCharacter[],
-  data: Teams,
-  language: Language
-) {
-  const { texts, to, character: nameOf, weapon: weaponName } = language
+function buildsTable(view: View, characters: readonly SiteCharacter[]) {
+  const { language, to, data } = view
+  const { texts, character: nameOf, weapon: weaponName } = language
   const { builds: t, words, shell } = texts
-  const builds = characters.flatMap((character) => {
-    const best = bestBuild(character.name, data)
-    return best ? [{ character, ...best }] : []
-  })
   const refined = ({ weapon, refinement }: RankedWeapon) =>
     `${weaponName(weapon)} ${language.refinement(refinement)}`
-  return `<table><thead><tr><th>${words.character}</th><th>${t.bestWeapon}</th><th>${words.artifacts}</th><th class="n">${shell.energy}</th></tr></thead><tbody>
-${rowsOf(
-  builds,
-  ({ character: { name, path }, own, team, weapon, freeWeapon, sets }) =>
-    `<td><a href="${to(path)}">${esc(nameOf(name))}</a><small><a href="${to(teamPath(team))}">${fmtInt(team.dps)}&nbsp;DPS</a></small></td><td>${esc(refined(weapon))}${
+  const rows = characters.flatMap(({ name, path }) => {
+    const best = bestBuild(name, data)
+    if (!best) return []
+    const { own, team, weapon, freeWeapon, sets } = best
+    const other =
       freeWeapon && freeWeapon !== weapon
         ? `<small>${esc(fill(t.or, { weapon: refined(freeWeapon), percent: language.percent(freeWeapon.percentOfBest) }))}</small>`
         : ''
-    }</td><td>${esc(language.sets(sets.sets))}<small>${esc(language.mainStats(sets.mainStats))}</small></td><td class="n">${energyRange(own, language)}</td>`
-)}
+    return [
+      `<tr data-also="${alsoCalled(view, [name])}"><td class="whom">${beside(
+        `<a href="${to(path)}" tabindex="-1">${face(view, name, { size: 52, isNamed: true })}</a>`,
+        `<a href="${to(path)}"><b>${esc(nameOf(name))}</b></a><small><a href="${to(teamPath(team))}">${fmtInt(team.dps)}&nbsp;DPS</a></small>`
+      )}</td><td>${beside(
+        weaponTile(view, weapon.weapon, 44),
+        `${esc(refined(weapon))}${other}`
+      )}</td><td>${beside(
+        setTiles(view, sets.sets, 44),
+        `${esc(language.sets(sets.sets))}<small>${mainStats(language.mainStats(sets.mainStats).split(' / '))}</small>`
+      )}</td><td class="n" data-at="${esc(shell.energy)}">${energyRange(own, language)}</td></tr>`,
+    ]
+  })
+  return `<table class="builds-of"><thead><tr><th>${words.character}</th><th>${t.bestWeapon}</th><th>${words.artifacts}</th><th class="n">${shell.energy}</th></tr></thead><tbody>
+${rows.join('\n')}
 </tbody></table>`
 }
 
-export function hubPage(
-  opts: Options,
-  data: Teams,
-  characters: SiteCharacter[],
-  language: Language
-) {
+export function hubPage(site: Site, language: Language) {
+  const { opts, data, characters } = site
+  const view = viewIn(site, language)
   const { texts, html, to } = language
   const { builds: t, elements } = texts
   const { game } = data
@@ -71,16 +79,21 @@ export function hubPage(
     WEAPONS_PATH,
     ARTIFACTS_PATH,
   ]
-  const body = `<h1>${html(t.heading)}</h1>
+  const body = `<section class="opening plain">
+<h1>${html(t.heading)}</h1>
 <p class="lead">${html(t.lead, { game })}</p>
-<a class="cta" href="${to('')}">${html(t.own)}</a>
-${upcoming.length ? `<h2>${html(t.upcoming)}</h2>\n${chips(upcoming, language)}` : ''}
+<p class="go"><a class="cta" href="${to('')}">${html(t.own)}</a></p>
+</section>
+${finder(view, `<nav class="jump">${ELEMENTS.map((element) => `<a class="${element}" href="#${element}">${icon(element)}${elements[element]}</a>`).join('')}</nav>`)}
+${upcoming.length ? `<section data-group>\n<h2>${html(t.upcoming)}</h2>\n${characterTiles(view, upcoming)}\n</section>` : ''}
 ${ELEMENTS.map((element) => {
   const all = characters.filter((c) => c.element === element)
   const rest = all.filter((c) => !isBuilt(c))
-  return `<h2>${elements[element]}</h2>
-${buildsTable(all, data, language)}
-${rest.length ? chips(rest, language) : ''}`
+  return `<section class="${element}" id="${element}" data-group>
+<h2 class="with-icon">${icon(element)}${elements[element]}</h2>
+${buildsTable(view, all)}
+${rest.length ? characterTiles(view, rest) : ''}
+</section>`
 }).join('\n')}
 <p class="note">${html(t.note)}</p>
 <h2>${html(t.more)}</h2>

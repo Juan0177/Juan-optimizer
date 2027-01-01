@@ -1,0 +1,12 @@
+{
+  "fpLow": "Obrażenia niskiego ataku z powietrza w Fiery Passion",
+  "fpHigh": "Obrażenia wysokiego ataku z powietrza w Fiery Passion",
+  "fpImpact_dmgInc": "Dodatkowe obrażenia uderzenia z powietrza w Fiery Passion",
+  "a1RainbowCond": "Pod efektem Rainbow Crash",
+  "a1FpCond": "W stanie Fiery Passion",
+  "c1Text": "Wzmocniony talent pasywny „Tag-Team Triple Jump!”",
+  "c1Effect": "Dodatkowe obrażenia uderzenia z powietrza w Fiery Passion z 1. pasywnego działają teraz też na obrażenia Volcano Kablam",
+  "c4DiligentCond": "Pod efektem Diligent Refinement",
+  "c4FpApexCond": "W stanie Fiery Passion lub Apex Drive",
+  "volcanoDmg_": "Bonus do obrażeń Volcano Kablam"
+}

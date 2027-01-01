@@ -1,0 +1,57 @@
+{
+  "blessingCond": "Поточне благословення",
+  "love": "Blessing of Love (натискання)",
+  "honor": "Blessing of Honor (утримання)",
+  "burstCond": "Діє To the New World (Blessing of Love)",
+  "accoladesCond": "Accolades (після стихійної навички)",
+  "accoladesNormal": "Ніхто не має Seal",
+  "accoladesLoveSeal": "Seal має Anastasya (вибух Love)",
+  "accoladesHonorSeal": "Seal має решта команди (вибух Honor)",
+  "crownSc": "Шкода Зоряної провідності Palestar Crown (Radiance)",
+  "crownSs": "Шкода Зоряного розсіювання Palestar Crown (Radiance)",
+  "burstCrownSc": "Додаткова шкода Зоряної провідності Palestar Crown (To the New World)",
+  "burstCrownSs": "Додаткова шкода Зоряного розсіювання Palestar Crown (To the New World)",
+  "triumphSc": "Шкода Зоряної провідності Palestar Edict: Triumph",
+  "triumphSs": "Шкода Зоряного розсіювання Palestar Edict: Triumph",
+  "evernightSc": "Шкода Зоряної провідності The Evernight Yields to Dawn",
+  "evernightSs": "Шкода Зоряного розсіювання The Evernight Yields to Dawn",
+  "honorSc": {
+    "0": "Шкода Зоряної провідності 1-го удару Blessed Spear (Radiance)",
+    "1": "Шкода Зоряної провідності 2-го удару Blessed Spear (Radiance)",
+    "2": "Шкода Зоряної провідності 3-го удару Blessed Spear (Radiance)",
+    "3": "Шкода Зоряної провідності 4-го удару Blessed Spear (Radiance)",
+    "4": "Шкода Зоряної провідності 5-го удару Blessed Spear (Radiance)"
+  },
+  "honorSs": {
+    "0": "Шкода Зоряного розсіювання 1-го удару Blessed Spear (Radiance)",
+    "1": "Шкода Зоряного розсіювання 2-го удару Blessed Spear (Radiance)",
+    "2": "Шкода Зоряного розсіювання 3-го удару Blessed Spear (Radiance)",
+    "3": "Шкода Зоряного розсіювання 4-го удару Blessed Spear (Radiance)",
+    "4": "Шкода Зоряного розсіювання 5-го удару Blessed Spear (Radiance)"
+  },
+  "doomSc": {
+    "0": "Шкода Зоряної провідності 1-го удару Palestar Edict: Doom",
+    "1": "Шкода Зоряної провідності 2-го удару Palestar Edict: Doom",
+    "2": "Шкода Зоряної провідності 3-го удару Palestar Edict: Doom"
+  },
+  "doomSs": {
+    "0": "Шкода Зоряного розсіювання 1-го удару Palestar Edict: Doom",
+    "1": "Шкода Зоряного розсіювання 2-го удару Palestar Edict: Doom",
+    "2": "Шкода Зоряного розсіювання 3-го удару Palestar Edict: Doom"
+  },
+  "a4ScNote": "Polestar Field: +1 стек за кожне вивільнення.",
+  "c6TriumphSc": "Шкода Зоряної провідності Triumph від C6 (під час заміни)",
+  "c6TriumphSs": "Шкода Зоряного розсіювання Triumph від C6 (під час заміни)",
+  "c6DoomSc": "Шкода Зоряної провідності 3-го удару Doom від C6 (коротке натискання)",
+  "c6DoomSs": "Шкода Зоряного розсіювання 3-го удару Doom від C6 (коротке натискання)",
+  "accoladesHint": "Залежить від «Accolades (після стихійної навички)» у розділі стихійної навички. Seal має Anastasya: її частка ділиться порівну між рештою команди (у команді з 4 кожен має 12% → 16%; на C1 спільна частка ×3 → 24%), а своя лишається в неї лише на C1. Seal має решта команди: Anastasya отримує всі частки (48% у команді з 4), а їхні власні лишаються в них лише на C1.",
+  "c1Hint": "Завдяки Accolades. Кожна копія зберігає тип персонажа, від якого походить: копія Кріо = +15% ATK, копія не Кріо = +60 EM. Love (Seal має Anastasya): її копія ділиться між союзниками, а спільна частка ×3 (у команді з 4 — по одній повній копії кожному). Honor (Seal мають союзники): Anastasya збирає копії всіх союзників.",
+  "c4Hint": "Усі бонуси Accolades (шкода криту, ATK та EM від C1) множаться на 1.3.",
+  "dispCdSelf": "Шкода криту — Anastasya",
+  "dispCdOthers": "Шкода криту — кожен союзник",
+  "dispAtkSelf": "ATK — Anastasya (C1)",
+  "dispAtkCryo": "ATK — кожен союзник Кріо (C1)",
+  "dispEmOthers": "Майстерність стихій — кожен союзник не Кріо (C1)",
+  "dispEmSelf": "Майстерність стихій — Anastasya (C1)",
+  "dispAtkNonCryo": "ATK — кожен союзник не Кріо (C1)"
+}

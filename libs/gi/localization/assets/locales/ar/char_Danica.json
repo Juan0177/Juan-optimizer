@@ -1,0 +1,13 @@
+{
+  "anchorCond": "Storm Anchor موجودة",
+  "maidCond": "هيئة Attendant",
+  "defenseMaid": "Maid: Royal Guard (بعد Will to Protect)",
+  "battleMaid": "Maid: Cleaner (بعد Will to Purge)",
+  "burstEnhCond": "استُخدم الانفجار العنصري في Radiance: Stellar-Conduct (هيئة Attendant معززة)",
+  "hit1ScDmg": "ضرر ستيلار كوندكت للضربة 1 (Radiance)",
+  "hit5ScDmg": "ضرر ستيلار كوندكت للضربة 5 (Radiance)",
+  "a4Cond": "استخدامات Will to Purge في Maid: Cleaner (تراكمات سرعة الهجوم)",
+  "c2ToastCond": "تراكم \"Raise a Chorus\" استهلكه تفاعل ستيلار كوندكت",
+  "c2SelfToastCond": "تراكمات \"Raise a Chorus\" التي تستهلكها Danica في ضربة ستيلار كوندكت لديها (Maid: Cleaner، حتى 2)",
+  "c2DecreeDmg": "Will to Purge مع Cleansing Edict (لا تتكرر ما دامت Storm Anchor موجودة، 150%)"
+}

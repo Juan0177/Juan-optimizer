@@ -1,0 +1,13 @@
+{
+  "burstForm": "حالة <strong>Essential Transmutation</strong>",
+  "whiteForm": "<strong>Confirmation of Purity</strong>",
+  "darkForm": "<strong>Denial of Darkness</strong>",
+  "a1Dendro": "بعد أن يفعّل عضو تفاعل <pyro>احتراق</pyro> أو يسبب <pyro>ضرر بايرو</pyro> أو <dendro>ضرر ديندرو</dendro> لعدو متأثر بـ <pyro>الاحتراق</pyro>",
+  "a1Anemo": "بعد أن يفعّل عضو تفاعل <pyro>سويرل بايرو</pyro>",
+  "a1Geo": "بعد أن يفعّل عضو تفاعل <pyro>كريستالايز بايرو</pyro>",
+  "burstPeriodic_mult_": "مضاعف الضرر الدوري للانفجار",
+  "a4Cond": "استهلاك تراكم من Primordial Fusion",
+  "c1Cond": "استهلاك تراكم من <strong>Cycle of Enlightenment</strong>",
+  "burst_defIgn_": "تجاهل DEF للانفجار العنصري",
+  "dark_burst_defIgn_": "تجاهل DEF للانفجار العنصري في Denial of Darkness"
+}

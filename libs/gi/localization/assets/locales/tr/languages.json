@@ -1,4 +1,5 @@
 {
+  "ar": "Arapça",
   "chs": "Çince (Basitleştirilmiş)",
   "cht": "Çince (Geleneksel)",
   "de": "Almanca",
@@ -9,9 +10,11 @@
   "it": "İtalyanca",
   "ja": "Japonca",
   "ko": "Korece",
+  "pl": "Lehçe",
   "pt": "Portekizce",
   "ru": "Rusça",
   "th": "Tayca",
   "tr": "Türkçe",
+  "uk": "Ukraynaca",
   "vi": "Vietnamca"
 }

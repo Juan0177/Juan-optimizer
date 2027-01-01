@@ -141,6 +141,10 @@ export const datasetLd = (opts: Options, { generated, game }: Teams) => ({
   description: `${ABOUT} With each member's build, share of the damage and Energy Recharge needs, and what constellations add.`,
   url: `${opts.siteUrl}teams/`,
   isAccessibleForFree: true,
+  // juanlab: without a /terms/ page, no license link to it
+  ...(opts.termsPage !== false && {
+    license: `${opts.siteUrl}terms/#numbers`,
+  }),
   dateModified: generated,
   creator: {
     '@type': 'Organization',

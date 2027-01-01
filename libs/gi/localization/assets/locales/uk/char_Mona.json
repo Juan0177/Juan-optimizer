@@ -1,0 +1,10 @@
+{
+  "omen": "Ворог під дією Omen",
+  "hitOp": {
+    "affectedByOmen": "Після влучання у ворога під дією Omen"
+  },
+  "frozenDuration": "Тривалість <shattered>Заморожування</shattered>",
+  "uponSprint": "Після застосування Illusory Torrent",
+  "lockStacksCond": "Стеки <strong>Astral Glow of Mercury</strong>",
+  "ca_mult_": "Множник шкоди зарядженої атаки"
+}

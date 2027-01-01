@@ -1,0 +1,13 @@
+{
+  "anchorCond": "Storm Anchor є на полі",
+  "maidCond": "Attendant Form",
+  "defenseMaid": "Maid: Royal Guard (після Will to Protect)",
+  "battleMaid": "Maid: Cleaner (після Will to Purge)",
+  "burstEnhCond": "Вибух стихій застосовано в Radiance: Stellar-Conduct (посилена Attendant Form)",
+  "hit1ScDmg": "Шкода Зоряної провідності 1-го удару (Radiance)",
+  "hit5ScDmg": "Шкода Зоряної провідності 5-го удару (Radiance)",
+  "a4Cond": "Застосувань Will to Purge у Maid: Cleaner (стеки швидкості атаки)",
+  "c2ToastCond": "Стек \"Raise a Chorus\" витрачає реакція Зоряна провідність",
+  "c2SelfToastCond": "Стеки \"Raise a Chorus\", які Danica витрачає своїм ударом Зоряної провідності (Maid: Cleaner, до 2)",
+  "c2DecreeDmg": "Will to Purge із Cleansing Edict (не повторюється, поки є Storm Anchor, 150%)"
+}

@@ -1,0 +1,12 @@
+{
+  "c1DMG": "ضرر Thundering Might",
+  "recast": "بعد إعادة استخدام <strong>Stellar Restoration</strong>",
+  "enlightened": {
+    "thunderbrand": "مدة Thunderbrand (من Lightning Stiletto)",
+    "starslashDmg": "ضرر Sublime Starslash",
+    "autoMult": "ضرر الهجوم العادي والمشحون (من الأصل)",
+    "skillBurstMult": "ضرر المهارة والانفجار العنصريين (من الأصل)",
+    "c1Thunderbrand": "بعد تطبيق <strong>Thunderbrand</strong>",
+    "c4Thunderbrand": "أصابت شخصية خارج الساحة عدوا متأثرا بـ <strong>Thunderbrand</strong>"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "questBonusTitle": "مكافآت المهام",
+  "bonusCanned": "بعد استخدام Activated - Canned Knowledge في مهمة Archon \"Ever So Close\"",
+  "bonusSkirk1": "بعد إكمال الخطوة 2 من Special Training في مهمة قصة Skirk",
+  "bonusSkirk2": "بعد إكمال الخطوة 6 من Special Training في مهمة قصة Skirk",
+  "bonusSkirk3": "بعد إكمال الخطوة 9 من Special Training في مهمة قصة Skirk",
+  "lockedPassiveCond": "بعد إكمال مهمة Archon \"True Moon\"",
+  "resonance": {
+    "anemo": "الرنين مع <anemo>أنيمو</anemo>",
+    "geo": "الرنين مع <geo>جيو</geo>",
+    "electro": "الرنين مع <electro>إلكترو</electro>",
+    "dendro": "الرنين مع <dendro>ديندرو</dendro>",
+    "hydro": "الرنين مع <hydro>هايدرو</hydro>",
+    "pyro": "الرنين مع <pyro>بايرو</pyro>",
+    "cryo": "الرنين مع <cryo>كرايو</cryo>"
+  }
+}

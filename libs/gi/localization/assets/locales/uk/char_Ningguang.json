@@ -1,0 +1,8 @@
+{
+  "aoeGems": "Звичайні атаки завдають шкоди по площі",
+  "starJadeStaminaCost": "Заряджені атаки не витрачають витривалості, коли Ningguang має Star Jade",
+  "skillReset": "Перезарядка скидається, коли екран розбивається, раз на 6 с",
+  "a4toggle": "Після проходження крізь Jade Screen",
+  "c4toggle": "У межах 10 м від Jade Screen",
+  "c6bonus": "Отримано Star Jade"
+}

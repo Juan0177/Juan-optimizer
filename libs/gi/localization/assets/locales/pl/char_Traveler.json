@@ -1,0 +1,17 @@
+{
+  "questBonusTitle": "Bonusy z zadań",
+  "bonusCanned": "Po użyciu Activated - Canned Knowledge w zadaniu Archonta „Ever So Close”",
+  "bonusSkirk1": "Po ukończeniu 2. kroku Special Training w zadaniu fabularnym postaci Skirk",
+  "bonusSkirk2": "Po ukończeniu 6. kroku Special Training w zadaniu fabularnym postaci Skirk",
+  "bonusSkirk3": "Po ukończeniu 9. kroku Special Training w zadaniu fabularnym postaci Skirk",
+  "lockedPassiveCond": "Po ukończeniu zadania Archonta „True Moon”",
+  "resonance": {
+    "anemo": "Rezonans z <anemo>Anemo</anemo>",
+    "geo": "Rezonans z <geo>Geo</geo>",
+    "electro": "Rezonans z <electro>Electro</electro>",
+    "dendro": "Rezonans z <dendro>Dendro</dendro>",
+    "hydro": "Rezonans z <hydro>Hydro</hydro>",
+    "pyro": "Rezonans z <pyro>Pyro</pyro>",
+    "cryo": "Rezonans z <cryo>Cryo</cryo>"
+  }
+}

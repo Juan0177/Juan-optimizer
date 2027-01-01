@@ -1,0 +1,6 @@
+{
+  "robotDmg_mult_": "Mnożnik obrażeń Purrsonal Coordinated Assistance Robot",
+  "robotHeal_mult_": "Mnożnik leczenia Purrsonal Coordinated Assistance Robot",
+  "a4Cond": "Purrsonal Coordinated Assistance Robot leczy aktywną postać z HP powyżej 70%",
+  "c6Cond": "Po zapełnieniu Purr-loined Treasure Flask"
+}

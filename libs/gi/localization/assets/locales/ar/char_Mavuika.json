@@ -1,0 +1,12 @@
+{
+  "flameNormal_dmgInc": "زيادة ضرر الهجوم العادي على Flamestrider",
+  "flameCharged_dmgInc": "زيادة ضرر الهجوم المشحون على Flamestrider",
+  "flameBurst_dmgInc": "زيادة ضرر الهجوم المشحون على Flamestrider",
+  "burstCond": "مقدار Fighting Spirit المستهلك",
+  "a4Cond": "الوقت منذ استخدام الانفجار",
+  "c1Cond": "بعد اكتساب Fighting Spirit",
+  "c2RingCond": "في هيئة Ring of Searing Radiance",
+  "c2FlameCond": "في هيئة Flamestrider",
+  "flamestriderDmg": "ضرر Flamestrider",
+  "c2Exception": "لا ينطبق خفض DEF العدو على ضربات Flamestrider أو الانفجار حتى C6"
+}

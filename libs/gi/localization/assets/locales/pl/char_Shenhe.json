@@ -1,0 +1,11 @@
+{
+  "quill": "Icy Quill działa",
+  "c4": "Zużyto Skyfrost Mantra",
+  "pressQuota": "Limit aktywacji (naciśnięcie)",
+  "holdQuota": "Limit aktywacji (przytrzymanie)",
+  "pressDuration": "Czas działania (naciśnięcie)",
+  "holdDuration": "Czas działania (przytrzymanie)",
+  "enlightened": {
+    "quillHydro": "<hydro>Obrażenia Hydro</hydro> postaci Enlightened też aktywują <strong>Icy Quill</strong> (i zużywają limit aktywacji)"
+  }
+}

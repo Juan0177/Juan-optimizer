@@ -1,0 +1,7 @@
+{
+  "inFieldAndTakeDmg": "بعد تلقي الشخصية النشطة ضررا داخل مجال Fiery Sanctum",
+  "field_dmg_": "مكافأة ضرر Fiery Sanctum",
+  "initialHeal": "الشفاء الأولي",
+  "dotHeal": "الشفاء الإضافي",
+  "critHitDuringBurst": "بعد ضربة كريت من Flame-Mane's Fist"
+}

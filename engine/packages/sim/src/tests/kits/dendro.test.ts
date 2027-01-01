@@ -329,10 +329,13 @@ describe('Lauma C6', () => {
 
 describe('Nefer', () => {
   const members: CharacterKey[] = ['Nefer', 'Lauma', 'Xingqiu', 'Bennett']
-  const run = (cons: number) =>
+  const run = (
+    cons: number,
+    text = 'Xingqiu E Q -> Lauma E -> Nefer E N1 CA CA CA Q -> Xingqiu'
+  ) =>
     simulateRotation({
       rotation: parseRotation(
-        'Xingqiu E Q -> Lauma E -> Nefer E N1 CA CA CA Q -> Xingqiu',
+        text,
         members.map((characterKey) => ({ characterKey, name: characterKey }))
       ),
       members,
@@ -359,8 +362,8 @@ describe('Nefer', () => {
   })
   it('turns Lunar-Blooms after her skill into Veils (3; C2: 5) that the burst consumes', () => {
     for (const [cons, first, max] of [
-      [0, '2', '3'],
-      [2, '4', '5'],
+      [0, '3', '3'],
+      [2, '5', '5'],
     ] as const) {
       const sim = run(cons)
       const pp = sim.hits.find(
@@ -385,6 +388,71 @@ describe('Nefer', () => {
         h.label?.startsWith('Phantasm Performance end (C6)')
       )
     ).toHaveLength(3)
+  })
+
+  const nefer = (sim: ReturnType<typeof run>) => ({
+    at: (text: string) =>
+      sim.actions
+        .filter((a) => a.characterKey === 'Nefer' && a.text === text)
+        .map((a) => a.start),
+    hits: (label: string) =>
+      sim.hits
+        .filter((h) => h.characterKey === 'Nefer' && h.label.includes(label))
+        .map((h) => h.t),
+  })
+  const team = 'Xingqiu E Q -> Lauma E -> Nefer'
+  it('hits and is cancelled as counted in the frame count’s video', () => {
+    const sim = nefer(run(0, `${team} E W5 CA CA N1 Q W1`))
+    const [first, second] = sim.at('CA')
+    // 84 frames from one performance to the next on no enemy, 9 more of hitlag on one
+    expect(second - first).toBe(93)
+    expect(sim.at('N1')[0] - second).toBe(98)
+    expect(
+      ['Nefer 1', 'Shade 1', 'Shade 2', 'Nefer 2', 'Shade 3'].map(
+        (label) => sim.hits(`(${label})`)[0] - first
+      )
+    ).toEqual([30, 49, 57, 81, 81])
+    const [burst] = sim.at('Q')
+    expect(sim.hits('Sacred Vow').map((t) => t - burst)).toEqual([101, 145])
+  })
+  it('a cancelled performance loses her own second hit, not the shades', () => {
+    for (const [cons, text, second, end] of [
+      [0, 'CA D', 0, 0],
+      [0, 'CA Q', 0, 0],
+      [6, 'CA D', 0, 0],
+      [6, 'CA Q', 1, 1],
+      [6, 'CA', 1, 1],
+    ] as const) {
+      const sim = nefer(run(cons, `${team} E W8 ${text} -> Xingqiu`))
+      expect(sim.hits('(Shade')).toHaveLength(3)
+      expect(sim.hits('(Nefer 2)')).toHaveLength(second)
+      expect(sim.hits('end (C6)')).toHaveLength(end)
+    }
+  })
+  it('out of Verdant Dew she holds her Charged Attack until the next one', () => {
+    const sim = nefer(run(0, `${team} E N1 3[CA D] E N1 3[CA D] W1`))
+    expect(sim.hits('(Nefer 1)')).toHaveLength(6)
+    expect(sim.hits('Charged Attack')).toEqual([])
+    const starts = sim.at('CA')
+    // (a Dew comes every 146 frames)
+    expect(starts.slice(1).map((t, i) => t - starts[i])).toEqual([
+      56, 56, 116, 146, 146,
+    ])
+  })
+  it('without Lunar-Blooms it stays an ordinary one, at once', () => {
+    const sim = nefer(
+      simulateRotation({
+        rotation: parseRotation('Nefer E CA CA W1', [
+          { characterKey: 'Nefer', name: 'Nefer' },
+        ]),
+        members: ['Nefer'],
+        constellations: { Nefer: 0 },
+        elements: { Nefer: 'dendro' } as never,
+      })
+    )
+    const [first, second] = sim.at('CA')
+    expect(sim.hits('Charged Attack').map((t) => t - first)[0]).toBe(44)
+    expect(second - first).toBe(53)
   })
 })
 

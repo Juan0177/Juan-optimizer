@@ -1,0 +1,11 @@
+{
+  "perBeacon": "(за кожен Gradient Beacon)",
+  "gradientAll": "Шкода Gradient Detonation (Overload, усі маяки)",
+  "steadyDetonateAll": "Шкода Steady State Core Detonation (усі маяки)",
+  "coreCond": "Detection Core на полі",
+  "steady": "Steady State",
+  "overloaded": "Overloaded",
+  "beaconsCond": "Gradient Beacon у Mitya",
+  "a4Cond": "Створено Gradient Beacon (останні 15 с)",
+  "c4Dmg": "Шкода Зоряної провідності Detection Core (за кожні 5 витрачених Gradient Beacon)"
+}

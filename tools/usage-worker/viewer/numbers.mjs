@@ -1,6 +1,8 @@
 // biome-ignore-all lint/style/noRestrictedImports: Node runs this and knows no aliases
 // The Usage page's numbers: from the visits (the last 90 days) and, before those, the days' totals.
 import names from '../../../libs/gi/usage/src/names.json' with { type: 'json' }
+import { callsOf, sittingsOf } from './sittings.mjs'
+import { isNew, newcomersFrom, stepsOf, withSameDay } from './sources.mjs'
 import { daysUpTo } from './store.mjs'
 
 const DAY = 86_400_000
@@ -109,7 +111,6 @@ const usualSeconds = (visits) =>
     0.5
   )
 
-const isNew = (visit) => visit.firsts.includes('ever')
 const VISITORS = {
   all: () => true,
   new: isNew,
@@ -189,19 +190,10 @@ const languagesOf = (visits, languages) =>
     })
 
 /** How far newcomers get in their first visit */
-function pathOf(visits) {
-  const first = visits.filter(isNew)
-  const took = (step) =>
-    first.filter((visit) => visit.steps.includes(step)).length
-  return {
-    visits: first.length,
-    left: first.filter((visit) => visit.seconds < 10).length,
-    data: took('data'),
-    team: took('team'),
-    run: took('run'),
-    back: visits.filter((visit) => visit.steps.includes('return')).length,
-  }
-}
+const pathOf = (visits) => ({
+  ...stepsOf(visits.filter(isNew)),
+  back: visits.filter((visit) => visit.steps.includes('return')).length,
+})
 
 /**
  * The visits of the last `hours` until all was read: those going on in that time, from when they were
@@ -306,11 +298,23 @@ function lastDays({ wanted, addsIn, ofSite, daily }, { days, site }, now) {
   }
 }
 
-/** The sessions of the MCP server on players' computers, and what they did with each tool */
+/** How many tools a sitting takes: one to try it, or a whole evening */
+const CALLS = [
+  { name: '1 tool', most: 1 },
+  { name: '2 to 5', most: 5 },
+  { name: '6 to 20', most: 20 },
+  { name: 'More than 20', most: Number.POSITIVE_INFINITY },
+]
+
+/** Who uses the MCP server on their computers, and what they do with each tool */
 function mcpNumbers({ visits, cases, daily, readAt }, { days, hours }, now) {
-  const wanted = visits.filter(isOf('mcp'))
+  const wanted = sittingsOf(visits.filter(isOf('mcp')))
   const casesOf = Map.groupBy(cases, (row) => row.visit)
-  const addsIn = (visit) => addsOf(visit, casesOf.get(visit.id) ?? [])
+  const addsIn = (sitting) =>
+    addsOf(
+      sitting,
+      sitting.ids.flatMap((id) => casesOf.get(id) ?? [])
+    )
   const { own, adds, more } =
     hours in STEPS
       ? lastHours({ wanted, addsIn }, hours, readAt)
@@ -322,8 +326,30 @@ function mcpNumbers({ visits, cases, daily, readAt }, { days, hours }, now) {
   const totals = new Totals(adds)
   const named = (kind) =>
     totals.ranked(kind).map(({ name, visits }) => ({ name, visits }))
+  const each = hours ? own : own.filter(({ firsts }) => firsts.includes('day'))
+  // (a sandbox is new each time, whoever asked)
+  const isTold = ({ device }) => device === 'computer'
+  const sizeOf = (sitting) =>
+    CALLS.find(({ most }) => callsOf(sitting) <= most).name
+  const sizes = Map.groupBy(own, sizeOf)
   return {
     ...more,
+    /** Each at most once a day: those new to it, back again, and where neither is known */
+    people: {
+      fresh: each.filter((x) => isTold(x) && isNew(x)).length,
+      back: each.filter((x) => isTold(x) && !isNew(x)).length,
+      untold: each.filter((x) => !isTold(x)).length,
+    },
+    /** Sittings with the player's own characters and gear */
+    gear: own.filter(({ runs }) => runs.load_inventory?.done).length,
+    sizes: CALLS.map(({ name }) => ({
+      name,
+      visits: sizes.get(name)?.length ?? 0,
+    })),
+    hosts: totals.ranked('device').map(({ name, visits }) => ({
+      name: names.hosts[name] ?? 'Older version, not told',
+      visits,
+    })),
     runs: runsOf(totals, own, { runs: names.tools, whys: names.toolWhys }),
     apps: named('browser'),
     systems: named('os'),
@@ -366,6 +392,10 @@ export function usageNumbers(
     Object.entries(labels)
       .map(([name, label]) => ({ name, label, ...totals.of(kind, name) }))
       .map((x) => ({ ...x, share: share(x.visits, count) }))
+  const ranked = (fact) =>
+    fact === 'source'
+      ? withSameDay(totals.ranked(fact), own)
+      : totals.ranked(fact)
   const mostFirst = (list) => list.sort((a, b) => b.visits - a.visits)
   return {
     isAll,
@@ -379,6 +409,7 @@ export function usageNumbers(
     mcp: mcpNumbers(read, { days, hours }, now),
     languages: languagesOf(own, languages),
     path: pathOf(own),
+    newcomersFrom: newcomersFrom(own),
     /** What visits are like on each kind of device */
     devices: Object.entries(names.devices).map(([name, label]) => {
       const its = own.filter((visit) => visit.device === name)
@@ -395,9 +426,7 @@ export function usageNumbers(
     facts: Object.fromEntries(
       FACTS.filter((fact) => fact !== 'lang').map((fact) => [
         fact,
-        totals
-          .ranked(fact)
-          .map((x) => ({ ...x, share: share(x.visits, count) })),
+        ranked(fact).map((x) => ({ ...x, share: share(x.visits, count) })),
       ])
     ),
     /** The languages there are to choose from */

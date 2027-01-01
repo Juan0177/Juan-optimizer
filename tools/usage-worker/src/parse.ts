@@ -71,6 +71,7 @@ const KINDS = known(names.problems)
 const STEPS = known(names.steps)
 const FIRSTS = known(names.firsts)
 const DEVICES = known(names.devices)
+const HOSTS = known(names.hosts)
 const TOOLS = known(names.tools)
 const TOOL_WHYS = known(names.toolWhys)
 /** What Node calls the systems it runs on, as the site's visitors have them */
@@ -181,10 +182,11 @@ export function visitOf(value: unknown): Visit | undefined {
  */
 export function sessionOf(value: unknown) {
   if (!isRecord(value)) return undefined
-  const { tools, app, os, ...told } = value
+  const { tools, app, os, host, ...told } = value
   const visit = visitOf({
     ...{ id: told['id'], n: told['n'] },
     ...{ version: told['version'], build: told['version'] },
+    firsts: told['firsts'],
   })
   if (!visit) return undefined
   visit.runs = byName(tools, TOOLS, (tool) => runOf(tool, TOOL_WHYS))
@@ -192,7 +194,9 @@ export function sessionOf(value: unknown) {
     visit,
     // (only what it runs in is known: no country, though the address would tell it)
     place: {
-      ...{ country: '', device: '' },
+      country: '',
+      // (none from an older program, which told no `firsts` either)
+      device: listed([host], HOSTS)[0] ?? '',
       browser: formed(app, /^[\p{L}\d][\p{L}\d .()+-]{0,39}$/u) || 'Other',
       os: listed([os], SYSTEMS)[0] ?? 'Other',
     },

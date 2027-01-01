@@ -1,0 +1,14 @@
+{
+  "cleansingCond": "استهلاك تراكم Cleansing في هذه الضربة",
+  "cleansingReceivers": "تأثير Cleansing: تراكمات Pingmo نفسها؛ ومع Accord يحصل أعضاء Enlightened على التراكمات نفسها (C2: كل الأعضاء). تستهلك كل ضربة واحدا منها: الهجمات العادية والمشحونة والانقضاض للشخصية النشطة، أو المهارة العنصرية والانفجار لشخصية خارج الساحة.",
+  "lotusCd": "وقت تهدئة تفعيل Lake Lotus",
+  "pavilionCd": "وقت تهدئة تفعيل Mountain Pavilion",
+  "a1Stacks": "أعضاء Liyue الآخرون (2 كحد أقصى)",
+  "a4Cond": "Preserved Panorama",
+  "accordCleansing": "كل تراكم Cleansing تحصل عليه Pingmo يُمنح أيضا لأعضاء Enlightened الآخرين",
+  "c1Cond": "مرات ظهور Enigma في آخر 6 ث (تراكم واحد لكل مشهد)",
+  "c4Cond": "العدو بالقرب من Enigma ظهرت",
+  "c6CritCond": "الحصول على Cleansing في آخر 3 ث",
+  "c6Hits": "عدد مرات ضرر الهجوم العادي",
+  "cleansingAtk": "قيمة ATK المستخدمة في Cleansing"
+}

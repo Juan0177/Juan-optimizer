@@ -1,0 +1,20 @@
+{
+  "rebukeDmg": "Obrażenia Rebuke: Vaulting Fist",
+  "a4Cond": "Prosecution Edict",
+  "icicleDmg": "Obrażenia Icicle",
+  "rebuke_critRate_": "CRIT Rate Rebuke: Vaulting Fist",
+  "rebuke_critDMG_": "CRIT DMG Rebuke: Vaulting Fist",
+  "rebuke_dmg_": "Bonus do obrażeń Rebuke: Vaulting Fist",
+  "hit3AddlMult": "Dodatkowy mnożnik obrażeń 3. ciosu Repelling Fist (Chilling Penalty)",
+  "hit5AddlMult": "Dodatkowy mnożnik obrażeń 5. ciosu Repelling Fist (Chilling Penalty)",
+  "lusterDmg": "Obrażenia Luster: Vaulting Fist",
+  "lusterAddlMult": "Dodatkowy mnożnik obrażeń Luster: Vaulting Fist",
+  "5Hit_stellarconduct_dmg_": "Bonus do obrażeń Stellar-Conduct 5. ciosu Repelling Fist (Chilling Penalty)",
+  "luster_stellarconduct_dmg_": "Bonus do obrażeń Stellar-Conduct Luster: Vaulting Fist",
+  "chillingRepellingLuster_critRate_": "CRIT Rate Repelling Fist (Chilling Penalty) i Luster: Vaulting Fist",
+  "chillingRepellingLuster_critDMG_": "CRIT DMG Repelling Fist (Chilling Penalty) i Luster: Vaulting Fist",
+  "normalAddlMult": "Dodatkowy mnożnik obrażeń ataku normalnego",
+  "chargedAddlMult": "Dodatkowy mnożnik obrażeń ataku naładowanego",
+  "c1LusterCond": "Po trafieniu przeciwnika przez Luster: Vaulting Fist",
+  "c15HitCond": "Po trafieniu przeciwnika 5. ciosem Repelling Fist (Chilling Penalty)"
+}

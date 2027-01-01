@@ -274,11 +274,12 @@ function Ring({
       role="img"
       aria-label={label}
       viewBox={`0 0 ${RING.size} ${RING.size}`}
+      // (not in `sx`: a right-to-left page would turn it the other way)
+      style={{ transform: 'rotate(-90deg)' }}
       sx={{
         flexShrink: 0,
         width: RING.size,
         height: RING.size,
-        transform: 'rotate(-90deg)',
         '& circle': { fill: 'none', strokeWidth: RING.width },
       }}
     >

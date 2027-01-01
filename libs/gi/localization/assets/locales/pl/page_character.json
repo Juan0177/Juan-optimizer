@@ -1,0 +1,320 @@
+{
+  "addNew": "Dodaj postać",
+  "tabs": {
+    "overview": "Przegląd",
+    "talent": "Talenty",
+    "optimize": "Optymalizacja",
+    "theorycraft": "Theorycraft",
+    "upopt": "Ulepszanie"
+  },
+  "formulas": "Wzory",
+  "allFormulas": "Wszystkie wzory",
+  "calculations": "Obliczenia",
+  "selectCharacter": "Wybierz postać",
+  "removeCharacter": "Czy na pewno usunąć postać {{value}}? Znikną też jej dane, takie jak loadouty i cele łączone, a postać opuści wszystkie drużyny, w których jest.",
+  "delete": "Usuń postać",
+  "teammates": "Inne postacie",
+  "showingNum_one": "Pokazane postacie: <1>{{count}}</1> z {{value}}",
+  "showingNum_few": "Pokazane postacie: <1>{{count}}</1> z {{value}}",
+  "showingNum_many": "Pokazane postacie: <1>{{count}}</1> z {{value}}",
+  "showingNum_other": "Pokazane postacie: <1>{{count}}</1> z {{value}}",
+  "hitmode": {
+    "hit": "Obrażenia niekrytyczne",
+    "avgHit": "Średnie obrażenia",
+    "critHit": "Obrażenia krytyczne",
+    "global": "Jak ustawienie ogólne"
+  },
+  "noReaction": "Bez reakcji",
+  "tabEquip": {
+    "swapWeapon": "Zamień broń",
+    "swapArt": "Zamień artefakt",
+    "compare": "Porównaj z obecnym buildem",
+    "unequipArts": "Zdejmij wszystkie artefakty",
+    "change": "Zmień"
+  },
+  "characterName": "Nazwa postaci",
+  "picker": {
+    "search": "Szukaj według nazwy, regionu, żywiołu lub broni",
+    "shortSearch": "Nazwa, żywioł lub broń",
+    "clearSearch": "Wyczyść wyszukiwanie",
+    "element": "Żywioł",
+    "nation": "Region",
+    "allNations": "Wszystkie regiony",
+    "release": "Wersja wydania",
+    "newest": "Od najnowszych",
+    "oldest": "Od najstarszych",
+    "nations": {
+      "mondstadt": "Mondstadt",
+      "liyue": "Liyue",
+      "inazuma": "Inazuma",
+      "sumeru": "Sumeru",
+      "fontaine": "Fontaine",
+      "natlan": "Natlan",
+      "snezhnaya": "Snezhnaya",
+      "khaenriah": "Khaenri’ah",
+      "nodKrai": "Nod-Krai",
+      "other": "Inne"
+    },
+    "favorite": "Dodaj do ulubionych: {{name}}",
+    "favorites": "Ulubione",
+    "rarity": "{{count}}★",
+    "clear": "Wyczyść filtry",
+    "added": "Już dodano",
+    "noResults": "Nie znaleziono postaci",
+    "reset": "Wyczyść wyszukiwanie i filtry",
+    "selectTeam": "Wybierz postacie",
+    "pickTeam": "Wybierz drużynę",
+    "count_one": "{{count}} postać",
+    "count_few": "{{count}} postacie",
+    "count_many": "{{count}} postaci",
+    "count_other": "{{count}} postacie"
+  },
+  "teammate": "Inna postać {{count}}",
+  "multiTarget": {
+    "title": "Ustawienia celu łączonego",
+    "info1": "Uwaga: cele łączone stworzone przez społeczność znajdziesz w <1>poradniku KQM o optymalizacji wielu trafień</1>; nie ma jednak gwarancji, że są poprawne.",
+    "info2": "Za to, by ustawienia odpowiadały rzeczywistemu zastosowaniu, odpowiada użytkownik.",
+    "addNewTarget": "Dodaj cel",
+    "addNewMTarget": "Utwórz cel łączony",
+    "description": "Opis",
+    "duplicate": "Duplikuj",
+    "target_one": "<0>{{count}}</0> cel",
+    "target_few": "<0>{{count}}</0> cele",
+    "target_many": "<0>{{count}}</0> celów",
+    "target_other": "<0>{{count}}</0> cele",
+    "jsonDescWarning": "Wygląda na to, że importujesz cel łączony. To nie to miejsce! Wróć do poprzedniego okna i naciśnij <strong>Importuj cel łączony</strong>.",
+    "label": "Nazwa własnego celu łączonego",
+    "desc": "Opis własnego celu łączonego",
+    "export": "Eksportuj",
+    "confirm": "Czy na pewno usunąć ten cel?",
+    "copyMsg": "Skopiowano ustawienia do schowka."
+  },
+  "addStats": {
+    "title": "Dodatkowe statystyki",
+    "info": "W tych polach dodasz buffy i debuffy, których Stellar Optimizer nie obsługuje bezpośrednio, np. z jedzenia, kart Abyss lub Superconduct. Dokładne wartości znajdziesz na <1>Genshin Impact Wiki</1>.",
+    "label": "Nowa dodatkowa statystyka",
+    "main": "Główne statystyki",
+    "other": "Inne statystyki",
+    "misc": "Pozostałe statystyki",
+    "special": "<0>Specjalne:</0> "
+  },
+  "tabTheorycraft": {
+    "distribute": "Rozdziel",
+    "compareToggle": {
+      "equipped": "Porównaj z założonym",
+      "tc": "Pokaż statystyki TC"
+    },
+    "copyDialog": {
+      "title": "Skopiować dane założonych artefaktów i broni?",
+      "copyBtn": "Kopiuj z założonego",
+      "content": "Obecne ustawienia buildu TC zostaną zastąpione danymi założonego buildu."
+    },
+    "kqmsDialog": {
+      "kqmsBtn": "Użyj KQMS",
+      "title": "Użyć KQMS?",
+      "content": "Zastąpi to obecny <strong>układ substatów</strong> układem zgodnym ze <5>Standardem KQM</5>."
+    },
+    "gcsimDialog": {
+      "title": "Eksport do gcsim",
+      "content": "Zaimportuj ten build do <2>gcsim</2>, kopiując poniższy kod.",
+      "copied": "Skopiowano konfigurację gcsim do schowka.",
+      "copiedShort": "Skopiowano",
+      "copy": "Kopiuj"
+    },
+    "all": {
+      "rolls": "Wszystkie rolle",
+      "max": "Wszystkie na maks."
+    },
+    "substat": {
+      "max": "Maks."
+    },
+    "substatType": {
+      "min": "Minimalny roll substatu",
+      "max": "Maksymalny roll substatu",
+      "mid": "Środkowy roll substatu"
+    },
+    "maxTotalRolls": "Obecny build może mieć maksymalnie <strong>{{value}}</strong> rolli.",
+    "maxRolls": "Ten substat może mieć maksymalnie 30 rolli.",
+    "maxRollsMain": "Co najmniej jedna główna statystyka jest taka sama, więc ten substat może mieć maksymalnie {{value}} rolli.",
+    "feasibilityAlert": "Obecny podział wymaga co najmniej <strong>{{minSubLines}}</strong> wierszy substatów. Aby rozwiązanie było możliwe, trzeba przypisać <strong>{{minOtherRolls}}</strong> rolli innym substatom.",
+    "noDistributionAlert": "Żaden podział nie spełnia filtrów statystyk: substaty bez zmian",
+    "noDistributionTip": "Obniż filtry statystyk albo rozdziel więcej rolli",
+    "optAlert": {
+      "feasibilty": "Może zostać część substatów, które trzeba przeznaczyć na statystyki bez wpływu na cel, aby rozwiązanie było możliwe.",
+      "scalesWith": "Wybrany cel optymalizacji i ograniczenia zależą od: ",
+      "distribute": ". Rolle będą rozdzielane tylko na te substaty."
+    },
+    "whatIf": "Kopia buildu do prób: zmieniaj, co chcesz, nic nie zostaje założone.",
+    "back": "Wróć do: {{name}}",
+    "equipped": "Założony",
+    "distTitle": "Najlepszy podział rolli",
+    "distInfo": "Znajduje najlepszy sposób rozdzielenia dodatkowych rolli substatów w tym buildzie dla celu optymalizacji, w ramach ograniczeń i liczby rolli, którą mieści każdy substat, a potem dodaje je do substatów.",
+    "distRolls": "dodatkowych rolli",
+    "cancel": "Anuluj",
+    "distUsed": "Użyto około {{used}} z {{max}} rolli, które mieszczą te artefakty",
+    "fineTune": "Suwaki i limity",
+    "fineTuneHint": "Suwaki, wiersz wszystkich substatów i limit rolli każdego substatu (ile może dodać „Najlepszy podział rolli”)",
+    "columnTotal": "Łącznie",
+    "columnRolls": "Rolle",
+    "directStatsWhatIf": "Sumy statystyk wpisane ręcznie lub odczytane z Enka: nic nie zostaje założone.",
+    "distributed_one": "Rozdzielono {{count}} roll",
+    "distributed_few": "Rozdzielono {{count}} rolle",
+    "distributed_many": "Rozdzielono {{count}} rolli",
+    "distributed_other": "Rozdzielono {{count}} rolla",
+    "kqmsDone": "Ustawiono substaty według Standardu KQM",
+    "kqmsLeft_one": "Po 2 rolle każdego. „Rozdziel” umieszcza pozostały {{count}}.",
+    "kqmsLeft_few": "Po 2 rolle każdego. „Rozdziel” umieszcza pozostałe {{count}}.",
+    "kqmsLeft_many": "Po 2 rolle każdego. „Rozdziel” umieszcza pozostałe {{count}}.",
+    "kqmsLeft_other": "Po 2 rolle każdego. „Rozdziel” umieszcza pozostałe {{count}}.",
+    "oneRoll": "Jeden roll: {{value}}.",
+    "rollsGoTo": "Rolle trafiają na",
+    "rollsHeld": "Te artefakty mieszczą maksymalnie {{value}} rolli",
+    "rollsOf": "Rolle: {{stat}}",
+    "rollsUsed": "Rolle: {{rolls}} · RV {{rv}}%",
+    "substats": "Substaty",
+    "substatsInfo": "Suma substatów z pięciu artefaktów. Wpisz sumę albo dodawaj i odejmuj rolle.",
+    "tried": "Sprawdzone podziały: {{tried}} w {{seconds}} s",
+    "trying": "Sprawdzanie podziałów…",
+    "distInput": "Substaty",
+    "resetDialog": {
+      "title": "Zresetować ustawienia buildu TC?",
+      "content": "Usunie to obecne ustawienia buildu TC."
+    }
+  },
+  "tabTeambuff": {
+    "team_reso": "Rezonans drużyny",
+    "resonance_tip": "Rezonans żywiołów działa tylko w pełnej drużynie z 4 postaciami."
+  },
+  "charContentModal": {
+    "allTeams_one": "Pokaż {{count}} drużynę",
+    "allTeams_few": "Pokaż wszystkie {{count}} drużyny",
+    "allTeams_many": "Pokaż wszystkie drużyny ({{count}})",
+    "allTeams_other": "Pokaż wszystkie {{count}} drużyny",
+    "buildNoTeams": "Nie używa go żadna drużyna",
+    "buildTeams_one": "Używa go {{count}} drużyna",
+    "buildTeams_few": "Używają go {{count}} drużyny",
+    "buildTeams_many": "Używa go {{count}} drużyn",
+    "buildTeams_other": "Używają go {{count}} drużyny",
+    "builds": "Zapisane buildy",
+    "duplicate": "Duplikuj",
+    "equipBuild": "Załóż ten build",
+    "loadoutDelete": "Usunąć ten loadout?",
+    "loadoutDeleteTeams_one": "Używa go {{count}} drużyna ({{names}}): postać z niej zniknie.",
+    "loadoutDeleteTeams_few": "Używają go {{count}} drużyny ({{names}}): postać z nich zniknie.",
+    "loadoutDeleteTeams_many": "Używa go {{count}} drużyn ({{names}}): postać z nich zniknie.",
+    "loadoutDeleteTeams_other": "Używają go {{count}} drużyny ({{names}}): postać z nich zniknie.",
+    "loadoutDeleted": "Usunięto loadout",
+    "loadoutTeam": "Nowa drużyna z tą postacią",
+    "loadouts": "Loadouty",
+    "newTeam": "Nowa drużyna",
+    "noTeams": "Nie jest jeszcze w żadnej drużynie. Drużyna gra swoją rotację i znajduje dla niej najlepszy build.",
+    "rename": "Zmień nazwę",
+    "teams": "Drużyny",
+    "loadoutsWith": "Loadouty drużyn z postacią <2/>",
+    "addLoAndTeam": "Dodaj nowy loadout i drużynę",
+    "addTeam": "Dodaj nową drużynę"
+  },
+  "empty": {
+    "title": "Brak postaci",
+    "description": "Zaimportuj je po UID z gabloty w grze (Character Showcase) albo dodaj ręcznie i ustaw ich poziom, talenty, konstelację i wyposażenie. Dodanych tu postaci można używać w każdej drużynie.",
+    "add": "Dodaj ręcznie",
+    "noMatches": "Brak pasujących postaci"
+  },
+  "multiSelect": {
+    "remove": "Usuń z miejsca {{slot}}: {{name}}",
+    "first": "Miejsce 1 zaczyna na polu.",
+    "full": "Aby zmienić wybór, najpierw usuń jedną postać.",
+    "count_one": "Wybrane postacie: {{count}} z 4",
+    "count_few": "Wybrane postacie: {{count}} z 4",
+    "count_many": "Wybrane postacie: {{count}} z 4",
+    "count_other": "Wybrane postacie: {{count}} z 4",
+    "done": "Gotowe",
+    "hint": "Wybieraj w kolejności w drużynie. Pierwsza postać jest na polu."
+  },
+  "header": {
+    "add": "Dodaj postać"
+  },
+  "constellations": {
+    "title": "Konstelacje",
+    "level": "C{{level}} z {{max}}",
+    "setLevel": "Poziom konstelacji",
+    "active": "Aktywna",
+    "locked": "Zablokowana",
+    "tc": "Theorycraft"
+  },
+  "card": {
+    "favorite": "Dodaj do ulubionych",
+    "level": "Poz.",
+    "noArtifacts": "Brak artefaktów",
+    "noSet": "Bez efektu zestawu",
+    "unfavorite": "Usuń z ulubionych"
+  },
+  "customTargets": {
+    "about": "Kilka trafień, każde z własną wagą, optymalizowanych jako jedna wartość. Aby liczyć obrażenia całej rotacji, użyj jako celu rotacji drużyny.",
+    "addHit": "Dodaj trafienie",
+    "bonusFor": "Dodatkowe statystyki tylko dla tego trafienia",
+    "bonusStats_one": "{{count}} dodatkowa statystyka",
+    "bonusStats_few": "{{count}} dodatkowe statystyki",
+    "bonusStats_many": "{{count}} dodatkowych statystyk",
+    "bonusStats_other": "{{count}} dodatkowe statystyki",
+    "changeHit": "Zmień trafienie",
+    "copied": "Skopiowano",
+    "copy": "Kopiuj jako tekst, do udostępnienia lub importu",
+    "copyName": "{{name}} (kopia)",
+    "delete": "Usuń",
+    "deleted": "Usunięto „{{name}}”",
+    "dmg": "DMG",
+    "edit": "Edytuj cel",
+    "gone": "To nie jest trafienie tej postaci",
+    "hitRemoved": "Usunięto trafienie",
+    "hitsTitle": "Trafienia",
+    "hits_one": "{{count}} trafienie",
+    "hits_few": "{{count}} trafienia",
+    "hits_many": "{{count}} trafień",
+    "hits_other": "{{count}} trafienia",
+    "import": "Importuj",
+    "infusion": "Infuzja",
+    "moveDown": "Przenieś w dół",
+    "moveUp": "Przenieś w górę",
+    "name": "Nazwa",
+    "new": "Nowy cel",
+    "noHits": "Brak trafień",
+    "notCopied": "Nie udało się skopiować do schowka",
+    "note": "Notatka",
+    "pastedHere": "To wygląda na tekst celu: zamknij to okno i użyj „Importuj”.",
+    "reaction": "Reakcja",
+    "removeHit": "Usuń to trafienie",
+    "times": "Ile razy",
+    "total": "Łącznie"
+  },
+  "deleteAsk": {
+    "detail_one": "Opuści {{count}} drużynę, w której jest, razem z loadoutami. Broń i artefakty zostaną w ekwipunku.",
+    "detail_few": "Opuści {{count}} drużyny, w których jest, razem z loadoutami. Broń i artefakty zostaną w ekwipunku.",
+    "detail_many": "Opuści {{count}} drużyn, w których jest, razem z loadoutami. Broń i artefakty zostaną w ekwipunku.",
+    "detail_other": "Opuści {{count}} drużyny, w których jest, razem z loadoutami. Broń i artefakty zostaną w ekwipunku.",
+    "done": "Usunięto: {{name}}",
+    "title": "Usunąć postać {{name}}?"
+  },
+  "gearTitle": "Wyposażenie",
+  "statsTitle": "Statystyki",
+  "talents": {
+    "title": "Talenty"
+  },
+  "toolbar": {
+    "search": "Szukaj postaci"
+  },
+  "unequipArtifacts": "Zdejmij artefakty",
+  "unequipArtifactsDone_one": "Zdjęto {{count}} artefakt",
+  "unequipArtifactsDone_few": "Zdjęto {{count}} artefakty",
+  "unequipArtifactsDone_many": "Zdjęto {{count}} artefaktów",
+  "unequipArtifactsDone_other": "Zdjęto {{count}} artefakty",
+  "unequipArtifactsTip": "Przenosi wszystkie artefakty tej postaci do ekwipunku, np. przed wyposażeniem innej drużyny. Broń zostaje: postać zawsze musi jakąś mieć.",
+  "bonusStats": {
+    "info": "Na buffy, których nie ma w danych gry, np. z jedzenia lub błogosławieństwa Abyss: ich wartości są na <2>Genshin Impact Wiki</2>. Liczą się na stronach tej postaci i w „Optymalizacji drużyny”."
+  },
+  "noLoadout": "Nie ma jeszcze loadoutu ani drużyny z tą postacią. Aby użyć <strong>theorycraftu</strong> lub <strong>optymalizacji</strong>, dodaj ją do drużyny.",
+  "teammateUsing": {
+    "weapon": "Tej broni używa inna postać z drużyny: <strong><1></1></strong>.",
+    "artifact": "<3></3>: używa tego inna postać z drużyny, <strong><1></1></strong>"
+  }
+}

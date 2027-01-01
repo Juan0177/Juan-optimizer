@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 
 const locales = join(__dirname, '../../../localization/assets/locales')
 const languages = [
+  'ar',
   'chs',
   'cht',
   'de',
@@ -15,9 +16,11 @@ const languages = [
   'it',
   'ja',
   'ko',
+  'pl',
   'pt',
   'ru',
   'th',
+  'uk',
   'vi',
 ]
 

@@ -180,6 +180,10 @@
     "tablet": "Tablet",
     "desktop": "Computer"
   },
+  "hosts": {
+    "computer": "Own computer",
+    "sandbox": "Sandbox of an AI, or a container"
+  },
   "tools": {
     "simulate_team": "Simulate a team",
     "rank_builds": "Rank weapons, sets and main stats",

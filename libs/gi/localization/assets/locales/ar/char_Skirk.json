@@ -1,0 +1,11 @@
+{
+  "burstSerpentCond": "قيمة Serpent's Subtlety المستهلكة فوق 50",
+  "burstVoidCond": "عدد Void Rifts الممتصة أثناء استخدام <strong>Havoc: Extinction</strong>",
+  "a4Cond": "تراكمات Death's Crossing",
+  "c2AddlSerpentFactor": "أقصى قيمة محتسبة من Serpent's Subtlety",
+  "c2Cond": "بعد استخدام <strong>Havoc: Extinction</strong> في وضع <strong>Seven-Phase Flash</strong>",
+  "c2Atk_blurb": "لا ينطبق باف ATK أعلاه على الهجوم العادي والانفجار العنصري لدى Skirk، ولا على ضرر انفجارها من C6",
+  "c6BurstDmg": "ضرر الانفجار",
+  "c6NormalDmg": "ضرر الهجوم العادي",
+  "c6ChargedDmg": "ضرر الهجوم المشحون"
+}

@@ -3,6 +3,7 @@ import {
   hexRgb,
   loadImage,
   offscreen,
+  setTextDirection,
 } from '@genshin-optimizer/gi/share-picture'
 import { ElementIcon, StatIcon } from '@genshin-optimizer/gi/svgicons'
 import type { ReactElement } from 'react'
@@ -190,6 +191,7 @@ export function text(
 ) {
   const font = (px: number) => `${weight} ${px}px ${family}`
   ctx.font = font(size)
+  setTextDirection(ctx, value)
   if (maxWidth)
     for (
       let shrunk = size - 1;

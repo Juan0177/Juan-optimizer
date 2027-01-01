@@ -1,3 +1,4 @@
+import { arrowKey } from '@genshin-optimizer/common/ui'
 import { clamp, getUnitStr } from '@genshin-optimizer/common/util'
 import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
@@ -145,7 +146,7 @@ export function MemberStatsDialog({
         target?.closest('input, textarea, [role="slider"], [role="radiogroup"]')
       )
         return
-      const step = e.key === 'ArrowRight' ? 1 : -1
+      const step = arrowKey(e) === 'ArrowRight' ? 1 : -1
       const next = (index + step + members.length) % members.length
       onChange(members[next].characterKey)
     }

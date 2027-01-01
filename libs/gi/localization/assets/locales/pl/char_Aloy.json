@@ -1,0 +1,9 @@
+{
+  "skill": {
+    "coil": "Coil",
+    "rush": "Rushing Ice",
+    "rushState": "Czas w stanie Rushing Ice"
+  },
+  "a1CondName": "Po otrzymaniu efektu Coil",
+  "normCryoInfus": "<cryo>Infuzja Cryo ataku normalnego</cryo>"
+}

@@ -1,0 +1,6 @@
+{
+  "directiveCond": "Offensive Directive (بعد Direct-Fire Mortar: Point-Blank Bombardment)",
+  "momentumCond": "مقدار Impact Momentum الذي يستهلكه Direct-Fire Mortar",
+  "c2ExcessCond": "تحوّل 20 من Impact Momentum الزائد إلى الدرع",
+  "c6Cond": "بعد إصابة العدو بـ Direct-Fire Mortar أو Thunderburst Shells"
+}

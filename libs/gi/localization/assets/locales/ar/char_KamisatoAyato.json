@@ -1,0 +1,20 @@
+{
+  "skill": {
+    "unableToAuto": "لا يمكن استخدام الهجوم المشحون أو الانقضاض",
+    "namisenStacks": "Namisen",
+    "shun_dmgInc": "<hydro>زيادة ضرر Shunsuiken</hydro>"
+  },
+  "passive1": {
+    "afterUse": "تراكمات Namisen المكتسبة بعد استخدام المهارة",
+    "afterExplode": "تراكمات Namisen المكتسبة بعد انفجار وهم الماء"
+  },
+  "c1": {
+    "shun_dmg_": "<hydro>مكافأة ضرر Shunsuiken</hydro>"
+  },
+  "c2": {
+    "addlStacks": "زيادة أقصى تراكمات Namisen"
+  },
+  "c6": {
+    "dmg": "ضرر Boundless Origin"
+  }
+}

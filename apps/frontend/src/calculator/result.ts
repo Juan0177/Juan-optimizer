@@ -8,7 +8,7 @@ import type { Words } from './words'
 
 type Mains = Partial<Pick<MemberFacts, 'sets' | 'sands' | 'goblet' | 'circlet'>>
 /** `needs`: a text where no amount is enough */
-interface Energy {
+export interface Energy {
   has?: number
   needs?: number | string
 }
@@ -58,7 +58,7 @@ export interface ShownTeam
   warnings: string[]
 }
 
-type Member = ShownTeam['members'][number]
+export type Member = ShownTeam['members'][number]
 
 /** By member: how the site shows them, where it knows them */
 type Looks = readonly (PageCharacter | undefined)[]
@@ -119,16 +119,6 @@ export function createViews(words: Words) {
     warnings: notes,
   })
 
-  const energyText = ({ has, needs }: Energy) => {
-    if (has === undefined) return ''
-    if (typeof needs === 'number' && needs > 100)
-      return fill(live.needs, {
-        has: words.percent(has),
-        needs: words.percent(needs),
-      })
-    return words.percent(has)
-  }
-
   const weaponText = ({ weapon }: Member) =>
     `${words.weapon(weapon.name)} ${words.refinement(weapon.refinement)}`
 
@@ -159,42 +149,6 @@ export function createViews(words: Words) {
       below
     )
   }
-
-  const wornText = (member: Member) =>
-    [weaponText(member), member.sets && words.sets(member.sets)]
-      .filter(Boolean)
-      .join(', ')
-  const needText = ({ needs = 100 }: Energy) =>
-    typeof needs === 'number' ? words.percent(Math.max(100, needs)) : needs
-
-  /** The Energy Recharge everyone needs */
-  const energyView = (
-    { dps, rotationSeconds, members }: ShownTeam,
-    looks: Looks
-  ) => [
-    el('h2', {}, live.energyNeeded),
-    el(
-      'ul',
-      { className: 'shares' },
-      ...members.map((member, i) =>
-        memberLine(
-          member,
-          looks[i],
-          el(
-            'span',
-            { className: 'share need' },
-            needText(member.energyRecharge)
-          ),
-          el('span', { className: 'worn' }, wornText(member))
-        )
-      )
-    ),
-    el(
-      'p',
-      { className: 'note' },
-      fill(live.energyNote, { seconds: rotationSeconds, dps: fmtInt(dps) })
-    ),
-  ]
 
   /** The team's number and what everyone adds to it */
   function sharesView(
@@ -303,7 +257,7 @@ export function createViews(words: Words) {
                   })
                 )
               ),
-              el('td', {}, energyText(member.energyRecharge))
+              el('td', {}, words.energy(member.energyRecharge))
             )
           })
         )
@@ -320,7 +274,6 @@ export function createViews(words: Words) {
   return {
     answeredTeam,
     readyTeam,
-    energyView,
     sharesView,
     warningsView,
     detailsView,

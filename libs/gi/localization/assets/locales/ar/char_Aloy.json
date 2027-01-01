@@ -1,0 +1,9 @@
+{
+  "skill": {
+    "coil": "Coil",
+    "rush": "Rushing Ice",
+    "rushState": "الوقت في حالة Rushing Ice"
+  },
+  "a1CondName": "بعد الحصول على تأثير Coil",
+  "normCryoInfus": "<cryo>تشبّع الهجوم العادي بكرايو</cryo>"
+}

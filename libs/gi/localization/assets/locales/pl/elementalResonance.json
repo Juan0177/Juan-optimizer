@@ -1,0 +1,10 @@
+{
+  "SprawlingGreenery": {
+    "cond2ele": "Po wywołaniu reakcji <pyro>Burning</pyro>, <spread>Quicken</spread>, <bloom>Bloom</bloom> lub <lunarbloom>Lunar-Bloom</lunarbloom>",
+    "cond3ele": "Po wywołaniu reakcji <aggravate>Aggravate</aggravate>, <spread>Spread</spread>, <hyperbloom>Hyperbloom</hyperbloom> lub <burgeon>Burgeon</burgeon>"
+  },
+  "EnduringRock": {
+    "baseCond": "Postać chroni tarcza albo w pobliżu są Moondrifts z reakcji <lunarcrystallize>Lunar-Crystallize</lunarcrystallize>",
+    "hitCond": "Po zadaniu obrażeń przeciwnikom pod ochroną tarczy albo gdy w pobliżu są Moondrifts z reakcji <lunarcrystallize>Lunar-Crystallize</lunarcrystallize>"
+  }
+}

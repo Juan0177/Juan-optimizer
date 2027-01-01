@@ -1,3 +1,4 @@
+import { LeftToRight } from '@genshin-optimizer/common/ui'
 import { htmlLang } from '@genshin-optimizer/gi/i18n'
 import { Box, Link, Stack, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
@@ -90,21 +91,23 @@ export function ReleaseNotes({
                 >
                   {label}
                 </Typography>
-                <Box
-                  component="ul"
-                  sx={{
-                    m: 0,
-                    pl: 2.25,
-                    '& li': { mb: 0.5 },
-                    '& li::marker': { color: 'neutral400.main' },
-                  }}
-                >
-                  {items.map((item) => (
-                    <Typography component="li" variant="body2" key={item}>
-                      <ReleaseNote>{item}</ReleaseNote>
-                    </Typography>
-                  ))}
-                </Box>
+                <LeftToRight>
+                  <Box
+                    component="ul"
+                    sx={{
+                      m: 0,
+                      pl: 2.25,
+                      '& li': { mb: 0.5 },
+                      '& li::marker': { color: 'neutral400.main' },
+                    }}
+                  >
+                    {items.map((item) => (
+                      <Typography component="li" variant="body2" key={item}>
+                        <ReleaseNote>{item}</ReleaseNote>
+                      </Typography>
+                    ))}
+                  </Box>
+                </LeftToRight>
               </Box>
             )
         )}

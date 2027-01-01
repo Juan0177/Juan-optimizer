@@ -1,0 +1,15 @@
+{
+  "a1": {
+    "name": "Застосувань Arataki Kesagiri поспіль"
+  },
+  "a4": {
+    "dmgInc": "Приріст шкоди Arataki Kesagiri"
+  },
+  "c1": {
+    "initialGain": "Отримано стеків Superlative Superstrength",
+    "timedGain": "Стеки Superlative Superstrength, отримані через 1 с, кожні 0.5 с протягом 1.5 с"
+  },
+  "c4": {
+    "name": "Після завершення стану Raging Oni King"
+  }
+}

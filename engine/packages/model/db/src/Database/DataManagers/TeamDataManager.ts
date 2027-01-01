@@ -5,13 +5,9 @@ import {
   objMap,
   range,
 } from '@genshin-optimizer/common/util'
-import type {
-  ArtifactSlotKey,
-  CharacterKey,
-} from '@genshin-optimizer/gi/consts'
+import type { ArtifactSlotKey } from '@genshin-optimizer/gi/consts'
 import {
   allArtifactSlotKeys,
-  allCharacterKeys,
   allElementWithPhyKeys,
   charKeyToLocCharKey,
 } from '@genshin-optimizer/gi/consts'
@@ -49,12 +45,15 @@ import { keepOnField, membersAttacksOnly } from './teamAttacks'
 import { packTeamAttacks, unpackTeamAttacks } from './teamExportPack'
 import {
   hasTeamContentChanged,
+  MAX_IMPORTED_VERSIONS,
   validateBuffsByHand,
   validateImportedFrom,
   validateVersionCons,
+  versionFields,
 } from './teamFields'
 import type { ImportedLoadouts } from './teamLoadouts'
 import {
+  areExportedLoadouts,
   fillFirstPlace,
   followBuild,
   importedLoadoutData,
@@ -77,9 +76,6 @@ import {
 } from './teamText'
 import type { ICachedWeapon } from './WeaponDataManager'
 import { defaultInitialWeapon } from './WeaponDataManager'
-
-/** A file's versions beyond these are not added (no family comes near) */
-const MAX_IMPORTED_VERSIONS = 200
 
 export class TeamDataManager extends DataManager<
   string,
@@ -535,16 +531,9 @@ export class TeamDataManager extends DataManager<
       ),
       ...(versions.length && {
         versions: versions.flatMap((version) => {
-          const { versionCons, showInTeams } = this.get(version.teamId) ?? {}
           const exported = this.export(version.teamId, version.settings)
           return 'loadoutData' in exported
-            ? [
-                {
-                  ...exported,
-                  ...(versionCons && { versionCons }),
-                  ...(showInTeams && { showInTeams }),
-                },
-              ]
+            ? [{ ...exported, ...versionFields(this.get(version.teamId)) }]
             : []
         }),
       }),
@@ -573,38 +562,10 @@ export class TeamDataManager extends DataManager<
       teamExportVersion?: number
     }
     if (
-      !Array.isArray(loadoutData) ||
-      loadoutData.length > 4 ||
+      !areExportedLoadouts(this.database, loadoutData) ||
       (rest.teamExportVersion !== undefined && rest.teamExportVersion !== 2)
     )
       return ''
-    const roster = new Set<CharacterKey>()
-    for (const entry of loadoutData) {
-      if (entry == null) continue
-      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return ''
-      const { key, customMultiTargets, buildTcs, optConfig } = entry
-      if (
-        !allCharacterKeys.includes(key) ||
-        roster.has(key) ||
-        (customMultiTargets != null && !Array.isArray(customMultiTargets)) ||
-        (buildTcs != null &&
-          (!Array.isArray(buildTcs) ||
-            buildTcs.some(
-              (build) =>
-                !build ||
-                typeof build !== 'object' ||
-                Array.isArray(build) ||
-                !this.database.buildTcs.validate({
-                  ...build,
-                  characterKey: key,
-                })
-            ))) ||
-        (optConfig != null &&
-          (typeof optConfig !== 'object' || Array.isArray(optConfig)))
-      )
-        return ''
-      roster.add(key)
-    }
     // Validate the team itself before importing its loadouts, which create database records.
     const team = this.validate(
       {

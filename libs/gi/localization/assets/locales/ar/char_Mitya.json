@@ -1,0 +1,11 @@
+{
+  "perBeacon": "(لكل Gradient Beacon)",
+  "gradientAll": "ضرر Gradient Detonation (Overload، كل Beacons)",
+  "steadyDetonateAll": "ضرر Steady State Core Detonation (كل Beacons)",
+  "coreCond": "Detection Core في الساحة",
+  "steady": "Steady State",
+  "overloaded": "Overloaded",
+  "beaconsCond": "عدد Gradient Beacons لدى Mitya",
+  "a4Cond": "عدد Gradient Beacons المُنشأة (آخر 15 ث)",
+  "c4Dmg": "ضرر ستيلار كوندكت لـ Detection Core (لكل 5 Gradient Beacons مستهلكة)"
+}

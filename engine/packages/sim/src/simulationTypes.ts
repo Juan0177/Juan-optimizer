@@ -33,6 +33,7 @@ export interface RotationReactions {
   burningAt?: (t: number) => boolean
   frozenAt?: (t: number) => boolean
   dewAt?: (t: number) => number
+  dewWaitAt?: (t: number) => number
   consumeDewAt?: (t: number, amount: number) => number
   addMoonridgeDew?: () => void
   /** Verdant Dew accrues `rate` times faster from `from` until `until` */

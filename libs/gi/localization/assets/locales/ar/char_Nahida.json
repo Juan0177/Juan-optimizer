@@ -1,0 +1,14 @@
+{
+  "karmaDmg_": "مكافأة ضرر Tri-Karma Purification",
+  "karmaCritRate_": "مكافأة معدل الكريت لـ Tri-Karma Purification",
+  "karmaIntervalDec": "تقليل فاصل تفعيل Tri-Karma Purification",
+  "noBurstEffect": "تلميح: لا تأثيرات انفجار نشطة. يمكن تفعيل C1 و/أو إضافة زملاء <pyro>بايرو</pyro> و<electro>إلكترو</electro> و/أو <hydro>هايدرو</hydro>",
+  "partyInBurst": "الفريق داخل المجال",
+  "c1Key": "أعضاء <pyro>بايرو</pyro> و<electro>إلكترو</electro> و<hydro>هايدرو</hydro> إضافيون لمكافأة <strong>Shrine of Maya</strong>",
+  "c2": {
+    "bloomCondName": "على العدو علامة <strong>Seed of Skandha</strong>",
+    "qasCondName": "بعد تفعيل <spread>كويكن</spread> أو <aggravate>أغرافيت</aggravate> أو <spread>سبريد</spread> على عدو عليه علامة Seed of Skandha"
+  },
+  "c4CondName": "الأعداء المتأثرون بـ <strong>Seeds of Skandha</strong>",
+  "c6KarmicDmg": "ضرر Karmic Oblivion"
+}

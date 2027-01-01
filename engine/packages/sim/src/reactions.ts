@@ -89,8 +89,14 @@ export function elementalReactions({
     recordPolestar,
     stellarConduct,
   } = createPolestarField(core, { members })
-  const { addMoonridgeDew, consumeDewAt, dewAt, moonridgeDewCount, openDew } =
-    createVerdantDew(core)
+  const {
+    addMoonridgeDew,
+    consumeDewAt,
+    dewAt,
+    dewWaitAt,
+    moonridgeDewCount,
+    openDew,
+  } = createVerdantDew(core)
   const { addCore, hitCores, ruptureCores, suppressCores } = createDendroCores(
     core,
     { bountiful }
@@ -645,6 +651,7 @@ export function elementalReactions({
     },
     verdantDewAt: dewAt,
     dewAt: (t: number) => dewAt(t) + moonridgeDewCount(),
+    dewWaitAt,
     addMoonridgeDew,
     boostDew: (from: number, until: number, rate: number) => {
       dewBoosts.push([from, until, rate])

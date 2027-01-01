@@ -1,0 +1,21 @@
+{
+  "skill": {
+    "amuletGenAmt": "Кількість створених Abundance Amulet",
+    "absorb": "Після підбирання Abundance Amulet",
+    "enerRest": {
+      "none": "Енергія за кожен Amulet",
+      "over35": "Енергія за кожен Amulet (понад 35% енергії)",
+      "under35": "Енергія за кожен Amulet (менше ніж 35% енергії)"
+    }
+  },
+  "burst": {
+    "3rd": "Шкода 3-го Falling Thunder",
+    "thunderCd": "Перезарядка Falling Thunder"
+  },
+  "passive2": {
+    "enerRech_": "Додаткове відновлення енергії від Abundance Amulet"
+  },
+  "c2": {
+    "thunderHit": "Ворога вражає <strong>Falling Thunder</strong>"
+  }
+}

@@ -1,4 +1,5 @@
 {
+  "ar": "Arab",
   "chs": "Mandarin (Sederhana)",
   "cht": "Mandarin (Tradisional)",
   "de": "Jerman",
@@ -6,12 +7,14 @@
   "es": "Spanyol",
   "fr": "Prancis",
   "id": "Bahasa Indonesia",
+  "it": "Italia",
   "ja": "Jepang",
   "ko": "Korea",
+  "pl": "Polandia",
   "pt": "Portugis",
   "ru": "Rusia",
   "th": "Thai",
-  "vi": "Vietnam",
-  "it": "Italia",
-  "tr": "Turki"
+  "tr": "Turki",
+  "uk": "Ukraina",
+  "vi": "Vietnam"
 }

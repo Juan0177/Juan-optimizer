@@ -14,6 +14,7 @@ export function git(...args) {
   return execFileSync('git', args, {
     cwd: ENGINE_ROOT,
     encoding: 'utf8',
+    maxBuffer: 2 ** 28,
   }).trimEnd()
 }
 
@@ -38,22 +39,34 @@ export function entryLine({ time, commit, scope, summary }) {
   return `- ${time} · ${commit} · ${scope}: ${summary}`
 }
 
-export function introducingCommit({ scope, summary }) {
-  const found = git(
+/** The commit that first added each entry, by `scope: summary` (one log: one per entry takes minutes) */
+export function introducingCommits() {
+  const log = git(
     'log',
     '-m',
-    '--format=%h',
+    '-p',
+    '-U0',
+    '--format=%x00%h',
     '--abbrev=8',
     '--reverse',
-    `-S· ${scope}: ${summary}`,
     '--',
     'CHANGELOG.md'
   )
-  return found.split('\n')[0] || undefined
+  const commits = new Map()
+  let commit
+  for (const line of log.split('\n')) {
+    if (line.startsWith('\0')) commit = line.slice(1)
+    const entry = line.startsWith('+') && ENTRY.exec(line.slice(1))
+    if (!entry) continue
+    const text = `${entry[3]}: ${entry[4]}`
+    if (!commits.has(text)) commits.set(text, commit)
+  }
+  return ({ scope, summary }) => commits.get(`${scope}: ${summary}`)
 }
 
 export function stamp({ all = false } = {}) {
   const { lines, entries } = readChangelog()
+  const introducingCommit = introducingCommits()
   let stamped = 0
   for (const entry of entries) {
     if (!all && entry.commit !== PENDING) continue

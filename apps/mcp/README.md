@@ -125,8 +125,10 @@ that sim (through stellaroptimizer.com, or from db.kqm.gg). What is loaded is fo
 when the agent closes.
 
 To know what to improve, it tells stellaroptimizer.com which tools are used, how often, how long they
-take and how they end; the app that uses them, the version and the system (Windows, macOS or Linux);
-and for a fault of the program, the kind of error and where in it. Never a team, a character, a UID, a
+take and how they end; the app that uses them, the version and the system (Windows, macOS or Linux),
+and whether that is in a container; whether it is the first time today, this week, this month or ever,
+which only your computer remembers; and for a fault of the program, the kind of error and where in it.
+Never a team, a character, a UID, a
 file or a question, nor who you are: there is no ID for you or your computer, and your IP address is not
 kept. A session's own record is deleted after 90 days. To turn it off, for every app on your computer:
 

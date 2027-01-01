@@ -1,0 +1,21 @@
+{
+  "a4Cond": "Starwicker ma ładunki Adeptal Assistance",
+  "c4Heal": "Leczenie Mystery Millet Gourmet",
+  "wave_critDMG_": "CRIT DMG Driftcloud Wave",
+  "a1Cond": "Storm Pinion",
+  "c6Cond": "Użycia Skyladder",
+  "enlightened": {
+    "c2OtherAtk": "ATK pozostałych postaci Enlightened",
+    "c6DefRed": "Przeciwnik trafiony przez Driftcloud Wave",
+    "grandAccordRes": "Trafienie Starwicker (żywioł aktywnej postaci)",
+    "ele": {
+      "anemo": "<anemo>Anemo</anemo>",
+      "geo": "<geo>Geo</geo>",
+      "electro": "<electro>Electro</electro>",
+      "hydro": "<hydro>Hydro</hydro>",
+      "pyro": "<pyro>Pyro</pyro>",
+      "cryo": "<cryo>Cryo</cryo>",
+      "dendro": "<dendro>Dendro</dendro>"
+    }
+  }
+}

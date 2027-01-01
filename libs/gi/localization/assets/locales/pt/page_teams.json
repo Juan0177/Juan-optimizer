@@ -62,5 +62,6 @@
     "groupCount_many": "{{count}} equipes"
   },
   "showingNum_one": "Mostrando <1>{{count}}</1> de {{value}} Equipe",
+  "showingNum_many": "Mostrando <1>{{count}}</1> de {{value}} Equipes",
   "showingNum_other": "Mostrando <1>{{count}}</1> de {{value}} Equipes"
 }

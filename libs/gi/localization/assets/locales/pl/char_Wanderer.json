@@ -1,0 +1,11 @@
+{
+  "windfavoredState": "W stanie <strong>Windfavored</strong>",
+  "p1": {
+    "pyroCondName": "<strong>Hanega: Song of the Wind</strong> zetknęło się z <pyro>Pyro</pyro>",
+    "cryoCondName": "<strong>Hanega: Song of the Wind</strong> zetknęło się z <cryo>Cryo</cryo>"
+  },
+  "p2Dmg": "Obrażenia Wind Arrow",
+  "c1BonusKey": "Skalowanie bonusu do obrażeń Wind Arrow",
+  "c2CondName": "Różnica między maksymalną a obecną liczbą punktów Kuugoryoku",
+  "c6Key": "Mnożnik Shugen: The Curtains' Melancholic Sway"
+}

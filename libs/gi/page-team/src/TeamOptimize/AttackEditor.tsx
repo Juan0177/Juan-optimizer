@@ -1,4 +1,5 @@
 import {
+  arrowKey,
   CardThemed,
   InfoTooltipInline,
   ModalWrapper,
@@ -494,7 +495,8 @@ export function AttackEditor({
         )
       )
         return
-      const step = e.key === 'ArrowRight' ? stepper.onNext : stepper.onPrev
+      const step =
+        arrowKey(e) === 'ArrowRight' ? stepper.onNext : stepper.onPrev
       if (!step) return
       e.preventDefault()
       step()

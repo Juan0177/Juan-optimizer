@@ -2,7 +2,7 @@ import {
   useDataManagerEntries,
   useDataManagerValues,
 } from '@genshin-optimizer/common/database-ui'
-import { BootstrapTooltip } from '@genshin-optimizer/common/ui'
+import { BootstrapTooltip, LeftToRight } from '@genshin-optimizer/common/ui'
 import { notEmpty } from '@genshin-optimizer/common/util'
 import {
   calculateEnergyRecharge,
@@ -2051,7 +2051,11 @@ export function TeamOptResults({
         {inspector && <Box sx={{ mt: 2 }}>{inspector}</Box>}
         {supplement}
         {timeline}
-        {fightEnemy && <FightTimeline enemy={fightEnemy} team={fight} />}
+        {fightEnemy && (
+          <LeftToRight>
+            <FightTimeline enemy={fightEnemy} team={fight} />
+          </LeftToRight>
+        )}
       </Box>
       <Dialog
         open={confirmDiscard}

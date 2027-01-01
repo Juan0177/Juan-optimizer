@@ -6,7 +6,8 @@ import {
   legend,
   live,
 } from '../../seo/texts/en.json'
-import { decimal, pct, setsText, stat } from '../../seo/words'
+import { decimal, pct, setsText, shortStat, stat } from '../../seo/words'
+import type { Energy } from './result'
 
 type Name = (name: string) => string
 
@@ -17,7 +18,11 @@ export interface Words
   constellation: (count: number) => string
   refinement: (count: number) => string
   percent: (n: number) => string
+  /** How much of it they have, and need where that is more than everyone has */
+  energy: (energy: Energy) => string
   stat: Name
+  /** "EM", "Pyro" */
+  shortStat: Name
   weapon: Name
   sets: (sets: Record<string, number>) => string
   /** A sentence of the engine */
@@ -25,6 +30,15 @@ export interface Words
 }
 
 const asIs: Name = (name) => name
+
+const energyIn =
+  ({ live, percent }: Pick<Words, 'live' | 'percent'>) =>
+  ({ has, needs }: Energy) => {
+    if (has === undefined) return ''
+    return typeof needs === 'number' && needs > 100
+      ? fill(live.needs, { has: percent(has), needs: percent(needs) })
+      : percent(has)
+  }
 
 export const ENGLISH: Words = {
   live,
@@ -34,7 +48,9 @@ export const ENGLISH: Words = {
   constellation: (count) => fill(general.constellation, { count }),
   refinement: (count) => fill(general.refinement, { count }),
   percent: pct,
+  energy: energyIn({ live, percent: pct }),
   stat,
+  shortStat,
   weapon: asIs,
   sets: setsText,
   said: asIs,
@@ -47,9 +63,10 @@ function placesIn(pattern: string, sentence: string) {
 }
 
 /** Those of the page, which has its language's */
-export function wordsOf({ words, characters, weapons }: PageData): Words {
+export function wordsOf({ words, characters, weapons, sets }: PageData): Words {
   if (!words) return ENGLISH
-  const { live, stats, sets } = words
+  const { live, stats, shortStats } = words
+  const percent = (n: number) => fill(words.percent, { value: decimal(n) })
   const names = new Map(
     [...characters, ...Object.values(weapons).flat()].map(
       ({ name, own = name }) => [name, own]
@@ -60,14 +77,16 @@ export function wordsOf({ words, characters, weapons }: PageData): Words {
     ...words,
     constellation: (count) => fill(words.constellation, { count }),
     refinement: (count) => fill(words.refinement, { count }),
-    percent: (n) => fill(words.percent, { value: decimal(n) }),
+    percent,
+    energy: energyIn({ live, percent }),
     stat: (key) => stats[key] ?? key,
+    shortStat: (key) => shortStats[key] ?? key,
     weapon: own,
     sets: (worn) =>
       setsText(
         Object.fromEntries(
           Object.entries(worn).map(([name, count]) => [
-            sets[name] ?? name,
+            sets[name]?.own ?? name,
             count,
           ])
         )

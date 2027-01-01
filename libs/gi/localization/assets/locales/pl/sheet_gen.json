@@ -1,0 +1,92 @@
+{
+  "normal": {
+    "hit1": "Obrażenia 1. ciosu",
+    "hit2": "Obrażenia 2. ciosu",
+    "hit3": "Obrażenia 3. ciosu",
+    "hit4": "Obrażenia 4. ciosu",
+    "hit5": "Obrażenia 5. ciosu",
+    "hit6": "Obrażenia 6. ciosu"
+  },
+  "charged": {
+    "dmg": "Obrażenia ataku naładowanego",
+    "spinning": "Atak naładowany: obrażenia cykliczne",
+    "final": "Atak naładowany: obrażenia końcowe",
+    "stamina": "Koszt wytrzymałości ataku naładowanego",
+    "aimed": "Strzał wymierzony",
+    "fullyAimed": "W pełni naładowany strzał wymierzony"
+  },
+  "plunging": {
+    "dmg": "Obrażenia kolizji w locie",
+    "low": "Obrażenia niskiego ataku z powietrza",
+    "high": "Obrażenia wysokiego ataku z powietrza"
+  },
+  "maxDuration": "Maks. czas działania",
+  "maxStacks": "Maks. ładunki",
+  "skillDMG": "Obrażenia skilla",
+  "burstDMG": "Obrażenia bursta",
+  "dmgAbsorption": "Obrażenia pochłaniane przez tarczę",
+  "healing": "Leczenie",
+  "contHealing": "Ciągłe leczenie",
+  "duration": "Czas działania",
+  "cd": "CD",
+  "energyCost": "Koszt energii",
+  "energyRegen": "Regeneracja energii",
+  "baseDMG": "Obrażenia bazowe",
+  "dot": "Obrażenia w czasie",
+  "addEleDMG": "Dodatkowe obrażenia żywiołu",
+  "hpRegenPerHit": "Regeneracja HP na trafienie",
+  "press": {
+    "dmg": "Obrażenia (naciśnięcie)",
+    "cd": "CD (naciśnięcie)"
+  },
+  "hold": {
+    "dmg": "Obrażenia (przytrzymanie)",
+    "cd": "CD (przytrzymanie)"
+  },
+  "element": {
+    "anemo": "Anemo",
+    "geo": "Geo",
+    "pyro": "Pyro",
+    "hydro": "Hydro",
+    "cryo": "Cryo",
+    "electro": "Electro",
+    "dendro": "Dendro"
+  },
+  "reaction": {
+    "swirl": "Swirl",
+    "crystallize": "Crystallize",
+    "overloaded": "Overloaded",
+    "electrocharged": "Electro-Charged",
+    "superconduct": "Superconduct",
+    "vaporize": "Vaporize",
+    "melt": "Melt",
+    "burgeon": "Burgeon",
+    "hyperbloom": "Hyperbloom",
+    "quicken": "Quicken",
+    "aggravate": "Aggravate",
+    "spread": "Spread",
+    "stellarconduct": "Stellar-Conduct",
+    "stellarswirl": "Stellar Swirl"
+  },
+  "stat": {
+    "def": "DEF",
+    "base": {
+      "atk": "Bazowy ATK"
+    }
+  },
+  "constellationLvl": "Konstelacja poz. {{level}}",
+  "talentLvl": "Talent poz. {{level}}",
+  "talents": {
+    "auto": "Atak normalny",
+    "skill": "Umiejętność żywiołu",
+    "burst": "Eksplozja żywiołu",
+    "altSprint": "Alternatywny sprint"
+  },
+  "unlockPassive1": "Odblokowuje się w 1. fazie ascendencji postaci",
+  "unlockPassive2": "Odblokowuje się w 4. fazie ascendencji postaci",
+  "unlockPassive3": "Talent pasywny",
+  "unlockLockedPassive": "Odblokowuje się po ukończeniu wymaganych zadań",
+  "witchPassive": "Witch's Homework",
+  "moonsign": "Moonsign",
+  "hexerei": "Hexerei"
+}

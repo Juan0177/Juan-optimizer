@@ -1,0 +1,10 @@
+{
+  "a1Cond": "Під дією <strong>Selenic Descent</strong>",
+  "stride_dmgInc": "Дод. приріст шкоди Spirit Steed's Stride",
+  "stride_lunarcrystallize_dmg_": "Бонус шкоди Місячної кристалізації Spirit Steed's Stride",
+  "shift_lunarcrystallize_mult_": "Множник Місячної кристалізації Lunar Phase Shift",
+  "c1Cond": "Перше <strong>Spirit Steed's Stride</strong> після переходу в режим <strong>Lunar Phase Shift</strong>",
+  "c2Cond": "У режимі <strong>Lunar Phase Shift</strong>",
+  "c4Cond": "Під дією <strong>Scattermoon Splendor</strong>",
+  "c6Cond": "Витрачено <strong>Phase Shift Radiance</strong> понад 70"
+}

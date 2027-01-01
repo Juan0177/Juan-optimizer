@@ -20,6 +20,11 @@ routes = [
 [vars]
 SITE = "https://stellaroptimizer.com"
 
+# Which tool answered in which app (the free plan takes 100,000 a day, and no database is asked)
+[[analytics_engine_datasets]]
+binding = "USED"
+dataset = "stellar_mcp"
+
 # (off, though new Workers have them: the logs would keep the visitors' addresses for days)
 [observability]
 enabled = false

@@ -22,7 +22,7 @@ import {
   useTheme,
 } from '@mui/material'
 import type { ReactNode } from 'react'
-import { useMemo, useRef, useState } from 'react'
+import { Fragment, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { focusSx, hairline, numSx, tokens, type } from '../TeamOptimize/ui'
 import { BuildKindIcon, buildKindLabel } from './buildKinds'
@@ -430,10 +430,10 @@ function OptionRow({
             <Box sx={{ display: 'grid', gap: 0.5 }}>
               <Box sx={{ fontWeight: 650 }}>
                 {option.conflicts.map((key, i) => (
-                  <span key={key}>
+                  <Fragment key={key}>
                     {i > 0 && ', '}
                     <CharacterName characterKey={key} gender={gender} />
-                  </span>
+                  </Fragment>
                 ))}
               </Box>
               {t(

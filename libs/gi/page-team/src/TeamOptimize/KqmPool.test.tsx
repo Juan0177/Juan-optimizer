@@ -131,6 +131,8 @@ vi.mock('@genshin-optimizer/gi/theme', () => ({
   },
 }))
 vi.mock('@genshin-optimizer/common/ui', () => ({
+  LeftToRight: ({ children }: { children: React.ReactNode }) => children,
+  arrowKey: ({ key }: { key: string }) => key,
   CardThemed: ({ children }: { children: React.ReactNode }) => (
     <div>{children}</div>
   ),

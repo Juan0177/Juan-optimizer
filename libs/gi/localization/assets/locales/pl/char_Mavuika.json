@@ -1,0 +1,12 @@
+{
+  "flameNormal_dmgInc": "Dodatkowe obrażenia ataku normalnego Flamestrider",
+  "flameCharged_dmgInc": "Dodatkowe obrażenia ataku naładowanego Flamestrider",
+  "flameBurst_dmgInc": "Dodatkowe obrażenia ataku naładowanego Flamestrider",
+  "burstCond": "Zużyte Fighting Spirit",
+  "a4Cond": "Czas od użycia bursta",
+  "c1Cond": "Po zdobyciu Fighting Spirit",
+  "c2RingCond": "W formie Ring of Searing Radiance",
+  "c2FlameCond": "W formie Flamestrider",
+  "flamestriderDmg": "Obrażenia Flamestrider",
+  "c2Exception": "Do C6 obniżka DEF przeciwnika nie dotyczy trafień Flamestrider ani bursta"
+}

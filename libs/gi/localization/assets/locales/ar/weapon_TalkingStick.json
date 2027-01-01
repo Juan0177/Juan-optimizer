@@ -1,0 +1,6 @@
+{
+  "condName": {
+    "atk_": "الشخصية متأثرة بـ <pyro>بايرو</pyro>",
+    "dmg_": "الشخصية متأثرة بـ <hydro>هايدرو</hydro> أو <cryo>كرايو</cryo> أو <electro>إلكترو</electro>"
+  }
+}

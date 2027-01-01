@@ -187,6 +187,7 @@
       ],
       "@genshin-optimizer/gi/upopt": ["./libs/gi/upopt/src/index.ts"],
       "@genshin-optimizer/gi/usage": ["./libs/gi/usage/src/index.ts"],
+      "@genshin-optimizer/gi/usage/firsts": ["./libs/gi/usage/src/firsts.ts"],
       "@genshin-optimizer/gi/util": [
         "./engine/packages/model/util/src/index.ts"
       ],

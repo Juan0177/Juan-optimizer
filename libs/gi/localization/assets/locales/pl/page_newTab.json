@@ -1,0 +1,24 @@
+{
+  "title": "Stellar Optimizer jest otwarty w innej karcie",
+  "p1": "Wygląda na to, że Stellar Optimizer jest otwarty w innej karcie 💞. Nie jest przeznaczony do pracy w kilku kartach 📵! Może to spowodować:",
+  "symptom": {
+    "1": "Rozjechanie się danych między kartami 🙃",
+    "2": "Uszkodzenie bazy danych 💔",
+    "3": "Ból brzucha 🤰 i frustrację twórców Stellar Optimizer 😡",
+    "4": "W rzadkich przypadkach ŚMIERĆ ☠️"
+  },
+  "p2": "Ta wiadomość temu zapobiegła 📝. Teraz masz wybór:",
+  "choice": {
+    "1": "Zamknij tę kartę 🔪 i używaj nowej 🆕",
+    "2": "Zamknij nową kartę ↩️, a gdy ta na pewno będzie JEDYNĄ otwartą 🔂, odśwież stronę 🔄"
+  },
+  "refresh": "Odśwież stronę",
+  "storageError": {
+    "title": "Nie udało się otworzyć twoich danych",
+    "body": "Baza danych przeglądarki się nie otworzyła. Dane pozostają zapisane w tej przeglądarce.",
+    "slowTitle": "Otwieranie danych trwa dłużej niż zwykle",
+    "slowBody": "Dane są zapisane w tej przeglądarce. Strona uruchomi się, gdy tylko się otworzą.",
+    "reload": "Odśwież"
+  },
+  "otherVersion": "Działa tam inna wersja strony, więc ta karta przestała zapisywać. Dotychczasowe zmiany są zapisane: odśwież stronę, aby kontynuować w tej karcie."
+}

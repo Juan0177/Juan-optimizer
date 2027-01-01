@@ -3,24 +3,35 @@
  * first, then the numbers behind them
  */
 import type { Upgrades } from './facts'
+import { setsTable, weaponsTable, wornText } from './gearTables.mts'
 import { ENGLISH } from './language.mts'
-import { code, esc, fmtInt, list, pct } from './shell.mts'
 import {
-  energyNeed,
+  bar,
+  beside,
+  characterOf,
+  mainStats,
+  portrait,
+  setTiles,
+  teamRows,
+  type View,
+  weaponTile,
+  withoutName,
+} from './parts.mts'
+import { esc, fmtInt, list, pct } from './shell.mts'
+import {
   mainsText,
   names,
-  rowsOf,
-  setsTable,
+  shortName,
   type Team,
   type TeamMember,
   type Teams,
   teamLabel,
   teamName,
   teamPath,
-  weaponsTable,
 } from './teams.mts'
 import { fill } from './texts'
 import { constellationsText, legend, rotationUse, setsText } from './words'
+import { written } from './written.mts'
 
 /** As many teams as their page lists */
 const LISTED = 12
@@ -78,25 +89,26 @@ export function asMainDps(name: string, data: Teams) {
 }
 
 /** The middle half of the values, where there are enough of them to have odd ones out */
-function usualRange(values: number[]) {
+function usualRange(values: number[]): [number, number] {
   const sorted = [...values].sort((a, b) => a - b)
   const odd = sorted.length >= 6 ? Math.floor(sorted.length / 4) : 0
-  return [sorted[odd], sorted[sorted.length - 1 - odd]].map(Math.round)
+  return [Math.round(sorted[odd]), Math.round(sorted[sorted.length - 1 - odd])]
 }
 
 export const energyNeedOf = ({ member }: OwnTeam) =>
   Math.max(100, member.energyRecharge.needs)
+export const usualNeed = (own: OwnTeam[]) => usualRange(own.map(energyNeedOf))
 
 /** "120% to 180%", or "100%" */
 export function energyRange(own: OwnTeam[], { texts, percent } = ENGLISH) {
-  const [least, most] = usualRange(own.map(energyNeedOf)).map(percent)
+  const [least, most] = usualNeed(own).map(percent)
   return least === most ? most : fill(texts.words.range, { least, most })
 }
 
 function energyText(own: OwnTeam[]) {
   const range = energyRange(own)
-  if (range === '100%') return `${range}: no more than everyone has`
-  return range.includes(' to ') ? `${range}, depending on the team` : range
+  if (range === '100%') return 'no more than everyone has'
+  return range.includes(' to ') ? 'depending on the team' : ''
 }
 
 /** How much more (%) than `base` */
@@ -106,11 +118,6 @@ export const gainText = (dps: number, base: number, { percent } = ENGLISH) => {
   return Math.abs(more) < TIE
     ? `±${percent(0)}`
     : `${more > 0 ? '+' : '-'}${percent(Math.abs(more))}`
-}
-
-function upgradesText({ free }: Upgrades) {
-  const [base] = free
-  return [1, 2, 6].map((c) => `C${c} ${gainText(free[c], base)}`).join(', ')
 }
 
 const adds = (more: number) => (more < TIE ? 'nothing' : pct(more))
@@ -152,40 +159,86 @@ function otherBest({ own, around, team }: BestBuild) {
     : undefined
 }
 
-function atAGlance(name: string, best: BestBuild, upgrades: Upgrades) {
+/** What C1, C2 and C6 add, next to each other */
+function constellationBars({ free }: Upgrades) {
+  const [base] = free
+  const gains = [1, 2, 6].map((c) => ({ c, more: gain(free[c], base) }))
+  const most = Math.max(1, ...gains.map(({ more }) => more))
+  return gains
+    .map(
+      ({ c, more }) =>
+        `<span>C${c}</span>${bar((more / most) * 100)}<b>${gainText(free[c], base)}</b>`
+    )
+    .join('')
+}
+
+/** Everyone in the team by their art, the share each has of the damage below */
+export const teamCards = (view: View, team: Team, here?: string) =>
+  `<ul class="cards">${team.members
+    .map((member, i) => {
+      const { element, path, name } = characterOf(view, member.character)
+      const content = `${portrait(view, member, i === 0)}<span class="under"><b>${esc(shortName(name))}</b><span>${pct(Math.round(member.sharePercent))}</span></span>`
+      return `<li class="${element}">${name === here ? content : `<a href="${view.to(path)}">${content}</a>`}</li>`
+    })
+    .join('')}</ul>`
+
+function atAGlance(
+  view: View,
+  name: string,
+  best: BestBuild,
+  upgrades: Upgrades
+) {
   const { own, team, weapon, freeWeapon, sets } = best
   const other = otherBest(best)
-  const teamText = (each: Team) =>
-    `<a href="../${teamPath(each)}">${esc(teamName(each))}</a>: ${fmtInt(each.dps)} DPS`
-  return `<section class="summary">
+  const teamLink = (each: Team, text: string) =>
+    `<a href="${view.to(teamPath(each))}">${esc(text)}</a>`
+  const energy = energyText(own)
+  return `<section class="glance ${characterOf(view, name).element}">
+<div class="best">
+<div>
 <h2>${esc(name)} at a glance</h2>
-<dl>
-<dt>Best team</dt><dd>${teamText(team)}${other ? `<br />${other.label}: ${teamText(other.team)}` : ''}</dd>
-<dt>Weapon</dt><dd>${esc(weapon.weapon)} R${weapon.refinement}${
+<p>Best team: ${teamLink(team, teamLabel(team))}</p>
+<strong class="figure">${fmtInt(team.dps)}<small>DPS</small></strong>
+${other ? `<p class="note">${other.label}: ${teamLink(other.team, teamName(other.team))}, ${fmtInt(other.team.dps)} DPS</p>\n` : ''}</div>
+${teamCards(view, team, name)}
+</div>
+<dl class="facts">
+<div><dt>Weapon</dt><dd>${beside(weaponTile(view, weapon.weapon, 52), `<b>${esc(weapon.weapon)}</b> R${weapon.refinement}<small>${weapon.rarity}★, ${esc(weapon.from)}</small>`)}</dd>${
     freeWeapon && freeWeapon !== weapon
-      ? `<br />Not from a limited banner: ${esc(freeWeapon.weapon)} R${freeWeapon.refinement} (${pct(freeWeapon.percentOfBest)} of its team DPS)`
+      ? `<dd>${beside(weaponTile(view, freeWeapon.weapon, 52), `<b>${esc(freeWeapon.weapon)}</b> R${freeWeapon.refinement}<small>Not from a limited banner: ${pct(freeWeapon.percentOfBest)} of its team DPS</small>`)}</dd>`
       : ''
-  }</dd>
-<dt>Artifacts</dt><dd>${esc(sets.sets)}<br />${esc(sets.mainStats)}</dd>
-<dt>Energy Recharge</dt><dd>${energyText(own)}</dd>
-<dt>Constellations</dt><dd>${upgradesText(upgrades)} team DPS</dd>
+  }</div>
+<div><dt>Artifacts</dt><dd>${beside(setTiles(view, sets.sets, 52), `<b>${esc(sets.sets)}</b>`)}</dd><dd>${mainStats(sets.mainStats.split(' / '))}</dd></div>
+<div><dt>Energy Recharge</dt><dd class="value">${energyRange(own)}</dd>${energy && `<dd><small>${energy}</small></dd>`}</div>
+<div><dt>Constellations</dt><dd class="adds">${constellationBars(upgrades)}</dd><dd><small>of the team's DPS</small></dd></div>
 </dl>
-<p class="note">Of the ${own.length === 1 ? 'team' : `${own.length} teams`} with ${esc(name)} calculated here, hit by hit, with KQM-standard artifacts. Weapon, artifacts and constellations are for the best team.</p>
 </section>`
 }
 
-function teamsTable(title: string, name: string, own: OwnTeam[]) {
+function teamsTable(view: View, title: string, name: string, own: OwnTeam[]) {
   const shown = own.slice(0, LISTED)
   if (!shown.length) return ''
+  const memberIn = (team: Team) =>
+    shown.find((each) => each.team === team)!.member
+  const rows = teamRows(
+    view,
+    shown.map(({ team }) => team),
+    {
+      cells(team) {
+        const member = memberIn(team)
+        const { weapon, sets } = member
+        return `<td class="build">${beside(
+          `${weaponTile(view, weapon.name, 44)}${setTiles(view, setsText(sets), 44)}`,
+          `<b>${esc(weapon.name)}</b> R${weapon.refinement}, ${esc(setsText(sets))}<small>${esc(mainsText(member))}</small><small>${wornText(member)}</small>`
+        )}</td>`
+      },
+    }
+  )
   return `<h2>${esc(title)}</h2>
-<table><thead><tr><th>Team</th><th>${esc(name)}'s build</th><th class="n">Team DPS</th></tr></thead><tbody>
-${rowsOf(
-  shown,
-  ({ team, member }) =>
-    `<td><a href="../${teamPath(team)}">${esc(teamLabel(team))}<small>${esc(teamName(team))}</small></a><small>${esc(name)}: ${pct(member.sharePercent)} of the damage</small></td><td>${esc(member.weapon.name)} R${member.weapon.refinement}, ${esc(setsText(member.sets))}<small>${esc(mainsText(member))}</small><small>${[`${pct(member.energyRecharge.has)} Energy Recharge`, energyNeed(member)].filter(Boolean).join(', ')}</small></td><td class="n">${fmtInt(team.dps)}</td>`
-)}
+<table class="teams worn"><thead><tr><th></th><th>Team, and who does how much of the damage</th><th>${esc(name)}'s build</th><th class="n">Team DPS</th></tr></thead><tbody>
+${rows}
 </tbody></table>
-${own.length > shown.length ? `<p class="note">The best ${LISTED} of ${own.length}. <a href="../teams/">All teams</a></p>` : ''}`
+${own.length > shown.length ? `<p class="note">The best ${LISTED} of ${own.length}. <a href="${view.to('teams/')}">All teams</a></p>` : ''}`
 }
 
 /** The constellations with which the team does less than with the one before, in the same rotation */
@@ -220,62 +273,76 @@ function rotationNote(
     .join(' ')
 }
 
+/** The team's DPS at each constellation: two bars each where there is a weapon to compare */
 function upgradesTable(name: string, best: OwnTeam, upgrades: Upgrades) {
   const { members, free, weapon, withWeapon } = upgrades
   const [base] = free
-  const cell = (dps: number, isBase = false) =>
-    `<td class="n">${fmtInt(dps)}${isBase ? '' : `<small>${gainText(dps, base)}</small>`}</td>`
+  const most = Math.max(...free, ...(withWeapon ?? []))
+  const cell = (dps: number, kind: string, isBase = false) =>
+    `<td class="n">${bar((dps / most) * 100, kind)}<span><b>${fmtInt(dps)}</b>${isBase ? '' : ` <small>${gainText(dps, base)}</small>`}</span></td>`
+  const kind = withWeapon ? 'late' : ''
   return `<h2>${esc(weapon ? `${name}: C1 or ${weapon.name}?` : `What ${name}'s constellations add`)}</h2>
-<p>${upgradesAnswer(upgrades, best.member)}</p>
-<table><thead><tr><th></th><th class="n">Best free weapon</th>${weapon ? `<th class="n">${esc(weapon.name)} R${weapon.refinement}</th>` : ''}</tr></thead><tbody>
-${rowsOf(
-  free,
-  (dps, c) =>
-    `<th scope="row">C${c}</th>${cell(dps, c === 0)}${withWeapon ? cell(withWeapon[c]) : ''}`
-)}
+<div class="columns split">
+<table class="levels"><thead><tr><th></th><th${withWeapon ? '' : ' class="own"'}>Best free weapon</th>${weapon ? `<th class="own">${esc(weapon.name)} R${weapon.refinement}</th>` : ''}</tr></thead><tbody>
+${free
+  .map(
+    (dps, c) =>
+      `<tr><th scope="row">C${c}</th>${cell(dps, kind, c === 0)}${withWeapon ? cell(withWeapon[c], '') : ''}</tr>`
+  )
+  .join('\n')}
 </tbody></table>
-<p class="note">The team's DPS with ${esc(list(members.filter((member) => member !== name)))}, everyone's builds made anew each time. Free: not from a limited banner. ${rotationNote(name, best, upgrades)}</p>`
+<div>
+<p class="lead">${upgradesAnswer(upgrades, best.member)}</p>
+<p class="note">The team's DPS with ${esc(list(members.filter((member) => member !== name)))}, everyone's builds made anew each time. Free: not from a limited banner. ${rotationNote(name, best, upgrades)}</p>
+</div>
+</div>`
 }
 
 /** The team's rotation, and those that do more with some of their constellations or with their weapon */
 function rotationsText(
+  view: View,
   name: string,
   { team }: OwnTeam,
   { weapon, rotations = [] }: Upgrades
 ) {
-  const written = ({ rotation, opener }: Pick<Team, 'rotation' | 'opener'>) =>
-    `${code(rotation)}${opener ? `\n<p>The first time:</p>\n${code(opener)}` : ''}`
+  const members = names(team)
+  const reads = legend(
+    ...[team, ...rotations].flatMap(({ rotation, opener }) => [
+      rotation,
+      opener,
+    ])
+  )
   return `<h2>${esc(name)}'s rotation in this team</h2>
 ${[
-  written(team),
+  written(view, members, team, reads),
   ...rotations.map(
     (other) =>
-      `<p>This one does more ${esc(rotationUse(other, weapon))}:</p>\n${written(other)}`
+      `<h3>This one does more ${esc(rotationUse(other, weapon))}</h3>\n${written(view, members, other)}`
   ),
-].join('\n')}
-<p class="note">${esc(legend(...[team, ...rotations].flatMap(({ rotation, opener }) => [rotation, opener])))}</p>`
+].join('\n')}`
 }
 
 /** The character's part in the computed teams; `hasRankings`: their page ranks weapons and sets itself */
 export function characterInTeams(
+  view: View,
   name: string,
-  data: Teams,
   hasRankings: boolean
 ) {
+  const { data } = view
   const best = bestBuild(name, data)
   if (!best) return undefined
   const { team, member, around, others } = best
   const upgrades = data.upgrades[name]
-  const withThem = esc(list(names(team)))
   const isMain = team.mainDps === name
-  const isMost = team === best.own[0].team
   const tables = [
     teamsTable(
+      view,
       isMain ? `Best ${name} teams` : `${name} as the main DPS`,
       name,
       around
     ),
     teamsTable(
+      view,
       isMain ? `Other teams with ${name}` : `Best teams with ${name}`,
       name,
       others
@@ -283,21 +350,28 @@ export function characterInTeams(
   ]
   return {
     best: team,
-    /** Their best team in a sentence that stands by itself */
-    answer: `${isMost ? `${esc(name)}'s best team here` : `The best team here built around ${esc(name)}`} is ${withThem}, with <strong>${fmtInt(team.dps)} DPS</strong> in version ${esc(data.game)}.`,
-    summary: atAGlance(name, best, upgrades),
+    summary: atAGlance(view, name, best, upgrades),
     sections: [
       ...(isMain ? tables : tables.reverse()),
       '<p class="note">Without weapons from limited banners. Each team\'s page has its rotation and the best weapons for every member.</p>',
       ...(hasRankings
         ? []
         : [
-            `<h2>Best weapons for ${esc(name)}</h2>\n${weaponsTable(member)}`,
-            `<h2>Best artifact sets for ${esc(name)}</h2>\n${setsTable(member)}`,
-            `<p class="note">Shares of the team's DPS, in the team of ${withThem}. Less than about 2% apart is a tie.</p>`,
+            `<div class="columns">
+<section>
+<h2>Best weapons for ${esc(name)}</h2>
+<p class="note">In the team with ${esc(list(withoutName(team, name)))}. Less than about 2% apart is a tie.</p>
+${weaponsTable(view, member)}
+</section>
+<section>
+<h2>Best artifact sets for ${esc(name)}</h2>
+<p class="note">In the same team, with ${esc(member.setsWith)}. Shares of the team's DPS.</p>
+${setsTable(view, member)}
+</section>
+</div>`,
           ]),
       upgradesTable(name, best, upgrades),
-      rotationsText(name, best, upgrades),
+      rotationsText(view, name, best, upgrades),
     ].join('\n'),
   }
 }

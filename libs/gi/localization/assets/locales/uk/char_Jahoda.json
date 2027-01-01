@@ -1,0 +1,6 @@
+{
+  "robotDmg_mult_": "Множник шкоди Purrsonal Coordinated Assistance Robot",
+  "robotHeal_mult_": "Множник лікування Purrsonal Coordinated Assistance Robot",
+  "a4Cond": "Purrsonal Coordinated Assistance Robot лікує активного персонажа, який має понад 70% HP",
+  "c6Cond": "Після наповнення Purr-loined Treasure Flask"
+}
