@@ -38,14 +38,27 @@ const teamQuestion = z.object({
         character: character.describe(
           'As the player writes it, short names too: "Hu Tao", "XL", "Pyro Traveler"'
         ),
-        constellation: z.number().int().min(0).max(6).optional(),
+        constellation: z
+          .number()
+          .int()
+          .min(0)
+          .max(6)
+          .optional()
+          .describe('Only one the player named, else left out'),
         weapon: z.string().max(60).optional().describe('e.g. "Staff of Homa"'),
-        refinement: z.number().int().min(1).max(5).optional(),
+        refinement: z
+          .number()
+          .int()
+          .min(1)
+          .max(5)
+          .optional()
+          .describe("The weapon's, only one the player named"),
       })
     )
     .min(1)
     .max(4)
-    .optional(),
+    .optional()
+    .describe('The characters in the team, one to four'),
   rotation: z
     .string()
     .max(2000)
@@ -68,7 +81,9 @@ const gearQuestion = z.object({
   name: z.string().max(80).describe('e.g. "Staff of Homa" or "Golden Troupe"'),
 })
 const rankingQuestion = z.object({
-  of: z.enum(['teams', 'characters']),
+  of: z
+    .enum(['teams', 'characters'])
+    .describe('Whole teams, or main DPS characters, each in their best team'),
   with: z
     .array(character)
     .max(4)
@@ -76,7 +91,8 @@ const rankingQuestion = z.object({
     .describe('Only teams with all of these, or only these characters'),
   element: z
     .enum(['pyro', 'hydro', 'anemo', 'electro', 'dendro', 'cryo', 'geo'])
-    .optional(),
+    .optional()
+    .describe('Only teams with someone of it, or only characters of it'),
   maxFiveStars: z
     .number()
     .int()
@@ -93,7 +109,13 @@ const rankingQuestion = z.object({
     .max(6)
     .optional()
     .describe("Characters' constellation, 0 if left out"),
-  limit: z.number().int().min(1).max(40).optional(),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(40)
+    .optional()
+    .describe('How many to list, 10 if left out'),
 })
 
 /** The answer in words; what the chat can put right is said so, the rest is ours */

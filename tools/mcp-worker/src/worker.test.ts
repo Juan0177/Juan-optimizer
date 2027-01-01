@@ -247,6 +247,16 @@ const team = (...members: (string | object)[]) =>
     members: members.map((m) => (typeof m === 'string' ? { character: m } : m)),
   })
 
+interface Schema {
+  description?: string
+  properties?: Record<string, Schema>
+  items?: Schema
+}
+interface Tool {
+  name: string
+  inputSchema: Schema
+}
+
 describe('the server', () => {
   it('says who it is, with an icon of its own', async () => {
     const { serverInfo, instructions } = await ask('initialize', {
@@ -280,6 +290,20 @@ describe('the server', () => {
     agent = 'Claude-User'
     expect(counted[0]).toEqual(['Claude', 'get_team_dps', 'done'])
     expect(counted).toHaveLength(5)
+  })
+
+  it('describes every argument of its tools', async () => {
+    const { tools } = await ask('tools/list')
+    const undescribed = (schema: Schema, path: string): string[] =>
+      Object.entries(schema.properties ?? {}).flatMap(([name, argument]) => [
+        ...(argument.description ? [] : [`${path}.${name}`]),
+        ...undescribed(argument.items ?? argument, `${path}.${name}`),
+      ])
+    expect(
+      tools.flatMap(({ name, inputSchema }: Tool) =>
+        undescribed(inputSchema, name)
+      )
+    ).toEqual([])
   })
 
   it('can be read about before connecting to it', async () => {
