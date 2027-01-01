@@ -444,10 +444,12 @@ describe('a main DPS that attacks by itself while it waits in its Skill', () => 
     ).toBe(false)
   })
 
-  it('writes the wait: no attack that only starts once its Skill is over', () => {
+  it('writes the wait: no attack or jump that only starts once its Skill is over', () => {
     const { value } = rules()
     expect(value(waits(`${main} N1`, 9), steps, false)).toBeUndefined()
     expect(value(waits(`${main} N1`, 0.4), steps, false)).toBeGreaterThan(0)
+    expect(value(waits(`${main} N1`, 0.9), steps, false)).toBeUndefined()
+    expect(value(waits(`${main} J`, 3.7), steps, false)).toBeUndefined()
     expect(value(waits(`${main} E`, 9), steps, false)).toBeGreaterThan(0)
     expect(value(waits('Anastasya N1', 9), steps, false)).toBeGreaterThan(0)
     const own = rules({
@@ -469,6 +471,6 @@ describe('a main DPS that attacks by itself while it waits in its Skill', () => 
       },
       { job: { members, main, starts: [], fromKits: true, base: played(100) } }
     )
-    expect(best[0].text).toMatch(/YumemizukiMizuki [^>]*W9\.[12]/)
+    expect(best[0].text).toMatch(/YumemizukiMizuki [^>]*W9\.[123]/)
   })
 })
