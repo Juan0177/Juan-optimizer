@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.13.4",
+    "date": "2027-01-01",
+    "fixed": [
+      "**Search rotations.** It works again after you replace a team's main DPS."
+    ]
+  },
+  {
     "version": "2.13.3",
     "date": "2027-01-01",
     "improved": [

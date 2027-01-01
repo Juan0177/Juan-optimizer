@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.13.4](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.13.4) (2027-01-01)
+
+### Fixed
+
+- **Search rotations.** It works again after you replace a team's main DPS.
+
 ## [v2.13.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.13.3) (2027-01-01)
 
 ### Improved
