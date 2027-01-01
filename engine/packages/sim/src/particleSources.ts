@@ -92,6 +92,7 @@ export const PARTICLE_MARKED = new Set<CharacterKey>([
   'Faruzan',
   'Flins',
   'Freminet',
+  'Gaming',
   'Jahoda',
   'Keqing',
   'Kirara',

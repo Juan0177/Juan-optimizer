@@ -5,6 +5,7 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
+  particleMarker,
   templateJump,
   warnGroundPlunge,
 } from './common'
@@ -49,6 +50,8 @@ const gamingNormals: NormalHit[] = [
 /** The Elemental Skill: 6 s cooldown, starting 4 frames in */
 const SKILL_CD = 360
 const SKILL_DELAY = 4
+/** Charmed Cloudstrider makes particles at most once per 3 s */
+const PARTICLE_ICD = 180
 
 interface GamingState {
   /** Suanni Man Chai is out until this frame (only one at a time) */
@@ -59,6 +62,8 @@ interface GamingState {
   afterSkill: boolean
   /** A1's healing (0.8 s) runs until this frame (Gaming's clock) */
   a1Until: number
+  /** His plunges make no particles until after this frame (Gaming's clock) */
+  particlesUntil: number
 }
 
 const gamingClock = (ctx: SimContext) => ctx.characterFrame('Gaming')
@@ -102,6 +107,7 @@ export const kit = defineKit({
     burstUntil: -1,
     afterSkill: false,
     a1Until: -1,
+    particlesUntil: -1,
   }),
   onStart(ctx) {
     // HP not tracked: A4's +20% Charmed Cloudstrider DMG (50% HP or more) is assumed on
@@ -195,6 +201,11 @@ export const kit = defineKit({
           // C4: 2 Energy as it hits
           if (ctx.constellation('Gaming') >= 4)
             flatEnergy(ctx, 32, 2, 'Gaming C4')
+          ctx.at(32, (c) => {
+            if (gamingClock(c) <= s.particlesUntil) return
+            s.particlesUntil = gamingClock(c) + PARTICLE_ICD
+            particleMarker(c, 0, 'Charmed Cloudstrider particles')
+          })
           ctx.at(32, (c) => {
             // A1: 1.5% of his Max HP every 0.2 s for 0.8 s (not while one runs)
             if (!c.healthTracked || gamingClock(c) <= s.a1Until) return

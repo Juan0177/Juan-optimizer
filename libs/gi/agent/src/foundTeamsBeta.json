@@ -16,7 +16,8 @@
     "HuTao-Yelan-Columbina-Ineffa": {"kind":"lunarCharged","members":["HuTao","Yelan","Columbina","Ineffa"],"text":"Columbina N1 E Q? -> Hu Tao N1 E 6[N3 CA D] N2 CA [N1 CA] D -> Yelan E Q N1 -> Ineffa E Q? -> Columbina","opener":"Ineffa E","seconds":18.8},
     "HuTao-Furina-Yelan-Xianyun": {"kind":"vaporize","members":["HuTao","Furina","Yelan","Xianyun"],"text":"Hu Tao E 2[N3 CA J LP] N3 CA J HP[collision] N2 CA J HP N1 CA J HP[collision] N1 -> Yelan N2 E Q -> Furina Q E -> Xianyun N2 E P Q N1 -> Hu Tao","seconds":20.5},
     "HuTao-Furina-Yelan-Xilonen": {"kind":"vaporize","members":["HuTao","Furina","Yelan","Xilonen"],"text":"Xilonen E N2 Q -> Furina E D Q -> Yelan Q N1 E -> Xilonen E N2 -> Hu Tao E 2[N3 CA] J 3[N3 CA] D [N1 CA] N1 [N1 CA] D -> Xilonen","seconds":20.5},
-    "HuTao-Xingqiu-Yelan-Zhongli": {"kind":"vaporize","members":["HuTao","Xingqiu","Yelan","Zhongli"],"text":"Zhongli hE D N1 -> Yelan N1 E N1 Q N1 -> Xingqiu E! E! N1 Q N1 -> Hu Tao N1 E 7[N3 CA D] N2 CA N1 -> Zhongli","seconds":20}
+    "HuTao-Xingqiu-Yelan-Zhongli": {"kind":"vaporize","members":["HuTao","Xingqiu","Yelan","Zhongli"],"text":"Zhongli hE D N1 -> Yelan N1 E N1 Q N1 -> Xingqiu E! E! N1 Q N1 -> Hu Tao N1 E 7[N3 CA D] N2 CA N1 -> Zhongli","seconds":20},
+    "HuTao-Durin-Fischl-Yelan": {"kind":"vaporize","members":["HuTao","Durin","Fischl","Yelan"],"text":"Hu Tao E 5[N3 CA D] 2[N2 CA D] N1 CA D -> Fischl E! N1 -> Yelan E Q N1 -> Durin E E -> Fischl N1 Q -> Durin N1 Q -> Hu Tao","seconds":19}
   },
   "Xiao": {
     "Xiao-Faruzan-Pingmo-Xianyun": {"kind":"hypercarry","members":["Xiao","Faruzan","Pingmo","Xianyun"],"text":"Faruzan Q -> Xianyun E P Q -> Xiao E Q 5[J HP[collision]] E 5[J HP[collision]] -> Xianyun E P -> Pingmo Q -> Faruzan","opener":"Pingmo E -> Faruzan E","seconds":21.6},
@@ -113,5 +114,20 @@
   },
   "Layla": {
     "Layla-Escoffier-Furina-Shenhe": {"kind":"freeze","members":["Layla","Escoffier","Furina","Shenhe"],"text":"Layla N2 Q E D 2[N2 CA] -> Escoffier N1 E N2 -> Layla N2 -> Shenhe N1 E Q N1 -> Furina N1 E D Q -> Escoffier Q N1 -> Shenhe E N3 -> Layla","seconds":20}
+  },
+  "Chiori": {
+    "Chiori-Gorou-Albedo-Zhongli": {"kind":"monoGeo","members":["Chiori","Gorou","Albedo","Zhongli"],"text":"Zhongli N1 hE N3 Q -> Chiori E E -> Gorou Q? E -> Chiori N3 2[D N1] -> Albedo Q N1 E -> Chiori N1 CA -> Gorou N1 E -> Chiori Q -> Zhongli","opener":"Albedo E","seconds":18.1}
+  },
+  "Nahida": {
+    "Nahida-Fischl-YaeMiko-Zhongli": {"kind":"spread","members":["Nahida","Fischl","YaeMiko","Zhongli"],"text":"Yae Miko N2 E -> Fischl N1 E J 2[N1 E! E!] -> Yae Miko N1 E N1 -> Zhongli hE D N1 -> Nahida N1 CA D E -> Yae Miko N1 Q E N1 J -> Fischl N1 D Q -> Nahida N4 CA D N4 Q N3 E CA D N2 -> Yae Miko","seconds":23.1}
+  },
+  "ShikanoinHeizou": {
+    "ShikanoinHeizou-Faruzan-Yelan-Xingqiu": {"kind":"hypercarry","members":["ShikanoinHeizou","Faruzan","Yelan","Xingqiu"],"text":"Faruzan Q N1 E -> Yelan N1 Q N1 E -> Shikanoin Heizou N1 CA N1 E N3 Q 2[N4 CA] N1 E -> Xingqiu N1 Q N1 E D N2 -> Faruzan","opener":"Shikanoin Heizou E -> Xingqiu N1 Q N1 E D N2","seconds":20.1}
+  },
+  "Yelan": {
+    "Yelan-Escoffier-Furina-Xingqiu": {"kind":"freeze","members":["Yelan","Escoffier","Furina","Xingqiu"],"text":"Furina E D N1 -> Yelan N2 CA 2[N4 D] N2 CA N2 E N1 CA N4 -> Furina N1 D Q -> Escoffier E Q -> Xingqiu Q N1 -> Yelan Q N1 E -> Xingqiu N1 E D N1 -> Furina","seconds":23.2}
+  },
+  "TravelerGeo": {
+    "TravelerGeo-Xilonen-Xingqiu-Yelan": {"kind":"crystallize","members":["TravelerGeo","Xilonen","Xingqiu","Yelan"],"text":"Xingqiu E D N2 -> Yelan Q -> Xingqiu N1 Q N1 -> Traveler hE? N1 J 3[N1 hE?] -> Yelan N1 E N2 -> Xilonen E N2 -> Traveler N1 E D N1 CA D N4 Q 3[hE? N1] -> Xilonen E N2 -> Traveler hE? D N1 -> Xingqiu","seconds":21.2}
   }
 }

@@ -1,7 +1,6 @@
 {
   "pageTitle": "Juan-optimizer",
   "homeTitle": "Juan-optimizer: Pengoptimal Artefak & Build Genshin Impact",
-  "characterOptimizers": "Pengoptimal karakter",
   "faq": "FAQ",
   "teamDps": "DPS tim",
   "dpsCalculator": "Kalkulator DPS",
@@ -13,6 +12,7 @@
     "artifacts": "Artefak",
     "characters": "Karakter",
     "teams": "Tim",
+    "guides": "Panduan",
     "tools": "Alat",
     "optimize": "Optimasi",
     "setting": "Pengaturan",

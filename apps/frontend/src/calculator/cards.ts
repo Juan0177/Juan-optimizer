@@ -28,8 +28,10 @@ export function createTeamView(
   )
   const picture = (
     known: { icon: string; rarity: number } | undefined,
-    size: number
-  ) => (known ? tile({ ...known, icon: addressOf(known.icon) }, size) : '')
+    size: number,
+    gear?: string
+  ) =>
+    known ? tile({ ...known, icon: addressOf(known.icon), gear }, size) : ''
   const pictureOfSet = (name: string) => {
     const { icon = '', rarity = 5 } = sets[name] ?? {}
     return { icon: addressOf(icon), rarity }
@@ -63,7 +65,11 @@ export function createTeamView(
             share: member.sharePercent,
           }),
       weapon: {
-        picture: picture(weaponNamed.get(weapon.name), GEAR_SIZE),
+        picture: picture(
+          weaponNamed.get(weapon.name),
+          GEAR_SIZE,
+          `${weapon.name} R${weapon.refinement}`
+        ),
         name: words.weapon(weapon.name),
         refinement: words.refinement(weapon.refinement),
       },

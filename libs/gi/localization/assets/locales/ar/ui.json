@@ -1,7 +1,6 @@
 {
   "pageTitle": "Stellar Optimizer",
   "homeTitle": "Stellar Optimizer: أداة تحسين الأرتفاكت والبيلدات للعبة Genshin Impact",
-  "characterOptimizers": "أدوات تحسين الشخصيات",
   "faq": "الأسئلة الشائعة",
   "teamDps": "DPS الفريق",
   "dpsCalculator": "حاسبة DPS",
@@ -13,6 +12,7 @@
     "artifacts": "الأرتفاكت",
     "characters": "الشخصيات",
     "teams": "الفرق",
+    "guides": "الأدلة",
     "tools": "الأدوات",
     "optimize": "تحسين",
     "setting": "الإعدادات",

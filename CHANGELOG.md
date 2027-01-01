@@ -4,11 +4,48 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.18.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.18.0) (2027-01-01)
+
+### Improved
+
+- **Guides.** 231 more teams, and a better team for about half of the characters. The list of all teams starts with the strongest 30.
+
+### Fixed
+
+- **Energy Recharge.** Some particles were counted more often than the game gives them, so the Energy Recharge needed was too low in a few teams.
+
+## [v2.17.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.17.1) (2027-01-01)
+
+### Fixed
+
+- **AI agents.** The tools also work in apps that run them with restricted rights, and the artifact search says when a player's artifacts can't make up the sets it is limited to.
+
+## [v2.17.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.17.0) (2027-01-01)
+
+### Improved
+
+- **Guides.** 56 more teams, most of them with Stellar Swirl and Stellar-Conduct. Every character's page shows their best team of each kind, and links to all teams with them.
+
+### Fixed
+
+- **Energy Recharge.** Energy from a constellation was counted twice in some teams, so the Energy Recharge they need was too low.
+
+## [v2.16.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.16.0) (2027-01-01)
+
+### New
+
+- **Guides.** A new tab opens guides for every character: their best teams, weapons and artifacts by DPS, and their talents. Every character card has a button that opens its guide.
+- **DPS and support.** The guide of a character who can play both shows each role by itself, with its own teams, builds and rotation.
+
+### Improved
+
+- **Guides.** All weapons and artifact sets ranked, the same tooltips as in the app, 33 more teams, and filters to find a character.
+
 ## [v2.15.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.15.0) (2027-01-01)
 
 ### New
 
-- **Talents on every character's page.** What each talent and constellation does, with its numbers at every level: stellaroptimizer.com/optimizers.
+- **Talents on every character's page.** What each talent and constellation does, with its numbers at every level: stellaroptimizer.com/guides.
 - **7.4 beta: teams for Pingmo, Qingping and everyone the beta changes.** Their pages have the best teams, weapons and artifacts, the Energy Recharge they need, and what constellations add.
 
 ### Improved

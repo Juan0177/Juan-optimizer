@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { AgentError } from '../catalog/types'
 import { madeUpGood } from './madeUpGood'
 import { testAgent } from './testAgent'
 
@@ -253,6 +254,21 @@ describe('the best of their artifacts', () => {
           !['Emblem of Severed Fate', 'Noblesse Oblige'].includes(set)
       )
     ).toEqual([])
+  })
+
+  it('says whose artifacts make up none of the sets they may wear', async () => {
+    const { agent } = testAgent()
+    await agent.call('load_inventory', { good: JSON.stringify(madeUpGood()) })
+    const answer = agent.call('optimize_artifacts', {
+      members: names.map((character) => ({ character })),
+      rotation,
+      limits: {
+        Raiden: { sets: ['Emblem'] },
+        Xiangling: { sets: ['Gladiator'] },
+      },
+    })
+    await expect(answer).rejects.toThrow(AgentError)
+    await expect(answer).rejects.toThrow(/allows Xiangling\. /)
   })
 
   it('says which of its settings do not go together', async () => {

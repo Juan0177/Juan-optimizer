@@ -207,6 +207,7 @@
   },
   "card": {
     "favorite": "즐겨찾기에 추가",
+    "guide": "가이드",
     "level": "Lv.",
     "noArtifacts": "성유물 없음",
     "noSet": "세트 효과 없음",

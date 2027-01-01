@@ -244,6 +244,7 @@
   },
   "card": {
     "favorite": "Dodaj do ulubionych",
+    "guide": "Poradnik",
     "level": "Poz.",
     "noArtifacts": "Brak artefaktów",
     "noSet": "Bez efektu zestawu",

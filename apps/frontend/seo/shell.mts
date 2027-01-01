@@ -16,7 +16,8 @@ import {
   type Language,
   numberLinks,
 } from './language.mts'
-import { BUILDS_PATH, folderOf } from './paths'
+import { logo } from './logo.mts'
+import { folderOf, GUIDES_PATH } from './paths'
 import { esc } from './words'
 
 export * from './paths'
@@ -59,12 +60,15 @@ export type Options = {
    */
   agentsPage?: boolean
   /**
-   * juanlab: pages that send on from the addresses before v2.14 (`/<name>-optimizer/`) instead of
-   * Cloudflare's `_redirects`: GitHub Pages only serves files
+   * juanlab: pages that send on from the addresses before v2.14 (`/<name>-optimizer/`) and v2.16
+   * (`/optimizers/`) instead of Cloudflare's `_redirects`: GitHub Pages only serves files
    */
   forwardingPages?: boolean
   /** What is not released yet: the pages of these characters say so */
-  beta?: Pick<BetaContent, 'label' | 'characters' | 'kitUpdates' | 'kitRows'>
+  beta?: Pick<
+    BetaContent,
+    'label' | 'characters' | 'kitUpdates' | 'kitRows' | 'setUpdates'
+  >
   /**
    * keys left out entirely: characters get no page, weapons and artifact sets leave the rankings
    * (the released-only build, without what the beta changes of released characters either)
@@ -122,6 +126,7 @@ export function scriptTag(file: string) {
 }
 
 const COPY = scriptTag('copy.js')
+const GEAR = scriptTag('gear.js')
 
 /**
  * The site's address has no www. A browser keeps data by address: who has some with www stays there,
@@ -134,6 +139,13 @@ export const LEAVE_WWW = `<script>try{if(location.hostname.startsWith('www.')&&!
  * (`takeSource` in libs/gi/usage), which a visitor may open from here. `came`: from `LEAVE_WWW`.
  */
 export const KEEP_SOURCE = `<script>try{let l=location,m=/[?&]came=([\\w.:-]+)$/.exec(l.search),r=document.referrer,h=m?m[1]:r&&new URL(r).host;if(m)history.replaceState(history.state,'',l.pathname+l.search.slice(0,m.index)+l.hash);if(h&&h.replace(/^www\\./,'')!==l.host.replace(/^www\\./,'')&&!localStorage.getItem('stellar-notrack')&&!/[?&]notrack/.test(l.search))sessionStorage.setItem('stellar-from',JSON.stringify(h.replace(/^www\\./,'')))}catch{}</script>`
+
+/**
+ * In the header: a cap on the logo in the holidays (isHolidaySeason in libs/gi/theme), and the page's
+ * own tab in the middle where they don't all fit
+ */
+// (juanlab: `?.`, the pages have no cap: our logo is not Stellar's)
+const HEADER = `<script>{let d=new Date,m=d.getMonth(),q=s=>document.querySelector('.top '+s),a=q('[aria-current]'),b=a&&a.getBoundingClientRect();if(m==11||!m&&d.getDate()<7)q('.cap')?.removeAttribute('hidden');if(b)q('nav').scrollLeft+=b.left+b.width/2-innerWidth/2}</script>`
 
 /** Search engines show (and Bing checks) up to 160 characters of a meta description */
 const MAX_DESCRIPTION = 160
@@ -148,7 +160,7 @@ export function fitDescription(text: string, path: string) {
   return fitted
 }
 
-/** What fits beside the name in the header, in Latin letters */
+/** What fits beside the name in the header from 1360 px on (pages.css), in Latin letters */
 const MAX_LETTERS = 108
 /** Whether the header's links need a line of their own: Cyrillic letters are wider, Chinese ones twice as wide */
 function isLong(texts: readonly string[]) {
@@ -177,6 +189,7 @@ export function page({
   dateModified,
   extraLd = [],
   head = '',
+  tips,
   isAnywhere = false,
 }: {
   opts: Options
@@ -193,6 +206,8 @@ export function page({
   extraLd?: object[]
   /** At the end of its <head> */
   head?: string
+  /** Where what the tooltips of its weapons and artifact sets say is (gearTips.mts), from the page */
+  tips?: string
   /** It is shown at any address: its links cannot start from there */
   isAnywhere?: boolean
 }) {
@@ -211,7 +226,7 @@ export function page({
     `<a href="${isInEveryLanguage(to) ? home : up}${to}"${attributes}>${esc(words)}</a>`
   const [, section] = breadcrumb
   const nav = [
-    [BUILDS_PATH, texts.builds.short] as const,
+    [GUIDES_PATH, texts.builds.short] as const,
     ...numberLinks(texts).slice(1),
   ]
   const open = html(shell.open, { site: opts.siteName })
@@ -272,12 +287,11 @@ ${isTranslated && index ? `${alternates(opts.siteUrl, name).join('\n')}\n` : ''}
 ${fontTags(lang, up)}${STYLE}
 ${isPublic(opts) ? `${LEAVE_WWW}\n` : ''}${KEEP_SOURCE}
 ${head}</head>
-<body>
-${drawingsFor(body)}<header class="top"><div${isLong([...nav.map(([, words]) => words), open]) ? ' class="long"' : ''}>
-<a class="brand" href="${home}"><img src="${up}favicon-32x32.png" alt="" width="26" height="26" /><span class="word">${esc(opts.siteName)}</span></a>
+<body${tips ? ` data-tips="${tips}"` : ''}>
+${drawingsFor(body)}<header class="top${isLong([...nav.map(([, words]) => words), open]) ? ' long' : ''}">
+<div>${logo(opts.siteName, up, home, opts.exclude ? undefined : opts.beta?.label)}<a class="open" href="${home}">${open}</a></div>
 <nav>${nav.map(([to, words]) => link(to, words, to === section?.path ? ` aria-current="${to === name ? 'page' : 'true'}"` : '')).join('')}</nav>
-<a class="cta quiet" href="${home}">${open}</a>
-</div></header>
+</header>${HEADER}
 <main>
 ${
   breadcrumb.length > 2
@@ -288,7 +302,7 @@ ${
     : ''
 }${spaced(body)}
 </main>
-${language === ENGLISH && body.includes('<pre>') ? COPY : ''}
+${language === ENGLISH && body.includes('<pre>') ? COPY : ''}${tips ? GEAR : ''}
 <footer class="end"><div>
 <ul>${[
     ...numberLinks(texts),

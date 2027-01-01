@@ -22,6 +22,8 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import Filter3Icon from '@mui/icons-material/Filter3'
 import GroupsIcon from '@mui/icons-material/Groups'
 import MenuIcon from '@mui/icons-material/Menu'
+import MenuBookRoundedIcon from '@mui/icons-material/MenuBookRounded'
+import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded'
 import PeopleIcon from '@mui/icons-material/People'
 import ScannerIcon from '@mui/icons-material/Scanner'
 import SettingsIcon from '@mui/icons-material/Settings'
@@ -58,6 +60,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink, useMatch } from 'react-router-dom'
+import { GUIDES_PATH } from '../../seo/paths'
 import juanLogo from './juan_logo.png' // juanlab: il logo di JuanLab
 
 type NavEntry = {
@@ -262,6 +265,13 @@ function navItemSx(active: boolean) {
   } as const
 }
 
+/** As wide as the mobile drawer */
+const drawerItemSx = {
+  justifyContent: 'flex-start',
+  width: '100%',
+  height: 44,
+} as const
+
 type NavItemProps = {
   entry: NavEntry
   showLabel: boolean
@@ -297,15 +307,50 @@ const NavLink = memo(function NavLink({
       }}
       aria-current={active ? 'page' : undefined}
       aria-label={showLabel ? undefined : label}
-      sx={[
-        navItemSx(active),
-        block && { justifyContent: 'flex-start', width: '100%', height: 44 },
-      ]}
+      sx={[navItemSx(active), block && drawerItemSx]}
     >
       {entry.icon}
       {showLabel && <span>{label}</span>}
       {entry.count}
       {suffix}
+    </Button>
+  )
+  return showLabel ? link : <Tooltip title={label}>{link}</Tooltip>
+})
+
+/** The characters' guides: static pages with a header of their own, so they open beside the app */
+const GuidesLink = memo(function GuidesLink({
+  showLabel,
+  showArrow,
+  onClick,
+  block = false,
+}: {
+  showLabel: boolean
+  showArrow: boolean
+  onClick?: () => void
+  block?: boolean
+}) {
+  const { t } = useTranslation('ui')
+  const label = t('tabs.guides')
+  const link = (
+    <Button
+      variant="text"
+      color="inherit"
+      // juanlab: no pages in other languages (languagePages: false), the guides are in English
+      href={GUIDES_PATH}
+      target="_blank"
+      rel="noopener"
+      onClick={onClick}
+      aria-label={showLabel ? undefined : label}
+      sx={[navItemSx(false), block && drawerItemSx]}
+    >
+      <MenuBookRoundedIcon />
+      {showLabel && <span>{label}</span>}
+      {showArrow && (
+        <OpenInNewRoundedIcon
+          sx={{ fontSize: '14px !important', opacity: 0.6, ml: -0.25 }}
+        />
+      )}
     </Button>
   )
   return showLabel ? link : <Tooltip title={label}>{link}</Tooltip>
@@ -483,7 +528,6 @@ function Brand({
         borderRadius: 1,
         color: 'text.primary',
         textDecoration: 'none',
-        flexShrink: compact ? 1 : 0,
         minWidth: 0,
       }}
     >
@@ -599,6 +643,7 @@ const SideHeader = memo(function SideHeader({ anchor }: { anchor: string }) {
           <Brand />
         </Box>
         {primaryNav.map((entry) => item(entry))}
+        <GuidesLink showLabel showArrow block />
         <Divider sx={{ my: 1, borderColor: hairline }} />
         {secondaryNav.map((entry) => item(entry))}
         <Box sx={{ flexGrow: 1 }} />
@@ -638,6 +683,7 @@ const DesktopHeader = memo(function DesktopHeader({
         {primaryNav.map((entry) => (
           <NavItem key={entry.value} entry={entry} showLabel={showLabels} />
         ))}
+        <GuidesLink showLabel={showLabels} showArrow={showLabels} />
         <Box sx={{ flexGrow: 1 }} />
         <DriveSyncIcon />
         <SettingsMenu showLabel={showLabels} />
@@ -682,7 +728,17 @@ const MobileHeader = memo(function MobileHeader({
             <Box sx={{ px: 1, py: 1.5 }}>
               <Brand onClick={toggle} />
             </Box>
-            {[...primaryNav, ...secondaryNav, settingsNav].map((entry) => (
+            {primaryNav.map((entry) => (
+              <NavItem
+                key={entry.value}
+                entry={entry}
+                showLabel
+                block
+                onClick={toggle}
+              />
+            ))}
+            <GuidesLink showLabel showArrow block onClick={toggle} />
+            {[...secondaryNav, settingsNav].map((entry) => (
               <NavItem
                 key={entry.value}
                 entry={entry}
@@ -697,6 +753,8 @@ const MobileHeader = memo(function MobileHeader({
         <Toolbar
           sx={{
             minHeight: '56px !important',
+            gap: 0.5,
+            pl: { sm: 2 },
             pr: 'max(16px, env(safe-area-inset-right))',
           }}
         >

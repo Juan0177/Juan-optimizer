@@ -63,6 +63,12 @@ describe("the game's texts as HTML", () => {
     ).toBe('<div><p>From it, at 04:00. Done.</p></div>')
   })
 
+  it('say "she" of the Traveler, who is a woman in the pictures', () => {
+    expect(gameHtml('When {F#she}{M#he} attacks, {M#his}{F#her} ATK…')).toBe(
+      '<div><p>When she attacks, her ATK…</p></div>'
+    )
+  })
+
   it('cannot add markup of their own', () => {
     expect(gameHtml('ATK > 1 & <script src=x>run</script>')).toBe(
       '<div><p>ATK &gt; 1 &amp; run</p></div>'

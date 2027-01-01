@@ -1,6 +1,6 @@
 /** Where the site's pages are, from its root */
 export const TEAMS_PATH = 'teams/'
-export const BUILDS_PATH = 'optimizers/'
+export const GUIDES_PATH = 'guides/'
 export const CALCULATOR_PATH = 'genshin-dps-calculator/'
 export const RANKING_PATH = 'genshin-dps-ranking/'
 export const ENERGY_PATH = 'genshin-energy-recharge/'
@@ -9,7 +9,7 @@ export const ARTIFACTS_PATH = 'genshin-artifact-sets/'
 
 /** Those in every language, as the home page is */
 export const NUMBER_PATHS: readonly string[] = [
-  BUILDS_PATH,
+  GUIDES_PATH,
   TEAMS_PATH,
   RANKING_PATH,
   WEAPONS_PATH,

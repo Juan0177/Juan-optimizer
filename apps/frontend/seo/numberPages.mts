@@ -8,9 +8,9 @@ import type { Site } from './parts.mts'
 import { rankingPage } from './rankings.mts'
 import {
   ARTIFACTS_PATH,
-  BUILDS_PATH,
   CALCULATOR_PATH,
   ENERGY_PATH,
+  GUIDES_PATH,
   RANKING_PATH,
   TEAMS_PATH,
   WEAPONS_PATH,
@@ -23,7 +23,7 @@ export const numberPages = (
   calculator: CalculatorFiles,
   language: Language
 ): Record<string, string> => ({
-  [BUILDS_PATH]: hubPage(site, language),
+  [GUIDES_PATH]: hubPage(site, language),
   [TEAMS_PATH]: teamsPage(site, language),
   [CALCULATOR_PATH]: calculatorPage(site, calculator, language),
   [RANKING_PATH]: rankingPage(site, language),

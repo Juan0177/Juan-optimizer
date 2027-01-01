@@ -9,7 +9,7 @@ import GitHubIcon from '@mui/icons-material/GitHub'
 import { AppBar, Box, Link, Skeleton, Typography } from '@mui/material'
 import { Fragment, Suspense, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { BUILDS_PATH, CALCULATOR_PATH, TEAMS_PATH } from '../../seo/paths'
+import { CALCULATOR_PATH, GUIDES_PATH, TEAMS_PATH } from '../../seo/paths'
 import { openFeedback } from './Feedback'
 
 // juanlab: il sorgente del fork (AGPL: deve essere raggiungibile dal sito) e il progetto su cui si basa
@@ -23,7 +23,7 @@ const KQMSIM_URL = 'https://github.com/KQM-git/kqmsim'
  * Privacy c'è insieme a Google Drive
  */
 const PAGES: readonly (readonly [address: string, name: string])[] = [
-  [BUILDS_PATH, 'characterOptimizers'],
+  [GUIDES_PATH, 'tabs.guides'],
   [TEAMS_PATH, 'teamDps'],
   [CALCULATOR_PATH, 'dpsCalculator'],
   ['faq/', 'faq'],

@@ -15,16 +15,18 @@ const teams = (values: Partial<Teams>): Teams => ({
   game: '7.3',
   teams: [],
   upgrades: {},
-  asMainDps: {},
   ...values,
 })
 const released = teams({
   teams: [team(300, 'Mavuika', 'Citlali'), team(70, 'Hu Tao', 'Yelan')],
-  upgrades: { 'Hu Tao': upgrade(70), Yelan: upgrade(70), Citlali: upgrade(3) },
-  asMainDps: { Yelan: upgrade(40), Citlali: upgrade(20) },
+  upgrades: {
+    'Hu Tao': { dps: upgrade(70) },
+    Yelan: { dps: upgrade(40), support: upgrade(70) },
+    Citlali: { dps: upgrade(20), support: upgrade(3) },
+  },
 })
 /** What was computed on top of it */
-const onBeta = {
+const onBeta: Teams = {
   ...released,
   game: '7.4 beta 3',
   teams: [
@@ -34,11 +36,11 @@ const onBeta = {
   ],
   upgrades: {
     ...released.upgrades,
-    'Hu Tao': upgrade(190),
-    Pingmo: upgrade(190),
-    Yelan: upgrade(150),
+    'Hu Tao': { dps: upgrade(190) },
+    Pingmo: { support: upgrade(190) },
+    // (she is the DPS of no team anymore)
+    Yelan: { support: upgrade(150) },
   },
-  asMainDps: { Citlali: upgrade(20) },
 }
 
 describe('the numbers of a beta', () => {
@@ -47,11 +49,10 @@ describe('the numbers of a beta', () => {
       ...onBeta,
       teams: [team(190, 'Hu Tao', 'Pingmo'), team(150, 'Hu Tao', 'Yelan')],
       upgrades: {
-        'Hu Tao': upgrade(190),
-        Pingmo: upgrade(190),
-        Yelan: upgrade(150),
+        'Hu Tao': { dps: upgrade(190) },
+        Pingmo: { support: upgrade(190) },
+        Yelan: { support: upgrade(150) },
       },
-      asMainDps: {},
     })
   })
 
@@ -64,8 +65,6 @@ describe('the numbers of a beta', () => {
       [150, true],
     ])
     expect(shown.upgrades).toEqual(onBeta.upgrades)
-    // (Yelan is judged in a team built around her no more)
-    expect(shown.asMainDps).toEqual(onBeta.asMainDps)
   })
 
   it('stay the same when they are computed again on top of themselves', () => {

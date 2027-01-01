@@ -120,7 +120,7 @@ export interface CharacterFacts {
   name: string
   game: string
   page: string
-  /** Those built around them first, most DPS first, with the Energy Recharge they need there */
+  /** Those of the role they are known for first, most DPS first, with the Energy Recharge they need there */
   teams: (TeamLine & { sharePercent: number; energyNeed: number })[]
   /** What they need in all of these teams, usually: "120% to 180%" */
   energyRecharge: string

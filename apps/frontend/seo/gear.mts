@@ -12,6 +12,7 @@ import {
   finder,
   type Site,
   setTiles,
+  tipsOf,
   user,
   type View,
   viewIn,
@@ -19,8 +20,8 @@ import {
 } from './parts.mts'
 import {
   ARTIFACTS_PATH,
-  BUILDS_PATH,
   esc,
+  GUIDES_PATH,
   page,
   slugify,
   WEAPONS_PATH,
@@ -126,9 +127,6 @@ ${rows
 </tbody></table>`
 }
 
-const namesOf = (users: User[], { list, character }: Language) =>
-  list(users.map((user) => character(user.character.name)))
-
 const notes = ({ html, texts: { gear } }: Language) =>
   `<p class="note">${html(gear.percent, { least: GOOD })} ${html(gear.oneTeam)}</p>`
 
@@ -141,7 +139,11 @@ const originOf = (
   `${rarity}★ ${nameOf(refinement)}, ${texts.from[from as keyof typeof texts.from]}`
 const weaponCell = (view: View) => (weapon: Weapon) =>
   beside(
-    weaponTile(view, weapon.weapon, 52),
+    weaponTile(
+      view,
+      { name: weapon.weapon, refinement: weapon.refinement },
+      52
+    ),
     `<b>${esc(view.language.weapon(weapon.weapon))}</b><small>${esc(originOf(weapon, view.language))}</small>`
   )
 
@@ -179,12 +181,7 @@ export function weaponsPage(site: Site, language: Language) {
     `<img class="type" src="${at(view, art.weaponType(type))}" alt="" width="28" height="28" />`
   const body = `<section class="opening plain">
 <h1>${html(t.heading)}</h1>
-<p class="lead">${html(t.lead, {
-    count: built.length,
-    game,
-    weapon: language.weapon(free[0].gear.weapon),
-    characters: namesOf(free[0].best, language),
-  })}</p>
+<p class="lead">${html(t.lead, { count: built.length, game })}</p>
 </section>
 ${finder(view, `<nav class="jump">${types.map(([type, title]) => `<a href="#${type}">${typeIcon(type)}${title}</a>`).join('')}</nav>`)}
 <section data-group>
@@ -221,7 +218,7 @@ ${gearTable(
 ${notes(language)}
 <h2>${html(words.howCalculated)}</h2>
 ${method(data, language)}
-<p>${html(t.how, {}, [to(ARTIFACTS_PATH), to(BUILDS_PATH)])}</p>`
+<p>${html(t.how, {}, [to(ARTIFACTS_PATH), to(GUIDES_PATH)])}</p>`
   return page({
     opts,
     path: WEAPONS_PATH,
@@ -229,6 +226,7 @@ ${method(data, language)}
     title: fill(t.title, { game }),
     description: fill(t.description, { game }),
     body,
+    tips: tipsOf(view),
     dateModified: data.generated,
     breadcrumb: [
       { name: opts.siteName, path: '' },
@@ -257,12 +255,7 @@ export function artifactsPage(site: Site, language: Language) {
     )
   const body = `<section class="opening plain">
 <h1>${html(t.heading)}</h1>
-<p class="lead">${html(t.lead, {
-    count: built.length,
-    game,
-    set: language.setName(setsName(whole[0].gear)),
-    characters: namesOf(whole[0].best, language),
-  })}</p>
+<p class="lead">${html(t.lead, { count: built.length, game })}</p>
 </section>
 ${finder(view)}
 <section data-group>
@@ -278,7 +271,7 @@ ${notes(language)}
 <p>${html(t.farmText, { site: opts.siteName }, [to('')])}</p>
 <h2>${html(words.howCalculated)}</h2>
 ${method(data, language)}
-<p>${html(t.how, {}, [to(WEAPONS_PATH), to(BUILDS_PATH)])}</p>`
+<p>${html(t.how, {}, [to(WEAPONS_PATH), to(GUIDES_PATH)])}</p>`
   return page({
     opts,
     path: ARTIFACTS_PATH,
@@ -286,6 +279,7 @@ ${method(data, language)}
     title: fill(t.title, { game }),
     description: fill(t.description, { game }),
     body,
+    tips: tipsOf(view),
     dateModified: data.generated,
     breadcrumb: [
       { name: opts.siteName, path: '' },

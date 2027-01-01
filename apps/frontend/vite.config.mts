@@ -475,7 +475,7 @@ export default defineConfig(({ command }) => ({
     // (la sorveglianza dell'avvio di Stellar: sul nostro sito non manda niente, libs/gi/usage/src/early.ts)
     earlyWatchPlugin(),
     importAgainPlugin(),
-    // static landing pages (/<character>/, /optimizers/), sitemap.xml and robots.txt
+    // static landing pages (/<character>/, /guides/), sitemap.xml and robots.txt
     seoPagesPlugin(
       {
         siteUrl: SITE_URL,

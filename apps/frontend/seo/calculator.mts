@@ -7,7 +7,14 @@
 import type { Language } from './language.mts'
 import { icon } from './markup'
 import type { PageData } from './pageData'
-import { face, type Site, teamRows, type View, viewIn } from './parts.mts'
+import {
+  face,
+  type Site,
+  teamRows,
+  tipsOf,
+  type View,
+  viewIn,
+} from './parts.mts'
 import {
   CALCULATOR_PATH,
   code,
@@ -233,6 +240,7 @@ ${data}`
     title: `${t.title} | ${siteName}`,
     description: t.description,
     body,
+    tips: tipsOf(view),
     head,
     dateModified: teams.generated,
     breadcrumb: [

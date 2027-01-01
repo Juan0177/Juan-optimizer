@@ -12,6 +12,7 @@
   --mute: #958f85;
   --own: #ece5d8;
   --other: #6d685f;
+  --top: 57px;
   --sans:
     system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --display: "Stellar Serif", Georgia, "Times New Roman", serif;
@@ -51,7 +52,7 @@
   box-sizing: border-box;
 }
 html {
-  scroll-padding-top: 24px;
+  scroll-padding-top: calc(var(--top) + 24px);
   -webkit-text-size-adjust: 100%;
 }
 body {
@@ -59,6 +60,8 @@ body {
   background: var(--ink);
   color: var(--text);
   font: 16px / 1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 a {
   color: inherit;
@@ -78,7 +81,7 @@ img,
 svg {
   display: block;
 }
-[hidden] {
+[hidden]:not([hidden="until-found"]) {
   display: none !important;
 }
 small {
@@ -91,84 +94,151 @@ small {
   fill: currentColor;
 }
 
-/* The frame */
-.top {
-  border-bottom: 1px solid var(--line);
+/* The frame: its head is the app's (src/app/Header.tsx), with these pages for its tabs */
+.top,
+.top > div {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 10;
+  align-items: center;
+  gap: 4px;
+  height: var(--top);
+  padding: 0 16px;
+  border-bottom: 1px solid rgb(236 229 216 / 8%);
+  background: rgb(5 5 6 / 78%);
+  backdrop-filter: saturate(140%) blur(14px);
 }
-.top > div,
-.end > div {
-  max-width: 1208px;
-  margin: 0 auto;
-  padding: 0 24px;
+.top {
+  display: contents;
 }
 .top > div {
   display: flex;
-  align-items: center;
-  gap: 0 28px;
 }
 .brand {
+  position: relative;
+  flex: none;
+  margin-inline-end: 8px;
+}
+.brand img {
+  width: auto;
+  height: 22px;
+}
+/* juanlab: our icon and the site's name written out, in place of Stellar's logo */
+.brand:has(span.word) {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 64px;
+  text-decoration: none;
 }
-.brand img {
+.brand:has(span.word) img {
   width: 26px;
   height: 26px;
 }
-.brand .word {
-  width: auto;
-  height: 18px;
-}
-/* juanlab: the site's name written out, in place of Stellar's wordmark */
 .brand span.word {
-  height: auto;
   color: var(--text);
   font-family: var(--display);
   font-size: 1.125rem;
   font-weight: 700;
   white-space: nowrap;
 }
-.brand:has(span.word) {
-  text-decoration: none;
+.cap {
+  position: absolute;
+  top: -10px;
+  left: -7px;
+  width: 22px;
+  height: 18.7px;
+  overflow: visible;
+  transform: rotate(-24deg);
+  transform-origin: 30% 85%;
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 55%));
+  pointer-events: none;
+}
+.beta {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 20px;
+  margin-inline-start: -2px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: rgb(236 229 216 / 10%);
+  box-shadow: inset 0 0 0 1px rgb(236 229 216 / 38%);
+  color: #fbf8f2;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .top nav {
   display: flex;
-  gap: 0 20px;
+  align-items: center;
+  gap: 4px;
   min-width: 0;
+  padding: 8px 6px;
+  border-bottom: 1px solid rgb(236 229 216 / 8%);
   overflow-x: auto;
   scrollbar-width: none;
-  font-size: 0.875rem;
 }
-.top nav a {
+.top nav a,
+.open {
   flex: none;
-  color: var(--soft);
-  line-height: 62px;
+  padding: 0 10px;
+  border-radius: 999px;
+  color: rgb(236 229 216 / 64%);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 36px;
   text-decoration: none;
-  border-bottom: 2px solid transparent;
+  white-space: nowrap;
 }
 .top nav a:hover {
+  background: rgb(236 229 216 / 6%);
   color: var(--text);
 }
 .top nav a[aria-current] {
-  color: var(--text);
-  border-color: var(--text);
+  background: rgb(236 229 216 / 14%);
+  color: #fbf8f2;
 }
-.top .cta {
+.open {
   margin-inline-start: auto;
-  padding: 8px 16px;
-  font-size: 0.875rem;
+  padding: 0 14px;
+  box-shadow: inset 0 0 0 1px var(--edge);
+  color: var(--text);
 }
-.top .long {
-  flex-wrap: wrap;
+.open:hover {
+  box-shadow: inset 0 0 0 1px var(--mute);
 }
-.top .long nav {
-  order: 3;
-  flex: 1 1 100%;
-  margin-top: -14px;
+/* …in one row where it fits */
+@media (min-width: 1360px) {
+  .top:not(.long) {
+    display: flex;
+  }
+  .top:not(.long) > div {
+    display: contents;
+  }
+  .top:not(.long) nav {
+    order: 1;
+    padding: 0;
+    border: 0;
+  }
+  .top:not(.long) nav::before {
+    content: "";
+    flex: none;
+    width: 1px;
+    height: 32px;
+    margin-inline: 12px;
+    background: rgb(236 229 216 / 8%);
+  }
+  .top:not(.long) .open {
+    order: 2;
+  }
 }
-.top .long nav a {
-  line-height: 44px;
+.end > div {
+  max-width: 1208px;
+  margin: 0 auto;
+  padding: 0 24px;
 }
 main {
   display: grid;
@@ -378,6 +448,7 @@ pre:has(> button) {
 }
 .hero > :not(.splash) {
   position: relative;
+  z-index: 1;
   max-width: 560px;
 }
 .hero h1 {
@@ -394,8 +465,7 @@ pre:has(> button) {
   white-space: nowrap;
 }
 .hero h1 > i,
-.opening h1 > i,
-.support i {
+.opening h1 > i {
   position: absolute;
   overflow: hidden;
   width: 1px;
@@ -431,6 +501,13 @@ pre:has(> button) {
   -webkit-mask-composite: source-in;
   mask: var(--fade);
   mask-composite: intersect;
+}
+[dir="rtl"] .splash {
+  --fade:
+    linear-gradient(to left, transparent, #000 30%),
+    linear-gradient(to right, transparent, #000 14%),
+    linear-gradient(to bottom, transparent, #000 9%),
+    linear-gradient(to top, transparent, #000 16%);
 }
 .kind {
   display: flex;
@@ -583,9 +660,9 @@ td b {
   font-weight: 620;
 }
 /* Long ones keep their heads in view */
-:is(.ranking, .needs, .builds-of, .gear, .teams) thead th {
+:is(.ranking, .needs, .gear, .teams) thead th {
   position: sticky;
-  inset-block-start: 0;
+  inset-block-start: var(--top);
   z-index: 2;
   padding-top: 12px;
   background: var(--ink);
@@ -634,11 +711,22 @@ td b {
 .ranks td.n {
   width: 34%;
 }
-.ranks.several td.n {
-  width: 24%;
-}
 .ranks .n .bar {
   margin-top: 6px;
+}
+:is(.ranks, .teams) + button {
+  width: 100%;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--soft);
+  font: 560 0.9375rem / 1.5 var(--sans);
+  cursor: pointer;
+}
+:is(.ranks, .teams) + button:hover {
+  border-color: var(--mute);
+  color: var(--text);
 }
 .share {
   display: flex;
@@ -833,7 +921,7 @@ td b {
 }
 .contents {
   position: sticky;
-  inset-block-start: 28px;
+  inset-block-start: calc(var(--top) + 28px);
   font-size: 0.875rem;
   line-height: 1.4;
 }
@@ -1252,18 +1340,198 @@ td a:hover {
   text-underline-offset: 3px;
 }
 
-/* Everyone's best build */
-.builds-of {
-  table-layout: fixed;
+/* Everyone, and what leaves only some of them (find.js): as the app's character picker */
+.opening.short {
+  padding-top: 40px;
 }
-.builds-of th:nth-child(1) {
-  width: 23%;
+.short h1 {
+  font-size: clamp(1.75rem, 1.45rem + 1.1vw, 2.25rem);
 }
-.builds-of th:nth-child(2) {
-  width: 30%;
+.filters {
+  gap: 10px 20px;
+  margin: 10px 0 0;
+  padding: 12px 0;
 }
-.builds-of th:nth-child(4) {
-  width: 176px;
+.filters .find {
+  flex: 1 1 200px;
+  min-width: 200px;
+  border-radius: 8px;
+}
+.filters .find input {
+  padding: 6px 0;
+  font-size: 0.9375rem;
+}
+.find :is(output, kbd) {
+  flex: none;
+  font: 0.8125rem / 1 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.find kbd {
+  margin-inline-end: -5px;
+  padding: 4px 7px;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+}
+.find:focus-within kbd,
+.find output:not(:empty) + kbd {
+  display: none;
+}
+@media (hover: none) {
+  .find kbd {
+    display: none;
+  }
+}
+.filters > div {
+  display: flex;
+  gap: 4px;
+}
+.filters button {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--tint, var(--soft));
+  font: 600 0.875rem / 1 var(--sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.filters button:not([title]) {
+  padding-inline: 11px;
+}
+.filters button:is(.pyro, .hydro, .anemo, .electro, .dendro, .cryo, .geo) {
+  --tint: var(--own);
+}
+.filters .stars5 {
+  --tint: #f0c15c;
+}
+.filters .stars4 {
+  --tint: #bc9aeb;
+}
+.filters button .icon {
+  width: 22px;
+  height: 22px;
+}
+.filters button:hover {
+  background: rgb(236 229 216 / 7%);
+}
+.filters button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--tint, var(--text)) 16%, transparent);
+  box-shadow: inset 0 0 0 1px var(--tint, var(--text));
+  color: var(--tint, var(--text));
+}
+.filters .clear:disabled {
+  visibility: hidden;
+}
+.everyone {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(272px, 1fr));
+  gap: 12px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.everyone > li {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--card);
+}
+.everyone > li::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(236 229 216 / 10%);
+  pointer-events: none;
+}
+.everyone > li:hover::after {
+  box-shadow: inset 0 0 0 1px rgb(236 229 216 / 34%);
+}
+.everyone > li[data-first]::after {
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+.everyone a {
+  display: flex;
+  align-items: flex-end;
+  height: 112px;
+  text-decoration: none;
+}
+.everyone .banner {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.44) saturate(1.05);
+  transition: filter 0.16s;
+}
+.everyone a:hover .banner {
+  filter: brightness(0.58) saturate(1.1);
+}
+/* (the pictures end where hair and clothes don't) */
+.everyone .face {
+  --fade: linear-gradient(to right, #000 84%, transparent);
+  position: relative;
+  flex: none;
+  -webkit-mask: var(--fade);
+  mask: var(--fade);
+}
+[dir="rtl"] .everyone .face {
+  --fade: linear-gradient(to left, #000 84%, transparent);
+}
+.everyone a > span {
+  position: relative;
+  flex: 1;
+  align-self: center;
+  min-width: 0;
+  padding: 0 12px 0 8px;
+}
+.everyone b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 70%);
+}
+.everyone b .icon {
+  width: 19px;
+  height: 19px;
+  color: var(--own);
+}
+.everyone small {
+  display: block;
+  margin-top: 2px;
+  color: #d5cec2;
+  line-height: 1.35;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 60%);
+}
+.everyone .wearing {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.everyone .tile {
+  border-radius: 7px;
+}
+.everyone i {
+  position: absolute;
+  inset-block-end: 10px;
+  inset-inline-end: 12px;
+  color: rgb(236 229 216 / 66%);
+  font-size: 0.75rem;
+  font-style: normal;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.everyone .beta {
+  gap: 0.3em;
 }
 
 /* Gear, and for whom it is */
@@ -1535,72 +1803,29 @@ td a:hover {
 .panel > .facts {
   border: 0;
 }
-.facts.three {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.support {
-  margin-top: 40px;
-  padding: 26px 28px 20px;
-}
-.support h2 {
-  margin: 0 0 6px;
-  font-size: 1.25rem;
-}
-.support ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 14px 32px;
-  margin: 18px 0;
-  padding: 0;
-  list-style: none;
-}
-.support li {
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-  color: var(--soft);
-}
-.support li > * {
-  display: block;
-}
-.support li > strong {
-  color: var(--text);
-}
-.support li > span::first-letter {
-  text-transform: uppercase;
-}
+/* From what is best for everyone to the player's own */
 .offer {
-  display: grid;
-  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
-  gap: 20px 48px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 20px;
   margin-top: 76px;
-  padding: 32px 28px;
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
 }
 .offer h2 {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 1.375rem;
 }
-.offer .can {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 40px;
-  margin: 0;
-  font-size: 0.9375rem;
-}
-.offer .can li:nth-child(-n + 2) {
-  padding-top: 2px;
-  border: 0;
-}
-.can {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 0 56px;
-  margin: 16px 0;
-  padding: 0;
-  list-style: none;
-}
-.can li {
-  padding: 12px 0;
-  border-top: 1px solid var(--line);
+.offer p {
+  margin: 2px 0 0;
   color: var(--soft);
+}
+.offer .go {
+  margin: 0;
+  margin-inline-start: auto;
 }
 .how {
   max-width: 84ch;
@@ -1608,16 +1833,16 @@ td a:hover {
   color: var(--soft);
   font-size: 0.9375rem;
 }
-/* What a character's talents do. Without the script, all of them one after another */
+/* One of several parts at a time (character.js). Without the script, all of them one after another */
+.roles,
 .kit nav {
   display: flex;
   gap: 4px 30px;
-  margin: 18px 0 0;
   border-bottom: 1px solid var(--line);
   overflow-x: auto;
   scrollbar-width: none;
 }
-.kit nav a {
+:where(.roles, .kit nav) > a {
   flex: none;
   padding: 10px 0 12px;
   border-bottom: 2px solid transparent;
@@ -1625,12 +1850,35 @@ td a:hover {
   font-weight: 560;
   text-decoration: none;
 }
-.kit nav a:hover {
+:is(.roles, .kit nav) > a:hover {
   color: var(--text);
 }
-.kit nav a[aria-selected="true"] {
+:is(.roles, .kit nav) > a[aria-selected="true"] {
   border-color: var(--own);
   color: var(--text);
+}
+.roles {
+  gap: 4px 44px;
+  margin-bottom: 28px;
+}
+.roles > a {
+  min-width: 132px;
+}
+.roles b {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 660;
+  line-height: 1.4;
+}
+.role + .role {
+  margin-top: 96px;
+}
+[role="tabpanel"].role {
+  margin-top: 0;
+}
+/* What a character's talents do */
+.kit nav {
+  margin: 18px 0 0;
 }
 .kit > .one {
   display: grid;
@@ -1647,9 +1895,6 @@ td a:hover {
 .each > article {
   margin-bottom: 34px;
   break-inside: avoid;
-}
-.kit > [hidden] {
-  display: none;
 }
 .kit > [hidden="until-found"] {
   display: block;
@@ -1849,6 +2094,122 @@ td a:hover {
   background: none;
 }
 
+/* All about a weapon or an artifact set, as in the app (gear.js) */
+.tip {
+  position: absolute;
+  inset-block-start: 0;
+  left: 0;
+  z-index: 20;
+  display: grid;
+  gap: 16px;
+  width: max-content;
+  max-width: min(344px, calc(100vw - 16px));
+  padding: 12px;
+  border: 1px solid rgb(236 229 216 / 16%);
+  border-radius: 10px;
+  background: #050506;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 50%);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 90ms,
+    visibility 90ms;
+  pointer-events: none;
+}
+.tip.on {
+  opacity: 1;
+  visibility: visible;
+  transition-duration: 140ms, 0s;
+}
+.tip::after {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(100% - 4px);
+  left: clamp(14px, var(--at), 100% - 14px);
+  width: 8px;
+  height: 8px;
+  margin-left: -5px;
+  border: solid rgb(236 229 216 / 16%);
+  border-width: 0 1px 1px 0;
+  background: #050506;
+  rotate: 45deg;
+}
+.tip.below::after {
+  inset-block-start: -5px;
+  rotate: 225deg;
+}
+.tip > div {
+  display: grid;
+  gap: 10px;
+}
+.tip header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tip header b {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.tip header small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 0.75rem;
+}
+.tip .stars {
+  letter-spacing: 0;
+}
+.tip dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.tip dt {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--mute);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+.tip dd {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.tip section {
+  padding-top: 10px;
+  border-top: 1px solid rgb(236 229 216 / 8%);
+}
+.tip h4 {
+  margin: 0 0 2px;
+  color: #fbf8f2;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.tip [data-pieces] h4 {
+  color: #5aae8b;
+}
+.tip .not {
+  opacity: 0.5;
+}
+.tip p {
+  margin: 0;
+}
+.tip section b {
+  color: #77a2e6;
+  font-weight: 400;
+}
+
 [dir="rtl"] * {
   unicode-bidi: plaintext;
   letter-spacing: 0;
@@ -1867,20 +2228,6 @@ td a:hover {
   background-image: linear-gradient(to left, var(--line) 1px, transparent 1px);
 }
 
-@media (max-width: 1207px) {
-  .top > div {
-    flex-wrap: wrap;
-  }
-  .top nav {
-    order: 3;
-    flex: 1 1 100%;
-    margin: -12px -24px 0;
-    padding: 0 24px;
-  }
-  .top nav a {
-    line-height: 44px;
-  }
-}
 @media (max-width: 1207px) {
   .cards:not(.builds) .under {
     display: block;
@@ -1917,18 +2264,26 @@ td a:hover {
   }
   .columns,
   .doc,
-  .offer,
   .opening,
-  .setups > div,
-  .facts.three {
+  .setups > div {
     grid-template-columns: minmax(0, 1fr);
   }
   .contents {
     display: none;
   }
-  .facts.three > div + div {
-    border-inline-start: 0;
-    border-top: 1px solid var(--line);
+}
+@media (min-width: 801px) {
+  .filters {
+    position: sticky;
+    inset-block-start: var(--top);
+    z-index: 5;
+    background: var(--ink);
+  }
+  .hero > :not(.splash) {
+    max-width: min(560px, 54%);
+  }
+  .splash {
+    width: min(660px, 58%);
   }
 }
 @media (max-width: 800px) {
@@ -1940,8 +2295,11 @@ td a:hover {
   .hero > :not(.splash) {
     max-width: none;
   }
-  .splash {
+  .splash,
+  [dir="rtl"] .splash {
     --fade: linear-gradient(to top, transparent, #000 26%);
+  }
+  .splash {
     position: static;
     order: -1;
     width: calc(100% + 48px);
@@ -1959,20 +2317,20 @@ td a:hover {
   }
 }
 @media (max-width: 720px) {
-  :is(.ranking, .gains, .needs, .builds-of, .gear),
-  :is(.ranking, .gains, .needs, .builds-of, .gear) tbody {
+  :is(.ranking, .gains, .needs, .gear),
+  :is(.ranking, .gains, .needs, .gear) tbody {
     display: block;
   }
-  :is(.ranking, .gains, .builds-of, .gear) thead {
+  :is(.ranking, .gains, .gear) thead {
     display: none;
   }
-  :is(.ranking, .gains, .needs, .builds-of, .gear) tbody tr {
+  :is(.ranking, .gains, .needs, .gear) tbody tr {
     display: grid;
     gap: 10px;
     padding: 16px 0;
     border-top: 1px solid var(--line);
   }
-  :is(.ranking, .gains, .needs, .builds-of, .gear) td {
+  :is(.ranking, .gains, .needs, .gear) td {
     padding: 0;
     border: 0;
   }
@@ -2028,7 +2386,7 @@ td a:hover {
   }
   .needs thead {
     position: sticky;
-    inset-block-start: 0;
+    inset-block-start: var(--top);
     z-index: 2;
     display: block;
     padding: 10px 7px 6px;
@@ -2052,16 +2410,6 @@ td a:hover {
     display: block;
     color: var(--mute);
     font-size: 0.75rem;
-  }
-  .builds-of tr {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .builds-of td:nth-child(n + 2) {
-    grid-column: 1 / -1;
-  }
-  .builds-of .n {
-    grid-row: 1;
-    grid-column: 2 !important;
   }
   .gear td + td::before {
     margin-bottom: 6px;
@@ -2123,17 +2471,11 @@ td a:hover {
   main {
     grid-template-columns: 16px minmax(0, 1fr) 16px;
   }
-  .top > div,
+  .open {
+    display: none;
+  }
   .end > div {
     padding: 0 16px;
-  }
-  .top nav {
-    margin-inline: -16px;
-    padding: 0 16px;
-    gap: 0 20px;
-  }
-  .top .cta {
-    display: none;
   }
   h2 {
     margin-top: 56px;
@@ -2148,6 +2490,89 @@ td a:hover {
   }
   .go.stacked {
     width: auto;
+  }
+  .filters {
+    gap: 8px;
+  }
+  .filters > div {
+    flex: 1 1 100%;
+    gap: 2px;
+  }
+  .filters > div:nth-of-type(2) {
+    flex: 5 1 0;
+  }
+  .filters > div:nth-of-type(3) {
+    flex: 2 1 0;
+  }
+  .filters > div:nth-of-type(4) {
+    flex: 1 1 0;
+  }
+  .filters > div > button {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 40px;
+  }
+  .everyone {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .everyone a {
+    height: 100%;
+    min-height: 104px;
+  }
+  .everyone .face {
+    width: 76px;
+    height: auto;
+    margin-inline-start: -4px;
+  }
+  .everyone a > span {
+    padding: 10px 8px 10px 4px;
+  }
+  .everyone b {
+    font-size: 0.9375rem;
+  }
+  .everyone b .icon {
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline-start: -64px;
+    width: 16px;
+    height: 16px;
+  }
+  .everyone small {
+    font-size: 0.75rem;
+  }
+  .everyone :is(.tile, .two) {
+    width: 28px;
+    height: 28px;
+  }
+  .everyone .two .tile {
+    width: 20px;
+    height: 20px;
+  }
+  .everyone .wearing {
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .everyone i {
+    inset-block-end: 8px;
+    inset-inline-end: 8px;
+    font-size: 0.6875rem;
+  }
+  .everyone .beta {
+    inset-block-end: 6px;
+    inset-inline-end: 6px;
+    height: 17px;
+    padding-inline: 5px;
+    font-size: 0.6875rem;
+  }
+  .everyone .beta span {
+    display: none;
+  }
+  .roles {
+    gap: 0;
+  }
+  .roles > a {
+    flex: 1;
   }
   .kit nav {
     justify-content: space-between;
@@ -2237,12 +2662,6 @@ td a:hover {
   th {
     padding-inline: 8px;
   }
-  .several th.n {
-    white-space: normal;
-  }
-  .several .beside {
-    gap: 8px;
-  }
   .people {
     grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
     gap: 16px 12px;
@@ -2254,16 +2673,14 @@ td a:hover {
     grid-template-columns: minmax(0, 1fr) 112px;
     gap: 10px;
   }
-  .support,
   .offer {
-    padding: 22px 16px;
+    padding: 16px;
   }
-  .offer .can {
-    grid-template-columns: minmax(0, 1fr);
+  .offer > div {
+    flex: 1;
   }
-  .offer .can li:nth-child(2) {
-    padding-top: 12px;
-    border-top: 1px solid var(--line);
+  .offer .go {
+    flex: 1 1 100%;
   }
   .rotation {
     grid-template-columns: 32px fit-content(104px) minmax(0, 1fr);

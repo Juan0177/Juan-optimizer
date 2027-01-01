@@ -95,6 +95,7 @@
     "Natlan": "Natlan",
     "National": "Nacional",
     "Overloaded": "Sobrecarga",
+    "Overvape": "Sobrecarga e Vaporização",
     "Physical": "Físico",
     "Quickbloom": "Quickbloom",
     "Spread": "Propagação",
@@ -218,8 +219,6 @@
     "description": "Quanta Recarga de Energia sua equipe de Genshin Impact precisa? Calcule, ou veja o que cada personagem costuma precisar na versão {{game}}.",
     "heading": "Calculadora de Recarga de Energia de Genshin Impact",
     "lead": "Escolha sua equipe e veja de quanta RE cada um precisa para ter o Supremo sempre que a rotação o usa.",
-    "known": "Em equipes conhecidas: <strong>{{needs}}</strong>, calculado para a versão {{game}}.",
-    "need": "{{name}} {{range}}",
     "features": [
       "Recarga de Energia necessária para qualquer equipe",
       "Rotações, armas e constelações à sua escolha"
@@ -246,8 +245,6 @@
     "description": "Todos os DPS principais de Genshin Impact {{game}} pelo DPS da melhor equipe com C0, C2, C6 e com a própria arma, e quais constelações somam mais.",
     "heading": "Ranking de DPS dos personagens de Genshin Impact",
     "lead": "Todos os DPS principais da versão {{game}}, ordenados pelo DPS da melhor equipe de cada um, calculado golpe a golpe com as mesmas regras para todos.",
-    "oneFirst": "<strong>O maior DPS é o de {{name}}</strong>: {{c0}} com C0, {{c2}} com C2 e {{c6}} com C6.",
-    "firsts": "<strong>O maior DPS com C0 é o de {{name0}} ({{c0}})</strong>, com C2 o de {{name2}} ({{c2}}) e com C6 o de {{name6}} ({{c6}}).",
     "fiveStars": "Personagens de 5★",
     "withWeapon": "{{constellation}} + arma",
     "note": "Cada número é o DPS da equipe toda na melhor rotação encontrada para ela, com armas que não são de um banner limitado. “+ arma” é com a arma do próprio personagem de um banner limitado, ou a melhor para quem não tem uma. Os outros têm sempre as mesmas constelações: personagens de 5★ com C0 a C2, de 4★ com C6.",
@@ -265,7 +262,7 @@
     "title": "Ranking de DPS de equipes do Genshin: {{count}} equipes ({{game}})",
     "description": "O DPS de {{count}} equipes de Genshin Impact com as mesmas regras, e as melhores só com personagens de 4★: rotações, builds, recarga e armas.",
     "heading": "Ranking de DPS de equipes de Genshin Impact",
-    "lead": "{{count}} equipes, cada uma jogada golpe a golpe com a própria rotação e builds no padrão KQM, todas com as mesmas regras: contra {{enemy}} e sem armas de banners limitados. O maior DPS é o de {{first}}: {{dps}} (versão {{game}}).",
+    "lead": "{{count}} equipes, cada uma jogada golpe a golpe com a própria rotação e builds no padrão KQM, todas com as mesmas regras: contra {{enemy}} e sem armas de banners limitados.",
     "bestWith": "A melhor equipe com",
     "any": "Quaisquer personagens",
     "oneFiveStar": "Um só personagem de 5★",
@@ -291,21 +288,13 @@
     "title": "Builds do Genshin para todos os personagens: armas e artefatos ({{game}})",
     "description": "A melhor arma, conjunto de artefatos, atributos principais e Recarga de Energia de cada personagem de Genshin Impact {{game}}, pelo DPS da melhor equipe.",
     "short": "Builds de personagens",
-    "heading": "Builds de todos os personagens de Genshin Impact",
-    "lead": "A melhor arma, os artefatos e a Recarga de Energia de cada personagem na versão {{game}}, pelo DPS da melhor equipe dele, calculado golpe a golpe. A página de um personagem tem mais equipes, armas e conjuntos, e o que as constelações somam.",
-    "own": "Encontre a melhor build com seus próprios artefatos",
-    "upcoming": "Novos e futuros",
-    "bestWeapon": "Melhor arma",
-    "or": "ou {{weapon}}, {{percent}}",
-    "note": "O DPS é o da melhor equipe. A segunda arma é a melhor que não é de um banner limitado, com a parte desse DPS que ela mantém. Atributos principais: areia, cálice, tiara. Recarga de Energia: o que costumam precisar, em todas as equipes.",
-    "more": "Mais números",
-    "links": [
-      "<0>Ranking de DPS dos personagens</0>, com C0, C2 e C6 e com a arma deles",
-      "<0>DPS de {{count}} equipes</0>, com rotações e builds",
-      "<0>Calculadora de Recarga de Energia</0>, com o que cada personagem costuma precisar",
-      "<0>Para quais personagens cada arma é a melhor</0>",
-      "<0>Para quais personagens cada conjunto de artefatos é o melhor</0>"
-    ]
+    "role": "Função",
+    "roles": {
+      "dps": "DPS",
+      "subDps": "Sub-DPS",
+      "support": "Suporte",
+      "driver": "Driver"
+    }
   },
   "gear": {
     "bestFor": "Melhor para",
@@ -317,7 +306,7 @@
     "title": "Armas do Genshin: para quais personagens cada uma é a melhor ({{game}})",
     "description": "Para quais personagens de Genshin Impact {{game}} cada arma é a melhor, pelo DPS da equipe, e as melhores armas que não são de um banner limitado.",
     "heading": "Para quais personagens cada arma é a melhor?",
-    "lead": "Todas as armas que estão entre as melhores para {{count}} personagens na versão {{game}}, pelo DPS da equipe com elas, calculado golpe a golpe. Das que não são de um banner limitado, <strong>{{weapon}} é a melhor escolha para mais personagens</strong>: {{characters}}.",
+    "lead": "Todas as armas que estão entre as melhores para {{count}} personagens na versão {{game}}, pelo DPS da equipe com elas, calculado golpe a golpe.",
     "free": "As melhores armas que não são de um banner limitado",
     "freeText": "A melhor delas para cada personagem, com a parte do DPS que a equipe mantém em comparação com a melhor arma de todas.",
     "bestOfThese": "A melhor delas para",
@@ -334,7 +323,7 @@
     "title": "Artefatos do Genshin: para quais personagens cada set é o melhor ({{game}})",
     "description": "Para quais personagens de Genshin Impact {{game}} cada conjunto de artefatos é o melhor, pelo DPS da equipe com ele, e quem mais pode usá-lo.",
     "heading": "Para quais personagens cada conjunto de artefatos é o melhor?",
-    "lead": "Todos os conjuntos de artefatos que estão entre os melhores para {{count}} personagens na versão {{game}}, pelo DPS da equipe com eles, calculado golpe a golpe. <strong>{{set}} é o melhor para mais deles</strong>: {{characters}}.",
+    "lead": "Todos os conjuntos de artefatos que estão entre os melhores para {{count}} personagens na versão {{game}}, pelo DPS da equipe com eles, calculado golpe a golpe.",
     "whole": "Conjuntos de 4 peças",
     "halves": "Dois conjuntos de 2 peças cada",
     "set": "Conjunto",

@@ -225,6 +225,7 @@
   },
   "card": {
     "favorite": "Adicionar aos favoritos",
+    "guide": "Guia",
     "level": "Nv.",
     "noArtifacts": "Sem artefatos",
     "noSet": "Nenhum efeito de conjunto",

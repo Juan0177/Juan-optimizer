@@ -95,6 +95,7 @@
     "Natlan": "Natlan",
     "National": "National",
     "Overloaded": "Overloaded",
+    "Overvape": "Overvape",
     "Physical": "Physical",
     "Quickbloom": "Quickbloom",
     "Spread": "Spread",
@@ -218,8 +219,6 @@
     "description": "How much Energy Recharge does your team need? Calculate it for any Genshin Impact team, or look up the usual need of every character in version {{game}}.",
     "heading": "Genshin Impact Energy Recharge Calculator",
     "lead": "Pick your team and see how much ER everyone needs to have their Elemental Burst whenever the rotation uses it.",
-    "known": "In known teams <strong>{{needs}}</strong>, as calculated for version {{game}}.",
-    "need": "{{name}} needs {{range}}",
     "features": [
       "Energy Recharge requirements of any team",
       "Custom rotations, weapons and constellations"
@@ -245,8 +244,6 @@
     "description": "Every main DPS in Genshin Impact {{game}}, ranked by the DPS of their best team at C0, C2, C6 and with their weapon, and which constellations add most.",
     "heading": "Genshin Impact DPS ranking by character",
     "lead": "Every main DPS in version {{game}}, ranked by the DPS of their best team, calculated hit by hit with the same rules for all.",
-    "oneFirst": "<strong>The most DPS comes from {{name}}</strong>: {{c0}} at C0, {{c2}} at C2 and {{c6}} at C6.",
-    "firsts": "<strong>The most DPS at C0 comes from {{name0}} ({{c0}})</strong>, at C2 from {{name2}} ({{c2}}) and at C6 from {{name6}} ({{c6}}).",
     "fiveStars": "5★ characters",
     "withWeapon": "{{constellation}} + weapon",
     "note": "Each number is the DPS of the whole team in the best rotation found for it, with weapons that are not from a limited banner. \"+ weapon\" is with the character's own one that is, or the best for who has none. Everyone else has the same constellations each time: 5★ characters C0 to C2, 4★ characters C6.",
@@ -264,7 +261,7 @@
     "title": "Genshin Team DPS Ranking: {{count}} Teams Compared ({{game}})",
     "description": "The DPS of {{count}} Genshin Impact teams by the same rules, and the best with 4★ characters only: rotations, builds, Energy Recharge needs and weapons.",
     "heading": "Genshin Impact team DPS ranking",
-    "lead": "{{count}} teams, each played hit by hit with its own rotation and KQM-standard builds, all with the same rules: {{enemy}}, and no weapons from limited banners. The most DPS comes from {{first}}: {{dps}} (version {{game}}).",
+    "lead": "{{count}} teams, each played hit by hit with its own rotation and KQM-standard builds, all with the same rules: {{enemy}}, and no weapons from limited banners.",
     "bestWith": "The best team with",
     "any": "Any characters",
     "oneFiveStar": "One 5★ character",
@@ -290,21 +287,13 @@
     "title": "Genshin Builds for Every Character: Weapons, Artifacts, ER ({{game}})",
     "description": "The best weapon, artifact set, main stats and Energy Recharge for every Genshin Impact character in version {{game}}, by the DPS of their best team.",
     "short": "Character builds",
-    "heading": "Genshin Impact builds for every character",
-    "lead": "Each character's best weapon, artifacts and Energy Recharge in version {{game}}, by the DPS of their best team, calculated hit by hit. A character's page has more teams, weapons and sets, and what constellations add.",
-    "own": "Find the best build from your own artifacts",
-    "upcoming": "New and upcoming",
-    "bestWeapon": "Best weapon",
-    "or": "or {{weapon}}, {{percent}}",
-    "note": "The DPS is their best team's. The second weapon is the best that is not from a limited banner, with its share of that. Main stats: sands, goblet, circlet. Energy Recharge: what they usually need, over all their teams.",
-    "more": "More numbers",
-    "links": [
-      "<0>DPS ranking by character</0>, at C0, C2 and C6 and with their weapon",
-      "<0>DPS of {{count}} teams</0>, with rotations and builds",
-      "<0>Energy Recharge calculator</0>, with every character's usual need",
-      "<0>Which characters each weapon is best for</0>",
-      "<0>Which characters each artifact set is best for</0>"
-    ]
+    "role": "Role",
+    "roles": {
+      "dps": "DPS",
+      "subDps": "Sub-DPS",
+      "support": "Support",
+      "driver": "Driver"
+    }
   },
   "gear": {
     "bestFor": "Best for",
@@ -316,7 +305,7 @@
     "title": "Genshin Weapons: Which Characters Each Is Best For ({{game}})",
     "description": "Which Genshin Impact characters each weapon is best for in version {{game}}, by their team's DPS, and the best ones that are not from a limited banner.",
     "heading": "Which characters is each weapon best for?",
-    "lead": "All weapons that are among the best for {{count}} characters in version {{game}}, by the DPS of the character's team with them, calculated hit by hit. Of those that are not from a limited banner, <strong>{{weapon}} is the best choice for the most characters</strong>: {{characters}}.",
+    "lead": "All weapons that are among the best for {{count}} characters in version {{game}}, by the DPS of the character's team with them, calculated hit by hit.",
     "free": "The best weapons that are not from a limited banner",
     "freeText": "Each character's best one, with the share of the DPS that their team keeps next to their best weapon of all.",
     "bestOfThese": "Best of these for",
@@ -333,7 +322,7 @@
     "title": "Genshin Artifact Sets: Which Characters Each Is Best For ({{game}})",
     "description": "Which Genshin Impact characters each artifact set is best for in version {{game}}, by their team's DPS with it, and who else can use it.",
     "heading": "Which characters is each artifact set best for?",
-    "lead": "All artifact sets that are among the best for {{count}} characters in version {{game}}, by the DPS of the character's team with them, calculated hit by hit. <strong>{{set}} is the best for the most of them</strong>: {{characters}}.",
+    "lead": "All artifact sets that are among the best for {{count}} characters in version {{game}}, by the DPS of the character's team with them, calculated hit by hit.",
     "whole": "4-piece sets",
     "halves": "Two sets with 2 pieces each",
     "set": "Set",

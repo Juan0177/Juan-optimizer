@@ -25,6 +25,7 @@ import {
 import { ElementIcon, StatIcon } from '@genshin-optimizer/gi/svgicons'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import FavoriteRoundedIcon from '@mui/icons-material/FavoriteRounded'
+import MenuBookRoundedIcon from '@mui/icons-material/MenuBookRounded'
 import type { Theme } from '@mui/material'
 import { alpha, styled } from '@mui/material'
 import type { ReactNode } from 'react'
@@ -36,6 +37,7 @@ import { ArtifactSetName } from '../artifact/ArtifactTrans'
 import { cardButtonsSx, oncePerTheme } from '../gear/GearCard'
 import { useGearTip } from '../gear/useGearTip'
 import { ConsBadge, LevelBadge, TalentBadge } from './badges'
+import { guidePath } from './guidePath'
 import { CharacterName } from './Trans'
 
 /** The height of its cards in a list (px) */
@@ -102,6 +104,17 @@ export function CharacterCard({
       >
         <FavoriteRoundedIcon />
       </button>
+      {onClick && (
+        <a
+          className="c-guide"
+          href={guidePath(characterKey)}
+          target="_blank"
+          rel="noopener"
+        >
+          <MenuBookRoundedIcon />
+          {t('card.guide', 'Guide')}
+        </a>
+      )}
     </CharacterCardRoot>
   )
 }
@@ -420,6 +433,38 @@ const characterCardStyles = (theme: Theme) =>
       lineHeight: 1.35,
       color: theme.palette.text.secondary,
       '& b': { fontWeight: 650, color: alpha(giTokens.parchment, 0.85) },
+    },
+    // (over the end of a long line of sets, which goes under it)
+    '& .c-guide': {
+      position: 'absolute',
+      zIndex: 1,
+      right: '12px',
+      bottom: '12px',
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: '5px',
+      height: 24,
+      padding: '0 9px 0 8px',
+      borderRadius: '12px',
+      fontSize: 12,
+      fontWeight: 600,
+      textDecoration: 'none',
+      color: theme.palette.text.secondary,
+      backgroundColor: giTokens.panel,
+      boxShadow: `inset 0 0 0 1px ${giTokens.hairlineStrong}, -10px 0 10px 4px ${giTokens.panel}`,
+      transition: 'color .12s, background-color .12s',
+      '& svg': { fontSize: 14 },
+      // (room for a finger)
+      '&::before': {
+        content: '""',
+        position: 'absolute',
+        inset: '-8px -12px -12px',
+      },
+      '&:hover': {
+        color: giTokens.goldLight,
+        backgroundColor: giTokens.panelRaised,
+      },
+      '&:focus-visible': { outline: `2px solid ${giTokens.gold}` },
     },
   }) as const
 

@@ -1,7 +1,6 @@
 {
   "pageTitle": "Juan-optimizer",
   "homeTitle": "Juan-optimizer: 원신 성유물 및 빌드 최적화",
-  "characterOptimizers": "캐릭터별 최적화",
   "faq": "FAQ",
   "teamDps": "팀 DPS",
   "dpsCalculator": "DPS 계산기",
@@ -13,6 +12,7 @@
     "artifacts": "성유물",
     "characters": "캐릭터",
     "teams": "팀",
+    "guides": "가이드",
     "tools": "도구",
     "optimize": "최적화",
     "setting": "설정",
