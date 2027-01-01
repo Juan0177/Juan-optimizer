@@ -696,7 +696,7 @@ td b {
 .ranks .n .bar {
   margin-top: 6px;
 }
-.ranks + button {
+:is(.ranks, .teams) + button {
   width: 100%;
   padding: 10px 16px;
   border: 1px solid var(--line);
@@ -706,7 +706,7 @@ td b {
   font: 560 0.9375rem / 1.5 var(--sans);
   cursor: pointer;
 }
-.ranks + button:hover {
+:is(.ranks, .teams) + button:hover {
   border-color: var(--mute);
   color: var(--text);
 }

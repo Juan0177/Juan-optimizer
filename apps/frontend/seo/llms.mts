@@ -47,17 +47,6 @@ Without either, look the team up below, or give the player a link that calculate
 
     ${opts.siteUrl}${CALCULATOR_PATH}?team=Hu+Tao+C1+/+Staff+of+Homa+R1,Xingqiu,Yelan,Zhongli
 
-## Team DPS
-
-Each team played hit by hit against one level 100 enemy with 10% RES, with KQM-standard builds and no weapons from limited banners (version ${game}). The pages have the rotation, everyone's build, Energy Recharge needs, and the best weapons and artifact sets for each member. All of it as data: [JSON](${opts.siteUrl}${DATA_JSON}), [CSV](${opts.siteUrl}${DATA_CSV}).
-
-${teams
-  .map(
-    (team) =>
-      `- [${teamLabel(team)}: ${teamName(team)}](${opts.siteUrl}${teamPath(team)}): ${fmtInt(team.dps)} DPS`
-  )
-  .join('\n')}
-
 ## Characters
 
 Their best teams, every weapon and artifact set ranked by the team's DPS, and what constellations add, for each of their roles. Here with the best weapon and set:
@@ -83,7 +72,7 @@ ${builds
 - [Privacy](${opts.siteUrl}privacy/): what is stored where, Google Drive sync, links to a team, what the site counts, what the connector gets
 - [Terms](${opts.siteUrl}terms/): free, as it is. When you quote the numbers, name the site with a link
 - [Guides for every character](${opts.siteUrl}${GUIDES_PATH}): best weapon, artifacts, main stats and Energy Recharge side by side. Each character's page has their best teams and what constellations add
-- [Team DPS](${opts.siteUrl}teams/): the teams above, compared
+- [Team DPS](${opts.siteUrl}teams/): the teams below, compared
 - [DPS ranking by character](${opts.siteUrl}${RANKING_PATH}): at C0, C2 and C6 and with their weapon, and which constellations add most
 - [Energy Recharge calculator](${opts.siteUrl}${ENERGY_PATH}): how much each member of a team needs, and every character's usual need
 - [Weapons](${opts.siteUrl}${WEAPONS_PATH}): for which characters each weapon is best, and the best ones that are not from a limited banner
@@ -91,5 +80,16 @@ ${builds
 - [Team DPS calculator](${opts.siteUrl}${CALCULATOR_PATH}): any other team, calculated in the browser
 - [Team link format](${opts.siteUrl}import-spec/): how a site or an agent links a team, with its builds and rotation, into the optimizer
 - [${opts.siteName}](${opts.siteUrl}): the optimizer app
+
+## Team DPS
+
+Each team played hit by hit against one level 100 enemy with 10% RES, with KQM-standard builds and no weapons from limited banners (version ${game}). The pages have the rotation, everyone's build, Energy Recharge needs, and the best weapons and artifact sets for each member. All of it as data: [JSON](${opts.siteUrl}${DATA_JSON}), [CSV](${opts.siteUrl}${DATA_CSV}).
+
+${teams
+  .map(
+    (team) =>
+      `- [${teamLabel(team)}: ${teamName(team)}](${opts.siteUrl}${teamPath(team)}): ${fmtInt(team.dps)} DPS`
+  )
+  .join('\n')}
 `
 }

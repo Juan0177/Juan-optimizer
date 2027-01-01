@@ -6,6 +6,7 @@ import type { Upgrades } from './facts'
 import { setsTable, weaponsTable, wornText } from './gearTables.mts'
 import { ENGLISH } from './language.mts'
 import {
+  allTeamsWith,
   bar,
   beside,
   characterOf,
@@ -20,6 +21,7 @@ import {
 import { type OwnTeam, rolesIn, type TeamRole, teamsOf } from './roles.mts'
 import { cap, esc, fmtInt, list, pct } from './shell.mts'
 import {
+  bestOfKinds,
   mainsText,
   names,
   shortName,
@@ -28,7 +30,6 @@ import {
   type Teams,
   teamLabel,
   teamPath,
-  teamsWith,
 } from './teams.mts'
 import { fill } from './texts'
 import { constellationsText, legend, rotationUse, setsText } from './words'
@@ -199,37 +200,25 @@ ${teamCards(view, team, name)}
 </section>`
 }
 
-/** The best team of each kind, so that no way to play them is missing, and whichever do the most */
-function listed(own: OwnTeam[]) {
-  const kinds = own.map(({ team }) => team.kind)
-  const best = own.filter((_, i) => kinds.indexOf(kinds[i]) === i)
-  const shown = [...new Set([...best, ...own])].slice(0, LISTED)
-  return own.filter((each) => shown.includes(each))
-}
-
 function teamsTable(view: View, title: string, name: string, own: OwnTeam[]) {
-  const shown = listed(own)
-  const ownOf = (team: Team) => own.find((each) => each.team === team)!
-  const rows = teamRows(
-    view,
-    shown.map(({ team }) => team),
-    {
-      rank: (team) => own.indexOf(ownOf(team)) + 1,
-      cells(team) {
-        const { member } = ownOf(team)
-        const { weapon, sets } = member
-        return `<td class="build">${beside(
-          `${weaponTile(view, weapon, 44)}${setTiles(view, setsText(sets), 44)}`,
-          `<b>${esc(weapon.name)}</b> R${weapon.refinement}, ${esc(setsText(sets))}<small>${esc(mainsText(member))}</small><small>${wornText(member)}</small>`
-        )}</td>`
-      },
-    }
-  )
+  const teams = own.map(({ team }) => team)
+  const shown = bestOfKinds(teams, LISTED)
+  const rows = teamRows(view, shown, {
+    rank: (team) => teams.indexOf(team) + 1,
+    cells(team) {
+      const { member } = own[teams.indexOf(team)]
+      const { weapon, sets } = member
+      return `<td class="build">${beside(
+        `${weaponTile(view, weapon, 44)}${setTiles(view, setsText(sets), 44)}`,
+        `<b>${esc(weapon.name)}</b> R${weapon.refinement}, ${esc(setsText(sets))}<small>${esc(mainsText(member))}</small><small>${wornText(member)}</small>`
+      )}</td>`
+    },
+  })
   return `<h2>${esc(title)}</h2>
 <table class="teams worn"><thead><tr><th></th><th>Team, and who does how much of the damage</th><th>${esc(name)}'s build</th><th class="n">Team DPS</th></tr></thead><tbody>
 ${rows}
 </tbody></table>
-<p class="note">Without weapons from limited banners.${own.length > shown.length ? ` <a href="${view.to(teamsWith(name))}">All ${teamsOf(name, view.data.teams).length} teams with ${esc(name)}</a>` : ''}</p>`
+<p class="note">Without weapons from limited banners.${own.length > shown.length ? ` ${allTeamsWith(view, name)}` : ''}</p>`
 }
 
 /** The constellations with which the team does less than with the one before, in the same rotation */

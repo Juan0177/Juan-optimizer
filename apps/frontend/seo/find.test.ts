@@ -73,3 +73,46 @@ describe('the search field of a page', () => {
     expect(shown('table')).toEqual(['swords', 'polearms'])
   })
 })
+
+describe('a long list', () => {
+  const button = () => document.querySelector<HTMLElement>('.rest')!
+
+  beforeAll(async () => {
+    vi.resetModules()
+    document.body.innerHTML = `
+<label class="find" hidden><input type="search"></label>
+<section data-group>
+<table><tbody>
+${row('first', '', '<a href="#">Raiden National</a>')}
+${row('second', '', '<a href="#">Hu Tao Vaporize</a>')}
+${row('third', '', '<a href="#">Eula Physical</a>')}
+</tbody></table>
+<button class="rest" data-after="1" hidden>All 3</button>
+</section>
+<p class="nobody" hidden>Nothing</p>`
+    history.replaceState(null, '', '/teams/')
+    // @ts-expect-error a script of the pages, without types
+    await import('./find.js')
+  })
+
+  it('begins with its first rows', () => {
+    expect(shown('tr')).toEqual(['first'])
+    expect(button().hidden).toBe(false)
+  })
+
+  it('is searched as a whole', () => {
+    expect(type('hu tao')).toEqual(['second'])
+    expect(button().hidden).toBe(true)
+    expect(type('')).toEqual(['first'])
+    expect(button().hidden).toBe(false)
+  })
+
+  it('has all of them once asked to', () => {
+    button().click()
+    expect(shown('tr')).toEqual(['first', 'second', 'third'])
+    expect(document.activeElement?.textContent).toBe('Hu Tao Vaporize')
+    expect(button().hidden).toBe(true)
+    type('eula')
+    expect(type('')).toHaveLength(3)
+  })
+})

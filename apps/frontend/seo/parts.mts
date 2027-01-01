@@ -14,6 +14,7 @@ import {
   teamLabel,
   teamName,
   teamPath,
+  teamsWith,
 } from './teams.mts'
 
 export { bar, beside, icon, mainStats } from './markup'
@@ -167,6 +168,9 @@ export function teamRows(
     })
     .join('\n')
 }
+
+export const allTeamsWith = ({ to, data }: View, name: string) =>
+  `<a href="${to(teamsWith(name))}">All ${data.teams.filter((team) => names(team).includes(name)).length} teams with ${esc(name)}</a>`
 
 export const rotationView = (
   view: View,

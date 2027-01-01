@@ -3,7 +3,7 @@
  * `data-also`, only those with every word typed are shown, and no section that has none of them.
  * Of the rows with `data-is`, only those that are one of what is pressed in each group of buttons:
  * that stays in the page's address. Typing anywhere on the page is a search, and so is a link with
- * `?find=`.
+ * `?find=`. A long list begins with its first rows, and the button after it (`.rest`) adds the others.
  */
 const field = document.querySelector('.find')
 const input = field.querySelector('input')
@@ -12,6 +12,12 @@ const nobody = document.querySelector('.nobody')
 const clear = document.querySelector('.filters > .clear')
 const groups = [...document.querySelectorAll('.filters > [role="group"]')]
 const buttons = groups.flatMap((group) => [...group.children])
+const restButton = document.querySelector('.rest')
+let rest = restButton
+  ? [...restButton.previousElementSibling.tBodies[0].rows].slice(
+      Number(restButton.dataset.after)
+    )
+  : []
 const hasMouse = matchMedia('(hover: hover)').matches
 const plain = (text) =>
   text
@@ -70,9 +76,11 @@ function show() {
       ? (shown.find(isCalled) ?? shown[0])
       : undefined
   first = called?.row
+  const isAsked = words.length + only.length > 0
+  if (restButton) restButton.hidden = isAsked || !rest.length
   for (const each of rows) {
     const { row } = each
-    row.hidden = !shown.includes(each)
+    row.hidden = !shown.includes(each) || (!isAsked && rest.includes(row))
     row.toggleAttribute('data-first', row === first)
     row.style.order = isCalled(each) ? '' : 1
   }
@@ -82,7 +90,7 @@ function show() {
   if (!clear) return
   found.textContent =
     shown.length < rows.length ? `${shown.length} / ${rows.length}` : ''
-  clear.disabled = !words.length && !only.length
+  clear.disabled = !isAsked
 }
 
 function filter() {
@@ -98,6 +106,12 @@ function filter() {
 }
 
 input.addEventListener('input', show)
+restButton?.addEventListener('click', () => {
+  const [next] = rest
+  rest = []
+  show()
+  next.querySelector('a').focus({ preventScroll: true })
+})
 for (const button of buttons)
   button.addEventListener('click', () => {
     press(button, !isPressed(button))

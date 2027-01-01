@@ -177,6 +177,13 @@ export const teamPath = (team: Team) =>
 /** The list of all teams with only theirs in it (find.js) */
 export const teamsWith = (name: string) =>
   `${TEAMS_PATH}?find=${encodeURIComponent(name)}#find`
+/** The best team of each kind, so that no way to play is missing, and whichever do the most */
+export function bestOfKinds(teams: readonly Team[], count: number) {
+  const kinds = teams.map(({ kind }) => kind)
+  const best = teams.filter(({ kind }, i) => kinds.indexOf(kind) === i)
+  const shown = [...new Set([...best, ...teams])].slice(0, count)
+  return teams.filter((team) => shown.includes(team))
+}
 export const teamName = (team: Team, language = ENGLISH) =>
   language.row(names(team).map(language.character))
 /** The calculator with this team in it, from the site's root */
