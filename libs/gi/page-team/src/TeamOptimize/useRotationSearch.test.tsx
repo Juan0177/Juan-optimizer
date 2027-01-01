@@ -61,6 +61,9 @@ afterEach(() => {
 
 const first6: RotationTimingSettings = { edits: {}, rotations: 6 }
 
+const namesOf = (keys: CharacterKey[]) =>
+  keys.map((characterKey) => ({ characterKey, name: characterKey }))
+
 /** The search of a KQM tab whose rotation has this first one written, and is counted so */
 function open(
   timing: RotationTimingSettings,
@@ -70,13 +73,9 @@ function open(
   teamOpt = initTeamOpt()
 ) {
   const { database, teamId } = replayTeam(keys, '')
-  const names = keys.map((characterKey) => ({
-    characterKey,
-    name: characterKey,
-  }))
   const onTiming = vi.fn()
   const { result, rerender } = renderHook(
-    ({ text }) =>
+    ({ text, names }) =>
       useRotationSearch({
         tab: 'kqm',
         teamId,
@@ -87,7 +86,7 @@ function open(
         onTiming,
       }),
     {
-      initialProps: { text },
+      initialProps: { text, names: namesOf(keys) },
       wrapper: ({ children }: { children: ReactNode }) => (
         <DatabaseContext.Provider value={{ database } as never}>
           {children}
@@ -98,7 +97,9 @@ function open(
   return {
     onTiming,
     search: () => result.current,
-    write: (text: string) => rerender({ text }),
+    /** Another rotation, for the same team or another */
+    write: (text: string, team = keys) =>
+      rerender({ text, names: namesOf(team) }),
     pick: (main: CharacterKey) => act(() => result.current.setMain(main)),
     count: (isCounted: boolean) =>
       act(() => result.current.setCounted(isCounted)),
@@ -211,6 +212,21 @@ describe('the main DPS of what a search found', () => {
     expect(search().settings.main).toBe('Furina')
     expect(search().otherMain).toEqual({ before: 'Neuvillette', now: 'Furina' })
   })
+
+  it.each([
+    'found',
+    'picked',
+  ])('is someone of the team once the %s one has left it', async (way) => {
+    finds.push(his)
+    const { search, pick, write, start } = open(first6, '', keys, his)
+    if (way === 'picked') pick('Neuvillette')
+    else write('Neuvillette E hCA')
+    expect((await start()).main).toBe('Neuvillette')
+    write(his, ['Furina', 'HuTao'])
+    expect(search().settings.main).toBe('Furina')
+    expect(search().otherMain).toBeUndefined()
+    expect((await start()).main).toBe('Furina')
+  })
 })
 
 describe('what a search is set to, for a team nobody chose anything for', () => {
@@ -230,10 +246,7 @@ describe('what a search is set to, for a team nobody chose anything for', () => 
   ) {
     const keys: CharacterKey[] = ['Furina', 'Neuvillette']
     const { database, teamId } = from ?? replayTeam(keys, '')
-    const names = keys.map((characterKey) => ({
-      characterKey,
-      name: characterKey,
-    }))
+    const names = namesOf(keys)
     const rid = rotationIdOf(teamId, tab === 'kqm')
     const { result, unmount } = renderHook(
       () => {
