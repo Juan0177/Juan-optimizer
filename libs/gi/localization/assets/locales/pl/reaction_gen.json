@@ -1,0 +1,21 @@
+{
+  "superconduct": {
+    "name": "Superconduct",
+    "desc": {
+      "0": "Gdy <strong>Cryo</strong> spotyka <strong>Electro</strong>, zachodzi reakcja <strong>Superconduct</strong>. Zadaje <strong>obszarowe obrażenia Cryo</strong> i na pewien czas <strong>zmniejsza odporność fizyczną trafionych celów</strong>."
+    }
+  },
+  "stellarconduct": {
+    "name": "Stellar-Conduct",
+    "desc": {
+      "0": "Gdy <strong>Cryo</strong> spotyka <strong>Electro</strong> i spełnione są określone warunki, zachodzi specjalna reakcja <strong>Stellar-Conduct</strong>. Powstaje wtedy Starlight Prism, a okolica na krótki czas zmienia się w niezwykłe Polestar Field.",
+      "1": "Wszystkie postacie wewnątrz Polestar Field otrzymują bonus do obrażeń Cryo i Electro. Gdy przeciwnicy w polu zostają trafieni atakami Cryo lub Electro, pole gromadzi rozpraszającą się energię żywiołów i co 4 s całą ją uwalnia. To jeszcze bardziej zwiększa wspomniany bonus do obrażeń, a na 4 s także współczynnik bazowych obrażeń Stellar-Conduct.",
+      "2": "Ponadto przeciwnicy wewnątrz Polestar Field mają zmniejszoną odporność fizyczną."
+    },
+    "fieldName": "Polestar Field",
+    "fieldDesc": {
+      "0": "Gdy Cryo spotyka Electro i spełnione są określone warunki, zachodzi specjalna reakcja Stellar-Conduct.",
+      "1": "Ta reakcja tworzy specjalne Polestar Field. Im więcej razy przeciwnicy zostaną w nim trafieni obrażeniami Cryo lub Electro, tym większe obrażenia Cryo, Electro i Stellar-Conduct otrzymują."
+    }
+  }
+}

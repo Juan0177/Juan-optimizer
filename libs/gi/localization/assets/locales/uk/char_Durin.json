@@ -1,0 +1,13 @@
+{
+  "burstForm": "Стан <strong>Essential Transmutation</strong>",
+  "whiteForm": "<strong>Confirmation of Purity</strong>",
+  "darkForm": "<strong>Denial of Darkness</strong>",
+  "a1Dendro": "Після того, як хтось із команди викликає реакцію <pyro>Горіння</pyro> або завдає <pyro>шкоди Піро</pyro> чи <dendro>шкоди Дендро</dendro> ворогу під дією <pyro>Горіння</pyro>",
+  "a1Anemo": "Після того, як хтось із команди викликає <pyro>Розсіювання Піро</pyro>",
+  "a1Geo": "Після того, як хтось із команди викликає <pyro>Кристалізацію Піро</pyro>",
+  "burstPeriodic_mult_": "Множник періодичної шкоди вибуху",
+  "a4Cond": "Витрачається стек Primordial Fusion",
+  "c1Cond": "Витрачається стек <strong>Cycle of Enlightenment</strong>",
+  "burst_defIgn_": "Ігнорування DEF вибухом",
+  "dark_burst_defIgn_": "Ігнорування DEF вибухом у Denial of Darkness"
+}

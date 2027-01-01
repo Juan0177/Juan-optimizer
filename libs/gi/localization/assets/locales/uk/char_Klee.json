@@ -1,0 +1,12 @@
+{
+  "boomDmg": "Шкода Boom-Boom Strike",
+  "boomStam": "Витрата витривалості Boom-Boom Strike",
+  "boom_dmg_": "Бонус шкоди Boom-Boom Strike",
+  "boom_mult_": "Множник Boom-Boom Strike",
+  "lockedCond": "Є Boom Badge",
+  "c1Cond": "Після виклику іскри",
+  "c2CondName": "Ворога вражають міни <strong>Jumpty Dumpty</strong>",
+  "c6CondName": "Після застосування Sparks 'n' Splash",
+  "a1CondName": "Має вибухову іскру",
+  "a1CondName2": "Наступна заряджена атака не витрачає витривалості."
+}

@@ -1,0 +1,21 @@
+{
+  "burst": {
+    "lifeDrain_": "Втрата HP",
+    "currentHPPerSec": "(поточного HP/с)",
+    "incJump": "Значно більша висота стрибка",
+    "inBurst": "Під дією <strong>Bane of All Evil</strong>",
+    "stack": "Час у <strong>Bane of All Evil</strong>"
+  },
+  "skillStack": "Попередні застосування <strong>Lemniscatic Wind Cycling</strong>",
+  "enlightened": {
+    "a1HitStack": "Влучання атаки в падінні або навички в <strong>Bane of All Evil</strong>",
+    "impactMult": "Шкода приземлення атаки в падінні (від початкової)",
+    "featheredDmg": "Шкода Feathered Fight",
+    "featheredStacks": "Макс. стеків Feathered Fight",
+    "grandAccordEnergy": "Відновлено енергії (раз за бій)",
+    "c1Energy": "Відновлено енергії за витрату Feathered Fight",
+    "c2Cond": "Скільки разів втрачено HP на полі",
+    "c6FeatheredDmg": "Додаткова шкода Feathered Fight (за витрачений стек)",
+    "c1Feathered": "Після отримання <strong>Feathered Fight</strong>"
+  }
+}

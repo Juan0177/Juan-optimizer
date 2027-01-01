@@ -1,4 +1,4 @@
-import { Fold } from '@genshin-optimizer/common/ui'
+import { Fold, LeftToRight } from '@genshin-optimizer/common/ui'
 import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
 import { previewRotation } from '@genshin-optimizer/engine/optimizers/team'
 import type {
@@ -590,115 +590,118 @@ export function RotationReadout({
       </Box>
     )
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        columnGap: 1,
-        rowGap: 0.75,
-        minWidth: 0,
-      }}
-    >
-      {!!openerSteps.length && (
-        <>
-          <Box
-            component="span"
-            sx={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              columnGap: 1,
-              rowGap: 0.5,
-            }}
-          >
-            <Box component="span" sx={type.label}>
-              {t('teamOpt.writer.opener', 'First rotation only')}
-            </Box>
-            {openerSteps.map((step, i) => (
-              <Fragment key={i}>
-                {i > 0 && <Arrow />}
-                <Step
-                  step={step}
-                  written={openerWritten[i]}
-                  name={nameOf(step.characterKey)}
-                  muted={!counted}
-                />
-              </Fragment>
-            ))}
-          </Box>
-          <Box
-            aria-hidden
-            sx={{ width: '1px', height: 18, bgcolor: tokens.hairlineStrong }}
-          />
-        </>
-      )}
-      {/* (the first rotation alone, counted from the start: the rotation is not played) */}
-      {parsed.steps.map((step, i) => (
-        <Fragment key={i}>
-          {i > 0 && <Arrow />}
-          <Step
-            step={step}
-            written={written[i]}
-            name={nameOf(step.characterKey)}
-            muted={first === 1 && counted && !!openerSteps.length}
-          />
-        </Fragment>
-      ))}
-      {parsed.loopsTo && (
-        <>
-          <Arrow />
-          <Tooltip
-            arrow
-            title={t('teamOpt.writer.loopsTo', {
-              defaultValue: 'Loops back to {{name}}',
-              name: nameOf(parsed.loopsTo),
-            })}
-          >
+    <LeftToRight>
+      {' '}
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          columnGap: 1,
+          rowGap: 0.75,
+          minWidth: 0,
+        }}
+      >
+        {!!openerSteps.length && (
+          <>
             <Box
               component="span"
               sx={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 0.375,
-                color: 'text.secondary',
+                flexWrap: 'wrap',
+                columnGap: 1,
+                rowGap: 0.5,
               }}
             >
-              <ReplayRoundedIcon sx={{ fontSize: 15 }} />
-              <MemberAvatar characterKey={parsed.loopsTo} size={18} />
+              <Box component="span" sx={type.label}>
+                {t('teamOpt.writer.opener', 'First rotation only')}
+              </Box>
+              {openerSteps.map((step, i) => (
+                <Fragment key={i}>
+                  {i > 0 && <Arrow />}
+                  <Step
+                    step={step}
+                    written={openerWritten[i]}
+                    name={nameOf(step.characterKey)}
+                    muted={!counted}
+                  />
+                </Fragment>
+              ))}
             </Box>
-          </Tooltip>
-        </>
-      )}
-      {!!warnings.length && (
-        <Box
-          component="span"
-          role="status"
-          sx={{
-            flexBasis: '100%',
-            display: 'grid',
-            gap: 0.25,
-            color: 'warning.main',
-            fontSize: 12.5,
-            lineHeight: 1.5,
-            wordBreak: 'break-word',
-          }}
-        >
-          {warnings.map((w, i) => (
             <Box
-              key={`${i}:${w}`}
-              component="span"
-              sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.5 }}
+              aria-hidden
+              sx={{ width: '1px', height: 18, bgcolor: tokens.hairlineStrong }}
+            />
+          </>
+        )}
+        {/* (the first rotation alone, counted from the start: the rotation is not played) */}
+        {parsed.steps.map((step, i) => (
+          <Fragment key={i}>
+            {i > 0 && <Arrow />}
+            <Step
+              step={step}
+              written={written[i]}
+              name={nameOf(step.characterKey)}
+              muted={first === 1 && counted && !!openerSteps.length}
+            />
+          </Fragment>
+        ))}
+        {parsed.loopsTo && (
+          <>
+            <Arrow />
+            <Tooltip
+              arrow
+              title={t('teamOpt.writer.loopsTo', {
+                defaultValue: 'Loops back to {{name}}',
+                name: nameOf(parsed.loopsTo),
+              })}
             >
-              <WarningAmberRoundedIcon
-                sx={{ fontSize: 15, flexShrink: 0, mt: '1px' }}
-              />
-              {w}
-            </Box>
-          ))}
-        </Box>
-      )}
-    </Box>
+              <Box
+                component="span"
+                sx={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 0.375,
+                  color: 'text.secondary',
+                }}
+              >
+                <ReplayRoundedIcon sx={{ fontSize: 15 }} />
+                <MemberAvatar characterKey={parsed.loopsTo} size={18} />
+              </Box>
+            </Tooltip>
+          </>
+        )}
+        {!!warnings.length && (
+          <Box
+            component="span"
+            role="status"
+            sx={{
+              flexBasis: '100%',
+              display: 'grid',
+              gap: 0.25,
+              color: 'warning.main',
+              fontSize: 12.5,
+              lineHeight: 1.5,
+              wordBreak: 'break-word',
+            }}
+          >
+            {warnings.map((w, i) => (
+              <Box
+                key={`${i}:${w}`}
+                component="span"
+                sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.5 }}
+              >
+                <WarningAmberRoundedIcon
+                  sx={{ fontSize: 15, flexShrink: 0, mt: '1px' }}
+                />
+                {w}
+              </Box>
+            ))}
+          </Box>
+        )}
+      </Box>
+    </LeftToRight>
   )
 }
 

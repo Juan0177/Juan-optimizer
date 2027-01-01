@@ -1,0 +1,78 @@
+{
+  "loadoutSettings": {
+    "theorycraftBtn": "Theorycraft tego buildu",
+    "alert": "<strong>Loadouty</strong> zawierają dane postaci zależne od kontekstu: dodatkowe statystyki, efekty warunkowe, cele łączone i ustawienia optymalizacji. Jeden <strong>loadout</strong> może służyć wielu drużynom.",
+    "builds": "Buildy",
+    "newBuildBtn": "Nowy build",
+    "tcBuilds": "Buildy TC",
+    "newTcBuildBtn": "Nowy build TC",
+    "theorycraftHint": "Zaczyna jako kopia obecnego buildu i otwiera ją w karcie „Theorycraft”"
+  },
+  "mTargetEditor": {
+    "noReaction": "Bez reakcji",
+    "title": "Edytor celu",
+    "rankMobile": "#",
+    "rank": "Pozycja #",
+    "desc": "Opis celu"
+  },
+  "mTargetImport": {
+    "label": "Dane JSON",
+    "import": "Importuj",
+    "about": "Wklej tekst celu, który ktoś udostępnił, albo celu z poradnika KQM.",
+    "heading": "Importuj cel",
+    "importTeam": "Zaimportuj jako drużynę",
+    "isTeam": "To drużyna, a nie cel.",
+    "notTarget": "To nie jest tekst celu.",
+    "invalid": "Nieprawidłowe ustawienia celu łączonego",
+    "failed": "Import danych się nie powiódł.",
+    "team": "Próbujesz zaimportować drużynę. Przejść na stronę importu drużyn?",
+    "button": "Importuj cel łączony",
+    "title": "Importuj cel łączony",
+    "desc": "Zaimportuj poniżej cel łączony w formacie JSON.",
+    "placeholder": "Wklej tu JSON drużyny"
+  },
+  "showFormulas": {
+    "title": "Wzory i obliczenia"
+  },
+  "loDropdown": {
+    "createModal": {
+      "title": "Utwórz nowy loadout dla postaci <2/>",
+      "label": "Nazwa nowego loadoutu",
+      "placeholder": "Nazwa nowego loadoutu",
+      "desc": "Opis nowego loadoutu",
+      "cancel": "Anuluj",
+      "confirm": "Potwierdź"
+    },
+    "label": "Loadout: ",
+    "create": "Utwórz nowy loadout",
+    "multi": "Cele łączone: {{count}}"
+  },
+  "loadoutDelModal": {
+    "cancel": "Anuluj",
+    "condi": "Efekty warunkowe: ",
+    "title": "Usunąć loadout: <1>{{name}}</１>?",
+    "desc": "Usunięcie loadoutu usunie też te dane:",
+    "mTargets": "Wszystkie własne cele łączone: ",
+    "bonus": "Dodatkowe statystyki: ",
+    "optConfig": "Ustawienia optymalizacji",
+    "affected": "Loadout zniknie z drużyn, które go używają. Same drużyny nie zostaną usunięte. Dotyczy drużyn: ",
+    "delete": "Usuń"
+  },
+  "loadoutHeader": {
+    "mltTargets": "Własne cele łączone: ",
+    "optTarget": "Cel optymalizacji:"
+  },
+  "loadoutEditor": {
+    "label": "Nazwa loadoutu",
+    "placeholder": "Nazwa loadoutu",
+    "desc": "Opis loadoutu",
+    "dupBtn": "Duplikuj loadout",
+    "delBtn": "Usuń loadout",
+    "optTarget": "Cel optymalizacji",
+    "conditionals": "Efekty warunkowe: ",
+    "teams": "Drużyny",
+    "addNewTeam": "Dodaj nową drużynę",
+    "bonusStats": "Dodatkowe statystyki",
+    "mltTargets": "Własne cele łączone"
+  }
+}

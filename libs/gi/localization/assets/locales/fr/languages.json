@@ -1,4 +1,5 @@
 {
+  "ar": "Arabe",
   "chs": "Chinois (Simplifié)",
   "cht": "Chinois (Traditionnel)",
   "de": "Allemand",
@@ -6,12 +7,14 @@
   "es": "Espagnol",
   "fr": "Français",
   "id": "Indonésien",
+  "it": "Italien",
   "ja": "Japonais",
   "ko": "Coréen",
+  "pl": "Polonais",
   "pt": "Portugais",
   "ru": "Russe",
   "th": "Thaïlandais",
-  "vi": "Vietnamien",
-  "it": "Italien",
-  "tr": "Turc"
+  "tr": "Turc",
+  "uk": "Ukrainien",
+  "vi": "Vietnamien"
 }

@@ -1,0 +1,8 @@
+{
+  "skillArmedCond": "W stanie <strong>Armed for Action</strong>",
+  "a1StacksCond": "Ładunki <strong>Disciplinary Action</strong>",
+  "spiritMult_": "Mnożnik obrażeń <strong>Spirit Blade</strong>",
+  "transposeDmg": "Obrażenia Windborne Sword: Transpose",
+  "transposeSwordDmg": "Obrażenia Spirit Blade z Windborne Sword: Transpose",
+  "transposeSwordStellarswirlDmg": "Obrażenia Stellar Swirl Spirit Blade z Windborne Sword: Transpose"
+}

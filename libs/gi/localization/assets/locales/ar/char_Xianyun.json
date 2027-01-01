@@ -1,0 +1,21 @@
+{
+  "a4Cond": "لدى Starwicker تراكمات Adeptal Assistance",
+  "c4Heal": "شفاء Mystery Millet Gourmet",
+  "wave_critDMG_": "ضرر الكريت لـ Driftcloud Wave",
+  "a1Cond": "Storm Pinion",
+  "c6Cond": "استخدامات Skyladder",
+  "enlightened": {
+    "c2OtherAtk": "قيمة ATK لأعضاء Enlightened الآخرين",
+    "c6DefRed": "بعد إصابة العدو بـ Driftcloud Wave",
+    "grandAccordRes": "ضربة Starwicker (عنصر العضو النشط)",
+    "ele": {
+      "anemo": "<anemo>أنيمو</anemo>",
+      "geo": "<geo>جيو</geo>",
+      "electro": "<electro>إلكترو</electro>",
+      "hydro": "<hydro>هايدرو</hydro>",
+      "pyro": "<pyro>بايرو</pyro>",
+      "cryo": "<cryo>كرايو</cryo>",
+      "dendro": "<dendro>ديندرو</dendro>"
+    }
+  }
+}

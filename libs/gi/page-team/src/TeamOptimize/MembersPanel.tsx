@@ -37,7 +37,7 @@ import {
   useTheme,
 } from '@mui/material'
 import type { ReactNode } from 'react'
-import { useId, useMemo, useState } from 'react'
+import { Fragment, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MemberRatingLine } from '../Benchmark/MemberRatingLine'
 import {
@@ -626,10 +626,10 @@ function ConflictChip({
                 : t(`artifact:slotName.${c.slotKey}`, c.slotKey ?? '')}
               {': '}
               {c.members.map((k, i) => (
-                <span key={k}>
+                <Fragment key={k}>
                   {i > 0 && ', '}
                   <CharacterName characterKey={k} gender={gender} />
-                </span>
+                </Fragment>
               ))}
             </Box>
           ))}
@@ -672,10 +672,10 @@ function ConflictChip({
               count: conflicts.length,
             })}{' '}
         {others.map((k, i) => (
-          <span key={k}>
+          <Fragment key={k}>
             {i > 0 && ', '}
             <CharacterName characterKey={k} gender={gender} />
-          </span>
+          </Fragment>
         ))}
       </Box>
     </Tooltip>

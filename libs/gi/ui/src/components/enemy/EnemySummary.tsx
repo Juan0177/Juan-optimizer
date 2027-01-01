@@ -16,6 +16,7 @@ import {
 import { stygianBossIcons } from '@genshin-optimizer/gi/assets'
 import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
 import type { Team } from '@genshin-optimizer/gi/db'
+import { useIsRightToLeft } from '@genshin-optimizer/gi/i18n'
 import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
 import { Box, Tooltip } from '@mui/material'
 import type { TFunction } from 'i18next'
@@ -254,6 +255,7 @@ function goneLabel(t: TFunction, key: ReactElement['key']) {
  */
 export function EnemyChange({ was, now }: { was: RunEnemy; now: RunEnemy }) {
   const { t } = useTranslation(['page_team', 'stygian'])
+  const isRightToLeft = useIsRightToLeft()
   const before = summaryParts(t, was)
   const after = summaryParts(t, now)
   const shown = (
@@ -300,7 +302,7 @@ export function EnemyChange({ was, now }: { was: RunEnemy; now: RunEnemy }) {
           aria-hidden
           sx={{ color: 'text.secondary', fontWeight: 400 }}
         >
-          →
+          {isRightToLeft ? '←' : '→'}
         </Box>
         {dotted(changed)}
       </Box>

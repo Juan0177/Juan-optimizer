@@ -1,0 +1,141 @@
+{
+  "name": "Somnia",
+  "title": "Creation of Simulated Cognition",
+  "description": "مزيج من مجموعة من المفاهيم. توجد في حالات وأطوار متعددة. هل هي حقيقية أصلا؟",
+  "constellationName": "Mathematica Felina",
+  "auto": {
+    "name": "Astral Abacus",
+    "fields": {
+      "normal": {
+        "0": "<strong><strong>الهجوم العادي</strong>",
+        "1": "حتى 4 هجمات متتالية، تطلق خرزات تسبب <electro>ضرر إلكترو</electro> من Astral Abacus لديها."
+      },
+      "charged": {
+        "0": "<strong>الهجوم المشحون</strong>",
+        "1": "يستهلك قدرا من الستامينا للشحن وإطلاق تيار متواصل من خرزات إلكترو، تسبب <electro>ضرر إلكترو</electro> لما يصل إلى 4 أهداف كل 0.3 ث.",
+        "2": "تزداد مقاومة Somnia للمقاطعة ويمكنها التحرك أثناء الهجوم المشحون."
+      },
+      "plunging": {
+        "0": "<strong>هجوم الانقضاض</strong>",
+        "1": "تطلق خرزات إلكترو على الأرض، وتسبب <electro>ضرر إلكترو AoE</electro> عند الارتطام."
+      }
+    },
+    "skillParams": {
+      "0": "ضرر الضربة 1",
+      "1": "ضرر الضربة 2",
+      "2": "ضرر الضربة 3",
+      "3": "ضرر الضربة 4",
+      "4": "ضرر تيار الهجوم المشحون",
+      "5": "تكلفة ستامينا الهجوم المشحون",
+      "6": "ضرر الانقضاض",
+      "7": "ضرر الانقضاض المنخفض/العالي"
+    }
+  },
+  "skill": {
+    "name": "Cosmic Calculator",
+    "description": {
+      "0": "تكثف Somnia طاقة هائلة من Astral Abacus لتُحدث انفجارا يسبب <electro>ضرر إلكترو AoE</electro>، وتنشئ فوق رأسها Self-Containing Sigil بمحتوى لا يمكن تعريفه.",
+      "1": "يمنحها Self-Containing Sigil تأثير Schrödinger Superposition.",
+      "2": "<br/>",
+      "3": "<strong>Schrödinger Superposition</strong>",
+      "4": "يزداد ضرر الهجمات العادية والمشحونة لدى Somnia حسب إتقان العناصر لديها.",
+      "5": "ينتهي Schrödinger Superposition عند انتهاء مدة Self-Containing Sigil أو عند مغادرة Somnia الساحة."
+    },
+    "skillParams": {
+      "0": "ضرر المهارة",
+      "1": "المدة",
+      "2": "وقت التهدئة"
+    }
+  },
+  "burst": {
+    "name": "Parallax Paws",
+    "description": {
+      "0": "تستدعي Somnia حولها Celestial Cyclone على شكل نجمة، تطلق دفعة من <electro>ضرر إلكترو</electro> عند توسعها. يبقى المجال ويسبب <electro>ضرر إلكترو AoE</electro> متواصلا للأعداء داخله كل 1 ث.",
+      "1": "أثناء نشاط Celestial Cyclone يزداد إتقان العناصر لدى Somnia بشكل مضاعف.",
+      "2": "كما تحصل Somnia أثناء نشاط Celestial Cyclone على Stellar Statistics. في هذه الحالة يمكنها ضبط Astral Abacus على وضع Multiplication أو Addition أو Subtraction، ويمنح كل وضع هجماتها وCelestial Cyclone بافات مختلفة. لا يمكن تفعيل أكثر من وضع واحد في الوقت نفسه.",
+      "3": "<br/>",
+      "4": "أوضاع Abacus",
+      "5": [
+        "<strong>Multiplication</strong>: داخل Celestial Cyclone تتشبع أسلحة كل الشخصيات التي تحمل سيفا أو كلايمور أو رمحا بـ <electro>إلكترو</electro>. وتفعّل ضربات الهجوم العادي أو المشحون داخل المجال Star Sunder، وهو انفجار إلكترو منسق يسبب <electro>ضرر إلكترو AoE</electro> حسب إتقان العناصر لدى Somnia. يمكن تفعيل Star Sunder مرة كل 1.5 ث.",
+        "<strong>Addition</strong>: يزداد نطاق Celestial Cyclone وضررها. وعند إصابة عدو تفعّل الهجمات العادية والمشحونة لدى Somnia انفجار Supernova الذي يسبب <electro>ضرر إلكترو AoE</electro> حسب إتقان العناصر لديها. يمكن تفعيل هذا التأثير مرة كل 0.75 ث.",
+        "<strong>Subtraction</strong>: يقل نطاق Celestial Cyclone وضررها، لكنها تطبق تأثير \"Less Than Three\" على الأعداء داخلها. يخفض \"Less Than Three\" المقاومة العنصرية والفيزيائية للعدو حسب إتقان العناصر لدى Somnia. كما يزداد ضرر هجماتها العادية والمشحونة حسب إتقان العناصر لديها."
+      ]
+    },
+    "skillParams": {
+      "0": "ضرر المهارة",
+      "1": "إتقان العناصر",
+      "2": "الضرر المستمر لـ Celestial Cyclone (Multiplication)",
+      "3": "ضرر Star Sunder",
+      "4": "الضرر المستمر لـ Celestial Cyclone (Addition)",
+      "5": "ضرر Supernova",
+      "6": "الضرر المستمر لـ Celestial Cyclone (Subtraction)"
+    }
+  },
+  "passive1": {
+    "name": "Quick Calculation",
+    "description": {
+      "0": "تستهلك الهجمات المشحونة لدى Somnia ستامينا أقل بنسبة 20% وتُشحن أسرع بنسبة 20%."
+    }
+  },
+  "passive2": {
+    "name": "Math Whiz",
+    "description": {
+      "0": "طوال مدة Celestial Cyclone يزداد إتقان العناصر لدى Somnia بنسبة 5% لكل ضربة من Celestial Cyclone وStar Sunder وSupernova، حتى 25% كحد أقصى."
+    }
+  },
+  "passive3": {
+    "name": "Insomniac Iteration",
+    "description": {
+      "0": "في الليل (18:00 - 6:00) يسرّع إنشاء البيلدات في Stellar Optimizer بنسبة 10%."
+    }
+  },
+  "constellation1": {
+    "name": "Decimal Point",
+    "description": {
+      "0": "للهجمات العادية والمشحونة لدى Somnia احتمال 25% لإحداث ضعف الضرر."
+    }
+  },
+  "constellation2": {
+    "name": "Prime Number",
+    "description": {
+      "0": "عندما تكون Somnia تحت تأثير Schrödinger Superposition، تعطيها كل ضربة هجوم عادي أو مشحون تراكما من Natural Number. وعندما يكون عدد تراكمات Natural Number أوليا، يحصل هجومها العادي أو المشحون التالي على ضعف زيادة الضرر من Schrödinger Superposition."
+    }
+  },
+  "constellation3": {
+    "name": "Infinite Series",
+    "description": {
+      "0": "يرفع مستوى <strong>Parallax Paws</strong> بمقدار 3.",
+      "1": "أقصى مستوى للترقية هو 15."
+    }
+  },
+  "constellation4": {
+    "name": "Perfect Square",
+    "description": {
+      "0": "عندما تفعّل Somnia تفاعل إلكترو، تُستعاد 4 طاقة عنصرية لها ولكل الأعضاء القريبين من العناصر المشاركة في التفاعل.",
+      "1": "يمكن تفعيل هذا التأثير مرة كل 4 ث."
+    }
+  },
+  "constellation5": {
+    "name": "Catnip Coefficient",
+    "description": {
+      "0": "يرفع مستوى <strong>Cosmic Calculator</strong> بمقدار 3.",
+      "1": "أقصى مستوى للترقية هو 15."
+    }
+  },
+  "constellation6": {
+    "name": "Golden Ratio",
+    "description": {
+      "0": "عندما يسبب الهجوم المشحون لدى Somnia ضررا، يزداد معدل الكريت لديها بنسبة 3% وضرر الكريت بنسبة 5%. يمكن تفعيل هذا التأثير مرة كل 0.2 ث ويتراكم حتى 8 مرات. تزول كل تراكمات Golden Ratio بعد 13 ث من الحصول على أولها."
+    }
+  },
+  "c1Key": "مضاعف ضرر الهجوم العادي والمشحون",
+  "superpositionCond": "تحت تأثير Schrödinger Superposition",
+  "cycloneActiveCond": "Celestial Cyclone نشطة",
+  "multCond": "في وضع Multiplication",
+  "subCond": "في وضع Subtraction",
+  "lessThan3Cond": "العدو متأثر بـ \"Less Than Three\"",
+  "c1Cond": "معدل تفعيل Decimal Point",
+  "average": "المتوسط",
+  "always": "دائما",
+  "c2Cond": "عدد تراكمات Natural Number لديها أولي"
+}

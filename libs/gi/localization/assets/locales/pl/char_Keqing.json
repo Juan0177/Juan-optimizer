@@ -1,0 +1,12 @@
+{
+  "c1DMG": "Obrażenia Thundering Might",
+  "recast": "Po ponownym użyciu <strong>Stellar Restoration</strong>",
+  "enlightened": {
+    "thunderbrand": "Czas działania Thunderbrand (od Lightning Stiletto)",
+    "starslashDmg": "Obrażenia Sublime Starslash",
+    "autoMult": "Obrażenia ataku normalnego i naładowanego (względem oryginału)",
+    "skillBurstMult": "Obrażenia skilla i bursta (względem oryginału)",
+    "c1Thunderbrand": "Po nałożeniu <strong>Thunderbrand</strong>",
+    "c4Thunderbrand": "Postać poza polem trafiła przeciwnika pod efektem <strong>Thunderbrand</strong>"
+  }
+}

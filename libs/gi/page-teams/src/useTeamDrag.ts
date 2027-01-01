@@ -1,3 +1,4 @@
+import { arrowKey } from '@genshin-optimizer/common/ui'
 import type { KeyboardEvent, PointerEvent } from 'react'
 import {
   useCallback,
@@ -208,7 +209,7 @@ export function useTeamDrag({
           ArrowRight: at + 1,
           Home: 0,
           End: list.length - 1,
-        }[e.key]
+        }[arrowKey(e)]
         if (to === undefined) return
         e.preventDefault()
         const over = list[to]

@@ -1,0 +1,10 @@
+{
+  "willConsumed": "Витрачено <strong>Will to Win</strong>",
+  "a4Cond": "Після того, як хтось із команди поблизу викликає <cryo>реакцію Кріо</cryo> в режимі <strong>Masterstroke</strong>",
+  "a0Cond": "Під дією High Spirits",
+  "lockBuffCond": "<strong>Will to Win</strong> 50% або більше після особливої стихійної навички чи вибуху стихій",
+  "c1Text": "Збільшення ліміту <strong>Will to Win</strong>",
+  "c2Cond": "Спрацював Evilsbane Blade",
+  "etch_critDMG_": "Шкода криту Etched Into Bone and Soul",
+  "c6Cond": "Режим <strong>Masterstroke</strong> діє під час вибуху стихій"
+}

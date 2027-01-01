@@ -1,0 +1,8 @@
+{
+  "skillArmedCond": "У стані <strong>Armed for Action</strong>",
+  "a1StacksCond": "Стеки <strong>Disciplinary Action</strong>",
+  "spiritMult_": "Множник шкоди <strong>Spirit Blade</strong>",
+  "transposeDmg": "Шкода Windborne Sword: Transpose",
+  "transposeSwordDmg": "Шкода Spirit Blade від Windborne Sword: Transpose",
+  "transposeSwordStellarswirlDmg": "Шкода Зоряного розсіювання Spirit Blade від Windborne Sword: Transpose"
+}

@@ -1,0 +1,21 @@
+{
+  "a4Cond": "Starwicker має стеки Adeptal Assistance",
+  "c4Heal": "Лікування Mystery Millet Gourmet",
+  "wave_critDMG_": "Шкода криту Driftcloud Wave",
+  "a1Cond": "Storm Pinion",
+  "c6Cond": "Застосувань Skyladder",
+  "enlightened": {
+    "c2OtherAtk": "ATK інших учасників Enlightened",
+    "c6DefRed": "Ворога вражає Driftcloud Wave",
+    "grandAccordRes": "Удар Starwicker (стихія активного учасника)",
+    "ele": {
+      "anemo": "<anemo>Анемо</anemo>",
+      "geo": "<geo>Гео</geo>",
+      "electro": "<electro>Електро</electro>",
+      "hydro": "<hydro>Гідро</hydro>",
+      "pyro": "<pyro>Піро</pyro>",
+      "cryo": "<cryo>Кріо</cryo>",
+      "dendro": "<dendro>Дендро</dendro>"
+    }
+  }
+}

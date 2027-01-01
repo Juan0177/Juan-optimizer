@@ -1,0 +1,19 @@
+{
+  "skill": {
+    "stele": "Шкода Stone Stele",
+    "resonance": "Шкода резонансу",
+    "maxStele": "Найбільша кількість Stele",
+    "nearShield": "Ворог біля <strong>Jade Shield</strong>"
+  },
+  "p1cond": "Після того, як <strong>Jade Shield</strong> отримує шкоду",
+  "c6heal": "Найбільше відновлення HP",
+  "enlightened": {
+    "empyreanDmg": "Шкода Empyrean Resonance",
+    "empyreanHit": "Ворога вражає <strong>Empyrean Resonance</strong>",
+    "lithicUnity": "Активний персонаж має <strong>Lithic Unity</strong> (біля Stone Stele)",
+    "c1TwoSteles": "На персонажа з <strong>Lithic Unity</strong> діють 2 Stone Stele",
+    "empyreanMult": "Шкода Empyrean Resonance (від початкової)",
+    "c6SpearDmg": "Шкода кам’яного списа Splendorous Heavens",
+    "lithicUnityFor": "Для Zhongli, зокрема й поза полем, та активного персонажа"
+  }
+}

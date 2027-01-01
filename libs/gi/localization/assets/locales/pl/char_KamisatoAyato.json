@@ -1,0 +1,20 @@
+{
+  "skill": {
+    "unableToAuto": "Nie może używać ataków naładowanych ani z powietrza",
+    "namisenStacks": "Namisen",
+    "shun_dmgInc": "<hydro>Dodatkowe obrażenia Shunsuiken</hydro>"
+  },
+  "passive1": {
+    "afterUse": "Ładunki Namisen zdobyte po użyciu skilla",
+    "afterExplode": "Ładunki Namisen zdobyte po wybuchu wodnej iluzji"
+  },
+  "c1": {
+    "shun_dmg_": "<hydro>Bonus do obrażeń Shunsuiken</hydro>"
+  },
+  "c2": {
+    "addlStacks": "Więcej maks. ładunków Namisen"
+  },
+  "c6": {
+    "dmg": "Obrażenia Boundless Origin"
+  }
+}

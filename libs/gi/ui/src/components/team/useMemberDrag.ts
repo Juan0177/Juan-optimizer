@@ -1,4 +1,4 @@
-import { afterPaint } from '@genshin-optimizer/common/ui'
+import { afterPaint, arrowKey } from '@genshin-optimizer/common/ui'
 import type { DragEvent, KeyboardEvent, MouseEvent, PointerEvent } from 'react'
 import {
   startTransition,
@@ -404,7 +404,7 @@ export function useMemberDrag({
               onPointerDown: (e: PointerEvent<HTMLElement>) =>
                 api.onPointerDown(e, id),
               onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
-                const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key]
+                const by = { ArrowLeft: -1, ArrowRight: 1 }[arrowKey(e)]
                 if (by && e.shiftKey) api.onKey(e, id, by)
               },
             }
@@ -425,7 +425,7 @@ export function useMemberDrag({
             ArrowUp: -1,
             ArrowRight: 1,
             ArrowDown: 1,
-          }[e.key]
+          }[arrowKey(e)]
           if (by) api.onKey(e, id, by)
         },
       }),

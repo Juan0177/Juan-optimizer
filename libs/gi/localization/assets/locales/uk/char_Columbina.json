@@ -1,0 +1,10 @@
+{
+  "c2BrillianceCond": "Під дією <strong>Lunar Brilliance</strong>",
+  "c2lunarchargedCond": "<strong>Gravity Interference</strong> викликає Місячну електризацію",
+  "c2lunarbloomCond": "<strong>Gravity Interference</strong> викликає Місячне цвітіння",
+  "c2lunarcrystallizeCond": "<strong>Gravity Interference</strong> викликає Місячну кристалізацію",
+  "c4Cond": "Діє баф Gravity Interference",
+  "c6lunarchargedCond": "Після реакції <lunarcharged>Місячна електризація</lunarcharged> від когось із команди в <strong>Lunar Domain</strong>",
+  "c6lunarbloomCond": "Після реакції <lunarbloom>Місячне цвітіння</lunarbloom> від когось із команди в <strong>Lunar Domain</strong>",
+  "c6lunarcrystallizeCond": "Після реакції <lunarcrystallize>Місячна кристалізація</lunarcrystallize> від когось із команди в <strong>Lunar Domain</strong>"
+}

@@ -1,0 +1,10 @@
+{
+  "sourceCond": "بلغت نقاط Nightsoul الحد الأقصى",
+  "sourceActive": "Source Samples مفعّلة",
+  "geoSourceActive": "Source Sample <geo>جيو</geo> مفعّلة",
+  "c4Cond": "تحت تأثير Blooming Blessing",
+  "c6Cond": "في حالة Imperishable Night's Blessing",
+  "ns_dmg": "ضرر الانقضاض في Blade Roller",
+  "ns_low": "ضرر الانقضاض المنخفض في Blade Roller",
+  "ns_high": "ضرر الانقضاض العالي في Blade Roller"
+}

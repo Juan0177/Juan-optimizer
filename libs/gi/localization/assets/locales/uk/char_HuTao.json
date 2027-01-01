@@ -1,0 +1,27 @@
+{
+  "paramita": {
+    "enter": "У стані <strong>Paramita Papilio</strong>",
+    "end": "Після завершення стану <strong>Paramita Papilio</strong>"
+  },
+  "constellation2": {
+    "applyBloodBlossom": "Накладає ефект <strong>Blood Blossom</strong>"
+  },
+  "constellation4": {
+    "condName": "Після перемоги над ворогом під дією <strong>Blood Blossom</strong>"
+  },
+  "constellation6": {
+    "condName": "Після того, як HP падає нижче 25% або персонаж отримує смертельний удар"
+  },
+  "enlightened": {
+    "regenSingle": "Відновлення HP навичкою (один ворог)",
+    "lowHpRegenSingle": "Відновлення навичкою за низького HP (один ворог)",
+    "a1Papilio": "Учасники Enlightened, поки діє <strong>Paramita Papilio</strong>",
+    "a4Linger": "Бонус 44% триває й тоді, коли HP піднімається вище 50%",
+    "normalMult": "Шкода звичайної атаки в <strong>Paramita Papilio</strong>",
+    "chargedMult": "Шкода зарядженої атаки в <strong>Paramita Papilio</strong>",
+    "c1Umbra": "Стеки <strong>Umbra Papilionis</strong>, витрачені зарядженою атакою",
+    "c2BloodBlossom": "Ворог під дією <strong>Blood Blossom</strong>",
+    "c6Threshold": "Спрацьовує, коли HP падає до",
+    "c6FatalHeal": "Лікування за смертельної шкоди (раз на 60 с)"
+  }
+}

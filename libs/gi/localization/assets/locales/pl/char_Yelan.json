@@ -1,0 +1,19 @@
+{
+  "c2": {
+    "dmg": "Obrażenia Taking All Comers"
+  },
+  "c4": {
+    "condName": "Przeciwnicy oznaczeni przez Lifeline"
+  },
+  "c6": {
+    "dmg": "Obrażenia Breakthrough Barb w Mastermind"
+  },
+  "enlightened": {
+    "a4OffField": "Bonus do obrażeń postaci poza polem",
+    "exquisiteBarb": "Obrażenia Exquisite Breakthrough Barb",
+    "barbDmg": "Bonus do obrażeń Breakthrough Barb / Exquisite Breakthrough Barb",
+    "c2A4Stacks": "Trafienia Breakthrough / Exquisite Breakthrough Barb",
+    "c2A4Dmg": "Wyższy bonus i limit Adapt With Ease",
+    "c6CritDMG": "CRIT DMG Breakthrough Barb / Exquisite Breakthrough Barb"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "skill": {
+    "stele": "ضرر Stone Stele",
+    "resonance": "ضرر Resonance",
+    "maxStele": "أقصى عدد من Stone Steles",
+    "nearShield": "العدو بالقرب من <strong>Jade Shield</strong>"
+  },
+  "p1cond": "بعد تلقي <strong>Jade Shield</strong> ضررا",
+  "c6heal": "أقصى استعادة HP",
+  "enlightened": {
+    "empyreanDmg": "ضرر Empyrean Resonance",
+    "empyreanHit": "بعد إصابة العدو بـ <strong>Empyrean Resonance</strong>",
+    "lithicUnity": "لدى الشخصية النشطة <strong>Lithic Unity</strong> (بالقرب من Stone Stele)",
+    "c1TwoSteles": "الشخصية التي لديها <strong>Lithic Unity</strong> متأثرة بعمودي Stone Steles",
+    "empyreanMult": "ضرر Empyrean Resonance (من الأصل)",
+    "c6SpearDmg": "ضرر الرمح الحجري من Splendorous Heavens",
+    "lithicUnityFor": "لـ Zhongli حتى خارج الساحة، وللشخصية النشطة"
+  }
+}

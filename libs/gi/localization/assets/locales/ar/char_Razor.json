@@ -1,0 +1,14 @@
+{
+  "soulCompanion": {
+    "1": "ضرر الضربة 1 لـ Soul Companion",
+    "2": "ضرر الضربة 2 لـ Soul Companion",
+    "3": "ضرر الضربة 3 لـ Soul Companion",
+    "4": "ضرر الضربة 4 لـ Soul Companion"
+  },
+  "electroSigil": "Electro Sigil",
+  "electroSigilAbsorbed": "الطاقة المستعادة عند إزالة Electro Sigils",
+  "opHitWithClawAndThunder": "بعد إصابة العدو بـ <strong>Claw and Thunder</strong> (ضغطة)",
+  "electroSigilPerProc": "عدد Electro Sigils لكل تفعيل",
+  "wolf_dmgInc": "زيادة ضرر إضافية لـ <strong>The Wolf Within</strong>",
+  "c6LockCond": "بعد استهلاك Electro Sigils"
+}

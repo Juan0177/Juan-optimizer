@@ -1,4 +1,5 @@
 {
+  "ar": "Tiếng Ả Rập",
   "chs": "Tiếng Trung (giản thể)",
   "cht": "Tiếng Trung (phồn thể)",
   "de": "Tiếng Đức",
@@ -6,12 +7,14 @@
   "es": "Tiếng Tây Ban Nha",
   "fr": "Tiếng Pháp",
   "id": "Tiếng Indonesia",
+  "it": "Tiếng Ý",
   "ja": "Tiếng Nhật",
   "ko": "Tiếng Hàn",
+  "pl": "Tiếng Ba Lan",
   "pt": "Tiếng Bồ Đào Nha",
   "ru": "Tiếng Nga",
   "th": "Tiếng Thái",
-  "vi": "Tiếng Việt",
-  "it": "Tiếng Ý",
-  "tr": "Tiếng Thổ Nhĩ Kỳ"
+  "tr": "Tiếng Thổ Nhĩ Kỳ",
+  "uk": "Tiếng Ukraina",
+  "vi": "Tiếng Việt"
 }

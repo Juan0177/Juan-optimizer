@@ -1,0 +1,14 @@
+{
+  "a1DecodingCond": "قيمة Decoding Power لدى Fagio أعلى من 50",
+  "prismMult_": "مضاعف Prism Shot",
+  "a1TacticsCond": "عدد <strong>Refined Tactics</strong> المستهلكة",
+  "rayMult_": "مضاعف Convective Inhibition Ray",
+  "c1Cond": "في وضع Decoding",
+  "beam_critDMG_": "ضرر الكريت للشعاع المركّز من الهجوم المشحون",
+  "c2Cond": "عدد الأشعة المركّزة المطلقة من الهجوم المشحون",
+  "c4StellarDmg": "ضرر ستيلار كوندكت المنسق",
+  "c4StellarSwirlDmg": "ضرر ستيلار سويرل المنسق",
+  "c6Dmg": "ضرر الشعاع الإضافي",
+  "c6StellarDmg": "ضرر ستيلار كوندكت للشعاع الإضافي",
+  "c6StellarSwirlDmg": "ضرر ستيلار سويرل للشعاع الإضافي"
+}

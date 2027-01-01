@@ -1,0 +1,22 @@
+{
+  "a1": {
+    "condName": "Після пострілу Frostflake Arrow",
+    "critRateInc": "Приріст шансу криту Frostflake"
+  },
+  "c1": {
+    "condName": "Ворог отримав шкоду від Frostflake Arrow або розквіту Frostflake Arrow"
+  },
+  "c4": {
+    "lingerDuration": "Скільки ще триває ефект"
+  },
+  "enlightened": {
+    "rampCond": "Діє Celestial Shower (2+ персонажі Кріо)",
+    "rampMult": "Приріст множника таланту крижаного уламка",
+    "a4EleDmg": "Бонус шкоди стихій учасників Enlightened",
+    "lotusBloom": "Шкода розквіту Frostflake Arrow від Ice Lotus (1 персонаж Кріо)",
+    "codexBloom": "Шкода розквіту Sagefrost Codex (2+ персонажі Кріо)",
+    "codexStacks": "Макс. стеків Sagefrost Codex",
+    "c1BloomDmg": "Бонус шкоди розквіту Frostflake Arrow",
+    "c6Cond": "Перша Frostflake Arrow після Trail of the Qilin"
+  }
+}

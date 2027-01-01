@@ -1,0 +1,12 @@
+{
+  "infusion": "Інфузія Кріо для меча, клеймора та списа",
+  "passive2": "Шкода викликаного меча",
+  "asc4Cond": "Ворога вражає Rimechaser Blade",
+  "constellation1": "Шкода Ice Blade",
+  "constellation6": "У ворога менший відсоток макс. HP",
+  "blades": "Викликано Spirit Blade",
+  "enlightened": {
+    "bladeDmg": "Шкода скоординованого Spirit Blade",
+    "c6AfterCast": "Після застосування <strong>Spirit Blade: Chonghua's Layered Frost</strong> або <strong>Spirit Blade: Cloud-Parting Star</strong>"
+  }
+}

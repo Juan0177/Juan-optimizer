@@ -1,0 +1,44 @@
+{
+  "intro": "<0>Skanery</0><1>Skanery to narzędzia do Genshin, które automatycznie odczytują dane gry ze zrzutów ekranu lub bezpośrednio z gry.</1><2>Poniżej jest kilka skanerów sprawdzonych ze Stellar Optimizer.</2><3>Aby wczytać wyeksportowany plik, przejdź na stronę <1>Ustawienia</1> i dodaj go w sekcji <strong>Wczytywanie bazy danych</strong>.</3>",
+  "tosWarn": "Tak jak w przypadku każdego narzędzia, które pośrednio współdziała z grą, użycie jest praktycznie niewykrywalne, ale <1>nadal może wiązać się z ryzykiem.</1> Używasz na własną odpowiedzialność.",
+  "tosStrongWarn": "Skanery przechwytujące pakiety / ruch sieciowy <1>mogą wiązać się z ryzykiem.</1> Używasz na własną odpowiedzialność.",
+  "addlArtiText": "Odczytuje nieaktywowane substaty, a gdy to możliwe, także liczbę rolli",
+  "tags": {
+    "pc": "PC",
+    "mobile": "Telefon",
+    "ps": "PlayStation",
+    "gameMani": "Automatyczne sterowanie",
+    "materials": "Materiały",
+    "characters": "Postacie",
+    "weapons": "Bronie",
+    "achievements": "Osiągnięcia",
+    "packetCap": "Przechwytywanie pakietów",
+    "addlArti": "Dodatkowe dane artefaktów"
+  },
+  "nb": {
+    "title": "Artiscan",
+    "p1": "Ten skaner OCR działa w przeglądarce: może przechwytywać okno gry, skanować ze zrzutu ekranu lub z filmu. Zrzut lub film może obejmować cały ekran i nie trzeba go przycinać.",
+    "p2": "Na telefonie i PlayStation można skanować tylko ze zrzutów ekranu lub filmu.",
+    "p3": "W tym skanerze artefakty przełącza się ręcznie."
+  },
+  "ik": {
+    "title": "Inventory Kamera",
+    "p1": "OCR skanuje wszystkie postacie, bronie, artefakty i materiały z ekwipunku."
+  },
+  "is": {
+    "title": "Irminsul",
+    "p1": "Przechwytuje pakiety sieciowe, aby zeskanować wszystkie postacie, bronie, artefakty i materiały z ekwipunku.",
+    "p2": "Ta aplikacja może też skanować osiągnięcia dla <1>Paimon.moe</1> i <3>Seelie.me</3>."
+  },
+  "as": {
+    "title": "AdeptiScanner",
+    "p1": "OCR skanuje wszystkie artefakty i bronie z ekwipunku. Ma tryb ręcznego skanowania i może też importować dane postaci z <1>Enka.Network</1>."
+  },
+  "goodeng": "Ta aplikacja skanuje tylko po angielsku i eksportuje do formatu <1>GOOD</1>.",
+  "good": "Ta aplikacja eksportuje do formatu <1>GOOD</1>.",
+  "seelieme": "Ta aplikacja może też skanować materiały dla <1>Seelie.me</1>",
+  "download": "Pobierz",
+  "open": "Otwórz",
+  "upload": "Wczytaj skan",
+  "video": "Jak używać (wideo)"
+}

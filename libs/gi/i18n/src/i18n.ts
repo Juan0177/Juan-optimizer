@@ -5,10 +5,12 @@ import { initReactI18next } from 'react-i18next'
 import { bootEnLocales } from './bootLocales'
 import { addEnglishFallback } from './englishFallback'
 import { LOCALE_LOAD_PATH, localeLoadPath } from './localeLoadPath'
-import { htmlLang, siteLanguage } from './siteLanguage'
+import { rightToLeftText } from './rightToLeftText'
+import { directionOf, htmlLang, siteLanguage } from './siteLanguage'
 
 // Probably a way to auto-populate this.
 export const languageCodeList = [
+  'ar',
   'chs',
   'cht',
   'de',
@@ -19,10 +21,12 @@ export const languageCodeList = [
   'it',
   'ja',
   'ko',
+  'pl',
   'pt',
   'ru',
   'th',
   'tr',
+  'uk',
   'vi',
 ]
 
@@ -55,8 +59,9 @@ languageDetector.detect = (order) =>
   [detect(order) ?? []].flat().map(siteLanguage)
 
 i18n.on('languageChanged', (language) => {
-  if (typeof document !== 'undefined')
-    document.documentElement.lang = htmlLang(language)
+  if (typeof document === 'undefined') return
+  document.documentElement.lang = htmlLang(language)
+  document.documentElement.dir = directionOf(language)
 })
 
 /**
@@ -73,6 +78,7 @@ i18n
   // detect user language
   // learn more: https://github.com/i18next/i18next-browser-languageDetector
   .use(languageDetector)
+  .use(rightToLeftText)
   // Configure localization.
   .init({
     // debug: process.env.NODE_ENV === "development",
@@ -100,6 +106,8 @@ i18n
     load: 'languageOnly',
 
     returnNull: false,
+
+    postProcess: rightToLeftText.name,
 
     // (by default it reads 10 at a time: a team's page needs some 30 small files)
     maxParallelReads: 100,

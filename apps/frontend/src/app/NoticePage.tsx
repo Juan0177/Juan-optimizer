@@ -1,12 +1,7 @@
-import { CardThemed } from '@genshin-optimizer/common/ui'
+import { CardThemed, PageDirection } from '@genshin-optimizer/common/ui'
+import { useIsRightToLeft } from '@genshin-optimizer/gi/i18n'
 import { theme } from '@genshin-optimizer/gi/theme'
-import {
-  Box,
-  CssBaseline,
-  StyledEngineProvider,
-  ThemeProvider,
-  Typography,
-} from '@mui/material'
+import { Box, CssBaseline, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useEffect } from 'react'
 
@@ -27,42 +22,41 @@ export function NoticePage({
   useEffect(() => {
     document.title = title
   }, [title])
+  const isRightToLeft = useIsRightToLeft()
   return (
-    <StyledEngineProvider injectFirst>
-      <ThemeProvider theme={theme}>
-        <CssBaseline enableColorScheme />
-        <Box
-          component="main"
-          sx={{
-            minHeight: '100vh',
-            display: 'grid',
-            alignContent: 'center',
-            justifyContent: 'center',
-            gridTemplateColumns: `minmax(0, ${children ? 880 : 480}px)`,
-            gap: 1.5,
-            p: { xs: 1.5, sm: 3 },
-          }}
-        >
-          <CardThemed sx={{ p: noticePadding }}>
-            <Typography
-              component="h1"
-              sx={{ fontSize: 22, fontWeight: 650, letterSpacing: '-0.015em' }}
-            >
-              {title}
-            </Typography>
-            <Typography
-              component="div"
-              sx={{ mt: 0.75, fontSize: 15, color: 'text.secondary' }}
-            >
-              {body}
-            </Typography>
-            <Box sx={{ mt: 2, display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-              {actions}
-            </Box>
-          </CardThemed>
-          {children}
-        </Box>
-      </ThemeProvider>
-    </StyledEngineProvider>
+    <PageDirection theme={theme} isRightToLeft={isRightToLeft}>
+      <CssBaseline enableColorScheme />
+      <Box
+        component="main"
+        sx={{
+          minHeight: '100vh',
+          display: 'grid',
+          alignContent: 'center',
+          justifyContent: 'center',
+          gridTemplateColumns: `minmax(0, ${children ? 880 : 480}px)`,
+          gap: 1.5,
+          p: { xs: 1.5, sm: 3 },
+        }}
+      >
+        <CardThemed sx={{ p: noticePadding }}>
+          <Typography
+            component="h1"
+            sx={{ fontSize: 22, fontWeight: 650, letterSpacing: '-0.015em' }}
+          >
+            {title}
+          </Typography>
+          <Typography
+            component="div"
+            sx={{ mt: 0.75, fontSize: 15, color: 'text.secondary' }}
+          >
+            {body}
+          </Typography>
+          <Box sx={{ mt: 2, display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+            {actions}
+          </Box>
+        </CardThemed>
+        {children}
+      </Box>
+    </PageDirection>
   )
 }

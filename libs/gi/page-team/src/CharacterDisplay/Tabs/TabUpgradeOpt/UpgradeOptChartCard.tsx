@@ -2,6 +2,7 @@ import {
   useBoolState,
   useForceUpdate,
 } from '@genshin-optimizer/common/react-util'
+import { LeftToRight } from '@genshin-optimizer/common/ui'
 import { clamp, objMap, range } from '@genshin-optimizer/common/util'
 import {
   type ArtifactSlotKey,
@@ -358,72 +359,74 @@ function UpgradeOptChartCardGraph({
         )}
       </Box>
       <Box sx={{ flex: 1, minHeight: 176, mt: 1 }}>
-        <ResponsiveContainer width="100%" height={176} key={upArt.id}>
-          <ComposedChart
-            data={chartData}
-            margin={{ top: 4, right: 12, left: -14, bottom: 0 }}
-          >
-            <XAxis
-              dataKey="x"
-              type="number"
-              domain={['auto', 'auto']}
-              allowDecimals={false}
-              tickFormatter={(v) => `${v <= 0 ? '' : '+'}${v}%`}
-              {...axis}
-            />
-            <YAxis
-              type="number"
-              domain={[0, ymax]}
-              tickCount={3}
-              tickFormatter={(v) => `${(v * 100).toFixed()}%`}
-              {...axis}
-            />
-            <defs>
-              {/* what beats the piece worn now, filled */}
-              <linearGradient id={`splitOpacity${upArt.id}`}>
-                <stop
-                  offset={split}
-                  stopColor={giTokens.signal}
-                  stopOpacity={0}
+        <LeftToRight>
+          <ResponsiveContainer width="100%" height={176} key={upArt.id}>
+            <ComposedChart
+              data={chartData}
+              margin={{ top: 4, right: 12, left: -14, bottom: 0 }}
+            >
+              <XAxis
+                dataKey="x"
+                type="number"
+                domain={['auto', 'auto']}
+                allowDecimals={false}
+                tickFormatter={(v) => `${v <= 0 ? '' : '+'}${v}%`}
+                {...axis}
+              />
+              <YAxis
+                type="number"
+                domain={[0, ymax]}
+                tickCount={3}
+                tickFormatter={(v) => `${(v * 100).toFixed()}%`}
+                {...axis}
+              />
+              <defs>
+                {/* what beats the piece worn now, filled */}
+                <linearGradient id={`splitOpacity${upArt.id}`}>
+                  <stop
+                    offset={split}
+                    stopColor={giTokens.signal}
+                    stopOpacity={0}
+                  />
+                  <stop
+                    offset={split}
+                    stopColor={giTokens.signal}
+                    stopOpacity={1}
+                  />
+                </linearGradient>
+              </defs>
+              {constrained && (
+                <Area
+                  type="monotone"
+                  dataKey="est"
+                  stroke={alpha(giTokens.parchment, 0.25)}
+                  dot={false}
+                  fill={alpha(giTokens.parchment, 0.12)}
+                  activeDot={false}
                 />
-                <stop
-                  offset={split}
-                  stopColor={giTokens.signal}
-                  stopOpacity={1}
-                />
-              </linearGradient>
-            </defs>
-            {constrained && (
+              )}
               <Area
                 type="monotone"
-                dataKey="est"
-                stroke={alpha(giTokens.parchment, 0.25)}
+                dataKey="estCons"
+                stroke={alpha(giTokens.parchment, 0.75)}
                 dot={false}
-                fill={alpha(giTokens.parchment, 0.12)}
+                fill={`url(#splitOpacity${upArt.id})`}
+                fillOpacity={0.55}
                 activeDot={false}
               />
-            )}
-            <Area
-              type="monotone"
-              dataKey="estCons"
-              stroke={alpha(giTokens.parchment, 0.75)}
-              dot={false}
-              fill={`url(#splitOpacity${upArt.id})`}
-              fillOpacity={0.55}
-              activeDot={false}
-            />
-            <ReferenceLine
-              x={perc(thr0)}
-              stroke={alpha(giTokens.parchment, 0.6)}
-              strokeDasharray="3 3"
-            />
-            <ReferenceLine
-              x={perc(thr0 + reportD)}
-              stroke={giTokens.signal}
-              strokeDasharray="3 3"
-            />
-          </ComposedChart>
-        </ResponsiveContainer>
+              <ReferenceLine
+                x={perc(thr0)}
+                stroke={alpha(giTokens.parchment, 0.6)}
+                strokeDasharray="3 3"
+              />
+              <ReferenceLine
+                x={perc(thr0 + reportD)}
+                stroke={giTokens.signal}
+                strokeDasharray="3 3"
+              />
+            </ComposedChart>
+          </ResponsiveContainer>
+        </LeftToRight>
       </Box>
     </Box>
   )

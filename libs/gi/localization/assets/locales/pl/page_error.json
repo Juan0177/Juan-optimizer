@@ -1,0 +1,49 @@
+{
+  "title": "Wystąpił nieoczekiwany błąd",
+  "p1.1": "W Stellar Optimizer wystąpił nieoczekiwany błąd. To pewnie nasza wina, więc pomóż nam pomóc tobie!",
+  "p1.2": "Oto, czego można spróbować:",
+  "fixes": {
+    "1": "Odśwież stronę",
+    "2": "Wyłącz rozszerzenia przeglądarki i odśwież stronę",
+    "3": "Pobierz poniżej swoje bazy danych i zachowaj pliki. Potem usuń wszystkie dane i wczytaj pliki ponownie"
+  },
+  "p2": "Jeśli to nie pomogło, wyślij zgłoszenie na naszej stronie GitHub Issues albo na kanale Bug Reports na naszym Discordzie",
+  "report": {
+    "1": "Pobierz bazy danych poniżej",
+    "2": "Skopiuj tekst zgłoszenia z pola poniżej",
+    "3": "Kliknij <1>tutaj</1>, aby zgłosić błąd na GitHubie. Wklej tekst w opisie, uzupełnij kroki prowadzące do błędu i dołącz pliki JSON (może trzeba zmienić końcówkę nazwy na „.txt”)",
+    "4": "Albo kliknij <1>tutaj</1>, aby zgłosić błąd na Discordzie. Otwórz kanał #🐛bug-reports, utwórz nowy wątek i wklej tekst w polu wiadomości. Uzupełnij kroki prowadzące do błędu i dodaj pliki JSON."
+  },
+  "refresh": "Odśwież stronę",
+  "caption": "Nagranie na żywo: nasi inżynierowie badają problem",
+  "confirmNuke": "Usunąć wszystkie dane? Tego nie da się cofnąć",
+  "finishNuke": "Usunięto wszystkie dane. Odświeżanie strony.",
+  "nuke": "Usuń wszystkie dane",
+  "crash": {
+    "again": "Jeśli błąd się powtarza",
+    "body": "Odśwież stronę, aby kontynuować. Dane pozostają zapisane w tej przeglądarce.",
+    "copied": "Skopiowano",
+    "copy": "Kopiuj",
+    "deleteDetail": "Znikną wszystkie bazy danych i ustawienia tej przeglądarki. Aby zachować kopię, najpierw pobierz bazy.",
+    "details": "Szczegóły błędu",
+    "home": "Otwórz stronę główną",
+    "update": "Jest nowsza wersja, która może już to naprawiać. Dane pozostają zapisane w tej przeglądarce.",
+    "updateButton": "Zaktualizuj i odśwież"
+  },
+  "crashReport": {
+    "contact": "Nazwa na Discordzie, do odpowiedzi (opcjonalnie)",
+    "doing": "Co się działo tuż przed błędem? (opcjonalnie)",
+    "error": "Nie udało się wysłać. Sprawdź połączenie i spróbuj ponownie.",
+    "limited": "Na razie za dużo raportów: spróbuj później.",
+    "send": "Wyślij raport",
+    "sending": "Wysyłanie…",
+    "sent": "Wysłano. Dziękujemy, to bardzo pomaga.",
+    "title": "Wyślij to twórcy strony",
+    "what": "Wysyła błąd, dane tej strony, kilka ostatnich kliknięć i kopię zapisanych danych, które może odczytać tylko twórca strony."
+  },
+  "start": {
+    "failed": "Aplikacja się nie wczytała. Sprawdź połączenie i spróbuj ponownie.",
+    "slow": "Wczytywanie trwa dłużej niż zwykle. Jeśli nic się nie dzieje, sprawdź połączenie i spróbuj ponownie."
+  },
+  "p2Save": "Jeśli błąd się powtarza, zapisz swoje dane i szczegóły błędu, zanim spróbujesz czegokolwiek innego:"
+}

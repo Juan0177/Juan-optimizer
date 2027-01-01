@@ -1,0 +1,14 @@
+{
+  "a1DecodingCond": "Decoding Power у Fagio більше ніж 50",
+  "prismMult_": "Множник Prism Shot",
+  "a1TacticsCond": "Витрачено <strong>Refined Tactics</strong>",
+  "rayMult_": "Множник Convective Inhibition Ray",
+  "c1Cond": "У режимі Decoding",
+  "beam_critDMG_": "Шкода криту конденсованого променя зарядженої атаки",
+  "c2Cond": "Випущено конденсованих променів зарядженої атаки",
+  "c4StellarDmg": "Скоординована шкода Зоряної провідності",
+  "c4StellarSwirlDmg": "Скоординована шкода Зоряного розсіювання",
+  "c6Dmg": "Шкода додаткового променя",
+  "c6StellarDmg": "Шкода Зоряної провідності додаткового променя",
+  "c6StellarSwirlDmg": "Шкода Зоряного розсіювання додаткового променя"
+}

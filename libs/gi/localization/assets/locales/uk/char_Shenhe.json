@@ -1,0 +1,11 @@
+{
+  "quill": "Icy Quill діє",
+  "c4": "Витрачено Skyfrost Mantra",
+  "pressQuota": "Ліміт спрацювань (натискання)",
+  "holdQuota": "Ліміт спрацювань (утримання)",
+  "pressDuration": "Тривалість (натискання)",
+  "holdDuration": "Тривалість (утримання)",
+  "enlightened": {
+    "quillHydro": "<hydro>Шкода Гідро</hydro> учасників Enlightened теж викликає <strong>Icy Quill</strong> (і витрачає його ліміт)"
+  }
+}

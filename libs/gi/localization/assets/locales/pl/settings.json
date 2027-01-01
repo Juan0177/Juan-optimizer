@@ -1,0 +1,227 @@
+{
+  "title": "Ustawienia",
+  "letsnow": "Niech pada śnieg",
+  "languageCard": {
+    "languageFormat": "Język: {{language}}"
+  },
+  "count": {
+    "chars": "Postacie:",
+    "arts": "Artefakty:",
+    "weapons": "Bronie:",
+    "teams": "Drużyny:",
+    "teamVersions_one": "+ {{count}} wariant",
+    "teamVersions_few": "+ {{count}} warianty",
+    "teamVersions_many": "+ {{count}} wariantów",
+    "teamVersions_other": "+ {{count}} warianty",
+    "loadouts": "Loadouty:",
+    "builds": "Buildy: ",
+    "buildTcs": "Buildy TC: ",
+    "total": "Łącznie:",
+    "new": "Nowe:",
+    "updated": "Zaktualizowane:",
+    "removed": "Usunięte:",
+    "unchanged": "Bez zmian:",
+    "upgraded": "Ulepszone:",
+    "invalid": "Nieprawidłowe:",
+    "dbTotal": "Łącznie po scaleniu:",
+    "notInImport": "Brak w imporcie:",
+    "inFile": "W pliku",
+    "kind": "Rodzaj"
+  },
+  "DatabaseCard": {
+    "title": "Baza danych",
+    "add": "Dodaj bazę danych",
+    "button": {
+      "download": "Pobierz",
+      "copy": "Schowek",
+      "delete": "Usuń",
+      "upload": "Wczytaj",
+      "swap": "Przełącz",
+      "copied": "Skopiowano"
+    },
+    "currentDB": "Obecna baza danych",
+    "deleteAsk": {
+      "action": "Usuń bazę danych",
+      "detail": "Zawiera postacie: {{characters}}, artefakty: {{artifacts}}, bronie: {{weapons}} i drużyny: {{teams}}. Nie da się ich przywrócić: aby zachować kopię, najpierw pobierz bazę danych.",
+      "title": "Usunąć: {{name}}?",
+      "detailSynced": "Zawiera postacie: {{characters}}, artefakty: {{artifacts}}, bronie: {{weapons}} i drużyny: {{teams}}. Zostanie usunięta na wszystkich urządzeniach synchronizowanych z Google Drive, chyba że najpierw rozłączysz to urządzenie. Można ją przywrócić przez 30 dni: „Synchronizacja z Google Drive” → „Wcześniejsze wersje”."
+    },
+    "edited": "Edytowano {{when}}",
+    "name": "Nazwa bazy danych",
+    "swapTip": "Użyj tej bazy danych: ta używana teraz zostanie zachowana.",
+    "failed": {
+      "copy": "Nie udało się skopiować bazy danych. Spróbuj „Pobierz”.",
+      "download": "Nie udało się pobrać bazy danych. Spróbuj „Schowek”.",
+      "save": "Nie udało się zapisać. Przeglądarce mogło zabraknąć miejsca dla tej strony."
+    }
+  },
+  "uploadCard": {
+    "title": "Wczytywanie bazy danych",
+    "replaceDatabase": "Aktualizuj bazę danych",
+    "replaceAndRemove": "Aktualizuj i usuń: {{items}}",
+    "removeCount": {
+      "weapons_one": "{{count, number}} broń",
+      "weapons_few": "{{count, number}} bronie",
+      "weapons_many": "{{count, number}} broni",
+      "weapons_other": "{{count, number}} bronie",
+      "artifacts_one": "{{count, number}} artefakt",
+      "artifacts_few": "{{count, number}} artefakty",
+      "artifacts_many": "{{count, number}} artefaktów",
+      "artifacts_other": "{{count, number}} artefakty",
+      "characters_one": "{{count, number}} postać",
+      "characters_few": "{{count, number}} postacie",
+      "characters_many": "{{count, number}} postaci",
+      "characters_other": "{{count, number}} postacie"
+    },
+    "partial": {
+      "title": "Ten plik wygląda na tylko część twojego ekwipunku",
+      "weapons": "Bronie, których nie ma w tym pliku: {{missing, number}} z twoich {{total, number}} (w pliku jest {{inFile, number}}).",
+      "artifacts": "Artefakty, których nie ma w tym pliku: {{missing, number}} z twoich {{total, number}} (w pliku jest {{inFile, number}}).",
+      "kept": "Zostają zachowane. Włącz „{{option}}” tylko wtedy, gdy ten plik to cały twój ekwipunek.",
+      "removed": "Aktualizacja je usunie."
+    },
+    "emptyKept": {
+      "weapons": "W tym pliku nie ma broni, więc twoje bronie ({{count, number}}) zostają.",
+      "artifacts": "W tym pliku nie ma artefaktów, więc twoje artefakty ({{count, number}}) zostają.",
+      "characters": "W tym pliku nie ma postaci, więc twoje postacie ({{count, number}}) zostają."
+    },
+    "hint": "Wczytaj tu plik JSON…",
+    "hintPaste": "…albo wklej dane poniżej.",
+    "dbSource": "Źródło danych:",
+    "goodUpload": {
+      "title": "Format <strong>Genshin Open Object Description</strong> (GOOD)"
+    },
+    "error": {
+      "jsonParse": "Nie udało się odczytać pliku JSON.",
+      "unknown": "Nieznany format pliku.",
+      "teamFile": "To plik drużyny, a nie kopia bazy danych. Zaimportuj go w Drużyny → Importuj drużynę.",
+      "monaInvalid": "Nieprawidłowy format pliku Mona-Uranai",
+      "goInvalid": "Nieprawidłowy format kopii zapasowej.",
+      "fileRead": "Nie udało się odczytać wybranego pliku."
+    },
+    "status": {
+      "reading": "Odczytywanie pliku…",
+      "parsing": "Przetwarzanie JSON…",
+      "importing": "Przetwarzanie bazy danych…",
+      "stage": {
+        "characters": "Importowanie postaci…",
+        "weapons": "Importowanie broni…",
+        "artifacts": "Importowanie artefaktów…",
+        "builds": "Importowanie buildów i loadoutów…",
+        "teams": "Importowanie drużyn…",
+        "settings": "Kończenie ustawień…"
+      },
+      "updating": "Aktualizowanie bazy danych…",
+      "savingBackup": "Zapisywanie kopii zapasowej…"
+    },
+    "pastedData": "Wklejony JSON",
+    "openTeamImport": "Otwórz w „Importuj drużynę”",
+    "buttons": {
+      "open": "Otwórz",
+      "clear": "Wyczyść",
+      "detectDups": "Wykrywaj ulepszenia i duplikaty",
+      "delWepArtiNotInImport": "Usuń bronie i artefakty, których nie ma w imporcie",
+      "delCharNotInImport": "Usuń postacie, których nie ma w imporcie",
+      "close": "Zamknij",
+      "keepEquipped": "Zostaw to, co jest tu założone"
+    },
+    "tooltip": {
+      "detectdup": "Znajduje w ekwipunku ulepszenia i duplikaty i scala z nim import.",
+      "ignoreDup": "Nie wykrywa ulepszeń ani duplikatów. Import zostanie dodany do obecnego ekwipunku.",
+      "delWepArtiNotInImport": "Import jest traktowany jako wszystkie twoje bronie i artefakty. Te z ekwipunku, których nie ma w imporcie, zostaną usunięte. Jeśli w imporcie brakuje całego rodzaju (broni albo artefaktów), jest on zachowywany.",
+      "keepWepArtiNotInImport": "Import jest traktowany jako część twoich broni i artefaktów. Nic nie zostanie usunięte.",
+      "delCharNotInImport": "Import jest traktowany jako wszystkie twoje postacie. Te, których nie ma w imporcie, zostaną usunięte.",
+      "keepCharNotInImport": "Import jest traktowany jako część twoich postaci. Nic nie zostanie usunięte.",
+      "equipAsInFile": "Wyposażenie jest zakładane tak jak w tym pliku.",
+      "keepEquipped": "Twoje postacie zachowują noszone tu wyposażenie. Nowe jest niezałożone, chyba że należy do postaci dodanych z tego pliku."
+    }
+  },
+  "snowHeavy": "Mocny",
+  "snowIntensity": "Siła śniegu",
+  "snowLight": "Lekki",
+  "snowMedium": "Średni",
+  "usage": {
+    "label": "Licz moje wizyty",
+    "detail": "Mówi twórcy strony, które strony i funkcje są używane i jakie występują błędy, aby można je było naprawić. Bez plików cookie, bez twojego identyfikatora i bez twoich danych lub wpisywanego tekstu."
+  },
+  "driveSync": {
+    "title": "Synchronizacja z Google Drive",
+    "signIn": "Zaloguj się",
+    "news": {
+      "from": "Zaktualizowano z twojego innego urządzenia ({{device}})",
+      "less": "Usunięto tam dużą część tego, co było tutaj.",
+      "replaced": "Część danych zmieniono na obu urządzeniach: zachowano nowsze zmiany. To, co było na tym urządzeniu, jest w „Wcześniejsze wersje”."
+    },
+    "versions": {
+      "title": "Wcześniejsze wersje",
+      "ask": {
+        "title": "Wrócić do tej wersji?",
+        "detail": "Zastąpi to, co masz teraz, na wszystkich twoich urządzeniach. Obecny stan zostanie tutaj jako wcześniejsza wersja."
+      },
+      "restore": "Przywróć",
+      "about": "Zachowywane są najnowsze wersje i po jednej na każdy dzień z ostatnich dwóch tygodni. To, co zastąpiła inna wersja, zostaje przez 30 dni.",
+      "notLoaded": "Google Drive nie odpowiada. Spróbuj ponownie.",
+      "here": "to urządzenie",
+      "aside": "Odłożona",
+      "current": "Obecna"
+    },
+    "about": {
+      "what": "Te same postacie, wyposażenie i drużyny na wszystkich twoich urządzeniach.",
+      "where": "Są zapisane na twoim Google Drive, w ukrytym folderze, który może otworzyć tylko ta strona. Nie widzi ona żadnych innych twoich plików.",
+      "privacy": "Prywatność"
+    },
+    "connecting": "Łączenie…",
+    "connect": "Połącz Google Drive",
+    "signInProblem": {
+      "denied": "Nie połączono Google Drive.",
+      "scope": "Nie połączono Google Drive: na stronie Google nie zaznaczono pola, które pozwala tej stronie przechowywać tam dane.",
+      "expired": "Logowanie trwało zbyt długo. Spróbuj ponownie.",
+      "offline": "Brak połączenia. Spróbuj ponownie.",
+      "failed": "Nie udało się połączyć Google Drive. Spróbuj ponownie."
+    },
+    "deleteAsk": {
+      "title": "Usunąć kopię z Google Drive?",
+      "detail": "Znikną też wcześniejsze wersje, a synchronizacja zatrzyma się na wszystkich urządzeniach. Zapisane na nich bazy danych się nie zmienią.",
+      "action": "Usuń kopię"
+    },
+    "syncedAt": "Ostatnia synchronizacja: {{when}}",
+    "failed": "Nie udało się. Spróbuj ponownie.",
+    "syncNow": "Synchronizuj teraz",
+    "disconnect": "Rozłącz",
+    "delete": "Usuń kopię",
+    "stays": "Filtry i inne ustawienia pozostają na każdym urządzeniu osobno.",
+    "saveAgain": "Zapisz ponownie",
+    "reload": "Odśwież",
+    "choose": "Wybierz",
+    "question": {
+      "title": "Którą bazę danych zachować?",
+      "titleAll": "Które bazy danych zachować?",
+      "about": "To urządzenie i twój Google Drive mają różne bazy danych. Zaznacz tę, którą chcesz zachować, albo obie.",
+      "aboutAll": "To urządzenie i twój Google Drive mają różne bazy danych. Przy każdej zaznacz tę, którą chcesz zachować, albo obie.",
+      "full": "Wszystkie bazy danych ({{n}}) są zajęte, więc może zostać tylko jedna z tych dwóch.",
+      "hereAll": "Wszystkie z tego urządzenia",
+      "thereAll": "Wszystkie z Google Drive",
+      "here": "Na tym urządzeniu",
+      "there": "W Google Drive",
+      "stays": "Baza danych {{n}} na wszystkich twoich urządzeniach",
+      "goes": "Zostaje w „Wcześniejsze wersje” przez 30 dni",
+      "moves": "Przechodzi do bazy danych {{n}}",
+      "later": "Później",
+      "continue": "Dalej"
+    },
+    "status": {
+      "ok": "Aktualne",
+      "syncing": "Synchronizacja…",
+      "waiting": "Zmiany z innego urządzenia pojawią się, gdy nic tu nie będzie otwarte ani uruchomione",
+      "questions": "To urządzenie i twój Google Drive mają różne bazy danych",
+      "offline": "Brak połączenia: zmiany są zapisane na tym urządzeniu i zsynchronizują się później",
+      "busy": "Google Drive nie odpowiada: kolejna próba wkrótce",
+      "full": "Twoje miejsce w Google jest pełne: zwolnij go trochę, aby kontynuować",
+      "signin": "Synchronizacja się zatrzymała: Google prosi o ponowne zalogowanie",
+      "gone": "Kopia na twoim Google Drive została usunięta",
+      "newer": "Inne urządzenie używa nowszej wersji tej strony: odśwież stronę, aby kontynuować",
+      "other": "Coś poszło nie tak: kolejna próba wkrótce"
+    },
+    "counts": "Postacie: {{characters}}, artefakty: {{artifacts}}, bronie: {{weapons}}, drużyny: {{teams}}"
+  }
+}

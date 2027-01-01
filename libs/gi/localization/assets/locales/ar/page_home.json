@@ -1,0 +1,108 @@
+{
+  "intro": "حاسبة <3><i>Genshin Impact</i></3> <strong>الأقوى</strong>: يتتبع Stellar Optimizer مخزونك من الأرتفاكت والأسلحة والشخصيات، ويساعد في إعداد أفضل بيلد حسب أسلوب لعبك وبما لديك.",
+  "quickLinksCard": {
+    "title": "روابط سريعة",
+    "buttons": {
+      "tyGuide": {
+        "title": "قائمة شروحات YouTube",
+        "tooltip": "تعلّم استخدام أداة التحسين"
+      },
+      "scanners": {
+        "title": "أدوات المسح التلقائي",
+        "tooltip": "برامج خارجية تمسح الأرتفاكت من اللعبة تلقائيا"
+      },
+      "kqm": {
+        "title": "Keqing Mains",
+        "tooltip": "مجتمع الحسابات النظرية والأدلة"
+      },
+      "devDiscord": {
+        "title": "Genshin Dev Discord",
+        "tooltip": "مجتمع مطوري أدوات Genshin"
+      },
+      "good": {
+        "title": "توثيق GOOD",
+        "tooltip": "توثيق Genshin Open Object Descriptor"
+      },
+      "patchNotes": {
+        "title": "ملاحظات التحديث",
+        "tooltip": "كل ملاحظات التحديث"
+      }
+    }
+  },
+  "inventoryCard": {
+    "title": "مخزونك",
+    "loadouts_zero": "بلا تشكيلات شخصيات",
+    "loadouts_one": "تشكيلة شخصية واحدة",
+    "loadouts_two": "تشكيلتا شخصيات",
+    "loadouts_few": "{{count}} تشكيلات شخصيات",
+    "loadouts_many": "{{count}} تشكيلة شخصيات",
+    "loadouts_other": "{{count}} تشكيلة شخصيات",
+    "versions_zero": "+ {{count}} نسخة",
+    "versions_one": "+ نسخة واحدة",
+    "versions_two": "+ نسختان",
+    "versions_few": "+ {{count}} نسخ",
+    "versions_many": "+ {{count}} نسخة",
+    "versions_other": "+ {{count}} نسخة",
+    "recentTeams": "الفرق الأخيرة",
+    "allTeams": "كل الفرق"
+  },
+  "vidGuideCard": {
+    "title": "شروحات فيديو"
+  },
+  "teamCard": {
+    "title": "فريق العمل",
+    "jobTitle": {
+      "leadDev": "المطور الرئيسي",
+      "dev": "تطوير",
+      "admin": "إدارة",
+      "mod": "إشراف",
+      "translator": "إدارة الترجمات",
+      "TC": "التواصل مع مجتمع الحسابات النظرية"
+    }
+  },
+  "gettingStarted": {
+    "title": "إعداد أول بيلد",
+    "subtitle": "أربع خطوات من مخزون فارغ إلى فريق محسّن. يُحفظ كل شيء في هذا المتصفح.",
+    "hide": "إخفاء",
+    "done": "تم",
+    "steps": {
+      "characters": {
+        "title": "إضافة شخصياتك",
+        "description": "يمكن استيرادها من Character Showcase في اللعبة باستخدام UID، مع الأسلحة والأرتفاكت التي ترتديها، أو اختيارها يدويا.",
+        "action": "إضافة يدوية",
+        "enka": "استيراد من Enka"
+      },
+      "artifacts": {
+        "title": "إدخال الأرتفاكت والأسلحة",
+        "description": "استيراد ملف GOOD من أداة مسح للأرتفاكت، أو إضافة الأرتفاكت يدويا في صفحة «الأرتفاكت».",
+        "action": "استيراد ملف",
+        "scanners": "البحث عن أداة مسح"
+      },
+      "team": {
+        "title": "تكوين فريق",
+        "description": "جمع حتى أربع شخصيات معا، فتُحسب بافات الفريق والرنين والتفاعلات.",
+        "action": "إنشاء فريق"
+      },
+      "optimize": {
+        "title": "تحسين بيلد",
+        "description": "اختيار رقم الضرر المطلوب رفعه، ثم تبحث أداة التحسين في الأرتفاكت لديك.",
+        "action": "فتح أداة التحسين"
+      }
+    }
+  },
+  "hero": {
+    "title": "تخطيط البيلدات بما تملكه",
+    "addCharacters": "إضافة شخصيات",
+    "createTeam": "إنشاء فريق",
+    "openTeams": "فتح فرقك",
+    "importData": "استيراد البيانات",
+    "openTeam": "فتح الفريق"
+  },
+  "recent": {
+    "edited": "عُدّل {{ago}}"
+  },
+  "agents": {
+    "title": "سؤال ChatGPT أو Claude عن فريقك",
+    "setUp": "الإعداد"
+  }
+}

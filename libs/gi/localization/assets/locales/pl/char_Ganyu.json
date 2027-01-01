@@ -1,0 +1,22 @@
+{
+  "a1": {
+    "condName": "Po wystrzeleniu Frostflake Arrow",
+    "critRateInc": "Bonus CRIT Rate Frostflake"
+  },
+  "c1": {
+    "condName": "Przeciwnik otrzymał obrażenia od Frostflake Arrow lub Frostflake Arrow Bloom"
+  },
+  "c4": {
+    "lingerDuration": "Czas utrzymywania się efektu"
+  },
+  "enlightened": {
+    "rampCond": "Celestial Shower działa (2+ postacie Cryo)",
+    "rampMult": "Wyższy mnożnik talentu lodowych odłamków",
+    "a4EleDmg": "Bonus do obrażeń żywiołów postaci Enlightened",
+    "lotusBloom": "Obrażenia Frostflake Arrow Bloom z Ice Lotus (1 postać Cryo)",
+    "codexBloom": "Obrażenia Bloom z Sagefrost Codex (2+ postacie Cryo)",
+    "codexStacks": "Maks. ładunki Sagefrost Codex",
+    "c1BloomDmg": "Bonus do obrażeń Frostflake Arrow Bloom",
+    "c6Cond": "Pierwsza Frostflake Arrow po Trail of the Qilin"
+  }
+}

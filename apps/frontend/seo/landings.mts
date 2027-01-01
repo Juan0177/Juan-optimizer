@@ -2,6 +2,8 @@
  * `/fr/`, `/ja/`…: the app's home page in its other languages, so that search engines find it in
  * them. The app opens in that language.
  */
+// biome-ignore lint/style/noRestrictedImports: build-time Node code, by the same rule as the app
+import { directionOf } from '../../../libs/gi/i18n/src/siteLanguage'
 import { alternates, numberLinks, readTexts } from './language.mts'
 import { folderOf } from './paths'
 import {
@@ -223,6 +225,48 @@ const LANDINGS: Landing[] = [
     imageAlt:
       'Stellar Optimizer: công cụ tối ưu build Genshin Impact, với kết quả DPS của một đội',
   },
+  {
+    lang: 'pl',
+    ogLocale: 'pl_PL',
+    description:
+      'Darmowy optymalizator do Genshin Impact: znajdź najlepsze artefakty, bronie i drużyny dla każdej postaci z własnego ekwipunku, z pełnym obliczaniem obrażeń.',
+    tagline: 'Optymalizacja artefaktów i buildów w Genshin Impact',
+    srName: 'Stellar Optimizer: ',
+    intro:
+      'Znajdź najlepsze artefakty, bronie i drużyny dla każdej postaci z własnego ekwipunku, z pełnym obliczaniem obrażeń. Za darmo, bez konta, prosto w przeglądarce.',
+    needsJs: 'Stellar Optimizer wymaga JavaScript.',
+    loading: 'Wczytywanie Stellar Optimizer',
+    imageAlt:
+      'Stellar Optimizer: optymalizacja buildów w Genshin Impact z wynikiem DPS drużyny',
+  },
+  {
+    lang: 'ar',
+    ogLocale: 'ar_AR',
+    description:
+      'أداة مجانية لتحسين البيلدات في Genshin Impact: أفضل أرتفاكت وأسلحة وفرق لكل شخصية من مخزونك، مع حساب كامل للضرر.',
+    tagline: 'أداة تحسين الأرتفاكت والبيلدات في Genshin Impact',
+    srName: 'Stellar Optimizer: ',
+    intro:
+      'إيجاد أفضل أرتفاكت وأسلحة وفرق لكل شخصية من مخزونك، مع حساب كامل للضرر. مجانا وبلا تسجيل، مباشرة في متصفحك.',
+    needsJs: 'يحتاج Stellar Optimizer إلى JavaScript ليعمل.',
+    loading: 'جار تحميل Stellar Optimizer',
+    imageAlt:
+      'Stellar Optimizer: أداة تحسين البيلدات في Genshin Impact، مع نتيجة DPS لفريق',
+  },
+  {
+    lang: 'uk',
+    ogLocale: 'uk_UA',
+    description:
+      'Безкоштовний оптимізатор для Genshin Impact: найкращі артефакти, зброя та команди для кожного персонажа з вашого інвентарю, з повним розрахунком шкоди.',
+    tagline: 'Оптимізатор артефактів і білдів для Genshin Impact',
+    srName: 'Stellar Optimizer: ',
+    intro:
+      'Знайдіть найкращі артефакти, зброю та команди для кожного персонажа з власного інвентарю, з повним розрахунком шкоди. Безкоштовно, без облікового запису, просто у браузері.',
+    needsJs: 'Для роботи Stellar Optimizer потрібен JavaScript.',
+    loading: 'Завантаження Stellar Optimizer',
+    imageAlt:
+      'Stellar Optimizer: оптимізатор білдів для Genshin Impact, з результатом DPS команди',
+  },
 ]
 
 /** `html` with its one match of `re` replaced (a build error once index.html no longer has it) */
@@ -280,7 +324,7 @@ function landingPage(html: string, l: Landing, opts: Options) {
   let page = swap(
     html,
     /<html lang="en">/,
-    () => `<html lang="${l.lang}">`,
+    () => `<html lang="${l.lang}" dir="${directionOf(l.lang)}">`,
     'html lang'
   )
   // the app's files are addressed from the root (./assets/…, ./sw.js); the app reads its

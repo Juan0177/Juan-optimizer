@@ -1,0 +1,13 @@
+{
+  "burstForm": "Stan <strong>Essential Transmutation</strong>",
+  "whiteForm": "<strong>Confirmation of Purity</strong>",
+  "darkForm": "<strong>Denial of Darkness</strong>",
+  "a1Dendro": "Gdy postać z drużyny wywoła reakcję <pyro>Burning</pyro> albo zada <pyro>obrażenia Pyro</pyro> lub <dendro>obrażenia Dendro</dendro> przeciwnikowi pod wpływem <pyro>Burning</pyro>",
+  "a1Anemo": "Gdy postać z drużyny wywoła reakcję <pyro>Swirl Pyro</pyro>",
+  "a1Geo": "Gdy postać z drużyny wywoła reakcję <pyro>Crystallize Pyro</pyro>",
+  "burstPeriodic_mult_": "Mnożnik okresowych obrażeń bursta",
+  "a4Cond": "Zużywa ładunek Primordial Fusion",
+  "c1Cond": "Zużywa ładunek <strong>Cycle of Enlightenment</strong>",
+  "burst_defIgn_": "Ignorowanie DEF przez burst",
+  "dark_burst_defIgn_": "Ignorowanie DEF przez burst Denial of Darkness"
+}

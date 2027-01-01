@@ -1,0 +1,12 @@
+{
+  "infusion": "تشبّع السيف والكلايمور والرمح بكرايو",
+  "passive2": "ضرر السيف المستدعى",
+  "asc4Cond": "بعد إصابة العدو بـ Rimechaser Blade",
+  "constellation1": "ضرر Ice Blade",
+  "constellation6": "نسبة HP المتبقية لدى العدو أقل",
+  "blades": "عدد Spirit Blades المستدعاة",
+  "enlightened": {
+    "bladeDmg": "ضرر Spirit Blade المنسق",
+    "c6AfterCast": "بعد استخدام <strong>Spirit Blade: Chonghua's Layered Frost</strong> أو <strong>Spirit Blade: Cloud-Parting Star</strong>"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "questBonusTitle": "Бонуси за завдання",
+  "bonusCanned": "Після використання Activated - Canned Knowledge у завданні архонтів \"Ever So Close\"",
+  "bonusSkirk1": "Після етапу 2 Special Training у завданні історії Skirk",
+  "bonusSkirk2": "Після етапу 6 Special Training у завданні історії Skirk",
+  "bonusSkirk3": "Після етапу 9 Special Training у завданні історії Skirk",
+  "lockedPassiveCond": "Після завершення завдання архонтів \"True Moon\"",
+  "resonance": {
+    "anemo": "Резонанс із <anemo>Анемо</anemo>",
+    "geo": "Резонанс із <geo>Гео</geo>",
+    "electro": "Резонанс з <electro>Електро</electro>",
+    "dendro": "Резонанс із <dendro>Дендро</dendro>",
+    "hydro": "Резонанс із <hydro>Гідро</hydro>",
+    "pyro": "Резонанс із <pyro>Піро</pyro>",
+    "cryo": "Резонанс із <cryo>Кріо</cryo>"
+  }
+}

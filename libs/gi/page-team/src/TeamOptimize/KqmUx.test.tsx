@@ -118,11 +118,14 @@ vi.mock('@genshin-optimizer/gi/assets', () => ({
 vi.mock('@genshin-optimizer/gi/util', () => ({ getMainStatValue: () => 0.466 }))
 vi.mock('@genshin-optimizer/gi/i18n', () => ({
   useSimText: () => (message: string) => message,
+  useIsRightToLeft: () => false,
   simText: (message: string) => message,
   preloadNamespaces: () => {},
   Translate: () => null,
 }))
 vi.mock('@genshin-optimizer/common/ui', () => ({
+  LeftToRight: ({ children }: { children: React.ReactNode }) => children,
+  arrowKey: ({ key }: { key: string }) => key,
   takesFocus: () => !window.matchMedia('(pointer: coarse)').matches,
   ModalWrapper: ({
     open,

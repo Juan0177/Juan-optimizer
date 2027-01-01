@@ -1,0 +1,100 @@
+{
+  "showingNum_one": "Pokazane bronie: <1>{{count}}</1> z {{value}}",
+  "showingNum_few": "Pokazane bronie: <1>{{count}}</1> z {{value}}",
+  "showingNum_many": "Pokazane bronie: <1>{{count}}</1> z {{value}}",
+  "showingNum_other": "Pokazane bronie: <1>{{count}}</1> z {{value}}",
+  "edit": "Edytuj broń",
+  "weaponName": "Nazwa broni",
+  "removeWeapon": "Czy na pewno usunąć {{value}}?",
+  "addWeapon": "Dodaj nową broń",
+  "cantDeleteLock": "Nie można usunąć broni, bo jest zablokowana",
+  "button": {
+    "deleteWeapons": "Usuń bronie",
+    "lockWeapons": "Zablokuj bronie",
+    "unlockWeapons": "Odblokuj bronie"
+  },
+  "buttonHint": "Uwaga: czerwone przyciski powyżej dotyczą tylko <1>przefiltrowanych broni</1>",
+  "equippedWeapon": "Wszystkie założone bronie",
+  "weaponInInv": "Wszystkie niezałożone bronie",
+  "locationsTooltip": "Wyłącz „Założone”, aby filtrować według postaci",
+  "subheadings": {
+    "general": "Ogólne",
+    "inventory": "Ekwipunek"
+  },
+  "refinement": "Udoskonalenie <1>{{rank}}</1>",
+  "weaponType": {
+    "sword": "Miecz",
+    "claymore": "Claymore",
+    "polearm": "Włócznia",
+    "bow": "Łuk",
+    "catalyst": "Katalizator"
+  },
+  "header": {
+    "add": "Dodaj broń"
+  },
+  "empty": {
+    "title": "Brak broni",
+    "description": "Zaimportuj postacie z noszonymi broniami z Enka, wczytaj plik skanera lub kopię zapasową w „Ustawienia” albo dodaj bronie ręcznie.",
+    "upload": "Wczytaj plik",
+    "add": "Dodaj ręcznie",
+    "noMatches": "Brak pasujących broni",
+    "noMatchesDesc": "Spróbuj innej nazwy albo wyczyść filtry.",
+    "clear": "Wyczyść filtry"
+  },
+  "filters": {
+    "title": "Filtry",
+    "active_one": "Aktywne: {{count}}",
+    "active_few": "Aktywne: {{count}}",
+    "active_many": "Aktywne: {{count}}",
+    "active_other": "Aktywne: {{count}}",
+    "groups": {
+      "weapon": "Broń"
+    },
+    "unequipped": "Niezałożone",
+    "equipped": "Założone"
+  },
+  "bulk": {
+    "title": "Działania zbiorcze",
+    "hint_one": "Dotyczy {{count}} broni, która pasuje do filtrów.",
+    "hint_few": "Dotyczy {{count}} broni, które pasują do filtrów.",
+    "hint_many": "Dotyczy {{count}} broni, które pasują do filtrów.",
+    "hint_other": "Dotyczy {{count}} broni, które pasują do filtrów.",
+    "lock": "Zablokuj",
+    "unlock": "Odblokuj",
+    "levelMax": "Podnieś do poz. 90 (1★–2★ do 70)",
+    "delete": "Usuń niezablokowane i niezałożone bronie",
+    "deleteAction": "Usuń",
+    "deleteDetail": "Znikną wszystkie pasujące do filtrów, oprócz zablokowanych i założonych.",
+    "deleteTitle_one": "Usunąć {{count}} broń?",
+    "deleteTitle_few": "Usunąć {{count}} bronie?",
+    "deleteTitle_many": "Usunąć {{count}} broni?",
+    "deleteTitle_other": "Usunąć {{count}} bronie?",
+    "levelled_one": "{{count}} broń na maksymalnym poziomie",
+    "levelled_few": "{{count}} bronie na maksymalnym poziomie",
+    "levelled_many": "{{count}} broni na maksymalnym poziomie",
+    "levelled_other": "{{count}} bronie na maksymalnym poziomie",
+    "locked_one": "Zablokowano {{count}} broń",
+    "locked_few": "Zablokowano {{count}} bronie",
+    "locked_many": "Zablokowano {{count}} broni",
+    "locked_other": "Zablokowano {{count}} bronie",
+    "unlocked_one": "Odblokowano {{count}} broń",
+    "unlocked_few": "Odblokowano {{count}} bronie",
+    "unlocked_many": "Odblokowano {{count}} broni",
+    "unlocked_other": "Odblokowano {{count}} bronie"
+  },
+  "delete": "Usuń",
+  "cantDeleteUsed": "Nie można usunąć broni, którą ktoś nosi",
+  "editor": {
+    "changeKey": "Zmień na inną broń",
+    "refinement": "Udoskonalenie"
+  },
+  "picker": {
+    "title": "Wybierz broń"
+  },
+  "toolbar": {
+    "search": "Szukaj broni"
+  },
+  "weaponFilterTitle": "Filtr broni",
+  "tcBuild": "Build TC",
+  "chooseWeapon": "Wybierz broń"
+}

@@ -1,6 +1,7 @@
 import {
   CardThemed,
   InfoTooltipInline,
+  LeftToRight,
   ModalPresence,
   ModalWrapper,
 } from '@genshin-optimizer/common/ui'
@@ -2305,13 +2306,15 @@ function WriterModal({
                         )}
                     </Box>
                   )}
-                  <RotationTimeline
-                    {...timelineProps(
-                      shown?.rotation ?? result.rotation,
-                      timelineSim ?? result.sim
-                    )}
-                    onOpenDetail={openDetail}
-                  />
+                  <LeftToRight>
+                    <RotationTimeline
+                      {...timelineProps(
+                        shown?.rotation ?? result.rotation,
+                        timelineSim ?? result.sim
+                      )}
+                      onOpenDetail={openDetail}
+                    />
+                  </LeftToRight>
                   {/* the detailed timeline: its own large window */}
                   <TimelineDetailDialog
                     open={detailOpen}
@@ -2322,16 +2325,18 @@ function WriterModal({
                     )}
                     text={text}
                   >
-                    <RotationTimeline
-                      {...timelineProps(
-                        shown?.rotation ?? result.rotation,
-                        timelineSim ?? result.sim
-                      )}
-                      detail
-                      stats={momentStats}
-                      effects={momentEffects}
-                      onMoment={momentOn ? setMoment : undefined}
-                    />
+                    <LeftToRight>
+                      <RotationTimeline
+                        {...timelineProps(
+                          shown?.rotation ?? result.rotation,
+                          timelineSim ?? result.sim
+                        )}
+                        detail
+                        stats={momentStats}
+                        effects={momentEffects}
+                        onMoment={momentOn ? setMoment : undefined}
+                      />
+                    </LeftToRight>
                   </TimelineDetailDialog>
                   {openedHit && (
                     <AttackEditor

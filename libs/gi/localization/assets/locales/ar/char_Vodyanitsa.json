@@ -1,0 +1,17 @@
+{
+  "skillSongCond": "في حالة <strong>Song of Ages Past</strong>",
+  "a1Cond": "بعد تكوين Wandering Vortex أو تفجيرها",
+  "a4LeadVocalCond": "استهلاك تراكم من <strong>Lead Vocal</strong>",
+  "a4ChorusCond": "استهلاك تراكم من <strong>Chorus</strong>",
+  "c1Cond": "بعد تفعيل تأثير الشفاء من <strong>Song of Ages Past</strong>",
+  "c2Cond": "حالة Two Voices in Black and White",
+  "c2VoiceCond": "بعد إصابة عدو بـ <strong>Horn of Spring's Call</strong>",
+  "c2VortexCond": "بعد إصابة عدو بـ <strong>Horn of Spring's Call</strong> مع وجود Wandering Vortex أو انفجارها حديثا",
+  "c4HealMult_": "مضاعف شفاء Song of Ages Past",
+  "c4AboveCond_zero": "قيمة HP تساوي 40% أو أكثر (بلا تراكم)",
+  "c4AboveCond_one": "قيمة HP تساوي 40% أو أكثر (تراكم واحد)",
+  "c4AboveCond_two": "قيمة HP تساوي 40% أو أكثر (تراكمان)",
+  "c4AboveCond_few": "قيمة HP تساوي 40% أو أكثر ({{count}} تراكمات)",
+  "c4AboveCond_many": "قيمة HP تساوي 40% أو أكثر ({{count}} تراكما)",
+  "c4AboveCond_other": "قيمة HP تساوي 40% أو أكثر ({{count}} تراكم)"
+}

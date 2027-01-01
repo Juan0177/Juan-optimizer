@@ -1,0 +1,17 @@
+{
+  "burstC": {
+    "name": "تراكمات طاقة Lightfall Sword",
+    "dmg": "ضرر تفجر Lightfall Sword",
+    "start5": "البدء بـ 5 تراكمات طاقة لـ Lightfall Sword",
+    "addStacks": "احتمال 50% للحصول على تراكمات طاقة إضافية من الهجمات العادية والمهارات العنصرية والانفجارات العنصرية",
+    "bonusScaling": "المضاعف الإضافي لـ Lightfall Sword"
+  },
+  "c1C": {
+    "name": "بعد استهلاك تراكمات <strong>Grimheart</strong>",
+    "durationStack": "6 ث + 6 ث لكل تراكم، حتى 18 ث"
+  },
+  "c4C": {
+    "dmgBonus": "مكافأة ضرر تفجر Lightfall Sword"
+  },
+  "passive1": "ضرر Lightfall Sword المحطم"
+}

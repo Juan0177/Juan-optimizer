@@ -1,0 +1,240 @@
+{
+  "editor": {
+    "title": "Edytor artefaktu",
+    "rarity": "Rzadkość",
+    "level": "Poziom",
+    "unknownPieceName": "Nieznana nazwa części",
+    "unknownSetName": "Nieznana nazwa zestawu",
+    "curSubEff": "Obecna wartość rolli",
+    "curSubEffDesc": "Co 4 ulepszenia artefaktu pojawia się roll substatu. <strong>Wartość rolli</strong> mówi w procentach, jak wysoko wypadły rolle substatu.",
+    "maxSubEff": "Maks. wartość rolli",
+    "maxSubEffDesc": "<strong>Maksymalna wartość rolli substatów</strong> artefaktu to jego RV, gdyby pozostałe ulepszenia dały najwyższe wartości.",
+    "substat": {
+      "selectSub": "Wybierz statystykę",
+      "error": {
+        "noCalc": "Nie można obliczyć rolli tej statystyki.",
+        "noOverRoll": "Substat nie może mieć więcej rolli niż {{value}}."
+      },
+      "noRoll": "Brak rolli",
+      "RollCount_one": "{{count}} roll",
+      "RollCount_few": "{{count}} rolle",
+      "RollCount_many": "{{count}} rolli",
+      "RollCount_other": "{{count}} rolle",
+      "noStat": "Brak wartości",
+      "eff": "RV: <1></1>",
+      "noSubstat": "Puste",
+      "substatFormat": "Substat {{value}}",
+      "nextRolls": "Następne rolle:",
+      "initialRoll": "Początkowy roll"
+    },
+    "preview": "Podgląd artefaktu",
+    "dupArt": "Wykryto duplikat artefaktu",
+    "upArt": "Wykryto ulepszony artefakt",
+    "beforeEdit": "Przed edycją",
+    "btnSave": "Zapisz artefakt",
+    "btnAdd": "Dodaj artefakt",
+    "btnClear": "Wyczyść",
+    "btnRandom": "Losuj",
+    "btnUpdate": "Zaktualizuj artefakt",
+    "clearPrompt": "W edytorze jest artefakt. Czy na pewno wyczyścić edytor?",
+    "delete": "Usuń",
+    "confirmDelete": "Czy na pewno usunąć ten artefakt?",
+    "uploadBtn": "Wczytaj zrzut ekranu (lub Ctrl-V)",
+    "unactivated": "Nieaktywowany",
+    "addedToast": "Dodano artefakt",
+    "cleared": "Wyczyszczono",
+    "discard": "Odrzucić ten artefakt?",
+    "discardAction": "Odrzuć",
+    "discardDetail": "Nie ma go jeszcze w ekwipunku.",
+    "inInventory": "W ekwipunku",
+    "queueClear": "Zatrzymaj",
+    "queue_one": "Pozostał {{count}} zrzut ekranu",
+    "queue_few": "Pozostały {{count}} zrzuty ekranu",
+    "queue_many": "Pozostało {{count}} zrzutów ekranu",
+    "queue_other": "Pozostały {{count}} zrzuty ekranu",
+    "scanHelp": {
+      "add": "Wklej go w edytorze przez Ctrl + V albo wczytaj plik. Przy kilku plikach każdy wypełnia edytor po dodaniu poprzedniego.",
+      "check": "Porównaj wartości, zanim dodasz artefakt: skan może coś źle odczytać.",
+      "pick": "W grze ustawionej na angielski otwórz plecak na artefaktach i wybierz jeden.",
+      "scanners": "Aby dodać cały ekwipunek, użyj jednego ze <scanners>skanerów</scanners>.",
+      "shoot": "Zrób zrzut ekranu całej gry albo przynajmniej karty artefaktu. W systemie Windows okno kopiuje Alt + Print Screen.",
+      "title": "Skanuj artefakty ze zrzutów ekranu"
+    },
+    "start": "Wybierz zestaw, a potem wpisz statystyki",
+    "thisOne": "Ten",
+    "titleNew": "Dodaj artefakt",
+    "updatedToast": "Zaktualizowano artefakt",
+    "wornBy": "Nosi go",
+    "screenshotAlt": "Zrzut ekranu do odczytania wartości artefaktu",
+    "unreadable_one": "Nie udało się odczytać {{count}} obrazu ({{names}}). Działają obrazy PNG i JPG.",
+    "unreadable_few": "Nie udało się odczytać {{count}} obrazów ({{names}}). Działają obrazy PNG i JPG.",
+    "unreadable_many": "Nie udało się odczytać {{count}} obrazów ({{names}}). Działają obrazy PNG i JPG.",
+    "unreadable_other": "Nie udało się odczytać {{count}} obrazów ({{names}}). Działają obrazy PNG i JPG.",
+    "uploadExp": {
+      "title": "Jak wczytać zrzuty ekranu do odczytania",
+      "alert": "UWAGA: skanowanie artefaktów działa na razie tylko dla gry <strong>PO ANGIELSKU</strong>.",
+      "section1": "<0>Zrzuty ekranu oszczędzają mnóstwo czasu w porównaniu z ręcznym wpisywaniem statystyk do Stellar Optimizer.</0><1>Gdzie zrobić zrzut ekranu</1><2>W grze otwórz plecak i przejdź do karty artefaktów. Wybierz artefakt, który ma zeskanować Stellar Optimizer. <2>Skanować można tylko artefakty z tego ekranu.</2></2><3>Jeden artefakt</3><4>W systemie Windows zrzut ekranu zrobisz skrótem <2>Alt + Print Screen</2>. Po wybraniu obszaru obraz trafia automatycznie do schowka.</4><5>Wiele artefaktów</5><6>Aby wczytać wiele naraz, możesz użyć narzędzia takiego jak <2>PicPick</2> i utworzyć makro, które łatwo zrobi zrzuty kilku artefaktów.</6><7>Co ma być na zrzucie ekranu</7><8>Całe okno Genshin albo przynajmniej obszar obejmujący kartę artefaktu.</8>",
+      "section2": "<0>Dodawanie zrzutu ekranu do Stellar Optimizer</0><1>Zrzut ekranu artefaktu powinien być już zapisany na dysku albo w schowku.</1><2>Kliknij pole obok „Browse”, aby wybrać z dysku kilka zrzutów ekranu.</2><3>Pojedynczy zrzut ze schowka wkleisz, naciskając <2>Ctrl + V</2>.</3><4>Powinien pojawić się podgląd wycinka, a po kilku sekundach zestaw artefaktu i substaty wypełnią się w <1>edytorze artefaktu</1>.</4><5>Kończenie artefaktu</5><6>Niestety rozpoznawanie obrazu nie jest w 100% pewne i czasem coś zostanie źle odczytane. Zawsze sprawdź zeskanowane wartości! Gdy artefakt jest wypełniony, kliknij <2>Dodaj artefakt</2>, aby zakończyć edycję.</6>"
+    },
+    "added": "Dodano artefakt do ekwipunku. Wpisz następny albo zamknij edytor."
+  },
+  "slot": "Miejsce",
+  "setEffectNum": "Zestaw {{setNum}} cz.",
+  "slotName": {
+    "flower": "Kwiat",
+    "plume": "Pióro",
+    "sands": "Piaski",
+    "goblet": "Kielich",
+    "circlet": "Diadem"
+  },
+  "info": {
+    "title": "Poradnik edycji i zarządzania artefaktami",
+    "section1": "<0>Rolle substatów</0><1><1>Liczbę rolli</1> substatu pokazują kreski po jego prawej stronie. Im więcej rolli, tym jaśniejszy jest substat. Każda kreska staje się też bardziej kolorowa, gdy rośnie wartość jej rolla:<3></3>.</1><2>Wartość rolli substatu</2><3>Wartość rolli (RV) substatu to jego obecna wartość jako procent najwyższej możliwej wartości dla 5<1></1>. Na obrazku maksymalna wartość rolla HP% to 5.8%. W RV: <3>5.3/5.8 ~ 90%.</3></3><4>Obecna i maksymalna wartość rolli</4><5>Gdy artefakt 5<1></1> ma łącznie 9 rolli (4 początkowe + 5 dodatkowych) i każdy ma najwyższą wartość, jego RV wynosi 900%. Większość artefaktów nie ma tyle szczęścia. <3>Obecna RV</3> artefaktu to procent wartości takiego najlepszego artefaktu. <5>Maksymalna RV</5> to najwyższa RV, jaką artefakt może osiągnąć, jeśli pozostałe rolle z ulepszeń będą miały najwyższą możliwą wartość.</5>",
+    "section2": "<0>Edytor artefaktu</0><1>Pełny edytor artefaktów, który przyjmuje każdy artefakt od 3<1></1> do 5<3></3>. Po wpisaniu substatu obliczane są dokładne wartości jego rolli. Edytor pilnuje też, aby liczba rolli zgadzała się z poziomem artefaktu, i sprawdza inne wartości.</1><2>Skanowanie zrzutów ekranu</2><3>Nie lubisz wpisywać ręcznie? Artefakty można zeskanować ze zrzutów ekranu! W edytorze artefaktu kliknij przycisk <1>Pokaż jak!</1>, aby dowiedzieć się więcej.</3><4>Automatyczny skaner artefaktów</4><5>Jeśli grasz w Genshin na PC, możesz pobrać narzędzie, które automatycznie zeskanuje wszystkie twoje artefakty, a potem zaimportować te dane w <1></1> ustawieniach. <3>Kliknij tutaj</3>, aby zobaczyć listę skanerów zgodnych ze Stellar Optimizer.</5><6>Wykrywanie duplikatów i ulepszeń</6><7>Czy wiesz, że Stellar Optimizer wykrywa dodawanie <1>duplikatu</1> artefaktu, który już jest w bazie? Potrafi też wykryć, że artefakt w edytorze to <3>ulepszenie</3> posiadanego artefaktu. Po wykryciu podgląd pozwala porównać oba artefakty (zobacz obrazek).</7>",
+    "section3": "<0>Ekwipunek artefaktów</0><1>Tu są wszystkie artefakty dodane do Stellar Optimizer. Filtry pozwalają zawęzić widok. </1><2>Przykład: szukanie artefaktów do nakarmienia innych</2><3>Za pomocą filtra i RV szybko znajdziesz artefakty, które można zużyć na ulepszanie.</3><4>W tym przykładzie filtry są ustawione tak: </4><5><0><0>Poziom ograniczony do 0-8.</0><1>Niezablokowane artefakty w ekwipunku.</1><2>Stałe HP, stała DEF i ładowanie energii nie są wliczane do RV.</2><3>Sortowanie rosnąco według maksymalnej wartości rolli.</3></0></5><6>Pokaże to artefakty z najniższą RV dla pożądanych substatów.</6>",
+    "heading": "Poradnik o artefaktach",
+    "showExample": "Pokaż te artefakty"
+  },
+  "artifactFilter": "Filtr artefaktów",
+  "efficiencyFilter": {
+    "title": "Substaty liczone do wartości rolli"
+  },
+  "filterLocation": {
+    "location": "Postacie",
+    "inventory": "Ekwipunek",
+    "currentlyEquipped": "Obecnie założone"
+  },
+  "button": {
+    "unequipArtifact": "Zdejmij artefakt",
+    "unequipArtifacts": "Zdejmij artefakty",
+    "deleteArtifacts": "Usuń artefakty",
+    "lockArtifacts": "Zablokuj artefakty",
+    "unlockrtifacts": "Odblokuj artefakty"
+  },
+  "buttonHint": "Uwaga: czerwone przyciski powyżej dotyczą tylko <1>przefiltrowanych artefaktów</1>",
+  "tipsOfTheDay": [
+    "Maksymalna RV artefaktu 4★ to około 540%.",
+    "Maksymalna RV artefaktu zwykle maleje w miarę ulepszania. To zupełnie normalne!",
+    "Substaty z cyfrą „1” najtrudniej zeskanować ze zrzutu ekranu.",
+    "Jeśli wszystkie rolle (6) trafią w jeden substat, będzie fioletowy!",
+    "Podczas ulepszania artefaktów w grze kliknij „Details”, aby skanować je na bieżąco.",
+    "Można teraz wczytać do zeskanowania wiele zrzutów ekranu z artefaktami!"
+  ],
+  "sortMap": {
+    "level": "Poziom",
+    "efficiency": "Obecna wartość rolli",
+    "mefficiency": "Maksymalna wartość rolli"
+  },
+  "mainStat": "Główna statystyka",
+  "showingNum_one": "Pokazane artefakty: <1>{{count}}</1> z {{value}}",
+  "showingNum_few": "Pokazane artefakty: <1>{{count}}</1> z {{value}}",
+  "showingNum_many": "Pokazane artefakty: <1>{{count}}</1> z {{value}}",
+  "showingNum_other": "Pokazane artefakty: <1>{{count}}</1> z {{value}}",
+  "resetFilters": "Resetuj filtry",
+  "edit": "Edytuj artefakt",
+  "autocompleteLabels": {
+    "sets": "Zestawy artefaktów",
+    "mainStats": "Główne statystyki",
+    "substats": "Substaty",
+    "set": "Zestaw artefaktów"
+  },
+  "substat_one": "{{count}} substat",
+  "substat_few": "{{count}} substaty",
+  "substat_many": "{{count}} substatów",
+  "substat_other": "{{count}} substaty",
+  "sub_one": "{{count}} sub",
+  "sub_few": "{{count}} suby",
+  "sub_many": "{{count}} subów",
+  "sub_other": "{{count}} suby",
+  "addNew": "Dodaj nowy artefakt",
+  "showDup": "Pokaż duplikaty",
+  "noDupAlert": "W ekwipunku nie ma zduplikowanych artefaktów.",
+  "cantDeleteLock": "Nie można usunąć artefaktu, bo jest zablokowany",
+  "equippedArt": "Wszystkie założone artefakty",
+  "artInInv": "Wszystkie niezałożone artefakty",
+  "locationsTooltip": "Wyłącz „Założone”, aby filtrować według postaci",
+  "noArtifacts": "Nie ma tu jeszcze artefaktów. <1>Automatyczne skanery</1> mogą przyspieszyć import!",
+  "subheadings": {
+    "general": "Ogólne",
+    "inventory": "Ekwipunek",
+    "rollvalue": "Wartość rolli"
+  },
+  "levelSliderTitle": "Poziom",
+  "rvSliderBtn": {
+    "maximum": "Maks. RV",
+    "current": "RV"
+  },
+  "builds_one": "{{count}} build",
+  "builds_few": "{{count}} buildy",
+  "builds_many": "{{count}} buildów",
+  "builds_other": "{{count}} buildy",
+  "artifactUsage": "Artefakt jest używany w tych buildach postaci: ",
+  "header": {
+    "guide": "Poradnik",
+    "duplicates": "Pokaż duplikaty",
+    "add": "Dodaj artefakt"
+  },
+  "filters": {
+    "title": "Filtry",
+    "active_one": "Aktywne: {{count}}",
+    "active_few": "Aktywne: {{count}}",
+    "active_many": "Aktywne: {{count}}",
+    "active_other": "Aktywne: {{count}}",
+    "groups": {
+      "artifact": "Artefakt",
+      "stats": "Statystyki"
+    },
+    "unequipped": "Niezałożone",
+    "equipped": "Założone",
+    "rvType": "Rodzaj wartości rolli",
+    "rvCurrent": "Obecna",
+    "rvMax": "Maks."
+  },
+  "bulk": {
+    "title": "Działania zbiorcze",
+    "hint_one": "Dotyczy {{count}} artefaktu, który pasuje do filtrów.",
+    "hint_few": "Dotyczy {{count}} artefaktów, które pasują do filtrów.",
+    "hint_many": "Dotyczy {{count}} artefaktów, które pasują do filtrów.",
+    "hint_other": "Dotyczy {{count}} artefaktów, które pasują do filtrów.",
+    "unequip": "Zdejmij z postaci",
+    "lock": "Zablokuj",
+    "unlock": "Odblokuj",
+    "delete": "Usuń niezablokowane artefakty",
+    "deleteAction": "Usuń",
+    "deleteDetail": "Znikną wszystkie pasujące do filtrów, także założone; zablokowane zostaną.",
+    "deleteTitle_one": "Usunąć {{count}} artefakt?",
+    "deleteTitle_few": "Usunąć {{count}} artefakty?",
+    "deleteTitle_many": "Usunąć {{count}} artefaktów?",
+    "deleteTitle_other": "Usunąć {{count}} artefakty?",
+    "locked_one": "Zablokowano {{count}} artefakt",
+    "locked_few": "Zablokowano {{count}} artefakty",
+    "locked_many": "Zablokowano {{count}} artefaktów",
+    "locked_other": "Zablokowano {{count}} artefakty",
+    "unequipped_one": "Zdjęto {{count}} artefakt",
+    "unequipped_few": "Zdjęto {{count}} artefakty",
+    "unequipped_many": "Zdjęto {{count}} artefaktów",
+    "unequipped_other": "Zdjęto {{count}} artefakty",
+    "unlocked_one": "Odblokowano {{count}} artefakt",
+    "unlocked_few": "Odblokowano {{count}} artefakty",
+    "unlocked_many": "Odblokowano {{count}} artefaktów",
+    "unlocked_other": "Odblokowano {{count}} artefakty"
+  },
+  "delete": "Usuń",
+  "card": {
+    "allSubstats": "Wszystkie substaty",
+    "rollValue": "RV"
+  },
+  "empty": {
+    "add": "Dodaj ręcznie",
+    "noMatches": "Brak pasujących artefaktów",
+    "title": "Brak artefaktów",
+    "upload": "Wczytaj plik"
+  },
+  "setOrder": {
+    "label": "Kolejność zestawów",
+    "name": "A–Z",
+    "release": "Od najnowszych"
+  },
+  "setSearch": "Szukaj zestawów artefaktów",
+  "chooseArtifact": "Wybierz artefakt"
+}

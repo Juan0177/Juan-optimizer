@@ -45,7 +45,7 @@ button{cursor:pointer}
 .g4{background-image:linear-gradient(to bottom right,#595482,#b886ca)}
 .g5{background-image:linear-gradient(to bottom right,#695453,#e6ac54)}
 .g0{border-style:dashed}
-.remove{position:absolute;top:5px;right:5px;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:rgba(8,8,10,.7);line-height:1}
+.remove{position:absolute;top:5px;inset-inline-end:5px;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:rgba(8,8,10,.7);line-height:1}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
 .fields select{min-width:0;width:100%;height:34px;padding:0 6px;border:1px solid #2c2c36;border-radius:8px;background:#17171d;font-size:.82rem}
 .fields select:first-child,.fields select:last-child:nth-child(2){grid-column:1/-1}

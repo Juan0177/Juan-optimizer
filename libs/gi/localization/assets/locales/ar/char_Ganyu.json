@@ -1,0 +1,22 @@
+{
+  "a1": {
+    "condName": "بعد إطلاق Frostflake Arrow",
+    "critRateInc": "زيادة معدل الكريت لـ Frostflake"
+  },
+  "c1": {
+    "condName": "تلقى العدو ضررا من Frostflake Arrow أو Frostflake Arrow Bloom"
+  },
+  "c4": {
+    "lingerDuration": "مدة بقاء التأثير"
+  },
+  "enlightened": {
+    "rampCond": "Celestial Shower نشط (شخصيتا كرايو أو أكثر)",
+    "rampMult": "زيادة مضاعف الموهبة لـ Ice Shard",
+    "a4EleDmg": "مكافأة الضرر العنصري لأعضاء Enlightened",
+    "lotusBloom": "ضرر Frostflake Arrow Bloom من Ice Lotus (شخصية كرايو واحدة)",
+    "codexBloom": "ضرر Bloom من Sagefrost Codex (شخصيتا كرايو أو أكثر)",
+    "codexStacks": "أقصى تراكمات Sagefrost Codex",
+    "c1BloomDmg": "مكافأة ضرر Frostflake Arrow Bloom",
+    "c6Cond": "أول Frostflake Arrow بعد Trail of the Qilin"
+  }
+}

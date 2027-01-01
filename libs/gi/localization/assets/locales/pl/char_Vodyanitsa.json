@@ -1,0 +1,15 @@
+{
+  "skillSongCond": "W stanie <strong>Song of Ages Past</strong>",
+  "a1Cond": "Po utworzeniu lub zdetonowaniu Wandering Vortex",
+  "a4LeadVocalCond": "Zużywa ładunek <strong>Lead Vocal</strong>",
+  "a4ChorusCond": "Zużywa ładunek <strong>Chorus</strong>",
+  "c1Cond": "Po aktywacji efektu leczenia <strong>Song of Ages Past</strong>",
+  "c2Cond": "Stan Two Voices in Black and White",
+  "c2VoiceCond": "Po trafieniu przeciwnika przez <strong>Horn of Spring's Call</strong>",
+  "c2VortexCond": "Po trafieniu przeciwnika przez <strong>Horn of Spring's Call</strong>, gdy Wandering Vortex jest na polu lub niedawno wybuchł",
+  "c4HealMult_": "Mnożnik leczenia Song of Ages Past",
+  "c4AboveCond_one": "HP co najmniej 40% ({{count}} ładunek)",
+  "c4AboveCond_few": "HP co najmniej 40% ({{count}} ładunki)",
+  "c4AboveCond_many": "HP co najmniej 40% ({{count}} ładunków)",
+  "c4AboveCond_other": "HP co najmniej 40% ({{count}} ładunki)"
+}

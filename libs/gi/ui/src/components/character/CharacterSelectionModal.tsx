@@ -1,5 +1,6 @@
 import { useDataManagerValues } from '@genshin-optimizer/common/database-ui'
 import {
+  arrowKey,
   CardThemed,
   ModalWrapper,
   takesFocus,
@@ -661,7 +662,7 @@ function navigateCards(
     ArrowRight: 1,
     ArrowUp: -columns,
     ArrowDown: columns,
-  }[event.key]
+  }[arrowKey(event)]
   if (!delta) return
   event.preventDefault()
   if (event.key === 'ArrowUp' && index < columns) {

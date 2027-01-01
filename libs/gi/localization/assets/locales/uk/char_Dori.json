@@ -1,0 +1,6 @@
+{
+  "c2MultiplierKey_": "Множник Jinni Toop",
+  "c2DmgKey": "Шкода Jinni Toop",
+  "c4ConnectedBelowHp": "Персонаж з’єднаний із Jinni й має менше ніж 50% HP",
+  "c4ConnectedBelowEner": "Персонаж з’єднаний із Jinni й має менше ніж 50% енергії"
+}

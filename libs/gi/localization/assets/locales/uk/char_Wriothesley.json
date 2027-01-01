@@ -1,0 +1,20 @@
+{
+  "rebukeDmg": "Шкода Rebuke: Vaulting Fist",
+  "a4Cond": "Prosecution Edict",
+  "icicleDmg": "Шкода бурульки",
+  "rebuke_critRate_": "Шанс криту Rebuke: Vaulting Fist",
+  "rebuke_critDMG_": "Шкода криту Rebuke: Vaulting Fist",
+  "rebuke_dmg_": "Бонус шкоди Rebuke: Vaulting Fist",
+  "hit3AddlMult": "Дод. множник шкоди 3-го удару Repelling Fist із Chilling Penalty",
+  "hit5AddlMult": "Дод. множник шкоди 5-го удару Repelling Fist із Chilling Penalty",
+  "lusterDmg": "Шкода Luster: Vaulting Fist",
+  "lusterAddlMult": "Дод. множник шкоди Luster: Vaulting Fist",
+  "5Hit_stellarconduct_dmg_": "Бонус шкоди Зоряної провідності 5-го удару Repelling Fist із Chilling Penalty",
+  "luster_stellarconduct_dmg_": "Бонус шкоди Зоряної провідності Luster: Vaulting Fist",
+  "chillingRepellingLuster_critRate_": "Шанс криту Repelling Fist із Chilling Penalty та Luster: Vaulting Fist",
+  "chillingRepellingLuster_critDMG_": "Шкода криту Repelling Fist із Chilling Penalty та Luster: Vaulting Fist",
+  "normalAddlMult": "Дод. множник шкоди звичайної атаки",
+  "chargedAddlMult": "Дод. множник шкоди зарядженої атаки",
+  "c1LusterCond": "Після влучання у ворога Luster: Vaulting Fist",
+  "c15HitCond": "Після влучання у ворога 5-го удару Repelling Fist із Chilling Penalty"
+}

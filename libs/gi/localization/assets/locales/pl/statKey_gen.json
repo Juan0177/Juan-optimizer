@@ -1,0 +1,21 @@
+{
+  "hp": "HP",
+  "hp_": "HP",
+  "atk": "ATK",
+  "atk_": "ATK",
+  "def": "DEF",
+  "def_": "DEF",
+  "eleMas": "Maestria żywiołów",
+  "enerRech_": "Ładowanie energii",
+  "critRate_": "CRIT Rate",
+  "critDMG_": "CRIT DMG",
+  "heal_": "Bonus do leczenia",
+  "physical_dmg_": "Bonus do obrażeń fizycznych",
+  "anemo_dmg_": "Bonus do obrażeń Anemo",
+  "geo_dmg_": "Bonus do obrażeń Geo",
+  "electro_dmg_": "Bonus do obrażeń Electro",
+  "hydro_dmg_": "Bonus do obrażeń Hydro",
+  "pyro_dmg_": "Bonus do obrażeń Pyro",
+  "cryo_dmg_": "Bonus do obrażeń Cryo",
+  "dendro_dmg_": "Bonus do obrażeń Dendro"
+}

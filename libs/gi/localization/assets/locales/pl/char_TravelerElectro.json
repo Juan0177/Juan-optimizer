@@ -1,0 +1,21 @@
+{
+  "skill": {
+    "amuletGenAmt": "Liczba utworzonych Abundance Amulets",
+    "absorb": "Po wchłonięciu Abundance Amulet",
+    "enerRest": {
+      "none": "Energia za Amulet",
+      "over35": "Energia za Amulet (ponad 35% energii)",
+      "under35": "Energia za Amulet (poniżej 35% energii)"
+    }
+  },
+  "burst": {
+    "3rd": "Obrażenia 3. Falling Thunder",
+    "thunderCd": "CD Falling Thunder"
+  },
+  "passive2": {
+    "enerRech_": "Dodatkowe ładowanie energii z Abundance Amulet"
+  },
+  "c2": {
+    "thunderHit": "Przeciwnika trafił <strong>Falling Thunder</strong>"
+  }
+}

@@ -282,7 +282,6 @@
   "Crystal Shrapnel": "Kristal Şarapnel",
   "Her Burst’s hits (2.4 s apart) and the party’s Lunar-Crystallize reactions (1 s apart) give it, 6 at most for 300 s; her Skill fires it all as extra shots (C6 keeps what is above 3).": "Patlamasının vuruşları (2.4 sn arayla) ve grubun Ay Kristalleşmesi tepkimeleri (1 sn arayla) kazandırır; en fazla 6, 300 sn boyunca. Becerisi hepsini ek mermi olarak atar (C6, 3’ün üzerindekileri korur).",
   "Navia: Charged Attack not modelled (gcsim has no frames for it)": "Navia: Yüklü Saldırı modellenmiyor (gcsim’de karesi yok)",
-  "in-game text and talent data (no gcsim kit); frames estimated": "oyun içi metin ve yetenek verileri (gcsim kiti yok); kareler tahmin edildi",
   "Nefer: Seeds of Deceit are one per Lunar-Bloom in the 15 s after her skill; A4 (Slither Dew) is not modelled.": "Nefer: becerisinden sonraki 15 sn içinde her Ay Çiçeklenmesi için bir Aldatıcı Tohum sayılır; A4 (Sürünme Çiyi) modellenmiyor.",
   "Phantasm Performance": "Hayali Performans",
   "Shadow Dance": "Gölge Dansı",

@@ -1,0 +1,10 @@
+{
+  "a1Name": "Obrażenia Thundering Retribution naładowanego strzału",
+  "a2Name": "Obrażenia Thundering Retribution",
+  "c1Name": "Obrażenia wspólnego ataku",
+  "c4AoeDmg": "Dodatkowe obrażenia obszarowe",
+  "c6OzDmg": "Obrażenia ataku skoordynowanego",
+  "lockEcLcCond": "Gdy postać z drużyny wywoła reakcję <electrocharged>Electro-Charged</electrocharged> lub <lunarcharged>Lunar-Charged</lunarcharged>",
+  "c6Cond": "Po ataku skoordynowanym Oza",
+  "c6Text": "Wzmocnione efekty <strong>Witch's Eve Rite: Phantasmal Nocturne</strong>"
+}

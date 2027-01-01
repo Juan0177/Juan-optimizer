@@ -1,0 +1,19 @@
+{
+  "skill": {
+    "stele": "Obrażenia Stone Stele",
+    "resonance": "Obrażenia Resonance",
+    "maxStele": "Maksymalna liczba Stone Stele",
+    "nearShield": "Przeciwnik jest w pobliżu <strong>Jade Shield</strong>"
+  },
+  "p1cond": "Gdy <strong>Jade Shield</strong> przyjmie obrażenia",
+  "c6heal": "Maksymalna regeneracja HP",
+  "enlightened": {
+    "empyreanDmg": "Obrażenia Empyrean Resonance",
+    "empyreanHit": "Przeciwnik trafiony przez <strong>Empyrean Resonance</strong>",
+    "lithicUnity": "Aktywna postać ma <strong>Lithic Unity</strong> (w pobliżu Stone Stele)",
+    "c1TwoSteles": "Na postać z <strong>Lithic Unity</strong> wpływają 2 Stone Stele",
+    "empyreanMult": "Obrażenia Empyrean Resonance (względem oryginału)",
+    "c6SpearDmg": "Obrażenia kamiennej włóczni Splendorous Heavens",
+    "lithicUnityFor": "Dla postaci Zhongli, także poza polem, i dla aktywnej postaci"
+  }
+}

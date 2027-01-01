@@ -1,0 +1,12 @@
+{
+  "boomDmg": "Obrażenia Boom-Boom Strike",
+  "boomStam": "Koszt wytrzymałości Boom-Boom Strike",
+  "boom_dmg_": "Bonus do obrażeń Boom-Boom Strike",
+  "boom_mult_": "Mnożnik Boom-Boom Strike",
+  "lockedCond": "Posiadane Boom Badges",
+  "c1Cond": "Po przywołaniu iskry",
+  "c2CondName": "Przeciwnika trafiły miny <strong>Jumpty Dumpty</strong>",
+  "c6CondName": "Po użyciu Sparks 'n' Splash",
+  "a1CondName": "Ma Explosive Spark",
+  "a1CondName2": "Następny atak naładowany nie zużywa wytrzymałości."
+}

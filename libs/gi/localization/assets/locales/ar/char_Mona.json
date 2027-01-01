@@ -1,0 +1,10 @@
+{
+  "omen": "العدو متأثر بـ Omen",
+  "hitOp": {
+    "affectedByOmen": "بعد إصابة عدو متأثر بـ Omen"
+  },
+  "frozenDuration": "مدة <shattered>التجميد</shattered>",
+  "uponSprint": "بعد استخدام Illusory Torrent",
+  "lockStacksCond": "تراكمات <strong>Astral Glow of Mercury</strong>",
+  "ca_mult_": "مضاعف ضرر الهجوم المشحون"
+}

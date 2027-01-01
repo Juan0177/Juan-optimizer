@@ -1,6 +1,9 @@
 /** What every static page is made of (vite-plugin-seo-pages.mts): its frame, texts and numbers */
+
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+// biome-ignore lint/style/noRestrictedImports: build-time Node code, by the same rule as the app
+import { directionOf } from '../../../libs/gi/i18n/src/siteLanguage'
 import {
   alternates,
   ENGLISH,
@@ -90,7 +93,7 @@ pre{margin:8px 0;padding:10px 14px;border:1px solid #2c2c36;border-radius:10px;b
 .note{color:#8f8a80;font-size:.9rem}
 .badge{display:inline-block;padding:2px 10px;border-radius:999px;background:rgba(236,229,216,.1);color:#ece5d8;font-size:.8rem;font-weight:600}
 .cta{display:inline-block;margin:16px 0;padding:12px 22px;border-radius:10px;background:#ece5d8;color:#121214;font-weight:700;text-decoration:none}
-ul{padding-left:20px}
+ul{padding-inline-start:20px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}
 .chips a{display:inline-block;padding:4px 12px;border:1px solid #2c2c36;border-radius:999px;text-decoration:none;color:#ece5d8}
 .summary{margin:20px 0 4px;padding:6px 20px 10px;border:1px solid #2c2c36;border-radius:12px;background:#101014}
@@ -99,9 +102,9 @@ ul{padding-left:20px}
 .summary dt{color:#8f8a80}
 .summary dd{margin:0}
 table{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:.95rem}
-th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #1d1d24;vertical-align:top}
+th,td{text-align:start;padding:7px 10px;border-bottom:1px solid #1d1d24;vertical-align:top}
 th{color:#8f8a80;font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
-th.n,td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th.n,td.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
 td.r{width:2.2em;color:#8f8a80}
 td small{display:block;margin-top:4px;color:#8f8a80}
 th[scope=row]{color:inherit;font-size:inherit;text-transform:none;letter-spacing:0}
@@ -111,6 +114,7 @@ th[scope=row]{color:inherit;font-size:inherit;text-transform:none;letter-spacing
 .gear td:nth-child(2):not(:last-child){width:27%}
 dl.faq dt{margin-top:22px;font-weight:700}
 dl.faq dd{margin:6px 0 0;color:#cfc8bb}
+[dir=rtl] *{unicode-bidi:plaintext;letter-spacing:0}[dir=rtl] :is(body,th,td){text-align:right}[dir=rtl] :is(th,td).n{text-align:left}
 footer{margin-top:48px;padding:24px 20px 40px;border-top:1px solid #22222a;color:#8f8a80;font-size:.85rem}
 @media(max-width:600px){main{padding:0 16px}table{font-size:.88rem}table:has(th:nth-child(4)){font-size:clamp(.76rem,3.4vw,.88rem)}table:has(th:nth-child(5)){font-size:clamp(.74rem,3.25vw,.88rem)}th,td{padding:7px 3px}th{font-size:.72rem;letter-spacing:0}th.n,td.n{white-space:normal}td.r{width:1.4em}.bar{display:none}.of{min-width:0}html:not([lang=en]) :is(th,td){-webkit-hyphens:auto;hyphens:auto}}
 @media(max-width:380px){th{font-size:.68rem}th,td{padding:7px 2px}}
@@ -222,7 +226,7 @@ export function page({
     ],
   }
   return `<!DOCTYPE html>
-<html lang="${lang}">
+<html lang="${lang}" dir="${directionOf(lang)}">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />

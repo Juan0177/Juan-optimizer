@@ -1,0 +1,11 @@
+{
+  "burstSerpentCond": "Витрачено Serpent's Subtlety понад 50",
+  "burstVoidCond": "Поглинуто Void Rift під час <strong>Havoc: Extinction</strong>",
+  "a4Cond": "Стеки Death's Crossing",
+  "c2AddlSerpentFactor": "Скільки Serpent's Subtlety враховується щонайбільше",
+  "c2Cond": "Після застосування <strong>Havoc: Extinction</strong> у режимі <strong>Seven-Phase Flash</strong>",
+  "c2Atk_blurb": "Цей баф ATK не діє на шкоду звичайної атаки, вибуху стихій і вибуху з C6 самої Skirk",
+  "c6BurstDmg": "Шкода вибуху",
+  "c6NormalDmg": "Шкода звичайної атаки",
+  "c6ChargedDmg": "Шкода зарядженої атаки"
+}

@@ -1,0 +1,10 @@
+{
+  "omen": "Przeciwnik pod efektem Omen",
+  "hitOp": {
+    "affectedByOmen": "Po trafieniu przeciwnika pod efektem Omen"
+  },
+  "frozenDuration": "Czas <shattered>zamrożenia</shattered>",
+  "uponSprint": "Po użyciu Illusory Torrent",
+  "lockStacksCond": "Ładunki <strong>Astral Glow of Mercury</strong>",
+  "ca_mult_": "Mnożnik ataku naładowanego"
+}

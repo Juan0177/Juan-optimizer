@@ -1,0 +1,14 @@
+{
+  "karmaDmg_": "Бонус шкоди Tri-Karma Purification",
+  "karmaCritRate_": "Бонус шансу криту Tri-Karma Purification",
+  "karmaIntervalDec": "Скорочення інтервалу спрацювання Tri-Karma Purification",
+  "noBurstEffect": "Підказка: ефекти вибуху не діють. Увімкніть C1 та/або додайте учасників <pyro>Піро</pyro>, <electro>Електро</electro> та/або <hydro>Гідро</hydro>",
+  "partyInBurst": "Команда в полі",
+  "c1Key": "Додаткові учасники <pyro>Піро</pyro>, <electro>Електро</electro> та <hydro>Гідро</hydro> для бонусу <strong>Shrine of Maya</strong>",
+  "c2": {
+    "bloomCondName": "Ворог позначений <strong>Seed of Skandha</strong>",
+    "qasCondName": "Після <spread>Прискорення</spread>, <aggravate>Загострення</aggravate> або <spread>Розростання</spread> на ворозі, позначеному Seed of Skandha"
+  },
+  "c4CondName": "Вороги під дією <strong>Seeds of Skandha</strong>",
+  "c6KarmicDmg": "Шкода Karmic Oblivion"
+}

@@ -10,7 +10,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
-import { dateLocale, i18n } from '@genshin-optimizer/gi/i18n'
+import { dateLocale, i18n, layRightToLeft } from '@genshin-optimizer/gi/i18n'
 import type { KqmCardData } from '@genshin-optimizer/gi/share-picture'
 import {
   BETA_KEYS,
@@ -93,10 +93,12 @@ const SHARE_TIP_KEY = 'kqm_share_tip_seen'
  * "Stellar Optimizer v1.11.2 · 16 Nov 2026"
  */
 export const shareStamp = () =>
-  `Stellar Optimizer v${currentRelease.version} · ${new Date().toLocaleDateString(
-    dateLocale(i18n.language ?? 'en'),
-    { day: 'numeric', month: 'short', year: 'numeric' }
-  )}`
+  layRightToLeft(
+    `Stellar Optimizer v${currentRelease.version} · ${new Date().toLocaleDateString(
+      dateLocale(i18n.language ?? 'en'),
+      { day: 'numeric', month: 'short', year: 'numeric' }
+    )}`
+  )
 
 declare const __GO_BUILD_ID__: string
 

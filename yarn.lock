@@ -8765,6 +8765,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"cssjanus@npm:2.3.1":
+  version: 2.3.1
+  resolution: "cssjanus@npm:2.3.1"
+  checksum: b8f85cbdfbe2eac8624706562224c8d0df21e398fe28717aa754a1b312c6f7433ce4b14c389a4cb96e54acf3170fb45367f112e4acdb9bb8c86208105908fa06
+  languageName: node
+  linkType: hard
+
 "cssnano-preset-default@npm:^7.0.17":
   version: 7.0.17
   resolution: "cssnano-preset-default@npm:7.0.17"
@@ -10532,6 +10539,7 @@ __metadata:
     "@vitest/coverage-v8": 3.2.7
     "@vitest/ui": ^1.3.1
     core-js: ^3.28.0
+    cssjanus: 2.3.1
     esbuild: 0.19.2
     fflate: ^0.8.3
     gh-pages: ^5.0.0
@@ -10550,6 +10558,7 @@ __metadata:
     react-router-dom: 6.30.3
     recharts: ^2.4.3
     regenerator-runtime: 0.13.11
+    stylis: 4.2.0
     swc-loader: 0.1.15
     tesseract.js: ^5.0.2
     tesseract.js-core: ^5.0.0

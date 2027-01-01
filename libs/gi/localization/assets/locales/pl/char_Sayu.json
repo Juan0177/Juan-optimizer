@@ -1,0 +1,10 @@
+{
+  "burstHits": "Liczba aktywacji Muji-Muji Daruma",
+  "p2Heal": "Leczenie pobliskiej postaci",
+  "c1Text": "Muji-Muji Daruma ignoruje limity HP i może jednocześnie atakować pobliskich przeciwników i leczyć postacie",
+  "c2KickPressDmg_": "Bonus do obrażeń Fuufuu Whirlwind Kick (naciśnięcie)",
+  "c2KickDmg_": "Bonus do obrażeń Fuufuu Whirlwind Kick",
+  "c2Cond": "Czas w stanie <strong>Fuufuu Windwheel</strong>",
+  "c6DarumaDmgInc": "Dodatkowe obrażenia Muji-Muji Daruma",
+  "c6DarumaHealInc": "Dodatkowe leczenie Muji-Muji Daruma"
+}

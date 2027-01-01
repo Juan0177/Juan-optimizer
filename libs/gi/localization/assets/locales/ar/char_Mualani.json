@@ -1,0 +1,12 @@
+{
+  "biteDmg": "ضرر Sharky's Bite",
+  "bite_dmgInc": "زيادة ضرر Sharky's Bite",
+  "wave1": "الضرر بتراكم Wave Momentum واحد",
+  "wave2": "الضرر بتراكمي Wave Momentum",
+  "surgingDmg": "ضرر Sharky's Surging Bite",
+  "surging_dmgInc": "زيادة ضرر Sharky's Surging Bite",
+  "surging_critRate_": "معدل الكريت لـ Sharky's Surging Bite",
+  "surging_critDMG_": "ضرر الكريت لـ Sharky's Surging Bite",
+  "a4Cond": "Wavechaser's Exploits",
+  "c1FirstSurgingDmg": "ضرر أول Sharky's Surging Bite"
+}

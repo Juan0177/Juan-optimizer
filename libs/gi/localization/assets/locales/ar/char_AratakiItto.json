@@ -1,0 +1,15 @@
+{
+  "a1": {
+    "name": "استخدامات Arataki Kesagiri المتتالية"
+  },
+  "a4": {
+    "dmgInc": "زيادة ضرر Arataki Kesagiri"
+  },
+  "c1": {
+    "initialGain": "تراكمات Superlative Superstrength المكتسبة",
+    "timedGain": "بعد 1 ث، تراكمات Superlative Superstrength المكتسبة كل 0.5 ث لمدة 1.5 ث"
+  },
+  "c4": {
+    "name": "بعد انتهاء حالة Raging Oni King"
+  }
+}

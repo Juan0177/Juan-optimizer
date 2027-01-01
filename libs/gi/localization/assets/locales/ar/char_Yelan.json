@@ -1,0 +1,19 @@
+{
+  "c2": {
+    "dmg": "ضرر Taking All Comers"
+  },
+  "c4": {
+    "condName": "الأعداء الذين عليهم علامة Lifeline"
+  },
+  "c6": {
+    "dmg": "ضرر Breakthrough Barb في Mastermind"
+  },
+  "enlightened": {
+    "a4OffField": "مكافأة الضرر للأعضاء خارج الساحة",
+    "exquisiteBarb": "ضرر Exquisite Breakthrough Barb",
+    "barbDmg": "مكافأة ضرر Breakthrough Barb / Exquisite Breakthrough Barb",
+    "c2A4Stacks": "ضربات Breakthrough / Exquisite Breakthrough Barb",
+    "c2A4Dmg": "زيادة مكافأة Adapt With Ease وحدها الأقصى",
+    "c6CritDMG": "ضرر الكريت لـ Breakthrough Barb / Exquisite Breakthrough Barb"
+  }
+}

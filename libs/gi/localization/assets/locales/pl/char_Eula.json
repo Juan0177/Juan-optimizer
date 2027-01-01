@@ -1,0 +1,17 @@
+{
+  "burstC": {
+    "name": "Ładunki energii Lightfall Sword",
+    "dmg": "Obrażenia eksplozji Lightfall Sword",
+    "start5": "Zaczyna z 5 ładunkami energii Lightfall Sword",
+    "addStacks": "50% szans na dodatkowe ładunki energii z ataków normalnych, skilla i bursta",
+    "bonusScaling": "Skalowanie bonusu Lightfall Sword"
+  },
+  "c1C": {
+    "name": "Po zużyciu ładunków <strong>Grimheart</strong>",
+    "durationStack": "6 s + 6 s za ładunek, do 18 s"
+  },
+  "c4C": {
+    "dmgBonus": "Bonus do obrażeń eksplozji Lightfall Sword"
+  },
+  "passive1": "Obrażenia Shattered Lightfall Sword"
+}

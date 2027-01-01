@@ -1,0 +1,12 @@
+{
+  "name": "Quantum Cat-alyst",
+  "description": "Ten zaawansowany katalizator jest nasycony tajemniczą mocą mechaniki kwantowej i przypomina ciekawskiego kota: ma świecące zielone oczy, ogon migoczący energią Electro, a między uszami od czasu do czasu przeskakuje iskra.",
+  "passiveName": "Mewon Meowmentum",
+  "passiveDescription": {
+    "0": "Zwiększa ładowanie energii o <cryo>18%</cryo>. Zwiększa obrażenia ataków normalnych i naładowanych o <cryo>6%</cryo> maestrii żywiołów. Wywołanie <electro>reakcji żywiołów z Electro</electro> daje <cryo>10</cryo> maestrii żywiołów na 12 sekund. Ten efekt kumuluje się do 5 razy, a czas każdego ładunku liczy się osobno.",
+    "1": "Zwiększa ładowanie energii o <cryo>22.5%</cryo>. Zwiększa obrażenia ataków normalnych i naładowanych o <cryo>7.5%</cryo> maestrii żywiołów. Wywołanie <electro>reakcji żywiołów z Electro</electro> daje <cryo>12</cryo> maestrii żywiołów na 12 sekund. Ten efekt kumuluje się do 5 razy, a czas każdego ładunku liczy się osobno.",
+    "2": "Zwiększa ładowanie energii o <cryo>27%</cryo>. Zwiększa obrażenia ataków normalnych i naładowanych o <cryo>9%</cryo> maestrii żywiołów. Wywołanie <electro>reakcji żywiołów z Electro</electro> daje <cryo>14</cryo> maestrii żywiołów na 12 sekund. Ten efekt kumuluje się do 5 razy, a czas każdego ładunku liczy się osobno.",
+    "3": "Zwiększa ładowanie energii o <cryo>31.5%</cryo>. Zwiększa obrażenia ataków normalnych i naładowanych o <cryo>10.5%</cryo> maestrii żywiołów. Wywołanie <electro>reakcji żywiołów z Electro</electro> daje <cryo>16</cryo> maestrii żywiołów na 12 sekund. Ten efekt kumuluje się do 5 razy, a czas każdego ładunku liczy się osobno.",
+    "4": "Zwiększa ładowanie energii o <cryo>36%</cryo>. Zwiększa obrażenia ataków normalnych i naładowanych o <cryo>12%</cryo> maestrii żywiołów. Wywołanie <electro>reakcji żywiołów z Electro</electro> daje <cryo>18</cryo> maestrii żywiołów na 12 sekund. Ten efekt kumuluje się do 5 razy, a czas każdego ładunku liczy się osobno."
+  }
+}

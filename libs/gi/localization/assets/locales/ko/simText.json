@@ -282,7 +282,6 @@
   "Crystal Shrapnel": "결정 파편",
   "Her Burst’s hits (2.4 s apart) and the party’s Lunar-Crystallize reactions (1 s apart) give it, 6 at most for 300 s; her Skill fires it all as extra shots (C6 keeps what is above 3).": "원소폭발의 타격(2.4초 간격)과 파티의 달 결정 반응(1초 간격)으로 얻으며, 최대 6개, 300초 지속됩니다. 스킬이 모두 추가 탄환으로 발사합니다(C6은 3개를 초과한 만큼 남김).",
   "Navia: Charged Attack not modelled (gcsim has no frames for it)": "나비아: 강공격은 구현되지 않았습니다(gcsim에 프레임 없음)",
-  "in-game text and talent data (no gcsim kit); frames estimated": "게임 내 설명과 특성 데이터 기준(gcsim 키트 없음). 프레임은 추정치",
   "Nefer: Seeds of Deceit are one per Lunar-Bloom in the 15 s after her skill; A4 (Slither Dew) is not modelled.": "네페르: 기만의 핵은 스킬 후 15초 동안 달 개화 반응마다 1개로 계산합니다. A4(뱀걸음의 풀 이슬)는 구현되지 않았습니다.",
   "Phantasm Performance": "환영극",
   "Shadow Dance": "그림자 춤",

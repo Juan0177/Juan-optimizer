@@ -1,0 +1,21 @@
+{
+  "captureBlackDmg": "Obrażenia Capture na przeciwniku z Black Stone",
+  "stonesPerCapture": "White Stones na Capture",
+  "a1DmgCond": "Subtle Foresight: ładunki obrażeń",
+  "a1CritRateCond": "Subtle Foresight: ładunki CRIT Rate",
+  "a1EnerRechCond": "Subtle Foresight: ładunki ładowania energii",
+  "a1AvgCond": "Subtle Foresight: upuszczone White Stones (średnio)",
+  "a1Stone_one": "{{count}} kamień",
+  "a1Stone_few": "{{count}} kamienie",
+  "a1Stone_many": "{{count}} kamieni",
+  "a1Stone_other": "{{count}} kamienia",
+  "a4DmgInc": "Następne Capture po burst: dodatkowe obrażenia",
+  "a4CaptureDmg": "Obrażenia Capture po burst",
+  "a4CaptureBlackDmg": "Obrażenia Capture po burst, na przeciwniku z Black Stone",
+  "a1MaxStacks": "Maks. ładunki każdego buffa Subtle Foresight",
+  "grandAccordShare": "Grand Accord: inne postacie Enlightened dostają tę część buffów Subtle Foresight",
+  "c1Duration": "Dłuższe działanie Game Board",
+  "c1Interval": "Odstęp dodatkowego White Stone",
+  "c2Cond": "Capture wywołane na obecnym Game Board",
+  "c2CaptureDmg": "Bonus do obrażeń Capture"
+}

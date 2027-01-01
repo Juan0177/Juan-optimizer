@@ -750,6 +750,7 @@ function CanvasPreview({
   return (
     <Box
       ref={hostRef}
+      dir="ltr"
       onClick={
         onZoom &&
         ((e: MouseEvent) => {

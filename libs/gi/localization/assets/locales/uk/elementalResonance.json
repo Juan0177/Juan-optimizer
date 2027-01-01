@@ -1,0 +1,10 @@
+{
+  "SprawlingGreenery": {
+    "cond2ele": "Після реакцій <pyro>Горіння</pyro>, <spread>Прискорення</spread>, <bloom>Цвітіння</bloom> або <lunarbloom>Місячне цвітіння</lunarbloom>",
+    "cond3ele": "Після реакцій <aggravate>Загострення</aggravate>, <spread>Розростання</spread>, <hyperbloom>Гіперцвітіння</hyperbloom> або <burgeon>Брунькування</burgeon>"
+  },
+  "EnduringRock": {
+    "baseCond": "Персонаж захищений щитом або поруч є Moondrifts, утворені <lunarcrystallize>Місячною кристалізацією</lunarcrystallize>",
+    "hitCond": "Після завдання шкоди ворогам під захистом щита або поруч із Moondrifts від <lunarcrystallize>Місячної кристалізації</lunarcrystallize>"
+  }
+}

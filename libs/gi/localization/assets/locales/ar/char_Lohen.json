@@ -1,0 +1,10 @@
+{
+  "willConsumed": "مقدار <strong>Will to Win</strong> المستهلك",
+  "a4Cond": "بعد أن يفعّل عضو قريب <cryo>تفاعل كرايو</cryo> أثناء وضع <strong>Masterstroke</strong>",
+  "a0Cond": "تحت تأثير High Spirits",
+  "lockBuffCond": "<strong>Will to Win</strong> عند 50% أو أكثر بعد إطلاق المهارة العنصرية الخاصة أو الانفجار العنصري",
+  "c1Text": "زيادة حد <strong>Will to Win</strong>",
+  "c2Cond": "تفعّلت Evilsbane Blade",
+  "etch_critDMG_": "ضرر الكريت لـ Etched Into Bone and Soul",
+  "c6Cond": "وضع <strong>Masterstroke</strong> نشط عند إطلاق الانفجار العنصري"
+}

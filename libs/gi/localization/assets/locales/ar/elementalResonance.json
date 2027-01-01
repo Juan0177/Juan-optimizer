@@ -1,0 +1,10 @@
+{
+  "SprawlingGreenery": {
+    "cond2ele": "بعد تفعيل تفاعلات <pyro>احتراق</pyro> أو <spread>كويكن</spread> أو <bloom>بلوم</bloom> أو <lunarbloom>لونار بلوم</lunarbloom>",
+    "cond3ele": "بعد تفعيل تفاعلات <aggravate>أغرافيت</aggravate> أو <spread>سبريد</spread> أو <hyperbloom>هايبر بلوم</hyperbloom> أو <burgeon>بيرجن</burgeon>"
+  },
+  "EnduringRock": {
+    "baseCond": "الشخصية محمية بدرع أو بالقرب منها Moondrifts تكونت من <lunarcrystallize>لونار كريستالايز</lunarcrystallize>",
+    "hitCond": "بعد إلحاق ضرر بالأعداء أثناء الحماية بدرع أو بالقرب من Moondrifts من <lunarcrystallize>لونار كريستالايز</lunarcrystallize>"
+  }
+}

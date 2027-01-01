@@ -1,0 +1,23 @@
+{
+  "captureBlackDmg": "ضرر Capture على عدو لديه Black Stone",
+  "stonesPerCapture": "عدد White Stones لكل Capture",
+  "a1DmgCond": "Subtle Foresight: تراكمات الضرر",
+  "a1CritRateCond": "Subtle Foresight: تراكمات معدل الكريت",
+  "a1EnerRechCond": "Subtle Foresight: تراكمات شحن الطاقة",
+  "a1AvgCond": "Subtle Foresight: عدد White Stones الساقطة (متوسط)",
+  "a1Stone_zero": "بلا أحجار",
+  "a1Stone_one": "حجر واحد",
+  "a1Stone_two": "حجران",
+  "a1Stone_few": "{{count}} أحجار",
+  "a1Stone_many": "{{count}} حجرا",
+  "a1Stone_other": "{{count}} حجر",
+  "a4DmgInc": "أول Capture بعد الانفجار العنصري: زيادة الضرر",
+  "a4CaptureDmg": "ضرر Capture بعد الانفجار العنصري",
+  "a4CaptureBlackDmg": "ضرر Capture بعد الانفجار العنصري، على عدو لديه Black Stone",
+  "a1MaxStacks": "أقصى تراكمات كل باف من Subtle Foresight",
+  "grandAccordShare": "Grand Accord: يحصل أعضاء Enlightened الآخرون على هذه الحصة من بافات Subtle Foresight",
+  "c1Duration": "تمديد مدة Game Board",
+  "c1Interval": "فاصل White Stone الإضافي",
+  "c2Cond": "مرات Capture على Game Board الحالية",
+  "c2CaptureDmg": "مكافأة ضرر Capture"
+}

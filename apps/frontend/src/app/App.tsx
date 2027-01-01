@@ -1,6 +1,7 @@
 import { fetchNextAhead, lazyPart } from '@genshin-optimizer/common/react-util'
 import {
   NavigationProgress,
+  PageDirection,
   PageWidth,
   ScrollTop,
   useTitle,
@@ -11,6 +12,7 @@ import { DriveSync } from '@genshin-optimizer/gi/drive-sync'
 import {
   preloadNamespaces,
   teamPageNamespaces,
+  useIsRightToLeft,
 } from '@genshin-optimizer/gi/i18n' // also initializes translations
 import PageHome, {
   homePartsAhead,
@@ -25,14 +27,7 @@ import {
   useSnow,
 } from '@genshin-optimizer/gi/ui'
 import { countPage, countStart, pageName } from '@genshin-optimizer/gi/usage'
-import {
-  Box,
-  Container,
-  CssBaseline,
-  Skeleton,
-  StyledEngineProvider,
-  ThemeProvider,
-} from '@mui/material'
+import { Box, Container, CssBaseline, Skeleton } from '@mui/material'
 import type { ReactNode } from 'react'
 import {
   Suspense,
@@ -326,34 +321,32 @@ function App() {
     [databases, setDatabases, database, setDatabase]
   )
   const SnowContextObj = useSnow()
+  const isRightToLeft = useIsRightToLeft()
   return (
-    <StyledEngineProvider injectFirst>
-      {/* https://mui.com/guides/interoperability/#css-injection-order-2 */}
-      <ThemeProvider theme={theme}>
-        <CssBaseline enableColorScheme />
-        <SnowContext.Provider value={SnowContextObj}>
-          <DatabaseContext.Provider value={dbContextObj}>
-            <ErrorBoundary>
-              {/* navigation renders in a transition: the page stays responsive while the next one
+    <PageDirection theme={theme} isRightToLeft={isRightToLeft}>
+      <CssBaseline enableColorScheme />
+      <SnowContext.Provider value={SnowContextObj}>
+        <DatabaseContext.Provider value={dbContextObj}>
+          <ErrorBoundary>
+            {/* navigation renders in a transition: the page stays responsive while the next one
                   renders (clicked tabs and nav items show at once, see useOptimisticValue) */}
-              <HashRouter basename="/" future={{ v7_startTransition: true }}>
-                <NavigationProgress />
-                <PageCount />
-                <Content />
-                <ScrollTop />
-                <FeedbackButton />
-                <DriveSync />
-              </HashRouter>
-              <SaveErrorNotice />
-              <StorageBlockedNotice />
-              <AgentAccess />
-              <UndoToastHost />
-              <ConfirmHost />
-            </ErrorBoundary>
-          </DatabaseContext.Provider>
-        </SnowContext.Provider>
-      </ThemeProvider>
-    </StyledEngineProvider>
+            <HashRouter basename="/" future={{ v7_startTransition: true }}>
+              <NavigationProgress />
+              <PageCount />
+              <Content />
+              <ScrollTop />
+              <FeedbackButton />
+              <DriveSync />
+            </HashRouter>
+            <SaveErrorNotice />
+            <StorageBlockedNotice />
+            <AgentAccess />
+            <UndoToastHost />
+            <ConfirmHost />
+          </ErrorBoundary>
+        </DatabaseContext.Provider>
+      </SnowContext.Provider>
+    </PageDirection>
   )
 }
 /**

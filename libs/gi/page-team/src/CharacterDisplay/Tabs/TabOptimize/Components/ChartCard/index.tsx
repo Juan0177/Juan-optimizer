@@ -3,6 +3,7 @@ import {
   BootstrapTooltip,
   CardThemed,
   Fold,
+  LeftToRight,
   usePrev,
 } from '@genshin-optimizer/common/ui'
 import { notEmpty, objKeyMap } from '@genshin-optimizer/common/util'
@@ -405,160 +406,162 @@ function Chart({
   const yLabelValue = valueNodeInfo && getLabelFromNode(valueNodeInfo, t)
 
   return (
-    <ResponsiveContainer width="100%" height={420}>
-      <ComposedChart
-        id="chartContainer"
-        data={displayData}
-        onClick={chartOnClick}
-        style={{ cursor: 'pointer' }}
-      >
-        <CartesianGrid stroke={giTokens.hairline} vertical={false} />
-        <XAxis
-          dataKey="x"
-          scale="linear"
-          unit={plotNodeInfo?.unit}
-          domain={['auto', 'auto']}
-          ticks={xTicks}
-          tick={tick}
-          axisLine={axis}
-          tickLine={axis}
-          type="number"
-          minTickGap={24}
-          tickFormatter={(n) => (maxX < 10_000 ? plain : compact).format(n)}
-          label={
-            <Label {...tick} dy={12}>
-              {xLabelValue}
-            </Label>
-          }
-          height={50}
-        />
-        <YAxis
-          name="DMG"
-          domain={['auto', 'auto']}
-          unit={valueNodeInfo?.unit}
-          allowDecimals={false}
-          tick={tick}
-          axisLine={false}
-          tickLine={false}
-          type="number"
-          tickFormatter={(n) => compact.format(n)}
-          label={
-            narrow ? undefined : (
-              <Label {...tick} angle={-90} dx={-28}>
-                {yLabelValue}
+    <LeftToRight>
+      <ResponsiveContainer width="100%" height={420}>
+        <ComposedChart
+          id="chartContainer"
+          data={displayData}
+          onClick={chartOnClick}
+          style={{ cursor: 'pointer' }}
+        >
+          <CartesianGrid stroke={giTokens.hairline} vertical={false} />
+          <XAxis
+            dataKey="x"
+            scale="linear"
+            unit={plotNodeInfo?.unit}
+            domain={['auto', 'auto']}
+            ticks={xTicks}
+            tick={tick}
+            axisLine={axis}
+            tickLine={axis}
+            type="number"
+            minTickGap={24}
+            tickFormatter={(n) => (maxX < 10_000 ? plain : compact).format(n)}
+            label={
+              <Label {...tick} dy={12}>
+                {xLabelValue}
               </Label>
-            )
-          }
-          width={narrow ? 48 : 76}
-        />
-        <Tooltip
-          content={
-            <CustomTooltip
-              xLabel={xLabelValue ?? ''}
-              xUnit={plotNodeInfo?.unit}
-              yLabel={yLabelValue ?? ''}
-              yUnit={valueNodeInfo?.unit}
-              selectedPoint={selectedPoint}
-              setSelectedPoint={setSelectedPoint}
-              addBuildToList={addBuildToList}
-            />
-          }
-          trigger="click"
-          // (as wide as the chart there)
-          position={narrow ? { x: 0 } : undefined}
-          wrapperStyle={{
-            pointerEvents: 'auto',
-            cursor: 'auto',
-            zIndex: 1,
-            outline: 'none',
-          }}
-          cursor={false}
-        />
-        <Legend
-          wrapperStyle={{ fontSize: 12.5 }}
-          iconSize={11}
-          formatter={(name) => (
-            <Box component="span" sx={{ color: 'text.secondary', mr: 0.5 }}>
-              {name}
-            </Box>
-          )}
-          payload={[
-            ...(showMin
-              ? [
-                  {
-                    id: 'min',
-                    value: t('tcGraph.statReqThr'),
-                    type: 'line' as LegendType,
-                    color: lineColor,
-                  },
-                ]
-              : []),
-            {
-              id: 'trueY',
-              value: t('tcGraph.generatedBuilds'),
-              type: 'circle',
-              color: optTargetColor,
-            },
-            {
-              id: 'highlighted',
-              value: t('tcGraph.highlightedBuilds'),
-              type: 'square',
-              color: highlightedColor,
-            },
-            {
-              id: 'current',
-              value: t('tcGraph.currentBuild'),
-              type: 'diamond',
-              color: currentColor,
-            },
-          ]}
-        />
-        {showMin && (
-          <Line
-            dataKey="min"
-            stroke={lineColor}
-            type="stepBefore"
-            connectNulls
-            strokeWidth={1.5}
-            isAnimationActive={false}
-            dot={false}
-            activeDot={false}
+            }
+            height={50}
           />
-        )}
-        <Scatter
-          dataKey="trueY"
-          isAnimationActive={false}
-          shape={
-            <CustomDot
-              selectedPoint={selectedPoint}
-              colorUnselected={optTargetColor}
+          <YAxis
+            name="DMG"
+            domain={['auto', 'auto']}
+            unit={valueNodeInfo?.unit}
+            allowDecimals={false}
+            tick={tick}
+            axisLine={false}
+            tickLine={false}
+            type="number"
+            tickFormatter={(n) => compact.format(n)}
+            label={
+              narrow ? undefined : (
+                <Label {...tick} angle={-90} dx={-28}>
+                  {yLabelValue}
+                </Label>
+              )
+            }
+            width={narrow ? 48 : 76}
+          />
+          <Tooltip
+            content={
+              <CustomTooltip
+                xLabel={xLabelValue ?? ''}
+                xUnit={plotNodeInfo?.unit}
+                yLabel={yLabelValue ?? ''}
+                yUnit={valueNodeInfo?.unit}
+                selectedPoint={selectedPoint}
+                setSelectedPoint={setSelectedPoint}
+                addBuildToList={addBuildToList}
+              />
+            }
+            trigger="click"
+            // (as wide as the chart there)
+            position={narrow ? { x: 0 } : undefined}
+            wrapperStyle={{
+              pointerEvents: 'auto',
+              cursor: 'auto',
+              zIndex: 1,
+              outline: 'none',
+            }}
+            cursor={false}
+          />
+          <Legend
+            wrapperStyle={{ fontSize: 12.5 }}
+            iconSize={11}
+            formatter={(name) => (
+              <Box component="span" sx={{ color: 'text.secondary', mr: 0.5 }}>
+                {name}
+              </Box>
+            )}
+            payload={[
+              ...(showMin
+                ? [
+                    {
+                      id: 'min',
+                      value: t('tcGraph.statReqThr'),
+                      type: 'line' as LegendType,
+                      color: lineColor,
+                    },
+                  ]
+                : []),
+              {
+                id: 'trueY',
+                value: t('tcGraph.generatedBuilds'),
+                type: 'circle',
+                color: optTargetColor,
+              },
+              {
+                id: 'highlighted',
+                value: t('tcGraph.highlightedBuilds'),
+                type: 'square',
+                color: highlightedColor,
+              },
+              {
+                id: 'current',
+                value: t('tcGraph.currentBuild'),
+                type: 'diamond',
+                color: currentColor,
+              },
+            ]}
+          />
+          {showMin && (
+            <Line
+              dataKey="min"
+              stroke={lineColor}
+              type="stepBefore"
+              connectNulls
+              strokeWidth={1.5}
+              isAnimationActive={false}
+              dot={false}
+              activeDot={false}
             />
-          }
-        />
-        <Scatter
-          dataKey="highlighted"
-          isAnimationActive={false}
-          shape={
-            <CustomDot
-              shape="square"
-              selectedPoint={selectedPoint}
-              colorUnselected={highlightedColor}
-            />
-          }
-        />
-        <Scatter
-          dataKey="current"
-          isAnimationActive={false}
-          shape={
-            <CustomDot
-              shape="diamond"
-              selectedPoint={selectedPoint}
-              colorUnselected={currentColor}
-            />
-          }
-        />
-      </ComposedChart>
-    </ResponsiveContainer>
+          )}
+          <Scatter
+            dataKey="trueY"
+            isAnimationActive={false}
+            shape={
+              <CustomDot
+                selectedPoint={selectedPoint}
+                colorUnselected={optTargetColor}
+              />
+            }
+          />
+          <Scatter
+            dataKey="highlighted"
+            isAnimationActive={false}
+            shape={
+              <CustomDot
+                shape="square"
+                selectedPoint={selectedPoint}
+                colorUnselected={highlightedColor}
+              />
+            }
+          />
+          <Scatter
+            dataKey="current"
+            isAnimationActive={false}
+            shape={
+              <CustomDot
+                shape="diamond"
+                selectedPoint={selectedPoint}
+                colorUnselected={currentColor}
+              />
+            }
+          />
+        </ComposedChart>
+      </ResponsiveContainer>
+    </LeftToRight>
   )
 }
 

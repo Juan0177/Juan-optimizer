@@ -1,0 +1,20 @@
+{
+  "skill": {
+    "unableToAuto": "Заряджені атаки та атаки в падінні недоступні",
+    "namisenStacks": "Namisen",
+    "shun_dmgInc": "<hydro>Приріст шкоди Shunsuiken</hydro>"
+  },
+  "passive1": {
+    "afterUse": "Стеки Namisen, отримані після навички",
+    "afterExplode": "Стеки Namisen, отримані після вибуху водяної ілюзії"
+  },
+  "c1": {
+    "shun_dmg_": "<hydro>Бонус шкоди Shunsuiken</hydro>"
+  },
+  "c2": {
+    "addlStacks": "Збільшення макс. стеків Namisen"
+  },
+  "c6": {
+    "dmg": "Шкода Boundless Origin"
+  }
+}

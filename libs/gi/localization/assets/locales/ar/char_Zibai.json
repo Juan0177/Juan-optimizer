@@ -1,0 +1,10 @@
+{
+  "a1Cond": "تحت تأثير <strong>Selenic Descent</strong>",
+  "stride_dmgInc": "زيادة ضرر إضافية لـ Spirit Steed's Stride",
+  "stride_lunarcrystallize_dmg_": "مكافأة ضرر لونار كريستالايز لـ Spirit Steed's Stride",
+  "shift_lunarcrystallize_mult_": "مضاعف لونار كريستالايز لـ Lunar Phase Shift",
+  "c1Cond": "أول <strong>Spirit Steed's Stride</strong> بعد التحول إلى وضع <strong>Lunar Phase Shift</strong>",
+  "c2Cond": "في وضع <strong>Lunar Phase Shift</strong>",
+  "c4Cond": "تحت تأثير <strong>Scattermoon Splendor</strong>",
+  "c6Cond": "قيمة <strong>Phase Shift Radiance</strong> المستهلكة فوق 70"
+}

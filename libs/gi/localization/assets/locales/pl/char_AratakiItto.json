@@ -1,0 +1,15 @@
+{
+  "a1": {
+    "name": "Kolejne użycia Arataki Kesagiri z rzędu"
+  },
+  "a4": {
+    "dmgInc": "Dodatkowe obrażenia Arataki Kesagiri"
+  },
+  "c1": {
+    "initialGain": "Zdobyte ładunki Superlative Superstrength",
+    "timedGain": "Po 1 s ładunki Superlative Superstrength zdobywane co 0.5 s przez 1.5 s"
+  },
+  "c4": {
+    "name": "Po zakończeniu stanu Raging Oni King"
+  }
+}

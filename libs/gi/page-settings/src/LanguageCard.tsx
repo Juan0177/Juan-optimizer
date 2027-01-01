@@ -6,6 +6,7 @@ import { MenuItem } from '@mui/material'
 import { Trans, useTranslation } from 'react-i18next'
 
 const nativeLanguages: Record<string, string> = {
+  ar: 'العربية',
   chs: '简体中文',
   cht: '繁體中文',
   de: 'Deutsch',
@@ -16,10 +17,12 @@ const nativeLanguages: Record<string, string> = {
   it: 'Italiano',
   ja: '日本語',
   ko: '한국어',
+  pl: 'Polski',
   pt: 'Português',
   ru: 'Русский язык',
   th: 'ภาษาไทย',
   tr: 'Türkçe',
+  uk: 'Українська',
   vi: 'Tiếng Việt',
 }
 export default function LanguageCard() {

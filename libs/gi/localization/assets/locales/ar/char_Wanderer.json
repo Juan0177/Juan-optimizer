@@ -1,0 +1,11 @@
+{
+  "windfavoredState": "في حالة <strong>Windfavored</strong>",
+  "p1": {
+    "pyroCondName": "لامست <strong>Hanega: Song of the Wind</strong> عنصر <pyro>بايرو</pyro>",
+    "cryoCondName": "لامست <strong>Hanega: Song of the Wind</strong> عنصر <cryo>كرايو</cryo>"
+  },
+  "p2Dmg": "ضرر Wind Arrow",
+  "c1BonusKey": "مضاعف مكافأة ضرر Wind Arrow",
+  "c2CondName": "الفرق بين نقاط Kuugoryoku القصوى والحالية",
+  "c6Key": "مضاعف Shugen: The Curtains' Melancholic Sway"
+}

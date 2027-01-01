@@ -1,0 +1,10 @@
+{
+  "burstHits": "Кількість спрацювань Muji-Muji Daruma",
+  "p2Heal": "Лікування персонажів поблизу",
+  "c1Text": "Muji-Muji Daruma не зважає на межі HP і може водночас атакувати ворогів поблизу та лікувати персонажів",
+  "c2KickPressDmg_": "Бонус шкоди Fuufuu Whirlwind Kick (натискання)",
+  "c2KickDmg_": "Бонус шкоди Fuufuu Whirlwind Kick",
+  "c2Cond": "Час у стані <strong>Fuufuu Windwheel</strong>",
+  "c6DarumaDmgInc": "Приріст шкоди Muji-Muji Daruma",
+  "c6DarumaHealInc": "Приріст лікування Muji-Muji Daruma"
+}

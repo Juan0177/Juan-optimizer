@@ -1,6 +1,7 @@
 import {
   Fold,
   InfoTooltipInline,
+  LeftToRight,
   SuspenseTooltip,
 } from '@genshin-optimizer/common/ui'
 import type { RotationEnergy } from '@genshin-optimizer/engine/energy'
@@ -59,7 +60,7 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
-import { useSimText } from '@genshin-optimizer/gi/i18n'
+import { useIsRightToLeft, useSimText } from '@genshin-optimizer/gi/i18n'
 import { handSetCadences } from '@genshin-optimizer/gi/rotation-search'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
 import { fightTeamOf } from '@genshin-optimizer/gi/team-play'
@@ -1705,6 +1706,7 @@ export function KqmSetupSummary({
     'weaponNames_gen',
     'artifactNames_gen',
   ])
+  const isRightToLeft = useIsRightToLeft()
   const { gender } = useDBMeta()
   const kqm = settings.kqm ?? defaultTeamOptKqm
   const nowKqm = now ? (now.kqm ?? defaultTeamOptKqm) : undefined
@@ -1724,7 +1726,7 @@ export function KqmSetupSummary({
         aria-hidden
         sx={{ color: 'text.secondary', fontWeight: 400 }}
       >
-        {' → '}
+        {isRightToLeft ? ' ← ' : ' → '}
       </Box>
       {value}
     </Box>
@@ -3378,7 +3380,11 @@ export function KqmResults({
       </Box>
       {timeline}
       {/* the enemy's HP over the fight (a Stygian boss: its states too) */}
-      {fightEnemy && <FightTimeline enemy={fightEnemy} team={fight} />}
+      {fightEnemy && (
+        <LeftToRight>
+          <FightTimeline enemy={fightEnemy} team={fight} />
+        </LeftToRight>
+      )}
     </Box>
   )
 }

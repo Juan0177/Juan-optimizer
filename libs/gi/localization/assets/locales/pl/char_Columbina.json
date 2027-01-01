@@ -1,0 +1,10 @@
+{
+  "c2BrillianceCond": "Pod efektem <strong>Lunar Brilliance</strong>",
+  "c2lunarchargedCond": "<strong>Gravity Interference</strong> wywołało Lunar-Charged",
+  "c2lunarbloomCond": "<strong>Gravity Interference</strong> wywołało Lunar-Bloom",
+  "c2lunarcrystallizeCond": "<strong>Gravity Interference</strong> wywołało Lunar-Crystallize",
+  "c4Cond": "Buff Gravity Interference działa",
+  "c6lunarchargedCond": "Gdy postać z drużyny wywoła reakcję <lunarcharged>Lunar-Charged</lunarcharged> w <strong>Lunar Domain</strong>",
+  "c6lunarbloomCond": "Gdy postać z drużyny wywoła reakcję <lunarbloom>Lunar-Bloom</lunarbloom> w <strong>Lunar Domain</strong>",
+  "c6lunarcrystallizeCond": "Gdy postać z drużyny wywoła reakcję <lunarcrystallize>Lunar-Crystallize</lunarcrystallize> w <strong>Lunar Domain</strong>"
+}

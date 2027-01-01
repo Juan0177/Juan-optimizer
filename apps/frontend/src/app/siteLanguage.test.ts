@@ -1,5 +1,6 @@
 import {
   dateLocale,
+  directionOf,
   htmlLang,
   i18n,
   siteLanguage,
@@ -26,6 +27,7 @@ it('gives the page a valid lang', () => {
   expect(htmlLang('chs')).toBe('zh-Hans')
   expect(htmlLang('cht')).toBe('zh-Hant')
   expect(htmlLang('ru')).toBe('ru')
+  expect(['ar', 'uk', 'en'].map(directionOf)).toEqual(['rtl', 'ltr', 'ltr'])
 })
 
 it('counts in Chinese, whatever the browser speaks', () => {

@@ -1,0 +1,5 @@
+{
+  "skillCond": "W stanie Dreamdrifter",
+  "a4Cond": "W stanie Dreamdrifter, gdy pobliskie postacie z drużyny trafią przeciwników atakami <pyro>Pyro</pyro>, <hydro>Hydro</hydro>, <cryo>Cryo</cryo> lub <electro>Electro</electro>",
+  "c1Cond": "Przeciwnik pod efektem „Twenty-Three Nights' Awaiting”"
+}

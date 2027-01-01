@@ -1,0 +1,6 @@
+{
+  "directiveCond": "Offensive Directive (після Direct-Fire Mortar: Point-Blank Bombardment)",
+  "momentumCond": "Impact Momentum, витрачений Direct-Fire Mortar",
+  "c2ExcessCond": "20 зайвого Impact Momentum перетворено на щит",
+  "c6Cond": "Ворога вражає Direct-Fire Mortar або Thunderburst Shells"
+}

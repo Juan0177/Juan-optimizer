@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseRotation } from '@genshin-optimizer/engine/sim'
 import {
@@ -14,9 +14,13 @@ const NAMES = join(
 )
 
 describe('a rotation written with the names of each language', () => {
-  it.each(languageCodeList)('%s', (language) => {
+  const fileOf = (language: string) =>
+    join(NAMES, language, 'charNames_gen.json')
+  // (the others have the English names)
+  const ofTheGame = languageCodeList.filter((code) => existsSync(fileOf(code)))
+  it.each(ofTheGame)('%s', (language) => {
     const names: Record<string, string> = JSON.parse(
-      readFileSync(join(NAMES, language, 'charNames_gen.json'), 'utf8')
+      readFileSync(fileOf(language), 'utf8')
     )
     const all = allCharacterKeys
       .filter((key) => !key.startsWith('Traveler'))

@@ -647,13 +647,13 @@ export function Segmented<T extends string | number>({
         <Box
           aria-hidden
           style={{
+            left: 0,
             width: thumb.w,
             height: thumb.h,
             transform: `translate(${thumb.x}px, ${thumb.y}px)`,
           }}
           sx={{
             position: 'absolute',
-            left: 0,
             top: 0,
             borderRadius: 0.75,
             bgcolor: giTokens.panelRaised,

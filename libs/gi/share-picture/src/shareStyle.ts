@@ -1,4 +1,5 @@
 import { hexRgb, offscreen, ownFont } from './canvas'
+import { isArabic, setTextDirection } from './textDirection'
 
 /*
  * The share pictures' look (the KQM sheet, the comparisons): a light page of white panels and
@@ -120,7 +121,10 @@ export function ink(
 ) {
   const font = (px: number) => `${weight} ${px}px ${family}`
   ctx.font = font(size)
-  ;(ctx as { letterSpacing?: string }).letterSpacing = `${tracking}px`
+  ;(ctx as { letterSpacing?: string }).letterSpacing = isArabic(value)
+    ? '0px'
+    : `${tracking}px`
+  setTextDirection(ctx, value)
   if (maxWidth)
     for (
       let px = size - 1;

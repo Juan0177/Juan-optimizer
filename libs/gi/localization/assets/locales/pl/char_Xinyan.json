@@ -1,0 +1,25 @@
+{
+  "skill": {
+    "pyroShield": {
+      "1": "Pochłanianie obrażeń Pyro przez tarczę, poziom 1",
+      "2": "Pochłanianie obrażeń Pyro przez tarczę, poziom 2",
+      "3": "Pochłanianie obrażeń Pyro przez tarczę, poziom 3"
+    }
+  },
+  "p1": {
+    "desc": "Zmniejsza o 1 wymaganą liczbę trafień <strong>Sweeping Fervor</strong>"
+  },
+  "p2": {
+    "activeShield": "Postać osłonięta przez <strong>Sweeping Fervor</strong>"
+  },
+  "c2": {
+    "key_": "Bonus CRIT Rate obrażeń fizycznych <strong>Riff Revolution</strong>",
+    "shield": "Przy użyciu tworzy Shield Level 3: Rave"
+  },
+  "c4": {
+    "swingHit": "Przeciwnika trafiły <pyro>obrażenia zamachu</pyro>"
+  },
+  "c6": {
+    "duringCharge": "Podczas ataku naładowanego"
+  }
+}
