@@ -19,7 +19,7 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 
 ### New
 
-- **Talents on every character's page.** What each talent and constellation does, with its numbers at every level: stellaroptimizer.com/optimizers.
+- **Talents on every character's page.** What each talent and constellation does, with its numbers at every level: stellaroptimizer.com/guides.
 - **7.4 beta: teams for Pingmo, Qingping and everyone the beta changes.** Their pages have the best teams, weapons and artifacts, the Energy Recharge they need, and what constellations add.
 
 ### Improved

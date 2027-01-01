@@ -20,8 +20,8 @@ import {
 } from './parts.mts'
 import {
   ARTIFACTS_PATH,
-  BUILDS_PATH,
   esc,
+  GUIDES_PATH,
   page,
   slugify,
   WEAPONS_PATH,
@@ -218,7 +218,7 @@ ${gearTable(
 ${notes(language)}
 <h2>${html(words.howCalculated)}</h2>
 ${method(data, language)}
-<p>${html(t.how, {}, [to(ARTIFACTS_PATH), to(BUILDS_PATH)])}</p>`
+<p>${html(t.how, {}, [to(ARTIFACTS_PATH), to(GUIDES_PATH)])}</p>`
   return page({
     opts,
     path: WEAPONS_PATH,
@@ -271,7 +271,7 @@ ${notes(language)}
 <p>${html(t.farmText, { site: opts.siteName }, [to('')])}</p>
 <h2>${html(words.howCalculated)}</h2>
 ${method(data, language)}
-<p>${html(t.how, {}, [to(WEAPONS_PATH), to(BUILDS_PATH)])}</p>`
+<p>${html(t.how, {}, [to(WEAPONS_PATH), to(GUIDES_PATH)])}</p>`
   return page({
     opts,
     path: ARTIFACTS_PATH,

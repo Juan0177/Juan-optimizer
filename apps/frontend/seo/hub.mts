@@ -1,4 +1,4 @@
-/** `/optimizers/`: everyone's page, the newest first, with what they play and wear in their best team */
+/** `/guides/`: everyone's page, the newest first, with what they play and wear in their best team */
 // biome-ignore lint/style/noRestrictedImports: build-time Node code, in the order of the app's character picker
 import * as release from '../../../libs/gi/ui/src/components/character/characterRelease'
 import { bestBuild, rolesOf } from './characterTeams.mts'
@@ -15,7 +15,7 @@ import {
   viewIn,
   weaponTile,
 } from './parts.mts'
-import { BUILDS_PATH, ELEMENTS, esc, page } from './shell.mts'
+import { ELEMENTS, esc, GUIDES_PATH, page } from './shell.mts'
 import type { SiteCharacter } from './teams.mts'
 import { fill } from './texts'
 
@@ -125,7 +125,7 @@ ${[...characters]
 </ul>`
   return page({
     opts,
-    path: BUILDS_PATH,
+    path: GUIDES_PATH,
     language,
     title: fill(t.title, { game }),
     description: fill(t.description, { game }),
@@ -134,7 +134,7 @@ ${[...characters]
     dateModified: data.generated,
     breadcrumb: [
       { name: opts.siteName, path: '' },
-      { name: shell.builds, path: BUILDS_PATH },
+      { name: shell.builds, path: GUIDES_PATH },
     ],
   })
 }

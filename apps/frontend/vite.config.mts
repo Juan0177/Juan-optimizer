@@ -510,7 +510,7 @@ export default defineConfig(({ command }) => ({
     earlyWatchPlugin(),
     importAgainPlugin(),
     cloudflareWebAnalyticsPlugin(siteHost),
-    // static landing pages (/<character>/, /optimizers/), sitemap.xml and robots.txt
+    // static landing pages (/<character>/, /guides/), sitemap.xml and robots.txt
     seoPagesPlugin(
       {
         siteUrl: `https://${siteHost}/`,

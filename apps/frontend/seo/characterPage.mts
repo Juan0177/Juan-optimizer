@@ -17,12 +17,12 @@ import {
   viewAt,
 } from './parts.mts'
 import {
-  BUILDS_PATH,
   CALCULATOR_PATH,
   cap,
   ELEMENT_LABEL,
   esc,
   fmtInt,
+  GUIDES_PATH,
   page,
   scriptTag,
 } from './shell.mts'
@@ -122,7 +122,7 @@ ${characterTiles(view, related.map(siteCharacter))}`,
     dateModified: own && data.generated,
     breadcrumb: [
       { name: opts.siteName, path: '' },
-      { name: 'Character builds', path: BUILDS_PATH },
+      { name: 'Character builds', path: GUIDES_PATH },
       { name: plainName(c), path: characterPath(c) },
     ],
   })

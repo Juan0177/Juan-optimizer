@@ -7,7 +7,14 @@ import type { MemberFacts, RankedSet, RankedWeapon, Upgrades } from './facts'
 import { ENGLISH } from './language.mts'
 import type { Ranking } from './rankingsFile.mts'
 import type { RoleId } from './roles.mts'
-import { CALCULATOR_PATH, type Element, pct, slugify, stat } from './shell.mts'
+import {
+  CALCULATOR_PATH,
+  type Element,
+  pct,
+  slugify,
+  stat,
+  TEAMS_PATH,
+} from './shell.mts'
 import { teamQuery } from './teamQuery'
 import { fill } from './texts'
 import { legend } from './words'
@@ -167,6 +174,9 @@ export const teamLabel = (
 export const names = (team: Team) => team.members.map((m) => m.character)
 export const teamPath = (team: Team) =>
   `teams/${names(team).map(slugify).join('-')}/`
+/** The list of all teams with only theirs in it (find.js) */
+export const teamsWith = (name: string) =>
+  `${TEAMS_PATH}?find=${encodeURIComponent(name)}#find`
 export const teamName = (team: Team, language = ENGLISH) =>
   language.row(names(team).map(language.character))
 /** The calculator with this team in it, from the site's root */

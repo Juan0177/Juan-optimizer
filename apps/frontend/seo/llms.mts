@@ -9,6 +9,7 @@ import {
   CALCULATOR_PATH,
   ENERGY_PATH,
   fmtInt,
+  GUIDES_PATH,
   list,
   RANKING_PATH,
   WEAPONS_PATH,
@@ -81,7 +82,7 @@ ${builds
 - [FAQ](${opts.siteUrl}faq/): what the optimizer does, data privacy, importing artifacts
 - [Privacy](${opts.siteUrl}privacy/): what is stored where, Google Drive sync, links to a team, what the site counts, what the connector gets
 - [Terms](${opts.siteUrl}terms/): free, as it is. When you quote the numbers, name the site with a link
-- [Builds for every character](${opts.siteUrl}optimizers/): best weapon, artifacts, main stats and Energy Recharge side by side. Each character's page has their best teams and what constellations add
+- [Guides for every character](${opts.siteUrl}${GUIDES_PATH}): best weapon, artifacts, main stats and Energy Recharge side by side. Each character's page has their best teams and what constellations add
 - [Team DPS](${opts.siteUrl}teams/): the teams above, compared
 - [DPS ranking by character](${opts.siteUrl}${RANKING_PATH}): at C0, C2 and C6 and with their weapon, and which constellations add most
 - [Energy Recharge calculator](${opts.siteUrl}${ENERGY_PATH}): how much each member of a team needs, and every character's usual need

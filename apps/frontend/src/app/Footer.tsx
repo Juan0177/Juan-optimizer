@@ -6,9 +6,9 @@ import { AppBar, Box, Link, Skeleton, Typography } from '@mui/material'
 import { Fragment, Suspense, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import {
-  BUILDS_PATH,
   CALCULATOR_PATH,
   folderOf,
+  GUIDES_PATH,
   NUMBER_PATHS,
   TEAMS_PATH,
 } from '../../seo/paths'
@@ -23,7 +23,7 @@ const BUY_ME_A_COFFEE_URL = 'https://www.buymeacoffee.com/neevans'
 const COFFEE = '#FFDD00'
 /** The static pages, made for search engines: plain addresses, no routes of the app's */
 const PAGES = [
-  [BUILDS_PATH, 'characterOptimizers'],
+  [GUIDES_PATH, 'tabs.guides'],
   [TEAMS_PATH, 'teamDps'],
   [CALCULATOR_PATH, 'dpsCalculator'],
   ['mcp/', 'mcp'],

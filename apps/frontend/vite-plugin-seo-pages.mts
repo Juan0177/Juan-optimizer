@@ -11,7 +11,7 @@
  * - `/teams/` and `/teams/<members>/`: known teams with their DPS (seo/teams.mts)
  * - `/genshin-dps-calculator/`: any team's DPS, calculated in the browser (seo/calculator.mts)
  * - `/mcp/`: how AI agents calculate with the engine, and files for them (seo/agents.mts)
- * - `/optimizers/`, all characters' best builds side by side (seo/hub.mts), `/genshin-dps-ranking/`
+ * - `/guides/`, all characters' best builds side by side (seo/hub.mts), `/genshin-dps-ranking/`
  *   and `/genshin-energy-recharge/` (seo/rankings.mts)
  * - `/faq/`, `/privacy/` and `/terms/` (seo/legal.mts)
  * - `/fr/`, `/es/`…: the app's home page in other languages (hreflang-linked with `/`), and the
@@ -150,7 +150,8 @@ export function seoPagesPlugin(
         checkAddresses(chars, [...emitted, ...Object.keys(bundle)])
         for (const c of chars)
           emit(`${characterPath(c)}index.html`, characterPage(site, c, chars))
-        for (const [file, text] of movedFiles(opts, chars)) emit(file, text)
+        for (const [file, text] of movedFiles(opts, chars, languages))
+          emit(file, text)
         for (const { file, content } of tips.values()) emit(file, content)
         for (const [file, source] of [...fontFiles(), ...logoFiles])
           emit(file, source)

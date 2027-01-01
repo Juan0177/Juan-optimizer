@@ -17,7 +17,7 @@ import {
   numberLinks,
 } from './language.mts'
 import { logo } from './logo.mts'
-import { BUILDS_PATH, folderOf } from './paths'
+import { folderOf, GUIDES_PATH } from './paths'
 import { esc } from './words'
 
 export * from './paths'
@@ -197,7 +197,7 @@ export function page({
     `<a href="${isInEveryLanguage(to) ? home : up}${to}"${attributes}>${esc(words)}</a>`
   const [, section] = breadcrumb
   const nav = [
-    [BUILDS_PATH, texts.builds.short] as const,
+    [GUIDES_PATH, texts.builds.short] as const,
     ...numberLinks(texts).slice(1),
   ]
   const open = html(shell.open, { site: opts.siteName })

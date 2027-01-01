@@ -16,6 +16,7 @@ ${row('homa', 'Staff of Homa', '護摩の杖', '608', '66.2%', 'Hu Tao')}
 ${row('kitain', '', "Kitain Cross Spear's Café", '565', 'Łucja')}
 </tbody></table>
 <p class="nobody" hidden>Nothing</p>`
+  history.replaceState(null, '', '/teams/?find=Kamisato%20Ayaka#all')
   // @ts-expect-error a script of the pages, without types
   await import('./find.js')
 })
@@ -34,6 +35,10 @@ function type(words: string) {
 describe('the search field of a page', () => {
   it('is only there where the script runs', () => {
     expect(document.querySelector<HTMLElement>('.find')!.hidden).toBe(false)
+  })
+
+  it('starts with what a link asks for', () => {
+    expect(shown('tr')).toEqual(['mist'])
   })
 
   it('finds the start of any word of a row, its pictures and its other names', () => {

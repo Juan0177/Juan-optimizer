@@ -61,7 +61,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink, useMatch } from 'react-router-dom'
-import { BUILDS_PATH, folderOf } from '../../seo/paths'
+import { folderOf, GUIDES_PATH } from '../../seo/paths'
 import { BETA, BetaBadge } from './BetaSiteLink'
 import { openFeedback } from './Feedback'
 import goLogo from './go_logo.svg'
@@ -314,7 +314,7 @@ const GuidesLink = memo(function GuidesLink({
     <Button
       variant="text"
       color="inherit"
-      href={folderOf(htmlLang(i18n.resolvedLanguage ?? 'en')) + BUILDS_PATH}
+      href={folderOf(htmlLang(i18n.resolvedLanguage ?? 'en')) + GUIDES_PATH}
       target="_blank"
       rel="noopener"
       onClick={onClick}

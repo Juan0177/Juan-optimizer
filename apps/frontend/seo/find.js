@@ -2,7 +2,8 @@
  * Runs in the pages with a search field (`finder` and `filters` in parts.mts): of the rows with
  * `data-also`, only those with every word typed are shown, and no section that has none of them.
  * Of the rows with `data-is`, only those that are one of what is pressed in each group of buttons:
- * that stays in the page's address. Typing anywhere on the page is a search.
+ * that stays in the page's address. Typing anywhere on the page is a search, and so is a link with
+ * `?find=`.
  */
 const field = document.querySelector('.find')
 const input = field.querySelector('input')
@@ -130,6 +131,7 @@ document.addEventListener('keydown', (event) => {
 const asked = decodeURIComponent(location.hash.slice(1)).split(',')
 for (const button of buttons)
   if (asked.includes(button.dataset.only)) press(button, true)
+input.value = new URLSearchParams(location.search).get('find') ?? ''
 for (const each of [field, ...groups, clear]) if (each) each.hidden = false
 show()
 // (going back to the page can fill the field in after this)

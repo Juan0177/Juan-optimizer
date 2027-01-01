@@ -146,15 +146,15 @@ export function teamRows(
   {
     /** The bars are parts of this, usually the most of them */
     most = Math.max(...teams.map(({ dps }) => dps)),
-    first = 1,
-    /** Whether they are numbered */
+    /** Their numbers, where they are numbered */
+    rank = (_, i) => i + 1,
     isRanked = true,
     /** More cells before the DPS */
     cells = () => '',
     below = () => '',
   }: {
     most?: number
-    first?: number
+    rank?: (team: Team, index: number) => number
     isRanked?: boolean
     cells?: (team: Team) => string
     below?: (team: Team) => string
@@ -163,7 +163,7 @@ export function teamRows(
   const { language, to } = view
   return teams
     .map((team, i) => {
-      return `<tr data-also="${alsoCalled(view, names(team))}">${isRanked ? `<td class="r">${i + first}</td>` : ''}<td class="who"><a href="${to(teamPath(team))}">${crew(view, team, 48)}<span><b>${esc(teamLabel(team, language))}</b><small>${esc(teamName(team, language))}</small>${below(team)}</span></a></td>${cells(team)}<td class="n"><b>${fmtInt(team.dps)}</b>${bar((team.dps / most) * 100)}</td></tr>`
+      return `<tr data-also="${alsoCalled(view, names(team))}">${isRanked ? `<td class="r">${rank(team, i)}</td>` : ''}<td class="who"><a href="${to(teamPath(team))}">${crew(view, team, 48)}<span><b>${esc(teamLabel(team, language))}</b><small>${esc(teamName(team, language))}</small>${below(team)}</span></a></td>${cells(team)}<td class="n"><b>${fmtInt(team.dps)}</b>${bar((team.dps / most) * 100)}</td></tr>`
     })
     .join('\n')
 }
@@ -199,7 +199,7 @@ const findField = ({ language: { texts } }: View, end = '') =>
   `<label class="find" hidden>${icon('search')}<input type="search" placeholder="${esc(texts.live.searchCharacters)}" aria-label="${esc(texts.live.searchCharacters)}" autocomplete="off" enterkeyhint="search" />${end}</label>`
 /** A field that leaves only the rows with `data-also` that have what is typed in them; `before`: links */
 export const finder = (view: View, before = '') =>
-  `<div class="tools">${before}${findField(view)}
+  `<div class="tools" id="find">${before}${findField(view)}
 <p class="nobody" role="status" hidden>${esc(view.language.texts.live.nobody)}</p></div>
 ${FIND}`
 

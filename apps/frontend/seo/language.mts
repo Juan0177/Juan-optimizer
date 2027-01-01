@@ -7,10 +7,10 @@ import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import {
   ARTIFACTS_PATH,
-  BUILDS_PATH,
   CALCULATOR_PATH,
   ENERGY_PATH,
   folderOf,
+  GUIDES_PATH,
   NUMBER_PATHS,
   RANKING_PATH,
   TEAMS_PATH,
@@ -102,7 +102,7 @@ export const readTexts = (code: string): Texts =>
 /** What the links to the pages of numbers say */
 export const numberLinks = ({ shell }: Texts) =>
   [
-    [BUILDS_PATH, shell.builds],
+    [GUIDES_PATH, shell.builds],
     [TEAMS_PATH, shell.teams],
     [RANKING_PATH, shell.ranking],
     [WEAPONS_PATH, shell.weapons],
