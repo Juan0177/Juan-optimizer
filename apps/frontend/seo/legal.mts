@@ -64,7 +64,7 @@ export function termsPage(opts: Options) {
 <p>What you enter is kept in your browser, so keep a copy of it: <em>Settings</em> saves it as a file. The <a href="../privacy/">privacy page</a> says what happens with your data.</p>
 <h2>Using it with programs</h2>
 <p>Programs may use the pages, the data files and the connector as people do. Don't overload or attack them, and don't pass their numbers off as your own.</p>
-<h2>The code and the numbers</h2>
+<h2 id="numbers">The code and the numbers</h2>
 <p>The <a href="${REPOSITORY}">source code</a> is free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU Affero General Public License</a>, version 3 or later. When you quote the <a href="../${DATA_JSON}">calculated numbers</a>, say that they are from ${name}, with a link.</p>
 <h2>Genshin Impact</h2>
 <p>${name} is made by players. HoYoverse has not made, checked or approved it. Genshin Impact, its characters, names and pictures belong to their owners.</p>
