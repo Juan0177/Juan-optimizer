@@ -1440,3 +1440,35 @@ describe('energy inputs: Skill options that hold a constellation’s Energy', ()
     expect(c0.Durin!).toBeLessThan(160)
   })
 })
+
+describe('energy inputs: a constellation’s Energy that both its Skill option and the kit can have', () => {
+  const mostOf = (key: string) =>
+    Math.max(
+      ...energyCalcData[key as CharacterKey]!.skills.map(({ label, ...skill }) =>
+        label.startsWith('Constellation') ? skill.flatEnergy : 0
+      )
+    )
+  const keys = Object.keys(energyCalcData).filter((key) => mostOf(key) > 0)
+  it.each(keys as CharacterKey[])('%s: counted once', (key) => {
+    const team: CharacterKey[] = [key, 'Fischl', 'Bennett', 'Xingqiu']
+    const flatAt = (constellation: number) => {
+      const constellations = { [key]: constellation }
+      const sim = playTeam(
+        team,
+        `Fischl E -> Bennett E -> Xingqiu E Q -> ${key} E Q N3 W8 N3`,
+        constellations
+      )
+      const settings = withRotationEnergy(
+        defaultEnergyCalculator(team),
+        team,
+        energyFromRotation(sim, team, 2, constellations)
+      )
+      return calculateEnergyRecharge(team, settings, {}, constellations)
+        .members[key]!.flatEnergy
+    }
+    const added = flatAt(6) - flatAt(0)
+    expect(added).toBeGreaterThan(0)
+    // (one Skill a rotation; what has a cooldown of its own can come a third time in two)
+    expect(added).toBeLessThanOrEqual(1.5 * mostOf(key))
+  })
+})
