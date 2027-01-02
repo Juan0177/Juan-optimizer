@@ -30,6 +30,31 @@ export function setupFirst(
   return looped([...visits.slice(at + 1), ...visits.slice(0, at + 1)])
 }
 
+/** How many visits come after the main DPS's last one */
+function afterMain(steps: readonly RotationWordStep[], main: CharacterKey) {
+  const keys = visitsOf(steps).map((s) => s.characterKey)
+  const at = keys.lastIndexOf(main)
+  return at < 0 ? 0 : keys.length - 1 - at
+}
+
+/**
+ * Changes of a rotation begin where it does: who plays before the main DPS there isn't put after
+ * them, which is the same loop with a worse first round, and a little more or less DPS by chance
+ */
+export function beginsLike(
+  written: readonly RotationWordStep[],
+  main: CharacterKey
+) {
+  const most = afterMain(written, main)
+  return (steps: RotationWordStep[]): RotationWordStep[] => {
+    if (afterMain(steps, main) <= most) return steps
+    const visits = visitsOf(steps)
+    const at = mainTurn(visits, main)
+    const turned = [...visits.slice(at + 1), ...visits.slice(0, at + 1)]
+    return visits.length === steps.length ? turned : looped(turned)
+  }
+}
+
 /** What a loop's rotations have in common, whichever visit they are written from and however */
 export function loopKey(steps: readonly RotationWordStep[]): string {
   const visits = visitsOf(steps).map(
