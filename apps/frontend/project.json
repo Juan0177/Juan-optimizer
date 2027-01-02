@@ -9,6 +9,11 @@
     "build": {
       "cache": false,
       "dependsOn": [{ "projects": ["mcp"], "target": "build" }]
+    },
+    "typecheck": {
+      "options": {
+        "command": "tsc --noEmit -p tsconfig.app.json && tsc -p tsconfig.pages.json"
+      }
     }
   },
   "implicitDependencies": [

@@ -6,7 +6,7 @@ const row = (id: string, also: string, ...cells: string[]) =>
 beforeAll(async () => {
   vi.stubGlobal('matchMedia', () => ({ matches: true }))
   document.body.innerHTML = `
-<label class="find" hidden><input type="search"></label>
+<label class="find"><input type="search"></label>
 <table data-group id="swords"><tbody>
 ${row('mist', 'MistsplitterReforged', '<a>Mistsplitter Reforged</a>', '674', '<img alt="">Kamisato Ayaka')}
 ${row('regalia', '', 'Splendor of Tranquil Waters', '542', '<img alt="Furina">')}
@@ -33,10 +33,6 @@ function type(words: string) {
 }
 
 describe('the search field of a page', () => {
-  it('is only there where the script runs', () => {
-    expect(document.querySelector<HTMLElement>('.find')!.hidden).toBe(false)
-  })
-
   it('starts with what a link asks for', () => {
     expect(shown('tr')).toEqual(['mist'])
   })
@@ -80,7 +76,7 @@ describe('a long list', () => {
   beforeAll(async () => {
     vi.resetModules()
     document.body.innerHTML = `
-<label class="find" hidden><input type="search"></label>
+<label class="find"><input type="search"></label>
 <section data-group>
 <table><tbody>
 ${row('first', '', '<a href="#">Raiden National</a>')}

@@ -24,6 +24,7 @@ import type {
 } from './simulationTypes'
 import { particleTravel } from './simulationTypes'
 import { likeliest, type PickOutcome } from './skillResets'
+import { TRAVELER_STORY } from './travelerStory'
 import type {
   HitElement,
   KitModel,
@@ -392,17 +393,7 @@ function simulateWith(
   for (const member of members) {
     const ctx = ctxAt(0, member)
     if (member.startsWith('Traveler')) {
-      // Native TravelerStoryBuffs defaults to all completed quests/resonances.
-      for (const name of [
-        'bonusCanned',
-        'bonusSkirk1',
-        'bonusSkirk2',
-        'bonusSkirk3',
-        'lockedPassive',
-        ...['anemo', 'geo', 'electro', 'dendro', 'hydro', 'pyro', 'cryo'].map(
-          (e) => `traveler${e}`
-        ),
-      ])
+      for (const name of TRAVELER_STORY)
         ctx.state(member, ['Traveler', name], 'on')
       ctx.note(
         'Traveler: story quest bonuses and all elemental resonances are assumed unlocked.'

@@ -1,16 +1,23 @@
 /**
  * The pictures of the static pages. Long lists have a hundred faces and weapons, so they get small
- * ones of their own, and the splash art is also cut upright around the face. Made with `cwebp` as
- * the app's images are (vite-plugin-webp.mts), and kept in the same cache. Without it, the pages
- * show the app's own, which are larger.
+ * ones of their own, and the splash art is also cut around the face: upright, for phones, and for
+ * where a link to a page is shown. Made with `cwebp` as the app's images are (vite-plugin-webp.mts),
+ * and kept in the same cache. Without it, the pages show the app's own, which are larger.
  */
 import { execFile, execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, renameSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { join, relative, resolve } from 'node:path'
+import { createCanvas, loadImage } from '@napi-rs/canvas'
 import type { Rolldown } from 'vite'
-import { LOC, ROOT, readJson } from './shell.mts'
+import { LOC, PREVIEW, ROOT, readJson } from './shell.mts'
 
 const APP = resolve(ROOT, 'apps/frontend')
 const CACHE = resolve(ROOT, 'node_modules/.cache/go-webp/pages')
@@ -23,13 +30,26 @@ const GEAR = ['-q', '82', '-resize', '96', '96']
 const NAMECARD = ['-q', '68', '-resize', '560', '0']
 /** Of the splash art, which is this large */
 const SPLASH = { width: 2048, height: 1024 }
-/** What an upright picture shows of it, and where the face is in it */
+/** What the pictures cut out of it show, and where the face is in them */
 const UPRIGHT = { width: 480, height: 600, faceY: 0.3 }
+const PHONE = { width: 1280, height: 1024, faceY: 0 }
+const SHARED = {
+  width: 1460,
+  height: (1460 * PREVIEW.height) / PREVIEW.width,
+  faceY: 0.36,
+}
+/** What is behind it in the previews */
+const GROUND = '#1b1517'
+const JPEG_QUALITY = 84
+/** `--ink` in pages.css */
+const PAGE_GROUND = '0x08080a'
 
 interface Splash {
   /** Addresses from the site's root, the smaller one first */
   small: string
   large: string
+  /** Only what the narrow pages of phones show of it, on their ground: a third of the size */
+  phone: string
   /** Where the face is in it, of its width and height */
   face: [number, number]
 }
@@ -42,6 +62,8 @@ export interface Art {
   /** Their namecard, wide. The Traveler has none */
   namecard: (key: string) => string | undefined
   splash: (key: string) => Splash
+  /** What a link to their page is shown with, as `PREVIEW` is large (JPEG: not every site takes WebP) */
+  preview: (key: string) => string
   /** By its key in the game's data: "skill", "passive1", "constellation2" */
   talent: (key: string, talent: string) => string
   weaponType: (type: string) => string
@@ -95,6 +117,36 @@ const artKey = (key: string) => (key.startsWith('Traveler') ? 'TravelerF' : key)
 const within = (value: number, most: number) =>
   Math.round(Math.min(most, Math.max(0, value)))
 
+const toWebp = (source: string, args: readonly string[], out: string) =>
+  new Promise<void>((done, fail) =>
+    execFile('cwebp', [...SETTINGS, ...args, source, '-o', out], (error) =>
+      error ? fail(error) : done()
+    )
+  )
+
+async function toPreview(
+  source: string,
+  [left, top, width, height]: readonly [number, number, number, number],
+  out: string
+) {
+  const canvas = createCanvas(PREVIEW.width, PREVIEW.height)
+  const context = canvas.getContext('2d')
+  context.fillStyle = GROUND
+  context.fillRect(0, 0, canvas.width, canvas.height)
+  context.drawImage(
+    await loadImage(source),
+    left,
+    top,
+    width,
+    height,
+    0,
+    0,
+    canvas.width,
+    canvas.height
+  )
+  writeFileSync(out, await canvas.encode('jpeg', JPEG_QUALITY))
+}
+
 /** The files a picture of the build was made from (it may have been converted before) */
 export type OriginalsOf = (file: string) => readonly string[]
 
@@ -125,44 +177,58 @@ export function createArt(
   const faces = facesInSplashes()
   const weapons = keysByName('weaponNames')
   const sets = keysByName('artifactNames')
-  const jobs = new Map<string, { source: string; args: string[] }>()
+  /** By the picture's address: writes it to a file */
+  const jobs = new Map<string, (out: string) => Promise<void>>()
   const made = new Map<string, string>()
 
-  function make(name: string, source: string, args: string[]) {
+  function add(
+    name: string,
+    type: string,
+    source: string,
+    settings: readonly unknown[],
+    job: (out: string) => Promise<void>
+  ) {
     const known = made.get(name)
     if (known) return known
-    if (!canMake) return inBuild(source)
     const hash = createHash('sha1')
       .update(readFileSync(resolve(ROOT, source)))
-      .update([...SETTINGS, ...args].join(' '))
+      .update(settings.join(' '))
       .digest('hex')
       .slice(0, 8)
-    const file = `assets/${name}-${hash}.webp`
-    jobs.set(file, { source, args })
+    const file = `assets/${name}-${hash}.${type}`
+    jobs.set(file, job)
     made.set(name, file)
     return file
   }
 
+  const make = (name: string, source: string, args: string[]) =>
+    canMake
+      ? add(name, 'webp', source, [...SETTINGS, ...args], (out) =>
+          toWebp(resolve(ROOT, source), args, out)
+        )
+      : inBuild(source)
+
   const iconOf = (key: string) =>
     importedImage(`${ICONS}/chars/${artKey(key)}`, ['icon'])
+  const splashOf = (key: string) => `${CARDS}/splash/${artKey(key)}.webp`
   const faceIn = (key: string) => faces.get(artKey(key)) ?? [0.5, 0.3]
+  /** Left, top, width and height of a part of their splash art with the face in its middle */
+  function cut(key: string, { width, height, faceY }: typeof UPRIGHT) {
+    const [x, y] = faceIn(key)
+    return [
+      within(x * SPLASH.width - width / 2, SPLASH.width - width),
+      within(y * SPLASH.height - height * faceY, SPLASH.height - height),
+      width,
+      height,
+    ] as const
+  }
 
   const art: Art = {
     face: (key) => make(`face-${key}`, iconOf(key), FACE),
     upright(key) {
       if (!canMake) return inBuild(iconOf(key))
-      const [x, y] = faceIn(key)
-      const { width, height, faceY } = UPRIGHT
-      const left = x * SPLASH.width - width / 2
-      const top = y * SPLASH.height - height * faceY
-      return make(`art-${key}`, `${CARDS}/splash/${artKey(key)}.webp`, [
-        ...['-q', '80', '-crop'],
-        ...[
-          within(left, SPLASH.width - width),
-          within(top, SPLASH.height - height),
-          width,
-          height,
-        ].map(String),
+      return make(`art-${key}`, splashOf(key), [
+        ...['-q', '80', '-crop', ...cut(key, UPRIGHT).map(String)],
         ...['-resize', '400', '500'],
       ])
     },
@@ -176,9 +242,25 @@ export function createArt(
           ),
     splash: (key) => ({
       small: inBuild(`${CARDS}/splash-1024/${artKey(key)}.webp`),
-      large: inBuild(`${CARDS}/splash/${artKey(key)}.webp`),
+      large: inBuild(splashOf(key)),
+      phone: make(`phone-${key}`, splashOf(key), [
+        ...['-q', '78', '-blend_alpha', PAGE_GROUND],
+        ...['-crop', ...cut(key, PHONE).map(String)],
+        ...['-resize', '1000', '800'],
+      ]),
       face: faceIn(key),
     }),
+    preview(key) {
+      const source = splashOf(key)
+      const part = cut(key, SHARED)
+      return add(
+        `preview-${key}`,
+        'jpg',
+        source,
+        [...part, PREVIEW.width, PREVIEW.height, GROUND, JPEG_QUALITY],
+        (out) => toPreview(resolve(ROOT, source), part, out)
+      )
+    },
     talent: (key, talent) =>
       ofApp(importedImage(`${ICONS}/chars/${key}`, [talent])),
     weaponType: (type) => ofApp(`libs/gi/assets/src/assets/icon_${type}.png`),
@@ -201,17 +283,10 @@ export function createArt(
   }
 
   async function convert(file: string) {
-    const { source, args } = jobs.get(file)!
     const out = join(CACHE, file.slice('assets/'.length))
     if (!existsSync(out)) {
       const part = `${out}.${process.pid}.tmp`
-      await new Promise<void>((done, fail) =>
-        execFile(
-          'cwebp',
-          [...SETTINGS, ...args, resolve(ROOT, source), '-o', part],
-          (error) => (error ? fail(error) : done())
-        )
-      )
+      await jobs.get(file)!(part)
       renameSync(part, out)
     }
     return [file, readFileSync(out)] as const

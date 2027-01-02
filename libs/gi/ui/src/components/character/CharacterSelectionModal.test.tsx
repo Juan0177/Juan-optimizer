@@ -15,6 +15,7 @@ import sheet from '../../../../dm-localization/assets/locales/en/sheet_gen.json'
 import character from '../../../../localization/assets/locales/en/page_character.json'
 import weapons from '../../../../localization/assets/locales/en/page_weapon.json'
 import ui from '../../../../localization/assets/locales/en/ui.json'
+import type { TeamSlot } from '../../util/newTeam'
 import {
   CharacterMultiSelectionModal,
   CharacterSingleSelectionModal,
@@ -46,7 +47,8 @@ afterEach(() => {
   localStorage.removeItem('gi.characterPicker.team')
 })
 
-function renderPicker(multi = false, newTeam = false) {
+const NOBODY: TeamSlot[] = ['', '', '', '']
+function renderPicker(multi = false, newTeam?: TeamSlot[]) {
   const database = new ArtCharDatabase(1, new SandboxStorage())
   database.displayCharacter.set({ element: ['geo'], weaponType: ['bow'] })
   database.chars.getWithInitWeapon('Amber')
@@ -153,7 +155,7 @@ function orderByRelease(direction: 'Newest' | 'Oldest') {
 
 describe('a team’s picker', () => {
   it('starts with the newest characters, each with its version', () => {
-    renderPicker(true, true)
+    renderPicker(true, NOBODY)
     expect(keys().slice(0, 4)).toEqual([
       'Pingmo',
       'Qingping',
@@ -181,7 +183,7 @@ describe('a team’s picker', () => {
       'gi.characterPicker.team',
       JSON.stringify({ sort: 'az', filters: {}, expanded: false })
     )
-    renderPicker(true, true)
+    renderPicker(true, NOBODY)
     expect(keys()[0]).toBe('Aino')
   })
 
@@ -190,7 +192,7 @@ describe('a team’s picker', () => {
       'gi.characterPicker.team',
       JSON.stringify({ filters: { element: ['pyro'] }, expanded: false })
     )
-    renderPicker(true, true)
+    renderPicker(true, NOBODY)
     expect(keys().slice(0, 2)).toEqual(['Nicole', 'Durin'])
   })
 
@@ -410,8 +412,21 @@ describe('picking a team', () => {
     expect(picker.onSelect).not.toHaveBeenCalled()
   })
 
+  it('starts with who is in the new team already, in their places', () => {
+    const picker = renderPicker(true, ['', 'Bennett', '', ''])
+    expect(button(/^Done/).disabled).toBe(false)
+    pick(picker)
+    fireEvent.click(button(/^Done/))
+    expect(picker.onSelect).toHaveBeenCalledExactlyOnceWith([
+      'HuTao',
+      'Bennett',
+      'Xingqiu',
+      '',
+    ])
+  })
+
   it('has someone picked before a new team is made', () => {
-    const picker = renderPicker(true, true)
+    const picker = renderPicker(true, NOBODY)
     expect(button(/^Done/).disabled).toBe(true)
     picker.search('Hu Tao')
     picker.enter()

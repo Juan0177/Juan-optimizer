@@ -37,3 +37,10 @@ it('puts days together in weeks when there are too many', () => {
   })
   expect(weeks.reduce((sum, x) => sum + x.visits, 0)).toBe(1300)
 })
+it('weighs what the days of a week tell of a visit by their visits', () => {
+  const days = daysFrom('2026-08-03', 133, { left: 0.5, pages: 2, toApp: 0 })
+  Object.assign(days[132], { visits: 60, left: 1, pages: 4, toApp: 0.2 })
+  expect(columnsOf(days).at(-1)).toMatchObject({
+    ...{ visits: 120, left: 0.75, pages: 3, toApp: 0.1 },
+  })
+})

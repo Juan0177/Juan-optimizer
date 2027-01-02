@@ -1,7 +1,11 @@
 // @vitest-environment node
 import { runInNewContext } from 'node:vm'
 import { describe, expect, it, vi } from 'vitest'
-import { KEEP_SOURCE, LEAVE_WWW } from './shell.mts'
+// biome-ignore lint/style/noRestrictedImports: as in shell.mts
+import { isApp } from '../../../libs/gi/usage/src/browser'
+import { characterPath, loadCharacters } from './characters.mts'
+import { ENGLISH, LANGUAGES } from './language.mts'
+import { folderOf, KEEP_SOURCE, LEAVE_WWW, page } from './shell.mts'
 
 /** Opens an address as a browser does: the two scripts in a page's head, and where they lead */
 function open(
@@ -84,5 +88,30 @@ describe('the site whose link was followed', () => {
     expect(
       open(`${SITE}/`, from, { 'stellar-notrack': '1' }).kept
     ).toBeUndefined()
+  })
+})
+
+describe('the counter of the pages', () => {
+  const opts = { siteUrl: `${SITE}/`, siteName: 'Stellar Optimizer' }
+
+  it('knows the app’s pages from all others', () => {
+    for (const { lang } of LANGUAGES)
+      expect(isApp(`/${folderOf(lang)}`), lang).toBe(true)
+    for (const character of loadCharacters(opts))
+      expect(isApp(`/${characterPath(character)}`), character.name).toBe(false)
+    for (const path of ['/mcp/', '/faq/', '/teams/', '/fr/teams/'])
+      expect(isApp(path), path).toBe(false)
+  })
+
+  it('has the page’s address in English, and comes after what switches it off', () => {
+    const html = page({
+      opts: { ...opts, bodyEndHtml: '<script>off()</script>' },
+      language: { ...ENGLISH, lang: 'fr', folder: 'fr/' },
+      ...{ path: 'guides/', title: '', description: '', body: '' },
+      breadcrumb: [{ name: '', path: '' }],
+    })
+    expect(html).toMatch(
+      /<script>off\(\)<\/script><script data-page="guides\/">.+<\/script>\n<\/body>/
+    )
   })
 })

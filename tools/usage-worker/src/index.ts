@@ -1,16 +1,19 @@
 /**
- * What the site's pages tell of a visit (`UsagePost` of libs/gi/usage), and the MCP server of a session
- * (`SessionPost`): `POST /api/usage` answers 204 once it is kept. Only names the site has (names.json), numbers and errors get in; the visitor's
- * address limits how much one can send and is not kept, nor is anything else that says who they are.
+ * What the app tells of a visit (`UsagePost` of libs/gi/usage), a guide of a look at it (`GuidePost`)
+ * and the MCP server of a session (`SessionPost`): `POST /api/usage` answers 204 once it is kept. Only
+ * names the site has (names.json), numbers and errors get in; the visitor's address limits how much
+ * one can send and is not kept, nor is anything else that says who they are.
  */
 import { isMachine, readAgent } from './agent'
-import { faultsOf, problemsOf, sessionOf, visitOf } from './parse'
+import { type Dataset, storeGuide } from './guides'
+import { faultsOf, guideOf, problemsOf, sessionOf, visitOf } from './parse'
 import type { Database } from './store'
 import { storeVisit } from './store'
 import { countDays, dayOf } from './totals'
 
 interface Env {
   DB: Database
+  GUIDES?: Dataset
   LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> }
 }
 
@@ -110,13 +113,20 @@ export default {
       await storeVisit(env.DB, visit, faults, { ...when, ...place })
       return answer(204)
     }
+    const { cf } = request as Request & { cf?: { country?: string } }
+    const country = cf?.country?.match(/^[A-Z\d]{2}$/)?.[0] ?? ''
+    if (post['guide']) {
+      const guide = guideOf(post['guide'])
+      if (!guide) return answer(400)
+      const { browser, os } = readAgent(agent, guide.device)
+      if (env.GUIDES)
+        storeGuide(env.GUIDES, guide, { site, country, browser, os })
+      return answer(204)
+    }
     const visit = visitOf(post['visit'])
     if (!visit) return answer(400)
-    const { country } =
-      (request as Request & { cf?: { country?: string } }).cf ?? {}
     await storeVisit(env.DB, visit, problemsOf(post['problems'], visit.build), {
-      ...when,
-      country: /^[A-Z\d]{2}$/.test(country ?? '') ? country! : '',
+      ...{ ...when, country },
       ...readAgent(agent, visit.device),
     })
     return answer(204)

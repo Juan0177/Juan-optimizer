@@ -153,7 +153,7 @@ describe('a KQM run in a worker of its own', () => {
     expect(worker.terminated).toBe(true)
   })
 
-  it('runs rotations tried one after another in one worker, each with its own Automatic ER', async () => {
+  it('runs rotations tried one after another in one worker, each with its own Automatic ER and buffs', async () => {
     const { run, rotation } = triedArgs()
     const { database } = run
     const before = await client.runTeamKqm(args())
@@ -173,6 +173,12 @@ describe('a KQM run in a worker of its own', () => {
       const onPage = await triedKqmRun({ ...run, rotation: rotation(texts[i]) })
       expect(own!.result).toEqual(onPage!.result)
       expect(own!.measured).toEqual(onPage!.measured)
+      // (the team's own switches, and those of the buffs the rotation times)
+      expect(own!.switches).toEqual(onPage!.switches)
+      expect(own!.switches!.passives!.KamisatoAyaka).toEqual({
+        KamisatoAyaka: { afterBurst: 'on', afterSkillA1: 'afterSkill' },
+      })
+      expect(own!.teamOpt.kqm).toMatchObject(own!.switches!)
       expect(own!.teamOpt.kqm!.energyCalculator).toEqual(
         onPage!.measured!.calculator
       )

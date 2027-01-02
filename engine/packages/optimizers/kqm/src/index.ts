@@ -87,9 +87,15 @@ export {
   kqmTalentLevel,
 } from './kqmSettings'
 export {
+  kqmOwnSwitches,
+  timedSwitches,
+  withTimedSwitches,
+} from './kqmSwitches'
+export {
   kqmEnergyRelief,
   kqmRuleConditionals,
   kqmSimGear,
+  kqmSimTeam,
   kqmTeamOverrides,
   kqmTopTeams,
 } from './kqmTeam'

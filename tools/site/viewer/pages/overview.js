@@ -3,8 +3,9 @@ import { allErrors, feedback, game, usageOf } from './data.js'
 import { isOpenError } from './errorStates.js'
 import { errorRow } from './errors.js'
 import { isOpenMessage, messageRow } from './feedback.js'
+import { mostRead } from './guides.js'
 import { insightsOf } from './insights.js'
-import { metricCard, tiles } from './metrics.js'
+import { GUIDE_METRICS, metricCard, tiles } from './metrics.js'
 import {
   card,
   choicesFrom,
@@ -18,6 +19,7 @@ import {
   SITES,
   segmented,
   select,
+  sourceName,
   waiting,
 } from './parts.js'
 
@@ -157,10 +159,9 @@ export function openOverview(root) {
       el(
         'div.two',
         {},
-        metricCard(numbers, 'visits', Number(choices.days), [
-          'All figures',
-          usageLink({}),
-        ])
+        metricCard(numbers, 'visits', Number(choices.days), {
+          link: ['All figures', usageLink({})],
+        })
       ),
       card(
         {
@@ -220,10 +221,25 @@ export function openOverview(root) {
         ranking(
           numbers.facts.source
             .slice(0, 7)
-            .map((x) => ({ ...x, name: x.name || 'No link' }))
+            .map((x) => ({ ...x, name: sourceName(x.name) }))
         )
-      )
+      ),
+      guidesOf(numbers)
     )
+  }
+  function guidesOf({ guides }) {
+    if (!guides.headline?.visits || !facts) return []
+    const link = ['All about the guides', usageLink({ tab: 'guides' })]
+    return [
+      el(
+        'div.two',
+        {},
+        metricCard(guides, 'visits', Number(choices.days), {
+          ...{ metrics: GUIDE_METRICS, label: 'Visits to the guides', link },
+        })
+      ),
+      mostRead(guides, facts),
+    ]
   }
 
   let endUsage = () => {}
@@ -257,7 +273,10 @@ export function openOverview(root) {
   let isClosed = false
   void game.then((found) => {
     facts = found
-    if (!isClosed) ends.push(feedback.follow(drawMessages))
+    if (isClosed) return
+    // (the guides have names now)
+    choose({})
+    ends.push(feedback.follow(drawMessages))
   })
   return () => {
     isClosed = true

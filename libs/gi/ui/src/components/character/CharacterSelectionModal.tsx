@@ -43,6 +43,7 @@ import {
   commandSearchInputProps,
   normalizeCommandSearch,
 } from '../../util/commandPaletteSearch'
+import type { TeamSlot } from '../../util/newTeam'
 import { CharacterPickerCard, pickerName } from './CharacterPickerCard'
 import {
   CharacterPickerFilters,
@@ -69,7 +70,6 @@ import {
   useCharacterPickerSettings,
 } from './useCharacterPickerSettings'
 
-type Slot = CharacterKey | ''
 type SelectionProps = {
   show: boolean
   onHide: () => void
@@ -81,15 +81,15 @@ type SingleProps = SelectionProps & {
   selectedIndex?: number
   loadoutData?: (LoadoutDatum | undefined)[]
   /** A draft team's slots take precedence over saved loadouts. */
-  teamKeys?: readonly Slot[]
+  teamKeys?: readonly TeamSlot[]
 }
 
 type MultiProps = SelectionProps & {
   /** Only by its Done button: closed any other way, nothing is chosen */
-  onSelect: (cKeys: Slot[]) => void
-  loadoutData: (LoadoutDatum | undefined)[]
-  /** For a team that is only made then: someone has to be in it */
-  newTeam?: boolean
+  onSelect: (cKeys: TeamSlot[]) => void
+  loadoutData?: (LoadoutDatum | undefined)[]
+  /** For a team that is only made then, who is in it already: someone has to be */
+  newTeam?: readonly TeamSlot[]
 }
 
 // Each opening starts with a fresh search and team draft.
@@ -108,7 +108,7 @@ type PickerProps =
 // Equipment previews should always use the character's own build.
 const noTeam = {} as dataContextObj
 
-function toggleMember(team: Slot[], key: CharacterKey) {
+function toggleMember(team: TeamSlot[], key: CharacterKey) {
   const index = team.includes(key) ? team.indexOf(key) : team.indexOf('')
   if (index === -1) return team
   return team.map((slot, i) => (i === index ? (slot ? '' : key) : slot))
@@ -131,9 +131,10 @@ function CharacterPicker(props: PickerProps) {
     : multi
       ? t(compact ? 'picker.pickTeam' : 'picker.selectTeam')
       : t('selectCharacter')
-  const [team, setTeam] = useState<Slot[]>(() =>
-    !props.multi && props.teamKeys
-      ? [...props.teamKeys]
+  const draft = props.multi ? props.newTeam : props.teamKeys
+  const [team, setTeam] = useState<TeamSlot[]>(() =>
+    draft
+      ? [...draft]
       : (loadoutData?.map(
           (slot) => database.teamChars.get(slot?.teamCharId)?.key ?? ''
         ) ?? [])
@@ -632,7 +633,7 @@ function CharacterPicker(props: PickerProps) {
             gender={gender}
             onRemove={(key) => setTeam((prev) => toggleMember(prev, key))}
             onDone={done}
-            needsMember={props.newTeam}
+            needsMember={!!props.newTeam}
           />
         )}
       </CardThemed>

@@ -140,6 +140,39 @@
     },
     "entries": [
       {
+        "date": "2027-01-02",
+        "title": "Aggiornamento a Stellar Optimizer 2.19.1",
+        "summary": "Dalle guide una squadra si apre in KQM Theorycrafting con le sue build e il suo DPS, e «Ottimizza» avvia una squadra nuova con quel personaggio; tutte le squadre delle guide sono ricalcolate e il DPS di KQM è più preciso.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**Guide**: «Apri questa squadra nell'ottimizzatore» apre la squadra con build e DPS in KQM Theorycrafting, dove si può cambiare tutto e ricalcolare; «Ottimizza» nella pagina di un personaggio avvia una squadra nuova con lui dentro.",
+              "**Guide**: tutte le squadre sono ricalcolate e ogni pagina mostra lo stesso DPS di KQM Theorycrafting.",
+              "**Agenti AI**: per le squadre delle guide rispondono con quello che mostra KQM Theorycrafting, e i bonus della storia del Viaggiatore contano anche nelle loro squadre."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**KQM Theorycrafting**: il DPS è più preciso per le squadre con attacchi che partono alla fine della rotazione e per i set di manufatti che contano le cure (Canto di giorni che furono conta solo le cure di chi lo indossa).",
+              "**Buff del personaggio attivo**: non spariscono più dagli attacchi che colpiscono dopo un cambio.",
+              "**Ricerca delle rotazioni**: build e DPS elencati per una rotazione sono quelli che si ottengono usandola.",
+              "**Timeline della rotazione**: mentre si mostra l'energia e una Tecnica suprema la aspetta, il DPS di un tratto segnato e quello fino a quel punto contano solo i colpi che vanno a segno lì.",
+              "**Agenti AI**: la ricerca dei manufatti rispetta le statistiche minime richieste e dice quali non si raggiungono."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Le squadre delle guide si aprono dai dati del sito stesso; i link brevi alle squadre restano disattivati, perché Juan-optimizer non ha ancora un proprio servizio per accorciarli.",
+              "Come il resto del sito, le guide non mandano niente ai contatori di visite di Stellar.",
+              "Nessun nuovo testo da tradurre: i link «Armi» e «Set di manufatti» per chi non ha JavaScript sono in italiano."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2027-01-01",
         "title": "Aggiornamento a Stellar Optimizer 2.18.0",
         "summary": "Arrivano le guide dei personaggi: una nuova voce del menu e un pulsante su ogni scheda aprono per ogni personaggio le squadre migliori, armi e set classificati per DPS, con DPS e supporto separati; centinaia di squadre in più e la ricarica di energia calcolata meglio.",

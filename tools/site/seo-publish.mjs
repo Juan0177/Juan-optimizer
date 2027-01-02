@@ -86,13 +86,18 @@ async function indexnow(site) {
     fetch(`${url}?t=${Date.now()}`)
       .then((r) => (r.ok ? r.text() : undefined))
       .catch(() => undefined)
-  const expected = urls.map((u) => readFileSync(join(site, fileOf(u)), 'utf8'))
+  const waiting = new Map(
+    urls.map((u) => [u, readFileSync(join(site, fileOf(u)), 'utf8')])
+  )
   for (let i = 0; ; i++) {
-    const [keyText, ...pages] = await Promise.all(
-      [keyLocation, ...urls].map(live)
-    )
-    if (keyText?.trim() === key && pages.every((t, j) => t === expected[j]))
-      break
+    // (a few at a time: of hundreds at once some always fail)
+    const left = [...waiting.keys()]
+    const check = async () => {
+      for (let u = left.shift(); u; u = left.shift())
+        if ((await live(u)) === waiting.get(u)) waiting.delete(u)
+    }
+    await Promise.all(Array.from({ length: 12 }, check))
+    if (!waiting.size && (await live(keyLocation))?.trim() === key) break
     if (i >= 40)
       throw new Error('indexnow: the deploy is not live after 10 minutes')
     await new Promise((res) => setTimeout(res, 15_000))

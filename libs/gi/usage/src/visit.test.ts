@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { isCounted } from './browser'
 import type { PageName } from './names'
 import names from './names.json'
 import type { UsagePost } from './post'
@@ -9,7 +10,6 @@ import {
   countStart,
   countUse,
   isAlso,
-  isCounted,
   KINDS,
   setCounted,
   startVisits,
@@ -338,7 +338,28 @@ describe('a browser', () => {
     expect(last().visit.steps).toEqual(['return'])
   })
 
+  it('tells that it came over from a guide, once', () => {
+    const referrer = vi.spyOn(document, 'referrer', 'get')
+    const usesAfter = (from: string, how?: string) => {
+      referrer.mockReturnValue(from)
+      load(how)
+      hide()
+      leavePage()
+      visibility = 'visible'
+      return last().visit.uses
+    }
+    const { origin } = location
+    expect(usesAfter(`${origin}/hu-tao/`)).toEqual({ 'from-guide': 1 })
+    expect(usesAfter(`${origin}/hu-tao/`, 'reload')).toEqual({
+      'from-guide': 1,
+    })
+    sessionStorage.clear()
+    for (const from of ['', `${origin}/`, `${origin}/fr/`, 'https://a.test/b/'])
+      expect(usesAfter(from)).toEqual({})
+  })
+
   it('sends nothing once switched off, forgets, and can be counted again', async () => {
+    localStorage.setItem('stellar-guides', '{}')
     load()
     countUse('buffs')
     setCounted(false)

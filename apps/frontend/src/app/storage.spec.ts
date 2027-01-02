@@ -38,6 +38,7 @@ describe('which localStorage keys stay when the data move to IndexedDB', () => {
       'i18next.translate.boo',
       'stellar-notrack',
       'stellar-usage',
+      'stellar-guides',
       'stellar-usage-url',
       'GOGettingStartedHidden',
       'GOEnkaUid',

@@ -6,6 +6,7 @@
     "teams": "Teams",
     "team-link": "Long team link opened",
     "team-short-link": "Short team link opened",
+    "team-guide": "A guide's team opened",
     "team": "Team",
     "member": "Member: Overview",
     "member-talent": "Member: Talents",
@@ -36,6 +37,11 @@
     },
     "MCP": {
       "mcp-setup": "Copy, download or open a set-up step"
+    },
+    "Guides": {
+      "guides": "Guides tab",
+      "guide": "A character's Guide button",
+      "from-guide": "Came over from a guide"
     },
     "Google Drive sync": {
       "drive-on": "Visit with the sync on",
@@ -174,6 +180,11 @@
     "week": "First visit of the week",
     "month": "First visit of the month",
     "ever": "First visit ever"
+  },
+  "guests": {
+    "new": "New to the site",
+    "back": "Back again",
+    "player": "Use the optimizer"
   },
   "devices": {
     "phone": "Phone",

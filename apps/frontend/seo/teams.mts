@@ -3,6 +3,8 @@
  * are in seo-teams.json, made by tools/seo-builds/teams.mjs with the tools AI agents get, so a chat
  * that can only read pages gives the same answer as an agent that calculates.
  */
+// biome-ignore lint/style/noRestrictedImports: build-time Node code, by the app's own route
+import { TEAM_SHARE_PATH } from '../../../libs/gi/ui/src/util/teamShare'
 import type { MemberFacts, RankedSet, RankedWeapon, Upgrades } from './facts'
 import { ENGLISH } from './language.mts'
 import type { Ranking } from './rankingsFile.mts'
@@ -153,6 +155,7 @@ export const NICKNAMES: Record<string, string[]> = {
   'Raiden Shogun': ['Ei'],
   Tartaglia: ['Childe'],
   Tsaritsa: ['Ana'],
+  Wanderer: ['Scaramouche', 'Scara'],
   Xiangling: ['XL'],
   Xianyun: ['Cloud Retainer', 'XY'],
   Xingqiu: ['XQ'],
@@ -172,8 +175,10 @@ export const teamLabel = (
 }
 
 export const names = (team: Team) => team.members.map((m) => m.character)
-export const teamPath = (team: Team) =>
-  `teams/${names(team).map(slugify).join('-')}/`
+const membersOf = (team: Team) => names(team).map(slugify).join('-')
+export const teamPath = (team: Team) => `teams/${membersOf(team)}/`
+/** The team in the app, to look into and change: what its page's data say, `data/teams/<members>.json` */
+export const openPath = (team: Team) => `#${TEAM_SHARE_PATH}/${membersOf(team)}`
 /** The list of all teams with only theirs in it (find.js) */
 export const teamsWith = (name: string) =>
   `${TEAMS_PATH}?find=${encodeURIComponent(name)}#find`

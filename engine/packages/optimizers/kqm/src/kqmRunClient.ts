@@ -20,10 +20,14 @@ import {
   kqmBuildWorkers,
   kqmPoolSize,
 } from './kqmBuildPool'
-import { type KqmMeasuredEnergy, withMeasuredEnergy } from './kqmEnergy'
 import type { KqmQuickRun } from './kqmQuickRun'
 import { backgroundKqmReplay } from './kqmReplayClient'
-import { type KqmTriedArgs, triedKqmRun } from './kqmTriedRun'
+import {
+  type KqmTriedArgs,
+  type KqmTriedSettings,
+  triedKqmRun,
+  withTriedSettings,
+} from './kqmTriedRun'
 import type { KqmResult, KqmRunArgs, KqmStep } from './kqmTypes'
 
 // (juanlab: `from`, `only`, `searchOnly` and `own` too, for the versions that keep their
@@ -64,16 +68,15 @@ export type KqmWorkerReply =
   | { type: 'unavailable'; message: string }
   | { type: 'step'; id: number; step: KqmStep }
   /** `number`: what the worker calls the result, `dropped`: one it no longer has; `last`: nothing follows */
-  | {
+  | ({
       type: 'result'
       id: number
       result?: KqmResult
       number?: number
       dropped?: number
       last: boolean
-      /** The Automatic ER worked out for a rotation `tried` (its result is not kept) */
-      measured?: KqmMeasuredEnergy
-    }
+      // (the settings of a rotation `tried`: its result is not kept)
+    } & KqmTriedSettings)
   | ({
       type: 'error'
       id: number
@@ -89,7 +92,7 @@ interface Asked {
   onStep?: KqmRunArgs['onStep']
   /** A result that is not the last one */
   onShown?: (result: KqmResult) => void
-  onMeasured?: (measured: KqmMeasuredEnergy) => void
+  onTried?: (settings: KqmTriedSettings) => void
 }
 
 /** What is asked is cancelled by a function the worker can't call: looked at this often (ms) */
@@ -205,8 +208,8 @@ class RunWorker {
           : errorFrom(reply, reply.isSettings ? TeamOptSettingsError : Error)
       )
     else {
-      const { result, number, measured } = reply
-      if (measured) asked.onMeasured?.(measured)
+      const { result, number, measured, switches } = reply
+      asked.onTried?.({ measured, switches })
       if (result && number !== undefined)
         found.set(result, { worker: this, number })
       if (reply.last) this.settle(reply.id)?.resolve(result)
@@ -260,11 +263,10 @@ const requestOf = (
 }
 
 /** The KQM run of a rotation that is tried, not written */
-export interface KqmTriedRun {
+export interface KqmTriedRun extends KqmTriedSettings {
   result: KqmResult
-  /** The settings it was run with: its own Automatic ER in them */
+  /** The settings it was run with: what the rotation changes of them (`KqmTriedSettings`) in them */
   teamOpt: TeamOpt
-  measured?: KqmMeasuredEnergy
 }
 
 type TriedArgs = Omit<KqmTriedArgs, 'database' | 'keepWorkers'>
@@ -305,7 +307,7 @@ export function kqmRunner(
       worker = new RunWorker()
     }
     snapshot ??= databaseSnapshot(database, { teamId, artifacts: 'team' })
-    let measured: KqmMeasuredEnergy | undefined
+    let settings: KqmTriedSettings = {}
     const result = await worker.ask(
       {
         ...requestOf(
@@ -327,12 +329,12 @@ export function kqmRunner(
         isRun: false,
         isCancelled,
         onStep,
-        onMeasured: (own) => {
-          measured = own
+        onTried: (own) => {
+          settings = own
         },
       }
     )
-    return result && { result, measured }
+    return result && { result, ...settings }
   }
   return {
     run: async (args) => {
@@ -345,7 +347,7 @@ export function kqmRunner(
         return (
           run && {
             ...run,
-            teamOpt: withMeasuredEnergy(args.teamOpt, run.measured),
+            teamOpt: withTriedSettings(args.teamOpt, run),
           }
         )
       } catch (error) {

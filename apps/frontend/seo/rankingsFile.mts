@@ -42,7 +42,7 @@ export function packRankings(rankings: Rankings): RankingsFile {
   const weapons = new Map(
     all
       .flatMap((each) => each.weapons)
-      .map(({ weapon, rarity, from }) => [weapon, [rarity, from] as const])
+      .map(({ weapon, rarity, from }) => [weapon, [rarity, from]] as const)
       .sort()
   )
   const sorted = (names: string[]) => [...new Set(names)].sort()

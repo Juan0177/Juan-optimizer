@@ -88,6 +88,11 @@ export function calculatorFiles(
   const script = Object.values(bundle).find(
     (file) => file.type === 'chunk' && file.name === 'calculator'
   )
-  if (!script) throw new Error('[seo-pages] the calculator has no script')
+  if (script?.type !== 'chunk')
+    throw new Error('[seo-pages] the calculator has no script')
+  // (its pages have no import map, by which the site's scripts find each other)
+  const others = [...script.imports, ...script.dynamicImports]
+  if (others.length)
+    throw new Error(`[seo-pages] the calculator's script imports ${others}`)
   return { data: calculatorData(site, chars), script: script.fileName }
 }

@@ -8,8 +8,9 @@ import { emptySlots, equippedMember } from '../inventory'
 import type { AgentNames } from '../names'
 import { playedAnswer } from '../playedAnswer'
 import { rotationNote } from '../rotations'
+import { runFigures } from '../standardBuilds'
 import type { AskedTeam } from '../team'
-import { askedTeam, isWhole } from '../team'
+import { askedTeam, isWhole, keysOf } from '../team'
 
 const listed = (items: readonly string[]) => items.join(', ')
 
@@ -87,11 +88,15 @@ export async function simulateTeam(
     buildsNote(input, asked)
   )
   const assumptions = assumptionsOf(input, asked, done, names, host)
-  const { rotationSource } = done
+  const { rotationSource, run } = done
+  const isAllFound = asked.members.every(
+    ({ build: { substats, stats } }) => !substats && !stats
+  )
   return {
     data: { ...data, ...(rotationSource && { rotationSource }), assumptions },
     text: text(assumptions),
     link,
     picture,
+    ...(run && isAllFound && { kqm: runFigures(run, keysOf(done.team)) }),
   }
 }

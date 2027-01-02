@@ -1,6 +1,7 @@
 import type { AgentAnswer } from '@genshin-optimizer/gi/agent/catalog'
 import { characterCalled } from '../../seo/characterNames'
 import type { PageCharacter, PageData } from '../../seo/pageData'
+import { CALCULATED } from '../../seo/pageData'
 import type { AskedMember, Rotation } from '../../seo/teamQuery'
 import { readTeam, teamQuery } from '../../seo/teamQuery'
 import { fill } from '../../seo/texts'
@@ -422,6 +423,7 @@ async function run(
     shown.set(url, answer)
     if (url !== location.search) history.pushState(null, '', url)
     showAnswer(answer, members)
+    document.dispatchEvent(new Event(CALCULATED))
     output.scrollIntoView({ behavior: 'smooth' })
   } catch (error) {
     if (ask !== asks) return

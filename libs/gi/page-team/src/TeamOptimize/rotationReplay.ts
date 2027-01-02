@@ -7,9 +7,9 @@ import {
 import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
 import {
   backgroundTeamReplay,
-  kqmLockedWeapons,
-  kqmMemberConstellation,
-  kqmSimGear,
+  kqmSimTeam,
+  timedSwitches,
+  withTimedSwitches,
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { TeamOptRunRotation } from '@genshin-optimizer/engine/optimizers/team'
 import {
@@ -26,7 +26,6 @@ import {
   firstRotations,
   HEXEREI_CHARACTERS,
   rotationAttacks,
-  rotationBuffDefaults,
 } from '@genshin-optimizer/engine/sim'
 import type {
   SimTeam,
@@ -195,6 +194,15 @@ export function enemyReplay(
     return undefined
   return 'replay'
 }
+
+/** Whether a tab's writer is about to play its saved attacks again */
+export const isReplayDue = (
+  database: Database,
+  teamId: string,
+  kqm?: boolean
+) =>
+  cadenceReplay(database, teamId, kqm) === 'replay' ||
+  enemyReplay(database, teamId, kqm) === 'replay'
 
 type SavedRotationSettings = {
   kqm?: boolean
@@ -494,25 +502,9 @@ export function simTeamFor(
   kqm?: TeamOptKqm,
   kqmBuilds?: Partial<Record<CharacterKey, KqmBuild>>
 ): SimTeam {
-  const own = simTeamOf(members, database)
-  if (!kqm) return own
-  return {
-    ...own,
-    constellations: Object.fromEntries(
-      own.members.map((k) => [k, kqmMemberConstellation(k, kqm)])
-    ),
-    gear: Object.fromEntries(
-      own.members.flatMap((k) => {
-        const build = kqmBuilds?.[k]
-        if (build) return [[k, kqmSimGear(build)]]
-        // (a member locked to one weapon plays with it; to several, the search has yet to pick)
-        const locked = kqmLockedWeapons(k, kqm)
-        return locked?.length === 1
-          ? [[k, { weapon: locked[0].key, refinement: locked[0].refinement }]]
-          : []
-      })
-    ),
-  }
+  return kqm
+    ? kqmSimTeam(members, database, kqm, kqmBuilds)
+    : simTeamOf(members, database)
 }
 
 /**
@@ -1057,23 +1049,11 @@ export function applyWritten({
   // most hits), so it lists them on; the attacks outside them turn them off. Team optimize leaves
   // the team's and members' switches as they are: its attacks carry what the rotation times, and
   // its buff list shows them as from the rotation.
-  const defaults = kqm
-    ? rotationBuffDefaults(sim).filter(
-        (d) => d.owner === 'team' || keys.includes(d.owner)
-      )
-    : []
+  const defaults = kqm ? timedSwitches(sim, keys) : []
   if (kqm)
     setTeamOpt((o) => {
       const settings = (o.kqm ??= { ...defaultTeamOptKqm })
-      const teamSwitches = structuredClone(
-        settings.teamConditional ?? { resonance: {}, reaction: {} }
-      )
-      const passives = structuredClone(settings.passives ?? {})
-      for (const d of defaults)
-        if (d.owner === 'team') layeredAssignment(teamSwitches, d.path, d.value)
-        else layeredAssignment((passives[d.owner] ??= {}), d.path, d.value)
-      settings.teamConditional = teamSwitches
-      settings.passives = passives
+      Object.assign(settings, withTimedSwitches(settings, defaults))
     })
   // Hexerei: Witch's Homework is taken as done for each Hexerei member (gcsim's default), so its
   // bonuses apply even alone; their Secret Rite effects still need two (the sheets' tally)

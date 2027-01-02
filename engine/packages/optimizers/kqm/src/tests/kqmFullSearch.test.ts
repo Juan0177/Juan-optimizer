@@ -4,6 +4,7 @@ import type { WeaponKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
 import { optimizeTeamKqm } from '../kqm'
+import { kqmRuleConditionals } from '../kqmTeam'
 import type { KqmResult } from '../kqmTypes'
 import { ayaka, setup, shenhe } from './kqmTestTeam'
 
@@ -55,6 +56,33 @@ const ranked = (r: KqmResult) =>
   new Set(r.rankings[ayaka]!.weapons.map((o) => o.weapon.key))
 
 describe('a run', () => {
+  it('starts from the effects its own attacks turn on, whatever attacks it was given', async () => {
+    const { database, teamId, teamOpt } = setup()
+    const own = teamOpt.attacks
+    const first: unknown[] = []
+    await optimizeTeamKqm({
+      database,
+      teamId,
+      gender: 'F',
+      teamOpt: { ...teamOpt, attacks: {} },
+      maxRounds: 1,
+      skipRankings: true,
+      inline: true,
+      replay: ({ gear, overrides }) => {
+        if (!gear[ayaka]?.weapon) first.push(overrides.extraConditionals)
+        return { attacks: own, rotationTime: 20 }
+      },
+    })
+    const effectsOf = (attacks: TeamOpt['attacks']) =>
+      Object.fromEntries(
+        Object.entries(
+          kqmRuleConditionals(database, teamId, { attacks, rotationTime: 20 })
+        ).map(([key, rules]) => [key, rules.conditional])
+      )
+    expect(effectsOf(own)).not.toEqual(effectsOf({}))
+    expect(first).toEqual([effectsOf({}), effectsOf(own)])
+  })
+
   it('finds a weapon that its first round left behind', async () => {
     const { early, result } = await runMisled()
     // (Elemental Mastery is worth nothing in the first play and all there is in the next ones)

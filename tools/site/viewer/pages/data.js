@@ -81,7 +81,7 @@ export const usageOf = (choices) => sourceOf('/api/usage', 'numbers', choices)
 /** (the pages show keys in place of names without it) */
 export const game = request('/api/game').catch((e) => {
   console.error(e)
-  return { characters: {}, weapons: {}, sets: {}, releases: [] }
+  return { characters: {}, weapons: {}, sets: {}, guides: {}, releases: [] }
 })
 
 const followed = () => [...sources.values()].filter((x) => x.isFollowed())

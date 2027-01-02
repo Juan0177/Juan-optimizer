@@ -43,6 +43,14 @@ export interface AgentPicture {
   dps: number
 }
 
+/** A team's numbers as the KQM tab counts them: over fewer random hits than a played team */
+export interface KqmFigures {
+  dps: number
+  rotationSeconds: number
+  damagePerRotation: number
+  members: { dps: number; damagePerRotation: number; sharePercent: number }[]
+}
+
 /** What a tool answers: `data` for programs, `text` the same for a reader, short */
 export interface AgentAnswer {
   data: Record<string, unknown>
@@ -53,6 +61,8 @@ export interface AgentAnswer {
   gear?: AgentGear
   /** The same team as a picture shows it: for a host that can draw one */
   picture?: AgentPicture
+  /** What the KQM tab shows for it, where its builds are all from there: for the site's own pages */
+  kqm?: KqmFigures
 }
 
 export interface AgentProgress {

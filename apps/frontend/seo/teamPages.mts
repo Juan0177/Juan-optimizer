@@ -27,8 +27,10 @@ import {
   CALCULATOR_PATH,
   code,
   esc,
+  fitting,
   fmtInt,
   list,
+  MAX_DESCRIPTION,
   page,
   pct,
   TEAMS_PATH,
@@ -38,6 +40,7 @@ import {
   calculatorLink,
   legendOf,
   names,
+  openPath,
   type SiteCharacter,
   shortName,
   type Team,
@@ -132,13 +135,43 @@ const commandFor = (team: Team) =>
 const sourceLink = ({ name, url }: Team['source']) =>
   url ? `<a href="${esc(url)}">${esc(name)}</a>` : esc(name)
 
+/** Its members make a title longer than the others: a search cuts it in the last names at worst */
+const MAX_TITLE = 70
+
+/** "Mavuika Melt team", "National Team" */
+const called = (label: string, word: string) =>
+  / team$/i.test(label) ? label : `${label} ${word}`
+
+function titleOf(team: Team) {
+  const label = teamLabel(team)
+  const main = shortName(team.mainDps)
+  const everyone = names(team).map(shortName)
+  const others = label.includes(main)
+    ? everyone.filter((name) => name !== main)
+    : everyone
+  const title = `${called(label, 'Team')} Rotation: ${others.join(', ')}`
+  return fitting(MAX_TITLE, `${title} | Genshin`, title)
+}
+
+function descriptionOf(team: Team, game: string) {
+  const start = `${list(names(team))} do ${fmtInt(team.dps)} DPS in Genshin Impact ${game}.`
+  const end = 'calculated hit by hit.'
+  return fitting(
+    MAX_DESCRIPTION,
+    `${start} Rotation, builds, Energy Recharge needs and best weapons, ${end}`,
+    `${start} Rotation, builds, Energy Recharge and weapons, ${end}`,
+    `${start} Rotation, builds and weapons, ${end}`,
+    `${start} Rotation, builds and weapons.`
+  )
+}
+
 export function teamPage(site: Site, team: Team) {
   const { opts, data } = site
   const view = viewAt(site, 2)
   const { members, source, guide } = team
   const path = teamPath(team)
   const main = members.find((m) => m.character === team.mainDps) ?? members[0]
-  const { element } = characterOf(site, main.character)
+  const { element, key } = characterOf(site, main.character)
   const sameDps = data.teams.filter((other) =>
     names(other).includes(team.mainDps)
   )
@@ -148,7 +181,7 @@ export function teamPage(site: Site, team: Team) {
   const everyone = names(team)
   const body = `<section class="opening ${element}">
 <div>
-<h1>${esc(label)} DPS<i>: </i><span>${esc(teamName(team))}</span></h1>
+<h1>${esc(called(label, 'team'))}<i>: </i><span>${esc(teamName(team))}</span></h1>
 <p class="lead">${fmtInt(team.damagePerRotation)} damage in a rotation of ${team.rotationSeconds} s, against ${ENEMY}, with KQM-standard artifacts and no weapons from limited banners.</p>${
     team.isBeta
       ? `\n<p class="note">Calculated with the characters and talents of ${esc(data.game)}, which can still change.</p>`
@@ -157,7 +190,7 @@ export function teamPage(site: Site, team: Team) {
 </div>
 <div>
 <strong class="figure">${fmtInt(team.dps)}<small>DPS</small></strong>
-<p class="go"><a class="cta" href="${esc(team.link)}">Open this team and use your own builds</a> <a class="cta quiet" href="${view.to(esc(calculatorLink(team)))}">Change it in the DPS calculator</a></p>
+<p class="go"><a class="cta" href="${view.to(openPath(team))}">Open this team in the optimizer</a> <a class="cta quiet" href="${view.to(esc(calculatorLink(team)))}">Change it in the DPS calculator</a></p>
 </div>
 </section>
 <h2>Damage, builds and Energy Recharge</h2>
@@ -182,7 +215,7 @@ ${[main, ...members.filter((m) => m !== main)].map((member) => memberRankings(vi
 <h2>How this was calculated</h2>
 ${method(data)}
 <h2>With your own builds</h2>
-<p>Your artifacts, constellations and weapons change the result. <a href="${esc(team.link)}">Open the team in ${esc(opts.siteName)}</a> to use them.${
+<p>Your artifacts, constellations and weapons change the result. <a href="${view.to(openPath(team))}">Open the team in ${esc(opts.siteName)}</a> to use them.${
     team.isBeta
       ? '</p>'
       : ` ${opts.agentsPage === false ? 'Stellar Optimizer’s program for AI agents' : `<a href="${view.to('mcp/')}">An AI agent</a>`} can calculate it too, on your own computer, with a command like this one. Add a weapon, a constellation or another character to compare:</p>
@@ -199,9 +232,10 @@ ${teamRows(view, related, { rank: (other) => sameDps.indexOf(other) + 1 })}
   return page({
     opts,
     path,
-    title: `${label} DPS & Rotation: ${everyone.map(shortName).join(', ')}`,
-    description: `${list(everyone)} do ${fmtInt(team.dps)} DPS. Rotation, builds, Energy Recharge needs and best weapons, calculated hit by hit.`,
+    title: titleOf(team),
+    description: descriptionOf(team, data.game),
     body,
+    picture: { file: site.art.preview(key), alt: main.character },
     tips: tipsOf(view),
     dateModified: data.generated,
     breadcrumb: [

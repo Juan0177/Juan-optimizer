@@ -4,6 +4,31 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.19.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.19.1) (2027-01-02)
+
+### Fixed
+
+- **Rotation timeline.** While Energy is shown and a Burst waits for it, the DPS of a marked part and the DPS so far count only the hits that land there. Before, the wait had damage it doesn't deal.
+
+## [v2.19.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.19.0) (2027-01-02)
+
+### Improved
+
+- **Guides.** "Open this team in the optimizer" opens the team with its builds and DPS in KQM Theorycrafting, where you can change everything and run it again. "Optimize" on a character's page starts a new team with them in it.
+- **Guides.** All teams are calculated again, and each page shows the same DPS as KQM Theorycrafting.
+
+### Fixed
+
+- **KQM Theorycrafting.** Team DPS is more exact for teams with follow-up attacks at the end of a rotation, and for an artifact set that counts healing.
+- **Buffs for the active character.** They no longer go missing from attacks that land after a swap.
+- **Rotation search.** The builds and DPS listed for a rotation are the ones you get once you use it.
+
+## [v2.18.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.18.1) (2027-01-02)
+
+### Fixed
+
+- **AI agents.** The artifact search keeps to the minimum stats it is asked for, and says which ones a player's artifacts can't reach.
+
 ## [v2.18.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.18.0) (2027-01-01)
 
 ### Improved

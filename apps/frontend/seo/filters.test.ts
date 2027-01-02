@@ -3,16 +3,16 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 const card = (is: string, name: string, also: string, has: string) =>
   `<li data-is="${is}" data-also="${also}" data-has="${has}"><a href="#${name}"><b>${name}</b><i>7.3</i></a></li>`
 const group = (...options: string[]) =>
-  `<div role="group" hidden>${options.map((is) => `<button type="button" data-only="${is}" aria-pressed="false">${is}</button>`).join('')}</div>`
+  `<div role="group">${options.map((is) => `<button type="button" data-only="${is}" aria-pressed="false">${is}</button>`).join('')}</div>`
 
 beforeAll(async () => {
   vi.stubGlobal('matchMedia', () => ({ matches: true }))
   location.hash = '#pyro,nothing'
   document.body.innerHTML = `
 <div class="filters">
-<label class="find" hidden><input type="search"><output></output></label>
+<label class="find"><input type="search"><output></output></label>
 ${group('pyro', 'hydro', 'cryo')}${group('5', '4')}
-<button type="button" class="clear" hidden>Clear</button>
+<button type="button" class="clear">Clear</button>
 </div>
 <ul>
 ${card('hydro 5', 'Yelan', 'Yelan', "Hunter's Path")}
@@ -53,9 +53,8 @@ describe('the filters of a page', () => {
   describe('from everyone', () => {
     beforeEach(() => clear().click())
 
-    it('are shown once the script runs, with nothing to clear', () => {
+    it('have nothing to clear', () => {
       expect(shown()).toHaveLength(4)
-      expect(document.querySelectorAll('.filters [hidden]')).toHaveLength(0)
       expect(clear().disabled).toBe(true)
     })
 

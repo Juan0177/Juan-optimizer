@@ -23,6 +23,7 @@ import * as early from '../../libs/gi/usage/src/early'
 import pkg from '../../package.json' with { type: 'json' }
 import { missingLocales } from './locales-missing.mts'
 import { juanlabPrivacyPage } from './seo/juanlabPrivacy.mts'
+import { countTag } from './seo/shell.mts'
 import { NAMESPACE } from './src/app/agent/workerStart'
 import { importHelpers } from './src/app/importAgain'
 import { artListPlugin } from './vite-plugin-art-list.mts'
@@ -259,7 +260,7 @@ function startWords() {
 function earlyWatchPlugin(): Plugin {
   const { code } = minifySync(
     'early.js',
-    `(${early.replaceBlockedStorage})();(${early.watchStart})(${startWords()}, ${siteLanguage})`
+    `(${early.replaceBlockedStorage})();(${early.watchStart})(${startWords()}, ${siteLanguage}, ${early.usageUrl})`
   )
   return {
     name: 'go-early-watch',
@@ -516,9 +517,11 @@ export default defineConfig(({ command }) => ({
           src: normalizePath(resolve('../../docs/import-spec.html')),
           dest: 'import-spec',
           rename: 'index.html',
-          // (nothing on the released site names the beta one)
           transform: (html: string) =>
-            released ? html.replace(/<!--beta-->.*<!--\/beta-->/s, '') : html,
+            html
+              // (nothing on the released site names the beta one)
+              .replace(/<!--beta-->.*<!--\/beta-->/s, released ? '' : '$&')
+              .replace('</body>', (end) => countTag('import-spec/') + end),
         },
       ],
       // Force page to reload if we change any of the above files

@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { sharedTeamData, shareTeamData, teamShareIdOf } from './teamShare'
+import {
+  isGuideTeam,
+  sharedTeamData,
+  shareTeamData,
+  teamShareIdOf,
+} from './teamShare'
 
 afterEach(() => vi.unstubAllGlobals())
 const answering = (answer: () => Response) => {
@@ -29,6 +34,25 @@ describe('teamShareIdOf', () => {
       '{"format":"GOOD"}',
     ])
       expect(teamShareIdOf(text)).toBeUndefined()
+  })
+})
+
+describe('a guide’s team', () => {
+  const id = 'hu-tao-yelan-xingqiu-zhongli'
+  it('is told from a short link’s', () => {
+    expect(isGuideTeam(id)).toBe(true)
+    expect(isGuideTeam('Cuvkwe3')).toBe(false)
+    expect(isGuideTeam('../x-y')).toBe(false)
+    expect(teamShareIdOf(`https://stellaroptimizer.com/#/t/${id}`)).toBe(id)
+  })
+  it('is what its page’s data say, on this site', async () => {
+    const asked = answering(() =>
+      Response.json({ link: 'https://x/#/teams/import?data=z.abc' })
+    )
+    expect(await sharedTeamData(id)).toBe('z.abc')
+    expect(asked.mock.calls[0][0]).toBe(`data/teams/${id}.json`)
+    answering(() => new Response('', { status: 404 }))
+    await expect(sharedTeamData(id)).rejects.toMatchObject({ why: 'gone' })
   })
 })
 
