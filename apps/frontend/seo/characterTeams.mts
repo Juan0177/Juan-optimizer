@@ -60,13 +60,32 @@ function bestSetsIn(teams: readonly OwnTeam[]) {
 }
 
 /** The best weapon, the best one that is not from a limited banner, the best sets */
-function buildIn(teams: readonly OwnTeam[]) {
+export function buildIn(teams: readonly OwnTeam[]) {
   const { bestWeapons } = teams[0].member
   return {
     weapon: bestWeapons[0],
     freeWeapon: bestWeapons.find((weapon) => !isLimited(weapon)),
     sets: bestSetsIn(teams),
   }
+}
+
+/**
+ * " with Exaiphanes Blade R1": what the team's DPS is with, where the best build is another one. No
+ * team has weapons from limited banners, so most do more with the best weapon than their DPS says
+ */
+export function dpsWith(
+  { member: { weapon, sets } }: OwnTeam,
+  best: Pick<ReturnType<typeof buildIn>, 'weapon' | 'sets'>
+) {
+  const isBestWeapon =
+    weapon.name === best.weapon.weapon &&
+    weapon.refinement === best.weapon.refinement
+  const worn = setsText(sets)
+  const other = [
+    !isBestWeapon && `${weapon.name} R${weapon.refinement}`,
+    worn !== best.sets.sets && worn,
+  ].filter(Boolean)
+  return other.length ? ` with ${other.join(' and ')}` : ''
 }
 
 export interface Role extends TeamRole {
@@ -183,7 +202,9 @@ function atAGlance(
 ) {
   const [best] = teams
   const { team } = best
-  const { weapon, freeWeapon, sets } = buildIn(teams)
+  const build = buildIn(teams)
+  const { weapon, freeWeapon, sets } = build
+  const worn = dpsWith(best, build)
   const energy = energyText(teams)
   const weaponView = (
     { weapon: name, refinement }: typeof weapon,
@@ -195,7 +216,7 @@ function atAGlance(
 <div>
 <h2>${esc(title)}</h2>
 <p>Best team: <a href="${view.to(teamPath(team))}">${esc(teamLabel(team))}</a></p>
-<strong class="figure">${fmtInt(team.dps)}<small>DPS</small></strong>
+<strong class="figure">${fmtInt(team.dps)}<small>DPS</small></strong>${worn && `\n<p>${esc(cap(worn.trim()))}</p>`}
 </div>
 ${teamCards(view, team, name)}
 </div>
