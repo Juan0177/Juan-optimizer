@@ -443,6 +443,17 @@ describe('rotation to gcsim', () => {
     })
   })
 
+  it("Fischl's Skill also where Oz is out only if somebody lacked the Energy to Burst", () => {
+    const fischl = (wait: number) =>
+      rotationToGcsim({
+        text: `Fischl E Q? -> Bennett N5 Q? -> Xiangling N5 Q? N1 W${wait}`,
+        members: names(['Fischl', 'Bennett', 'Xiangling']),
+        constellations: { Fischl: 6 },
+      }).script
+    expect(fischl(3.5)).toContain('  fischl skill[recast=1];')
+    expect(fischl(5)).toContain('  fischl skill;')
+  })
+
   it("the metres Iansan's Scale counts for each action, unless the rotation has its own", () => {
     const team = names(['Iansan', 'Varesa', 'Bennett'])
     const { script } = roundTrip(

@@ -1,5 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
+import { everyNthBursts } from './everyNth'
 import { cloudSkips } from './gcsimClouds'
 import { shardWaits } from './gcsimShards'
 import type { ParsedRotation, RotationAction, RotationStep } from './parse'
@@ -12,6 +13,19 @@ const RECALL = 'recast'
 
 const flat = (steps: readonly RotationStep[] = []) =>
   steps.flatMap((s) => s.actions)
+
+/** The rotation where the Bursts used when ready come every other time, if it has any */
+const sparing = (rotation: ParsedRotation) =>
+  everyNthBursts(
+    rotation,
+    Object.fromEntries(
+      rotation.steps.flatMap((s) =>
+        s.actions.some((a) => a.kind === 'burst' && a.optional)
+          ? [[s.characterKey, 2]]
+          : []
+      )
+    )
+  )
 
 /**
  * What a gcsim script needs to know of how a rotation plays: the written actions after which an
@@ -36,17 +50,19 @@ export function playedForGcsim(
     ![...loop, ...opener].some((a) => a.outOfRange)
   )
     return { shardAfter, forms, skips }
-  const sim = simulateRotation({
-    rotation,
-    members: [...members],
-    elements: Object.fromEntries(members.map((k) => [k, getCharEle(k)])),
-    constellations,
-    gear: Object.fromEntries(
-      petra.map((k) => [k, { sets: { ArchaicPetra: 4 } }])
-    ),
-    repeats: 4,
-    keep: 'all',
-  })
+  const play = (rotation: ParsedRotation) =>
+    simulateRotation({
+      rotation,
+      members: [...members],
+      elements: Object.fromEntries(members.map((k) => [k, getCharEle(k)])),
+      constellations,
+      gear: Object.fromEntries(
+        petra.map((k) => [k, { sets: { ArchaicPetra: 4 } }])
+      ),
+      repeats: 4,
+      keep: 'all',
+    })
+  const sim = play(rotation)
   const { actions } = sim
   /** The written action a played one is */
   const written = ({
@@ -79,6 +95,14 @@ export function playedForGcsim(
     if (form === RECALL) recalled.add(a)
     forms.set(a, form)
   }
+  // (whether Oz is still out as she comes back depends on who had the Energy to Burst)
+  const spared = members.includes('Fischl') && sparing(rotation)
+  if (spared)
+    for (const { index, variant } of play(spared.rotation).actions)
+      if (index !== undefined && variant?.key === RECALL) {
+        varies.add(loop[spared.index[index]])
+        recalled.add(loop[spared.index[index]])
+      }
   for (const a of varies)
     if (recalled.has(a)) forms.set(a, RECALL)
     else forms.delete(a)
