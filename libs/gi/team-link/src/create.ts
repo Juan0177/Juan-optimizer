@@ -58,8 +58,9 @@ const ER_FILTER = JSON.stringify(['basic', 'enerRech_'])
 /**
  * A new team from a link's team: each member a loadout of its own, on the link's build as a
  * theorycraft build (else the player's own gear), its Energy Recharge requirement, the enemy and
- * extra buffs; KQM's settings take the constellations, talents, ER, enemy and buffs too. The
- * rotation is not played here (the page does it): `rotation` stays for it. Returns the team's id.
+ * extra buffs; KQM's settings take the constellations, locked weapons, talents, ER, enemy and buffs
+ * too. The rotation is not played here (the page does it): `rotation` stays for it. Returns the
+ * team's id.
  */
 export function createTeamFromLink(
   database: ArtCharDatabase,
@@ -128,6 +129,13 @@ export function createTeamFromLink(
         : []
     )
   )
+  const lockedWeapons = Object.fromEntries(
+    team.members.flatMap(({ characterKey, build, isWeaponLocked }) => {
+      if (!build || !isWeaponLocked) return []
+      const { key, refinement } = build.weapon
+      return [[characterKey, [{ key, refinement }]]]
+    })
+  )
   const energyCalculator = team.energy && {
     energyCalculator: {
       ...syncEnergyCalculator(keys, undefined),
@@ -147,6 +155,7 @@ export function createTeamFromLink(
       constellations: Object.fromEntries(
         team.members.map((m) => [m.characterKey, m.constellation])
       ),
+      ...(Object.keys(lockedWeapons).length ? { lockedWeapons } : {}),
       ...(talents.size === 1 && (talent === 9 || talent === 10)
         ? { talents: talent }
         : {}),

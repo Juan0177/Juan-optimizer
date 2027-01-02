@@ -23,6 +23,9 @@ describe('teamShareIdOf', () => {
     ])
       expect(teamShareIdOf(link)).toBe('Cuvkwe3')
   })
+  it('finds the team itself where the link has it', () => {
+    expect(teamShareIdOf('https://x.test/#/t/z.a-B_9')).toBe('z.a-B_9')
+  })
   it('takes nothing else for one', () => {
     for (const text of [
       'Cuvkwe3',
@@ -53,6 +56,24 @@ describe('a guide’s team', () => {
     expect(asked.mock.calls[0][0]).toBe(`data/teams/${id}.json`)
     answering(() => new Response('', { status: 404 }))
     await expect(sharedTeamData(id)).rejects.toMatchObject({ why: 'gone' })
+  })
+  it('is as it is played in the fight its link names', async () => {
+    const linkTo = (data: string) => ({
+      link: `https://x/#/teams/import?data=${data}`,
+    })
+    const asked = answering(() =>
+      Response.json({
+        ...linkTo('z.usual'),
+        fights: { 'stygian-casual': linkTo('z.casual') },
+      })
+    )
+    const casual = `${id}-stygian-casual`
+    expect(isGuideTeam(casual)).toBe(true)
+    expect(await sharedTeamData(casual)).toBe('z.casual')
+    expect(await sharedTeamData(`${id}-abyss-normal`)).toBe('z.usual')
+    expect(await sharedTeamData(id)).toBe('z.usual')
+    for (const [address] of asked.mock.calls)
+      expect(address).toBe(`data/teams/${id}.json`)
   })
 })
 

@@ -73,6 +73,8 @@ export interface TeamLinkMember {
   talent: { auto: number; skill: number; burst: number }
   /** Absent: the member plays with the player's own equipped weapon and artifacts */
   build?: TeamLinkBuild
+  /** KQM's settings keep to the weapon of its build */
+  isWeaponLocked?: true
   minEnergyRecharge?: number
 }
 export interface TeamLinkTeam {

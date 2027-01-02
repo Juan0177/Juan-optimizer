@@ -18,6 +18,8 @@ const ID = '[1-9A-HJ-NP-Za-km-z]{7,12}'
 const GUIDE_TEAM = '[a-z]+(?:-[a-z]+)+'
 export const isGuideTeam = (id: string) =>
   new RegExp(`^${GUIDE_TEAM}$`).test(id)
+/** "…-stygian-casual": as it is played in that fight (apps/frontend/seo/settings.ts), in the same file */
+const GUIDE_FIGHT = /^(.+)-((?:abyss|stygian)-(?:pro|normal|casual))$/
 /** How long to wait for the Worker */
 const TIMEOUT = 20_000
 
@@ -47,17 +49,25 @@ export async function shareTeamData(data: string): Promise<string> {
   return url
 }
 
+/** What a guide's file says that matters here (apps/frontend/seo/facts.ts) */
+interface GuideFacts {
+  link: string
+  fights?: Record<string, { link: string }>
+}
+
 /** The data a short link stands for */
 export async function sharedTeamData(id: string): Promise<string> {
   if (!isGuideTeam(id))
     return (await ask(`${WORKER}/${encodeURIComponent(id)}`)).text()
-  const answer = await ask(`data/teams/${id}.json`)
-  const { link } = (await answer.json()) as { link: string }
+  const [, team = id, fight = ''] = GUIDE_FIGHT.exec(id) ?? []
+  const answer = await ask(`data/teams/${team}.json`)
+  const facts = (await answer.json()) as GuideFacts
+  const { link } = facts.fights?.[fight] ?? facts
   return link.split('data=')[1]!
 }
 
-/** The id in a short link pasted whole; undefined when the text is none */
+/** What a pasted link to a shared team has after `/t/`: an id, or the team itself. Undefined when it is none */
 export const teamShareIdOf = (text: string): string | undefined =>
-  new RegExp(`^(?:https?://)?[^\\s/]+/(?:#/)?t/(${ID}|${GUIDE_TEAM})/?$`).exec(
-    text.trim()
-  )?.[1]
+  new RegExp(
+    `^(?:https?://)?[^\\s/]+/(?:#/)?t/(${ID}|${GUIDE_TEAM}|[jz]\\.[\\w-]+)/?$`
+  ).exec(text.trim())?.[1]
