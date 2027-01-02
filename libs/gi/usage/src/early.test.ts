@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { replaceBlockedStorage, watchStart } from './early'
+import { replaceBlockedStorage, usageUrl, watchStart } from './early'
 import type { UsagePost } from './post'
 
 let posts: UsagePost[]
@@ -14,7 +14,7 @@ const siteLanguage = (tag: string) => (tag === 'zh-CN' ? 'chs' : tag)
 const run = () =>
   new Function(
     'location',
-    `(${watchStart})(${JSON.stringify(words)}, ${siteLanguage})`
+    `(${watchStart})(${JSON.stringify(words)}, ${siteLanguage}, ${usageUrl})`
   )({
     origin: location.origin,
     hostname: location.hostname,

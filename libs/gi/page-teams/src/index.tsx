@@ -34,6 +34,7 @@ import {
   teamLinkFromText,
 } from '@genshin-optimizer/gi/team-link'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
+import type { TeamSlot } from '@genshin-optimizer/gi/ui'
 import {
   CharacterMultiAutocomplete,
   CharacterMultiSelectionModal,
@@ -41,7 +42,9 @@ import {
   iconAsset,
   kqmTheorycraftingEnabled,
   MoveGrip,
+  NEW_TEAM_PARAM,
   newTeamOf,
+  newTeamSlots,
   TEAM_SHARE_PATH,
   TeamCard,
   teamCardHeight,
@@ -87,14 +90,13 @@ import {
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import type { TeamGroup } from './TeamOrder'
 import { groupTeams, moveTeam, savedTeamOrder } from './TeamOrder'
 import { sortTeamIds, teamFilterConfigs } from './TeamSort'
 import { useCurrentDps } from './useCurrentDps'
 import { useTeamDrag } from './useTeamDrag'
 
-const NO_MEMBERS = [undefined, undefined, undefined, undefined]
 /** The team being dragged (for its handle: the cards are not drawn again) */
 const DraggedTeam = createContext<string | undefined>(undefined)
 const sortKeys = teamSortKeys.filter(
@@ -132,7 +134,17 @@ export default function PageTeams() {
     },
     [navigate]
   )
-  const [adding, onAdd, onAddClose] = useBoolState()
+  /** Who is in the new team being picked so far (undefined: none is) */
+  const [newTeam, setNewTeam] = useState<TeamSlot[]>()
+  const onAdd = () => setNewTeam(newTeamSlots())
+  const [params, setParams] = useSearchParams()
+  const asked = params.get(NEW_TEAM_PARAM)
+  useEffect(() => {
+    if (asked === null) return
+    setNewTeam(newTeamSlots(asked))
+    // (once: coming back to the page later is not asking for it again)
+    setParams({}, { replace: true })
+  }, [asked, setParams])
   const [showImport, onShowImport, onHideImportModal] = useBoolState()
   const [data, setData] = useState('')
   // why the pasted data could not be imported (shown in the dialog, which stays open)
@@ -510,9 +522,9 @@ export default function PageTeams() {
 
       <Suspense fallback={false}>
         <CharacterMultiSelectionModal
-          newTeam
-          show={adding}
-          onHide={onAddClose}
+          newTeam={newTeam}
+          show={!!newTeam}
+          onHide={() => setNewTeam(undefined)}
           onSelect={(chosen) => {
             countUse('team-new')
             openTeam(
@@ -522,7 +534,6 @@ export default function PageTeams() {
               )
             )
           }}
-          loadoutData={NO_MEMBERS}
         />
       </Suspense>
       <ModalWrapper open={showImport} onClose={onHideImport}>

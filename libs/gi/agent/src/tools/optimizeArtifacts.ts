@@ -31,7 +31,7 @@ import type {
 import { preprocess, solveLocal } from '@genshin-optimizer/gi/solver'
 import { compactArtifacts } from '@genshin-optimizer/gi/solver-tc'
 import type { AgentInput } from '../catalog'
-import type { TeamInput } from '../catalog/inputs'
+import type { LimitsInput, TeamInput } from '../catalog/inputs'
 import type { AgentAnswer, AgentGear } from '../catalog/types'
 import { AgentError } from '../catalog/types'
 import type { AgentCall } from '../context'
@@ -127,23 +127,56 @@ const shown = (path: readonly string[], value: number) => {
     : `${Math.round(value)} ${mainStatName(stat)}`
 }
 
+/** Each stat once: a teammate's build that moves it can miss the same minimum by more */
+const nearest = (missed: readonly TeamOptShortfall[]) => [
+  ...new Map(
+    [...missed]
+      .sort((a, b) => a.value - b.value)
+      .map((shortfall) => [shortfall.path.join(), shortfall])
+  ).values(),
+]
+
 const shortOf = (
   shortfalls: Partial<Record<CharacterKey, TeamOptShortfall[]>>,
   names: AgentNames
 ) =>
   Object.entries(shortfalls).flatMap(([key, missed]) =>
-    (missed ?? []).map(
+    nearest(missed ?? []).map(
       ({ path, value, min }) =>
-        `${names.characterName(key as CharacterKey)} needs ${shown(path, min)} and reaches ${shown(path, value)} at most.`
+        `${names.characterName(key as CharacterKey)} needs ${shown(path, min)} and gets ${shown(path, value)}.`
     )
   )
 
+const isEnergy = ({ path }: TeamOptShortfall) => path.at(-1) === 'enerRech_'
+
+/** Minimums no build reaches: the Energy the rotation takes, the player's own "minStats" or both */
+function unmetText(
+  { shortfalls }: TeamOptRequirementsUnmet,
+  limits: Record<string, LimitsInput>,
+  names: AgentNames
+) {
+  const missed = Object.values(shortfalls).flat()
+  const isShortOfEnergy = missed.some(isEnergy)
+  const goals = [
+    ...(isShortOfEnergy ? ["charge everyone's Bursts in time"] : []),
+    ...(missed.every(isEnergy) ? [] : ['reach the "minStats" asked for']),
+  ]
+  const ways = [
+    ...(Object.keys(limits).length ? ['looser "limits"'] : []),
+    ...(isShortOfEnergy ? ['a rotation with that Burst as "Q?"'] : []),
+    'another weapon',
+  ]
+  return `No builds from these artifacts ${goals.join(' and ')}. ${shortOf(shortfalls, names).join(' ')} Try ${ways.join(', ')}, or useOthersArtifacts.`
+}
+
 /** What a search that found nothing ran into, for the player to change */
-function explained(error: unknown, names: AgentNames): unknown {
+function explained(
+  error: unknown,
+  limits: Record<string, LimitsInput>,
+  names: AgentNames
+): unknown {
   if (error instanceof TeamOptRequirementsUnmet)
-    return new AgentError(
-      `No builds from these artifacts charge everyone's Bursts in time. ${shortOf(error.shortfalls, names).join(' ')} Try a rotation with that Burst as "Q?", another weapon, or useOthersArtifacts.`
-    )
+    return new AgentError(unmetText(error, limits, names))
   if (error instanceof TeamOptSetRulesUnmet)
     return new AgentError(
       `No builds from these artifacts keep to the sets "limits" allows ${error.characterKeys.map(names.characterName).join(' and ')}. Allow more sets there, or try useOthersArtifacts.`
@@ -428,7 +461,7 @@ export async function optimizeArtifacts(
       solve
     )
   } catch (error) {
-    throw explained(error, names)
+    throw explained(error, limits, names)
   }
   if (!found) throw new Error('The search ended without a result.')
   const changes = changesOf(database, found, keysOf(team), names)

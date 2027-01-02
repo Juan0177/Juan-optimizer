@@ -60,6 +60,7 @@ import type { TFunction } from 'i18next'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { picturedGameMode } from '../Enemy/gameMode'
+import { shareIdOfTeam } from '../share/guest'
 import { type ComparedKind, optionId, usualBase } from './compareBase'
 import type { ConsPoint, InvestmentPath, MemberPoints } from './consInvestment'
 import {
@@ -138,8 +139,10 @@ export function KqmShareMenu({
   const { t } = useTranslation(['page_team', 'charNames_gen'])
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const [open, setOpen] = useState<Picture>()
-  // the first time there are results to share: a tip that this is where (once, per device)
+  // the first time there are results to share: a tip that this is where (once, per device). Not on
+  // a shared team: it would cover the result that was opened to be seen
   const [tipSeen, setTipSeen] = useState(() => {
+    if (shareIdOfTeam(props.teamId)) return true
     try {
       return !!globalThis.localStorage?.getItem(SHARE_TIP_KEY)
     } catch {

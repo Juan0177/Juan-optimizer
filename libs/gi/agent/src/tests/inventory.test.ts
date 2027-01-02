@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { limitsInput } from '../catalog/inputs'
 import { AgentError } from '../catalog/types'
 import { madeUpGood } from './madeUpGood'
 import { testAgent } from './testAgent'
@@ -110,6 +111,12 @@ describe('a GOOD file', () => {
       )
   })
 })
+
+const refusalOf = (answer: Promise<unknown>) =>
+  answer.then(
+    () => '',
+    (error: AgentError) => error.message
+  )
 
 describe('the best of their artifacts', () => {
   const rotation =
@@ -269,6 +276,59 @@ describe('the best of their artifacts', () => {
     })
     await expect(answer).rejects.toThrow(AgentError)
     await expect(answer).rejects.toThrow(/allows Xiangling\. /)
+  })
+
+  it('have the "minStats" asked for, each of those there are', async () => {
+    const { agent } = testAgent()
+    await agent.call('load_inventory', { good: JSON.stringify(madeUpGood()) })
+    const optimize = (minStats: object) =>
+      agent.call('optimize_artifacts', {
+        members: names.map((character) => ({ character })),
+        rotation,
+        keep: ['Bennett', 'Xingqiu'],
+        limits: { Xiangling: { minStats } },
+      })
+    const masteryWith = async (minStats: object) => {
+      const { members } = (await optimize(minStats)).data as {
+        members: { statsOnCharacterScreen: { eleMas: number } }[]
+      }
+      return members[3]!.statsOnCharacterScreen.eleMas
+    }
+    expect(await masteryWith({})).toBeLessThan(600)
+    expect(await masteryWith({ eleMas: 600 })).toBeGreaterThanOrEqual(600)
+
+    const stats = limitsInput.shape.minStats.unwrap().keyType.options
+    const answer = optimize(
+      Object.fromEntries(stats.map((stat) => [stat, 1e6]))
+    )
+    await expect(answer).rejects.toThrow(AgentError)
+    const message = await refusalOf(answer)
+    expect(message).toMatch(/^No builds .* reach the "minStats" asked for\. /)
+    expect(message.match(/Xiangling needs/g)).toHaveLength(stats.length)
+  })
+
+  it('say whose Bursts they cannot charge, and when it is that and "minStats"', async () => {
+    const { agent } = testAgent()
+    await agent.call('load_inventory', { good: JSON.stringify(madeUpGood()) })
+    const refusal = async (limits: object) => {
+      const answer = agent.call('optimize_artifacts', {
+        members: names.map((character) => ({ character })),
+        rotation:
+          'Raiden E Q -> Xingqiu E Q -> Bennett Q E -> Xiangling Q E -> Xiangling Q',
+        keep: ['Bennett', 'Xingqiu'],
+        limits,
+      })
+      await expect(answer).rejects.toThrow(AgentError)
+      return refusalOf(answer)
+    }
+    const energy = await refusal({})
+    expect(energy).toMatch(
+      /^No builds from these artifacts charge everyone's Bursts in time\. Raiden Shogun needs [\d.]+% ER and gets [\d.]+% ER\. /
+    )
+    expect(energy).not.toContain('limits')
+    expect(await refusal({ Raiden: { minStats: { critRate_: 100 } } })).toMatch(
+      /Bursts in time and reach the "minStats" .* looser "limits"/
+    )
   })
 
   it('says which of its settings do not go together', async () => {

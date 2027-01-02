@@ -1,5 +1,6 @@
 import {
   button,
+  card,
   dayName,
   el,
   hideTip,
@@ -29,6 +30,8 @@ export function padded(days, count) {
 }
 
 const sumOf = (list, name) => list.reduce((sum, x) => sum + (x[name] ?? 0), 0)
+/** What a day has of each visit, and no sum of them */
+const OF_A_VISIT = ['seconds', 'ran', 'broke', 'pages', 'left', 'toApp']
 /** Days, or weeks of them when there are too many for a column each */
 export function columnsOf(days) {
   if (days.length <= 120)
@@ -53,7 +56,7 @@ export function columnsOf(days) {
       newcomers: sumOf(its, 'newcomers'),
       runs: sumOf(its, 'runs'),
       visitors: sumOf(its, 'visitors') / its.length,
-      ...{ seconds: mean('seconds'), ran: mean('ran'), broke: mean('broke') },
+      ...Object.fromEntries(OF_A_VISIT.map((name) => [name, mean(name)])),
     }
   })
 }
@@ -255,6 +258,54 @@ export const ranking = (list, whole = Math.max(...list.map((x) => x.visits))) =>
           el('div.fill', { style: { width: `${(visits / whole) * 100}%` } })
         ),
         el('span.num', {}, number(visits))
+      )
+    )
+  )
+
+export const folded = (title, ...content) =>
+  el(
+    'details.folded.after',
+    {},
+    el('summary', {}, icon('expand', 16), title),
+    content
+  )
+/** A ranking as a card of its own (`head`: its title, or all of `card`), all after the first ones folded */
+export const rankingCard = (head, list, most = 10) =>
+  card(
+    typeof head === 'string' ? { title: head } : head,
+    ranking(list.slice(0, most)),
+    list.length > most &&
+      folded(
+        `${list.length - most} more`,
+        ranking(list.slice(most), list[0].visits)
+      )
+  )
+
+/** A few things side by side: `its`: [what stands over each, it]; `lines`: [name, show(it)] */
+export const compared = (its, lines) =>
+  el(
+    'table.numbers.compared',
+    {},
+    el(
+      'thead',
+      {},
+      el(
+        'tr',
+        {},
+        el('th'),
+        its.map(([head]) => el('th', {}, head))
+      )
+    ),
+    el(
+      'tbody',
+      {},
+      lines.map(([name, show]) =>
+        el(
+          'tr',
+          {},
+          el('td.text', {}, name),
+          its.map(([, it]) => el('td', {}, show(it)))
+        )
       )
     )
   )

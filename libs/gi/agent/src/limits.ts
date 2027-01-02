@@ -57,7 +57,7 @@ export function setLimits(
       ...(minStats && {
         statFilters: Object.fromEntries(
           Object.entries(minStats).map(([stat, value]) => [
-            JSON.stringify(['total', stat]),
+            JSON.stringify(['basic', stat]),
             [{ value, disabled: false }],
           ])
         ),

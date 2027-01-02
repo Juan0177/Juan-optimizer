@@ -12,6 +12,7 @@ import {
   groupArrivals,
   measuredPlay,
   measuredRange,
+  measuredStrip,
   rotationConditions,
   stretchDamage,
   timelineTracks,
@@ -401,6 +402,97 @@ describe('measuredPlay and measuredRange', () => {
     expect(m.total).toBeCloseTo(150)
     expect(m.frames).toBeCloseTo(0.5 * 60 + 0.5 * 90)
     expect(m.share).toBeCloseTo(150 / 625)
+  })
+})
+
+describe('measuredStrip: the DPS figures of the play shown', () => {
+  const at = (t: number, characterKey: string, d: number) =>
+    ({ t, characterKey, path: ['skill', 'dmg'], d }) as unknown as SimHit
+  const damage = (h: SimHit) => (h as unknown as { d: number }).d
+  // two counted rotations of 120 frames, a hit every 20 frames
+  const everyTwenty = (from: number, to: number) =>
+    Array.from({ length: (to - from) / 20 }, (_, i) =>
+      at(from + i * 20, 'Ganyu', 10)
+    )
+  const counted = {
+    sim: {
+      start: 0,
+      frames: 240,
+      rotationStarts: [0, 120],
+      hits: everyTwenty(0, 240),
+    } as unknown as SimulationResult,
+    damage,
+  }
+  // the same with Energy: a warm-up before them, and 600 frames' wait in the second one, in which
+  // only a teammate's hit lands
+  const WAIT = 600
+  const shownSim = (
+    wait: Partial<NonNullable<SimulationResult['stallSpans']>[number]>
+  ) =>
+    ({
+      start: 0,
+      frames: 360 + WAIT,
+      rotationStarts: [0, 120, 240],
+      stallSpans: [{ label: 'Ganyu Q', t: 300, frames: WAIT, ...wait }],
+      actions: [],
+      hits: [
+        ...everyTwenty(0, 300),
+        at(400, 'Bennett', 5),
+        ...everyTwenty(900, 960),
+      ],
+    }) as unknown as SimulationResult
+  const range = (sim: SimulationResult, from: number, to: number) => {
+    const strip = measuredStrip(
+      counted,
+      { sim, damage },
+      { start: sim.start, length: sim.frames }
+    )!
+    const a = strip.pointAt(from)
+    const b = strip.pointAt(to)
+    return a && b && measuredRange(strip.play, a, b, strip.fold)
+  }
+
+  it('deals in a wait for Energy only what lands in it (player report)', () => {
+    const sim = shownSim({ energy: true })
+    const wait = range(sim, 301, 899)!
+    expect(wait.total).toBeCloseTo(5)
+    expect(wait.members.get('Ganyu')).toBeUndefined()
+    expect(wait.frames).toBeCloseTo(598)
+    // (its share of what the counted rotations shown deal: 12 hits and the teammate's)
+    expect(wait.share).toBeCloseTo(5 / 125)
+  })
+
+  it('lowers the DPS so far while the wait lasts', () => {
+    const sim = shownSim({ energy: true })
+    const soFar = (to: number) => {
+      const m = range(sim, 120, to)!
+      return m.total / m.frames
+    }
+    expect(soFar(600)).toBeLessThan(soFar(299) * 0.5)
+    expect(soFar(890)).toBeLessThan(soFar(600))
+  })
+
+  it('leaves out the rotations before the counted ones, as without the wait', () => {
+    expect(range(shownSim({ energy: true }), 60, 300)).toBeUndefined()
+  })
+
+  it('measures the counted play, every sample of it, while no counted rotation waits', () => {
+    const plain = {
+      ...counted.sim,
+      stallSpans: [{ label: 'Ganyu Q', t: 60, frames: 20 }],
+      actions: [],
+      hits: [],
+    } as unknown as SimulationResult
+    expect(range(plain, 0, 240)!.total).toBeCloseTo(120)
+    // (a warm-up's wait leaves the counted rotations as they are)
+    const warmUp = {
+      ...plain,
+      start: 0,
+      frames: 960,
+      rotationStarts: [0, 720, 840],
+      stallSpans: [{ label: 'Ganyu Q', t: 60, frames: WAIT, energy: true }],
+    } as unknown as SimulationResult
+    expect(range(warmUp, 720, 960)!.total).toBeCloseTo(120)
   })
 })
 

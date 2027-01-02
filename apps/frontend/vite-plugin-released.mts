@@ -131,7 +131,7 @@ export function stripSetUpdate(
   if (!m || !setUpdates.includes(m[1])) return false
   const effects = (data as { setEffects?: Record<string, unknown> }).setEffects
   const text = effects?.['4']
-  if (typeof text !== 'string') return false
+  if (!effects || typeof text !== 'string') return false
   const live = text.split(/\\n|\n/)[0]
   if (live === text) return false
   effects['4'] = live

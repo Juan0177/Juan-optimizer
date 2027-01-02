@@ -123,8 +123,7 @@ import { stepText as simStepText } from './simText' // juanlab
 import type {
   AuraKey,
   EnergyArrival,
-  MeasuredPlay,
-  MeasuredPoint,
+  MeasuredStrip,
   MomentEffects,
   TimelineTrack,
 } from './timelineModel'
@@ -134,8 +133,8 @@ import {
   aurasAt,
   coveredRotations,
   groupArrivals,
-  measuredPlay,
   measuredRange,
+  measuredStrip,
   momentBuffKey,
   onFieldAt,
   stretchDamage,
@@ -288,12 +287,6 @@ interface RotationMark {
   t: number
   label: 'opener' | number
   counted: boolean
-}
-/** The counted play as the strip measures it (`measuredPlay`), with each moment's point in it */
-interface MeasuredStrip {
-  play: MeasuredPlay
-  fold: boolean
-  pointAt: (frame: number) => MeasuredPoint | undefined
 }
 /** A stretch's edge: its frame, and whether it caught on a rotation's line */
 interface StretchEdge {
@@ -773,26 +766,18 @@ export const RotationTimeline = section(function RotationTimeline({
   const figures = !!damage && total > 0
   // where each moment of the strip is in the counted play: its rotation shown there (a single
   // rotation shown of several counted: every one, folded), else before them (a warm-up shown)
-  const measured = useMemo((): MeasuredStrip | undefined => {
-    if (!measure) return undefined
-    const play = measuredPlay(measure.sim, measure.damage)
-    const starts = sim.rotationStarts?.length ? sim.rotationStarts : [start]
-    const fold = starts.length === 1 && play.rotations > 1
-    const offset = fold ? 0 : starts.length - play.rotations
-    if (!play.rotations || offset < 0) return undefined
-    const end = start + length
-    return {
-      play,
-      fold,
-      pointAt: (frame) => {
-        let i = starts.length - 1
-        while (i > 0 && frame < starts[i]) i--
-        const span = Math.max(1, (starts[i + 1] ?? end) - starts[i])
-        const through = Math.min(1, Math.max(0, (frame - starts[i]) / span))
-        return i < offset ? undefined : { rotation: i - offset, through }
-      },
-    }
-  }, [measure, sim, start, length])
+  const measured = useMemo(
+    () =>
+      measure && damage
+        ? measuredStrip(
+            measure,
+            { sim, damage },
+            { start, length },
+            energy?.skips
+          )
+        : undefined,
+    [measure, sim, damage, start, length, energy]
+  )
   // the frames a member's hits applied an element at, in its colour
   const applied = useMemo(() => {
     const byMember = new Map<CharacterKey, Map<number, string>>()

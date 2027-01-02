@@ -6,12 +6,15 @@ import {
 import type {
   BuffRef,
   KqmPlayed,
+  SimTeam,
   TeamDataOverrides,
+  TeamOptMember,
 } from '@genshin-optimizer/engine/team'
 import {
   attackGear,
   itemConditionals,
   memberCtx,
+  simTeamOf,
   teamOptBonusStats,
   teamOptMembers,
 } from '@genshin-optimizer/engine/team'
@@ -41,7 +44,7 @@ import {
 import type { MemberSpace } from './kqmSpace'
 import type { KqmBuild, KqmResult, KqmTeamOption } from './kqmTypes'
 import { KQM_ONE_COPY } from './kqmWeaponSources'
-import { kqmWeaponData, kqmWeapons } from './kqmWeapons'
+import { kqmLockedWeapons, kqmWeaponData, kqmWeapons } from './kqmWeapons'
 
 /**
  * Per member, how much less Energy Recharge it needs with the team's weapons: what KQM mode's
@@ -382,3 +385,30 @@ export const kqmSimGear = (build: KqmBuild): SimGear => ({
   weapon: build.weapon.key,
   refinement: build.weapon.refinement,
 })
+
+/** The team as KQM plays its rotation: at its constellations, with the gear of `builds` if any */
+export function kqmSimTeam(
+  members: TeamOptMember[],
+  database: ArtCharDatabase,
+  kqm: TeamOptKqm,
+  builds?: Partial<Record<CharacterKey, KqmBuild>>
+): SimTeam {
+  const own = simTeamOf(members, database)
+  return {
+    ...own,
+    constellations: Object.fromEntries(
+      own.members.map((k) => [k, kqmMemberConstellation(k, kqm)])
+    ),
+    gear: Object.fromEntries(
+      own.members.flatMap((k) => {
+        const build = builds?.[k]
+        if (build) return [[k, kqmSimGear(build)]]
+        // (a member locked to one weapon plays with it; to several, the search has yet to pick)
+        const locked = kqmLockedWeapons(k, kqm)
+        return locked?.length === 1
+          ? [[k, { weapon: locked[0].key, refinement: locked[0].refinement }]]
+          : []
+      })
+    ),
+  }
+}

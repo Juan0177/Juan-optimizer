@@ -68,6 +68,8 @@ export function duration(seconds) {
     ? `${hours} h ${minutes % 60} min`
     : `${number(minutes / 60)} h`
 }
+/** A number of which a half matters while it is small */
+export const few = (n) => (n < 10 ? n.toFixed(1).replace('.0', '') : number(n))
 /** A day as the usage Worker names it (UTC): `28 Dec` */
 export const dayName = (day, more = {}) =>
   new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', {
@@ -123,6 +125,25 @@ export const flagOf = (region) =>
         ...[...region].map((x) => x.codePointAt(0) + 0x1f1a5)
       )
     : ''
+
+/** Where a visit came from */
+export const sourceName = (name) =>
+  ({
+    ...{ '': 'No link', app: 'The app' },
+    'same day': 'Came back the same day',
+  })[name] ?? name
+/** Ranked countries and languages with their names, and the countries' flags */
+export const namedCountries = (list) =>
+  list.map(({ name, visits }) => ({
+    name: name ? regionName(name) : 'Not told',
+    picture: el('span.flag', {}, flagOf(name)),
+    visits,
+  }))
+export const namedLanguages = (list) =>
+  list.map(({ name, visits }) => ({
+    name: name ? languageName(name) : 'Not told',
+    visits,
+  }))
 
 export const SITES = {
   released: 'Released site',

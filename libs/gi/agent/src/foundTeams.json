@@ -191,7 +191,8 @@
     "Ganyu-Bennett-Nahida-Dehya": {"kind":"melt","members":["Ganyu","Bennett","Nahida","Dehya"],"text":"Dehya E E -> Nahida E Q -> Bennett E Q -> Ganyu CA E 5[CA] D N1 E Q D N2 -> Dehya","seconds":21.7},
     "Ganyu-Escoffier-Rosaria-Shenhe": {"kind":"hypercarry","members":["Ganyu","Escoffier","Rosaria","Shenhe"],"text":"Ganyu 2[CA] E -> Rosaria E Q -> Shenhe Q E -> Escoffier Q E -> Ganyu CA E Q CA -> Shenhe E D N2 -> Ganyu","seconds":20.3},
     "Ganyu-Rosaria-KaedeharaKazuha-Zhongli": {"kind":"hypercarry","members":["Ganyu","Rosaria","KaedeharaKazuha","Zhongli"],"text":"Kaedehara Kazuha E P -> Rosaria E -> Ganyu CA -> Rosaria Q -> Zhongli hE D W3f -> Kaedehara Kazuha E P -> Rosaria E -> Ganyu CA E Q CA -> Kaedehara Kazuha","seconds":16.8},
-    "Ganyu-Aloy-Mona-Venti": {"kind":"freeze","members":["Ganyu","Aloy","Mona","Venti"],"text":"Aloy Q E -> Ganyu E Q -> Venti E Q N1 -> Mona E Q N1 -> Ganyu CA E -> Venti E N2 -> Ganyu 3[CA] -> Aloy","seconds":21}
+    "Ganyu-Aloy-Mona-Venti": {"kind":"freeze","members":["Ganyu","Aloy","Mona","Venti"],"text":"Aloy Q E -> Ganyu E Q -> Venti E Q N1 -> Mona E Q N1 -> Ganyu CA E -> Venti E N2 -> Ganyu 3[CA] -> Aloy","seconds":21},
+    "Ganyu-Durin-Emilie-Nicole": {"kind":"melt","members":["Ganyu","Durin","Emilie","Nicole"],"text":"Emilie E N1 -> Nicole N1 E -> Durin N1 E E Q -> Ganyu E 5[CA] N1 E Q -> Emilie Q -> Nicole Q E -> Durin N1 E E Q -> Ganyu E 5[CA] N1 E 2[CA] N1 -> Emilie","seconds":41.1}
   },
   "Wriothesley": {
     "Wriothesley-Mavuika-Bennett-Xilonen": {"kind":"melt","members":["Wriothesley","Mavuika","Bennett","Xilonen"],"text":"Mavuika Q 2[CA D] C2 E -> Xilonen E N2 -> Bennett E Q N1 -> Wriothesley E 5[N3 CA] D -> Mavuika","seconds":18},
@@ -280,7 +281,7 @@
   },
   "Ifa": {
     "Ifa-Columbina-Ineffa-Ororon": {"kind":"lunarCharged","members":["Ifa","Columbina","Ineffa","Ororon"],"text":"Ifa N1 E 4[N1 CA] Q 3[N1 CA] D -> Ineffa E Q? -> Ororon Q E -> Columbina E Q? -> Ifa","seconds":18.7},
-    "Ifa-Odette-TravelerCryo-Sucrose": {"kind":"stellarSwirl","members":["Ifa","Odette","TravelerCryo","Sucrose"],"text":"Odette E E -> Ifa N1 E 11[CA] Q? N2 -> Sucrose E D Q? -> Traveler E Q N1 CA -> Odette","opener":"Traveler E","seconds":17.6},
+    "Ifa-Odette-TravelerCryo-Sucrose": {"kind":"stellarSwirl","members":["Ifa","Odette","TravelerCryo","Sucrose"],"text":"Sucrose E D Q? N1 -> Traveler E N1 CA Q -> Odette E E -> Ifa N1 D 7[N2 D] N1 Q?/N1 N3 -> Sucrose","opener":"Ifa E","seconds":15.9},
     "Ifa-Furina-Ineffa-Iansan": {"kind":"lunarCharged","members":["Ifa","Furina","Ineffa","Iansan"],"text":"Ineffa Q? -> Ifa N1 E 2[CA] N2 Q 9[CA] N1 -> Furina N1 E D N1 -> Iansan E Q N1 -> Ineffa N1 E N1 -> Furina Q? -> Ineffa","seconds":20},
     "Ifa-Mavuika-Faruzan-Iansan": {"kind":"hypercarry","members":["Ifa","Mavuika","Faruzan","Iansan"],"text":"Iansan E N1 Q -> Mavuika Q 2[CA D] CA E C2 D -> Faruzan Q? -> Ifa E 4[CA] Q 7[CA] N1 -> Iansan","seconds":18.1},
     "Ifa-Ineffa-Ororon-Aino": {"kind":"lunarCharged","members":["Ifa","Ineffa","Ororon","Aino"],"text":"Ororon N1 Q E -> Aino E Q -> Ineffa E Q? -> Ifa N1 E N1 2[CA] 3[N1 CA] Q 2[N1 CA] -> Ororon","seconds":18}
@@ -298,7 +299,7 @@
   "Mualani": {
     "Mualani-Mavuika-Xilonen-KaedeharaKazuha": {"kind":"vaporize","members":["Mualani","Mavuika","Xilonen","KaedeharaKazuha"],"text":"Kaedehara Kazuha E P N1 -> Mavuika Q 2[CA D] CA hE N1 -> Kaedehara Kazuha Q -> Xilonen E N2 -> Mualani E Q 2[W90f N1] W1f N1 -> Kaedehara Kazuha","seconds":18.3},
     "Mualani-Candace-Mavuika-Xilonen": {"kind":"vaporize","members":["Mualani","Candace","Mavuika","Xilonen"],"text":"Xilonen E N2 -> Mavuika Q CA E -> Candace N1 E -> Mualani Q E D 3[W90f N1] D N2 -> Xilonen","seconds":18},
-    "Mualani-TravelerPyro-Mona-Sucrose": {"kind":"vaporize","members":["Mualani","TravelerPyro","Mona","Sucrose"],"text":"Mona N1 hE -> Traveler E Q N1 -> Mona Q N2 -> Sucrose E N1 Q? -> Mualani E Q? 2[W90f N1] J N1 -> Mona","seconds":18.3},
+    "Mualani-TravelerPyro-Mona-Sucrose": {"kind":"vaporize","members":["Mualani","TravelerPyro","Mona","Sucrose"],"text":"Mona N2 E -> Traveler N1 E?/Q -> Mona N1 Q N2 -> Sucrose E N1 Q? -> Mualani E Q? 2[W90f N1] W1f -> Mona","seconds":15.9},
     "Mualani-Mavuika-Citlali-Xilonen": {"kind":"natlan","members":["Mualani","Mavuika","Citlali","Xilonen"],"text":"Citlali E Q N1 -> Mavuika Q 2[CA D] CA E -> Xilonen E N2 -> Mualani N2 E Q? 2[W90f N1] W1f -> Citlali","seconds":18},
     "Mualani-Mona-Sucrose-Dehya": {"kind":"vaporize","members":["Mualani","Mona","Sucrose","Dehya"],"text":"Mona N1 E -> Dehya E! N2 E -> Mona Q N3 -> Sucrose N1 E Q? -> Mualani E Q? 2[W90f N1] W1f -> Mona","seconds":16.7},
     "Mualani-Mavuika-Mona-Prune": {"kind":"vaporize","members":["Mualani","Mavuika","Mona","Prune"],"text":"Mavuika Q CA E 2[CA D] -> Mona Q N1 -> Prune N1 E -> Mualani E Q 2[W90f N1] W1f -> Prune N1 Q -> Mona N1 E -> Mavuika","seconds":19.1},
@@ -367,7 +368,7 @@
     "Lyney-Bennett-Xiangling-Zhongli": {"kind":"monoPyro","members":["Lyney","Bennett","Xiangling","Zhongli"],"text":"Zhongli hE D N1 -> Bennett E D Q -> Xiangling N1 Q? E -> Lyney 2[CA[weakspot]] Q W11f E E N1 2[CA[weakspot]] -> Zhongli","seconds":16.4}
   },
   "Diluc": {
-    "Diluc-Bennett-Furina-Xianyun": {"kind":"vaporize","members":["Diluc","Bennett","Furina","Xianyun"],"text":"Diluc E 2[J HP[collision]] E? 5[J HP[collision]] E -> Furina E N1 D Q -> Xianyun E P Q -> Bennett Q N1 E -> Diluc","opener":"Furina E N1 D Q -> Xianyun E P Q -> Bennett Q N1 E","seconds":20.7},
+    "Diluc-Bennett-Furina-Xianyun": {"kind":"vaporize","members":["Diluc","Bennett","Furina","Xianyun"],"text":"Furina N1 E Q -> Xianyun E P Q -> Bennett Q E -> Diluc N1 E? 2[J HP[collision]] N1 4[J HP[collision] E?] D E? J HP[collision] N1 E -> Furina","seconds":20},
     "Diluc-Durin-Nicole-Xianyun": {"kind":"monoPyro","members":["Diluc","Durin","Nicole","Xianyun"],"text":"Nicole E N1 -> Durin E Q E -> Xianyun N1 E P Q -> Diluc Q J HP[collision] E 2[J HP[collision]] E 4[J HP[collision]] D -> Nicole","seconds":20.2},
     "Diluc-Bennett-Yelan-Xingqiu": {"kind":"vaporize","members":["Diluc","Bennett","Yelan","Xingqiu"],"text":"Yelan N1 E N2 -> Diluc N4 E -> Bennett E -> Xingqiu E D Q N1 -> Yelan Q N1 E -> Bennett N1 Q N1 -> Diluc 2[N4 E] -> Yelan","seconds":21.8},
     "Diluc-Nahida-SangonomiyaKokomi-Xingqiu": {"kind":"burgeon","members":["Diluc","Nahida","SangonomiyaKokomi","Xingqiu"],"text":"Sangonomiya Kokomi N1 E N1 -> Nahida Q N1 E -> Xingqiu E D Q N1 -> Diluc E N1 Q N1 E N4 E E 2[N3 E] -> Sangonomiya Kokomi","seconds":23.6},
@@ -404,7 +405,7 @@
     "Yanfei-KukiShinobu-Nahida-Xingqiu": {"kind":"hyperbloom","members":["Yanfei","KukiShinobu","Nahida","Xingqiu"],"text":"Nahida N1 Q N1 -> Kuki Shinobu E?/N2E D N1 Q -> Nahida N1 E -> Yanfei N1 Q -> Xingqiu E D Q N1 -> Yanfei E 4[N3 D] N3 E N3 -> Nahida","seconds":21.5}
   },
   "Amber": {
-    "Amber-Bennett-Rosaria-Zhongli": {"kind":"melt","members":["Amber","Bennett","Rosaria","Zhongli"],"text":"Bennett E N1 D N1 -> Zhongli hE D N1 -> Rosaria E -> Bennett E -> Amber N1 E D N1 Q hE? D hE? N3 hE? 2[N1 hE?] -> Bennett Q -> Rosaria E N1 Q N1 -> Bennett","opener":"Amber E -> Bennett Q -> Rosaria E N1 Q N1","seconds":16.2}
+    "Amber-Bennett-Rosaria-Zhongli": {"kind":"melt","members":["Amber","Bennett","Rosaria","Zhongli"],"text":"Zhongli hE D N1 -> Rosaria E -> Bennett Q D E -> Amber E 2[CA] N1 Q -> Rosaria E N1 Q N1 -> Bennett E N2 D -> Zhongli","seconds":15.6}
   },
   "KamisatoAyato": {
     "KamisatoAyato-Furina-KaedeharaKazuha-Xilonen": {"kind":"hypercarry","members":["KamisatoAyato","Furina","KaedeharaKazuha","Xilonen"],"text":"Kaedehara Kazuha E P -> Xilonen Q E N2 -> Furina N1 E D Q -> Kamisato Ayato Q -> Kaedehara Kazuha E P Q -> Xilonen E N2 -> Kamisato Ayato E 2[N5 D] N5 -> Kaedehara Kazuha","seconds":20.3},
@@ -443,7 +444,7 @@
     "Sigewinne-Furina-Xingqiu-Yelan": {"kind":"hypercarry","members":["Sigewinne","Furina","Xingqiu","Yelan"],"text":"Xingqiu Q N1 D -> Sigewinne 7[N2 hE?] J N1 hE? -> Furina E D N1 -> Yelan E N1 -> Xingqiu E D N1 -> Furina Q -> Sigewinne N1 E -> Yelan Q N1 -> Xingqiu","opener":"Furina E D N1 -> Yelan E N1 -> Xingqiu E D N1 -> Furina Q -> Sigewinne N1 E -> Yelan Q N1","seconds":21.2}
   },
   "TravelerHydro": {
-    "TravelerHydro-Furina-Yelan-Xilonen": {"kind":"hypercarry","members":["TravelerHydro","Furina","Yelan","Xilonen"],"text":"Yelan E N4 -> Xilonen Q -> Furina E D Q -> Xilonen N1 E N2 -> Yelan Q -> Traveler N1 E D N2 CA J N5 D N3 Q N3 D N1 E N1 -> Yelan","seconds":22.9}
+    "TravelerHydro-Furina-Yelan-Xilonen": {"kind":"hypercarry","members":["TravelerHydro","Furina","Yelan","Xilonen"],"text":"Traveler N5 -> Xilonen E N2 -> Traveler N1 Q N3 D N1 E -> Yelan N1 E N1 -> Xilonen Q -> Furina E Q -> Xilonen N1 E N2 -> Yelan Q -> Traveler N1 D E N2 CA -> Yelan E N1 -> Traveler","seconds":22.8}
   },
   "Beidou": {
     "Beidou-Fischl-Xingqiu-Sucrose": {"kind":"electroCharged","members":["Beidou","Fischl","Xingqiu","Sucrose"],"around":["Sucrose","Beidou"],"text":"Fischl N2 Q E! -> Xingqiu E! D Q D N1 -> Sucrose Q N4 E 3[N3 CA] -> Fischl N1 E N1 -> Sucrose N1 E N3 2[CA N1] -> Beidou Q E -> Fischl","seconds":21.9},
@@ -465,7 +466,7 @@
     "Eula-RaidenShogun-Bennett-Mika": {"kind":"physical","members":["Eula","RaidenShogun","Bennett","Mika"],"text":"Raiden Shogun Q N2 CA D E N2 CA N2 -> Bennett E Q -> Mika Q E -> Eula N1 E Q E N4 D N2 hE N4 -> Raiden Shogun","seconds":23.6},
     "Eula-Furina-RaidenShogun-Mika": {"kind":"physical","members":["Eula","Furina","RaidenShogun","Mika"],"text":"Raiden Shogun E Q N3 CA D N2 -> Furina E D Q -> Mika Q E -> Eula E N1 Q E N4 D N2 hE N3 -> Raiden Shogun","seconds":22.4},
     "Eula-RaidenShogun-Rosaria-Zhongli": {"kind":"physical","members":["Eula","RaidenShogun","Rosaria","Zhongli"],"text":"Rosaria E -> Eula N4 -> Raiden Shogun N1 CA E -> Rosaria E -> Eula N1 E -> Zhongli hE D -> Rosaria Q -> Eula Q N4 hE N4 -> Rosaria","seconds":22},
-    "Eula-Furina-Shenhe-Escoffier": {"kind":"freeze","members":["Eula","Furina","Shenhe","Escoffier"],"text":"Escoffier E Q -> Shenhe Q hE -> Furina E D N1 -> Eula N1 E Q E N4 hE N2 -> Shenhe N1 E N1 -> Eula N2 -> Furina N1 Q -> Escoffier","seconds":21.9},
+    "Eula-Furina-Shenhe-Escoffier": {"kind":"freeze","members":["Eula","Furina","Shenhe","Escoffier"],"text":"Shenhe Q hE -> Furina E D N1 -> Eula E Q E J N4 hE D N2 -> Shenhe N1 E N1 -> Escoffier N1 E N1 -> Eula N2 -> Furina Q -> Escoffier N1 Q -> Shenhe","opener":"Escoffier E","seconds":22.2},
     "Eula-RaidenShogun-Bennett-Xinyan": {"kind":"physical","members":["Eula","RaidenShogun","Bennett","Xinyan"],"text":"Xinyan E Q -> Raiden Shogun E Q 2[N2 CA D] N1 CA D N2 -> Eula N1 E -> Bennett Q E -> Eula Q E N4 D N2 hE N2 -> Xinyan","seconds":25}
   },
   "Chongyun": {
@@ -545,7 +546,7 @@
     "Ningguang-Albedo-Fischl-Zhongli": {"kind":"monoGeo","members":["Ningguang","Albedo","Fischl","Zhongli"],"text":"Fischl E N1 -> Albedo E N1 -> Fischl N3 Q? -> Ningguang N1 E D CA Q D E J 2[N1 CA] N1 -> Zhongli hE D N1 -> Ningguang N1 CA D -> Fischl","seconds":15.5}
   },
   "Xinyan": {
-    "Xinyan-Bennett-Chevreuse-Fischl": {"kind":"overloaded","members":["Xinyan","Bennett","Chevreuse","Fischl"],"text":"Xinyan N2 D N3 E N1 D Q? N1 -> Fischl N2 E -> Bennett N1 E D Q -> Chevreuse Q hE hE hE -> Fischl Q D N2 -> Xinyan","seconds":18.2}
+    "Xinyan-Bennett-Chevreuse-Fischl": {"kind":"overloaded","members":["Xinyan","Bennett","Chevreuse","Fischl"],"text":"Xinyan N2 D N2 -> Bennett E D N1 -> Xinyan E N1 Q N1 -> Fischl N2 E N1 -> Bennett N1 E Q -> Chevreuse Q hE hE hE -> Fischl Q D N1 -> Xinyan","opener":"Fischl N2 E N1 -> Bennett N1 E Q -> Chevreuse Q hE hE hE -> Fischl Q D N1","seconds":18.6}
   },
   "Anastasya": {
     "Anastasya-Mitya-Danica-Odette": {"kind":"stellarConduct","members":["Anastasya","Mitya","Danica","Odette"],"text":"Danica Q -> Mitya E N1 -> Anastasya hE N4 Q 4[N3 D] N1 E N2 E N1 E N2 -> Odette E E -> Danica","opener":"Danica E -> Odette E E","seconds":21.4},
@@ -566,7 +567,8 @@
     "Zibai-Aino-Illuga-Linnea": {"kind":"lunarCrystallize","members":["Zibai","Aino","Illuga","Linnea"],"text":"Aino E Q -> Illuga E Q -> Linnea E N1 -> Zibai E N1 Q 2[N4 E] N3 E N4 E N1 -> Aino","seconds":18.8},
     "Zibai-Albedo-Columbina-Illuga": {"kind":"lunarCrystallize","members":["Zibai","Albedo","Columbina","Illuga"],"text":"Albedo E Q -> Columbina E -> Illuga Q hE -> Zibai E N1 Q N1 D E 3[N4 E] N1 -> Columbina Q? -> Albedo","seconds":19.7},
     "Zibai-Columbina-Ineffa-Linnea": {"kind":"lunarCrystallize","members":["Zibai","Columbina","Ineffa","Linnea"],"text":"Linnea E N1 -> Columbina E Q -> Ineffa N1 E -> Zibai E N1 Q? 4[N4 E] -> Linnea","seconds":19.1},
-    "Zibai-Columbina-Ineffa-Xilonen": {"kind":"lunarCrystallize","members":["Zibai","Columbina","Ineffa","Xilonen"],"text":"Ineffa N1 E -> Columbina E Q -> Xilonen E N2 -> Zibai E N1 Q? 4[N4 E] D -> Ineffa","seconds":19.1}
+    "Zibai-Columbina-Ineffa-Xilonen": {"kind":"lunarCrystallize","members":["Zibai","Columbina","Ineffa","Xilonen"],"text":"Ineffa N1 E -> Columbina E Q -> Xilonen E N2 -> Zibai E N1 Q? 4[N4 E] D -> Ineffa","seconds":19.1},
+    "Zibai-Illuga-Linnea-Columbina": {"kind":"lunarCrystallize","members":["Zibai","Illuga","Linnea","Columbina"],"text":"Zibai E 4[N4 E] Q -> Linnea N2 E -> Illuga Q -> Columbina E Q? -> Illuga E -> Zibai","seconds":19.6}
   },
   "Nefer": {
     "Nefer-Aino-Nahida-Lauma": {"kind":"lunarBloom","members":["Nefer","Aino","Nahida","Lauma"],"text":"Nefer N1 E 3[C D] E C 2[C D] N1 -> Nahida Q E -> Lauma Q E -> Aino E Q N1 -> Nefer","seconds":15.7},

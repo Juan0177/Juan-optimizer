@@ -15,6 +15,7 @@ import { useThreeRunning } from '@genshin-optimizer/gi/page-team/stygian-run' //
 import { FlowerIcon } from '@genshin-optimizer/gi/svgicons'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import { SIDEBAR_WIDTH, useNavLayout } from '@genshin-optimizer/gi/ui' // juanlab
+import { countUse } from '@genshin-optimizer/gi/usage'
 import ArticleIcon from '@mui/icons-material/Article'
 import BookIcon from '@mui/icons-material/Book'
 import ConstructionIcon from '@mui/icons-material/Construction'
@@ -340,7 +341,10 @@ const GuidesLink = memo(function GuidesLink({
       href={GUIDES_PATH}
       target="_blank"
       rel="noopener"
-      onClick={onClick}
+      onClick={() => {
+        countUse('guides')
+        onClick?.()
+      }}
       aria-label={showLabel ? undefined : label}
       sx={[navItemSx(false), block && drawerItemSx]}
     >

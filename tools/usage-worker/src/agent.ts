@@ -1,6 +1,6 @@
 /** Machines that load pages: nobody's visit (every browser says it is a Mozilla) */
 const MACHINE =
-  /bot\b|crawl|spider|slurp|headless|lighthouse|prerender|facebookexternalhit/i
+  /bot\b|crawl|spider|slurp|headless|lighthouse|prerender|facebookexternalhit|google-inspectiontool|googleother|bingpreview|gtmetrix|ptst\/|pingdom/i
 
 /** (those built on another one first: they name it too) */
 const BROWSERS: [name: string, form: RegExp][] = [

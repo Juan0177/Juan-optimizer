@@ -78,7 +78,7 @@ function whom(
       .map(language.character)
   )
   return beside(
-    `<a href="${to(path)}" tabindex="-1">${face(view, name, { size, isNamed: true })}</a>`,
+    `<a href="${to(path)}" tabindex="-1" aria-hidden="true">${face(view, name, { size, isNamed: true })}</a>`,
     `<a href="${to(path)}"><b>${esc(language.character(name))}</b></a><small><a href="${to(teamPath(team))}">${esc(others)}</a></small>`
   )
 }

@@ -2,7 +2,7 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { expect, it } from 'vitest'
-import { newTeamOf } from './newTeam'
+import { newTeamOf, newTeamSlots } from './newTeam'
 
 const roster = (database: ArtCharDatabase, teamId: string) =>
   database.teams
@@ -10,6 +10,17 @@ const roster = (database: ArtCharDatabase, teamId: string) =>
     .loadoutData.map(
       (datum) => datum && database.teamChars.get(datum.teamCharId)!.key
     )
+
+it('has the places its address asks for, and only characters there are', () => {
+  for (const [asked, slots] of [
+    [undefined, ['', '', '', '']],
+    ['', ['', '', '', '']],
+    ['HuTao', ['HuTao', '', '', '']],
+    [',Bennett', ['', 'Bennett', '', '']],
+    ['HuTao,Nobody,HuTao,Bennett,Xingqiu', ['HuTao', '', '', 'Bennett']],
+  ] as const)
+    expect(newTeamSlots(asked)).toEqual(slots)
+})
 
 it('makes a team of the characters picked, in their order', () => {
   const database = new ArtCharDatabase(1, new SandboxStorage())

@@ -12,6 +12,7 @@ import type {
   SimContext,
   SimGear,
 } from '../../types'
+import { WornGear } from '../../wornGear'
 import { play } from '../kit'
 
 /** 20000 Max HP, 50% CRIT Rate, no other stats, every sheet value 3000 */
@@ -39,14 +40,18 @@ const hit =
   (c) =>
     c.hit(0, { path: [tag, 'dmg'], tag, element: 'pyro', label })
 const heal =
-  (target: CharacterKey, amount: number): Step =>
+  (
+    target: CharacterKey,
+    amount: number,
+    healer: CharacterKey = 'Bennett'
+  ): Step =>
   (c) =>
-    c.healAmount('Bennett', target, amount)
+    c.healAmount(healer, target, amount)
 
 const run = (
   text: string,
   steps: { Xiangling?: Steps; Bennett?: Steps },
-  gear: Partial<Record<CharacterKey, SimGear>>
+  gear: Partial<Record<CharacterKey, SimGear>> | WornGear
 ) =>
   play(text, ['Xiangling', 'Bennett'], {
     kits: {
@@ -110,6 +115,57 @@ describe('Song of Days Past 4pc', () => {
       { Bennett: { sets: { SongOfDaysPast: 4 } } }
     )
     expect(song(sim)).toEqual(['-', '15000'])
+  })
+
+  describe('with two healers', () => {
+    const SONG = 'SongOfDaysPast'
+    const tries: SimGear = { candidates: { weapons: [], sets: [SONG] } }
+    const wears: SimGear = { ...tries, sets: { [SONG]: 4 } }
+    const played = (gear: Parameters<typeof run>[2]) => {
+      const worn = WornGear.of(gear)
+      const sim = run(
+        'Bennett E -> Xiangling W6 N1',
+        {
+          Bennett: {
+            skill: [
+              [0, heal('Xiangling', 4000)],
+              [10, heal('Bennett', 5000, 'Xiangling')],
+            ],
+          },
+          Xiangling: normals,
+        },
+        worn
+      )
+      const first = sim.hits.find((h) => h.label === 'hit')
+      const songs = (first?.states ?? [])
+        .filter((s) => s.path[0] === SONG)
+        .map((s) => [s.owner, s.value])
+      return {
+        songs: Object.fromEntries(songs),
+        asked: Object.entries(worn.answers).flatMap(([member, own]) =>
+          Object.entries(own ?? {}).flatMap(([question, answer]) =>
+            question.startsWith(SONG) ? [`${member} ${answer}`] : []
+          )
+        ),
+      }
+    }
+
+    it('counts each one’s own heals for who would wear it, alone', () => {
+      expect(played({ Bennett: tries, Xiangling: tries })).toEqual({
+        songs: { Bennett: '4000', Xiangling: '5000' },
+        asked: [],
+      })
+      expect(played({ Bennett: wears }).songs).toEqual({ Bennett: '4000' })
+    })
+
+    it('is shared by those who wear it: what the other wears changes the play', () => {
+      expect(played({ Bennett: wears, Xiangling: wears }).songs).toEqual({
+        Bennett: '9000',
+      })
+      const one = played({ Bennett: wears, Xiangling: tries })
+      expect(one.songs).toEqual({ Bennett: '4000', Xiangling: '5000' })
+      expect(one.asked).toContain('Xiangling false')
+    })
   })
 })
 

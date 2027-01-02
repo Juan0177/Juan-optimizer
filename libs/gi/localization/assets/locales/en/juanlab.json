@@ -140,6 +140,39 @@
     },
     "entries": [
       {
+        "date": "2027-01-02",
+        "title": "Update to Stellar Optimizer 2.19.1",
+        "summary": "From the guides a team opens in KQM Theorycrafting with its builds and DPS, and \"Optimize\" starts a new team with that character; all guide teams are calculated again and KQM's DPS is more exact.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**Guides**: \"Open this team in the optimizer\" opens the team with its builds and DPS in KQM Theorycrafting, where you can change everything and run it again; \"Optimize\" on a character's page starts a new team with them in it.",
+              "**Guides**: all teams are calculated again, and each page shows the same DPS as KQM Theorycrafting.",
+              "**AI agents**: for the guides' teams they answer with what KQM Theorycrafting shows, and the Traveler's story bonuses count in their teams too."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**KQM Theorycrafting**: DPS is more exact for teams with follow-up attacks at the end of a rotation, and for artifact sets that count healing (Song of Days Past counts only its wearer's healing).",
+              "**Buffs for the active character**: they no longer go missing from attacks that land after a swap.",
+              "**Rotation search**: the builds and DPS listed for a rotation are the ones you get once you use it.",
+              "**Rotation timeline**: while Energy is shown and a Burst waits for it, the DPS of a marked part and the DPS so far count only the hits that land there.",
+              "**AI agents**: the artifact search keeps to the minimum stats asked for, and says which ones can't be reached."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The guides' teams open from the site's own data; short team links stay off, as Juan-optimizer has no service of its own for them yet.",
+              "Like the rest of the site, the guides send nothing to Stellar's visit counters.",
+              "No new texts to translate: the \"Weapons\" and \"Artifact sets\" links for visitors without JavaScript are in Italian."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2027-01-01",
         "title": "Update to Stellar Optimizer 2.18.0",
         "summary": "Character guides arrive: a new menu entry and a button on every card open, for each character, their best teams and weapons and sets ranked by DPS, with DPS and support apart; hundreds more teams and better Energy Recharge numbers.",

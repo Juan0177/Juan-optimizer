@@ -2,6 +2,7 @@
 // The game's names and pictures, and the site's releases, for the pages of the viewer
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { guidePath } from '../../../libs/gi/ui/src/components/character/guidePath.ts'
 
 const ROOT = join(import.meta.dirname, '..', '..', '..')
 const ART = join(ROOT, 'libs/gi/assets/src/gen')
@@ -34,30 +35,37 @@ export function artOf(kind, key) {
 }
 
 let known
-/** Names, rarities and elements by key, and every release with its day, the newest first */
+/**
+ * Names, rarities and elements by key, whose guide is at which address, and every release with its
+ * day, the newest first
+ */
 export function gameFacts() {
   if (known) return known
   const { char, weapon } = readJson(STATS)
   const named = (file) => readJson(join(NAMES, `${file}_gen.json`))
-  const characters = named('charNames')
+  const names = named('charNames')
   const weapons = named('weaponNames')
-  const travelers = Object.keys(characters)
+  const travelers = Object.keys(names)
     .map((key) => key.match(/^Traveler(\w{3,})F$/)?.[1])
     .filter(Boolean)
-  known = {
-    characters: Object.fromEntries([
-      ...Object.entries(char.data).map(([key, { rarity, ele }]) => [
-        key,
-        { name: characters[key] ?? key, rarity, element: ele },
-      ]),
-      ...travelers.map((element) => [
-        `Traveler${element}`,
-        {
-          name: `Traveler (${element})`,
-          ...{ rarity: 5, element: element.toLowerCase() },
-        },
-      ]),
+  const characters = Object.fromEntries([
+    ...Object.entries(char.data).map(([key, { rarity, ele }]) => [
+      key,
+      { name: names[key] ?? key, rarity, element: ele },
     ]),
+    ...travelers.map((element) => [
+      `Traveler${element}`,
+      {
+        name: `Traveler (${element})`,
+        ...{ rarity: 5, element: element.toLowerCase() },
+      },
+    ]),
+  ])
+  known = {
+    characters,
+    guides: Object.fromEntries(
+      Object.keys(characters).map((key) => [guidePath(key).slice(0, -1), key])
+    ),
     weapons: Object.fromEntries(
       Object.entries(weapons).map(([key, name]) => [
         key,

@@ -135,7 +135,8 @@ export function teamOptHitUIData(
 /**
  * Each member's stats as its character screen shows them, with the builds and weapons of a Team
  * Optimize result (without one: what is equipped now): the member alone, every effect a switch
- * turns on off, no teammates' buffs, resonance or extra buffs
+ * turns on off, no teammates' buffs, resonance or extra buffs. The Traveler's story bonuses are on
+ * that screen: as their switches are.
  */
 export function teamOptSheetUIData(
   database: ArtCharDatabase,
@@ -147,6 +148,7 @@ export function teamOptSheetUIData(
   const { arts, weapons } = result
     ? teamOptResultGear(database, teamId, result)
     : { arts: {}, weapons: {} }
+  const members = teamOptMembers(database, teamId)
   const teamData = getTeamDataWith(database, teamId, {
     arts,
     weapons,
@@ -154,11 +156,19 @@ export function teamOptSheetUIData(
     ownBuild: false,
     ownKit: false,
     extraConditionals: {},
+    conditionalOverrides: Object.fromEntries(
+      members.flatMap(({ characterKey, teamChar }) => {
+        const switches: Partial<Record<string, Record<string, string>>> =
+          teamChar.conditional
+        const story = switches['Traveler']
+        return story ? [[characterKey, { Traveler: story }]] : []
+      })
+    ),
     teamConditional: { resonance: {}, reaction: {} },
   })
   if (!teamData) return undefined
   return Object.fromEntries(
-    teamOptMembers(database, teamId).flatMap(({ characterKey }) => {
+    members.flatMap(({ characterKey }) => {
       const own = teamData[characterKey]
       const target =
         own &&

@@ -1,6 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { rotationAttacks } from '../../rotationAttacks'
-import type { SimHit } from '../../types'
+import type { KitModel, SimHit } from '../../types'
 import { hitsOf, play } from '../kit'
 
 /** Every hit at `path`: how old the stats it uses are, and how long after the cast it lands */
@@ -57,6 +57,46 @@ describe('attacks that keep the stats of their cast', () => {
     const [strike] = hitsOf(sim, 'Lyney', 'charged.pyrotechnic')
     const skill = sim.actions.find((a) => a.text === 'E')!
     expect(strike.snapshotT).toBeLessThan(skill.start)
+  })
+})
+
+describe('an attack that keeps its stats and lands with the same buffs on', () => {
+  const kept = (text: string) => {
+    const still: KitModel = {
+      characterKey: 'Bennett',
+      element: 'pyro',
+      source: 'test',
+      act: () => ({ frames: 1 }),
+    }
+    const sim = play(text, ['Fischl', 'Bennett'], {
+      kits: {
+        Bennett: still,
+        Fischl: {
+          ...still,
+          characterKey: 'Fischl',
+          element: 'electro',
+          act(ctx, _state, action) {
+            if (action.kind === 'skill')
+              ctx.hit(60, {
+                path: ['skill', 'dmg'],
+                tag: 'skill',
+                element: 'electro',
+                label: 'Probe',
+                snapshotDelay: 0,
+              })
+            return { frames: 1 }
+          },
+        },
+      },
+    })
+    return rotationAttacks(sim).Fischl?.[0].statSnapshots?.map(
+      ({ stat, onField }) => `${stat} ${onField}`
+    )
+  }
+
+  it('has those of its user on the field, gone by then or not: some buffs are for the active member alone', () => {
+    expect(kept('Fischl E W2')).toBeUndefined()
+    expect(kept('Fischl E -> Bennett W2')).toContain('atk Fischl')
   })
 })
 

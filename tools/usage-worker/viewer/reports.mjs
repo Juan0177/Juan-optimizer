@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import names from '../../../libs/gi/usage/src/names.json' with { type: 'json' }
 import { chatNumbers, readChats } from './chats.mjs'
 import { compareVersions, errorList } from './errors.mjs'
+import { guideNumbers, readGuides } from './guides.mjs'
 import { LINKS, linkNumbers } from './links.mjs'
 import { isOf, usageNumbers } from './numbers.mjs'
 import { reading } from './reading.mjs'
@@ -63,8 +64,16 @@ export function createReports(where) {
     ;[links] = await queryLinks(LINKS)
   })
   let chats
+  const NONE = { days: [], minutes: [] }
   const chatReads = reading(async () => {
-    chats = where === '--local' ? { days: [], minutes: [] } : await readChats()
+    chats = where === '--local' ? NONE : await readChats()
+  })
+  let guides
+  const guideReads = reading(async () => {
+    guides =
+      where === '--local'
+        ? NONE
+        : await readGuides({ cache: join(STATE, 'guides') })
   })
 
   /** An error's places, kept once they are known: a source map takes a second to read */
@@ -96,19 +105,21 @@ export function createReports(where) {
     async usage(filters, wants) {
       const isLinksKnown = !!links || !!linkReads.state().error
       const isChatsKnown = !!chats || !!chatReads.state().error
+      const isGuidesKnown = !!guides || !!guideReads.state().error
       await Promise.all([
         read(wants),
         linkReads.ask(wants, isLinksKnown, LINKS_MAX_AGE),
         chatReads.ask(wants, isChatsKnown),
+        guideReads.ask(wants, isGuidesKnown),
       ])
       const choice = JSON.stringify(filters)
       if (data && !numbersOf.has(choice))
         numbersOf.set(choice, usageNumbers(data, filters, languages))
       const numbers = numbersOf.get(choice)
       const state = reads.state()
-      const others = [linkReads.state(), chatReads.state()]
+      const others = [linkReads, chatReads, guideReads].map((x) => x.state())
       const isReading = [state, ...others].some((x) => x.isReading)
-      const [{ error }, { error: chatError }] = others
+      const [{ error }, { error: chatError }, { error: guideError }] = others
       return {
         ...{ where, ...state, isReading },
         numbers: numbers && {
@@ -121,6 +132,10 @@ export function createReports(where) {
             },
           },
           links: { ...(links && linkNumbers(links, filters)), error },
+          guides: {
+            ...(guides && guideNumbers(guides, filters, numbers.days)),
+            error: guideError,
+          },
         },
       }
     },

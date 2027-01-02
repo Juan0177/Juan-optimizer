@@ -1,6 +1,9 @@
 import type { Picture } from './markup'
 import type { Texts } from './texts'
 
+/** The event on the page's document with each answer, for the counts (seo/count.ts) */
+export const CALCULATED = 'stellar-calculated'
+
 /** What the calculator's page has in it for its script (made by seo/calculator.mts) */
 export interface PageData {
   /** Where a namespace of the game's texts is, from the site's root */

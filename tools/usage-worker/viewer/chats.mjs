@@ -1,11 +1,6 @@
 // The connector (tools/mcp-worker) in ChatGPT, Claude and other chats: how often each of its tools
-// answered, and where. Its Worker writes that to Workers Analytics Engine, which has a free allowance
-// of its own: no D1 row is read or written.
-import { join } from 'node:path'
-import { wrangler } from './wrangler.mjs'
-
-const WORKER = join(import.meta.dirname, '../../mcp-worker')
-const API = 'https://api.cloudflare.com/client/v4/accounts'
+// answered, and where, from Workers Analytics Engine.
+import { analyticsQuery, startOf } from './analytics.mjs'
 
 export const TOOLS = {
   get_team_dps: "A team's DPS",
@@ -16,14 +11,13 @@ export const TOOLS = {
 
 /** What is kept (three months), by the day, and the last two days by five minutes */
 const rowsOf = (every, back) =>
-  `SELECT toUnixTimestamp(toStartOfInterval(timestamp, INTERVAL ${every})) AS at, blob1 AS app, blob2 AS tool, blob3 AS ending, SUM(_sample_interval) AS times FROM stellar_mcp WHERE timestamp > NOW() - INTERVAL ${back} GROUP BY at, app, tool, ending FORMAT JSON`
+  `SELECT ${startOf(every)} AS at, blob1 AS app, blob2 AS tool, blob3 AS ending, SUM(_sample_interval) AS times FROM stellar_mcp WHERE timestamp > NOW() - INTERVAL ${back} GROUP BY at, app, tool, ending FORMAT JSON`
 const SQL = {
   days: rowsOf("'1' DAY", "'90' DAY"),
   minutes: rowsOf("'5' MINUTE", "'2' DAY"),
 }
 
-/** With your own wrangler login, as all the viewer reads */
-export async function readChats(ask = wranglerAsk()) {
+export async function readChats(ask = analyticsQuery()) {
   const entries = Object.entries(SQL).map(async ([name, sql]) => [
     name,
     (await ask(sql)).map((row) => ({
@@ -33,24 +27,6 @@ export async function readChats(ask = wranglerAsk()) {
     })),
   ])
   return Object.fromEntries(await Promise.all(entries))
-}
-
-function wranglerAsk() {
-  const signedIn = (async () => {
-    const said = await wrangler(WORKER, ['auth', 'token', '--json'])
-    const { token } = JSON.parse(said.slice(said.indexOf('{')))
-    const headers = { Authorization: `Bearer ${token}` }
-    const { result } = await (await fetch(API, { headers })).json()
-    return { headers, url: `${API}/${result[0].id}/analytics_engine/sql` }
-  })()
-  return async (sql) => {
-    const { headers, url } = await signedIn
-    const answer = await fetch(url, { method: 'POST', headers, body: sql })
-    const text = await answer.text()
-    // (no rows before the first answer is counted)
-    if (answer.ok) return JSON.parse(text).data
-    throw new Error(`Cloudflare: ${text.trim().split('\n')[0].slice(0, 200)}`)
-  }
 }
 
 const sum = (rows) => rows.reduce((all, { times }) => all + times, 0)

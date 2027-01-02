@@ -1,3 +1,4 @@
+export { isCounted } from './browser'
 export type { Early } from './early'
 export { useCounted } from './hooks'
 export type { PageName, RunName, RunWhy, ToolName, UseName } from './names'
@@ -11,6 +12,5 @@ export {
   countRun,
   countStart,
   countUse,
-  isCounted,
   setCounted,
 } from './visit'

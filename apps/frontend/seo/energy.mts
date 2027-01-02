@@ -55,7 +55,7 @@ ${rows
       energyNeedOf(isOne ? first : last),
     ] as const
     return `<tr class="${element}" data-also="${alsoCalled(view, [name])}"><td class="whom">${beside(
-      `<a href="${to(path)}" tabindex="-1">${face(view, name, { size: 44, isNamed: true })}</a>`,
+      `<a href="${to(path)}" tabindex="-1" aria-hidden="true">${face(view, name, { size: 44, isNamed: true })}</a>`,
       `<a href="${to(path)}"><b>${esc(language.character(name))}</b></a><small>${html(t.teams, { count: own.length })}</small>`
     )}</td><td class="shown"><span class="range">${isOne ? '' : span('all', ends)}${span('usual', usualNeed(own))}</span></td><td class="n" data-at="${esc(t.usually)}"><b>${energyRange(own, language)}</b></td>${cell(t.least, first)}${isOne ? `<td class="n" data-at="${esc(t.most)}">–</td>` : cell(t.most, last)}</tr>`
   })

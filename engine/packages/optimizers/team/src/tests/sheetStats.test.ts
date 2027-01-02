@@ -1,4 +1,5 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import { TRAVELER_STORY } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
@@ -46,6 +47,23 @@ describe("a member's stats as its character screen shows them", () => {
     expect(sheet).toBeGreaterThan(0)
     expect(final).toBeGreaterThan(sheet * 1.2)
     expect(sheet).toBeCloseTo(alone, 6)
+  })
+
+  it('has the Traveler’s story bonuses, as their switches are', () => {
+    const { database, teamId, teamCharIds } = team(['TravelerCryo', 'Bennett'])
+    const energyRecharge = () =>
+      teamOptSheetUIData(
+        database,
+        teamId,
+        'F',
+        initTeamOpt()
+      )?.TravelerCryo?.get(uiInput.total.enerRech_).value
+    expect(energyRecharge()).toBeCloseTo(1, 6)
+    const switches: Partial<Record<string, Record<string, string>>> = {
+      Traveler: Object.fromEntries(TRAVELER_STORY.map((each) => [each, 'on'])),
+    }
+    database.teamChars.set(teamCharIds[0], { conditional: switches })
+    expect(energyRecharge()).toBeCloseTo(1.2, 6)
   })
 })
 

@@ -200,7 +200,7 @@ export const alsoCalled = ({ language }: View, characters: readonly string[]) =>
 
 const FIND = scriptTag('find.js')
 const findField = ({ language: { texts } }: View, end = '') =>
-  `<label class="find" hidden>${icon('search')}<input type="search" placeholder="${esc(texts.live.searchCharacters)}" aria-label="${esc(texts.live.searchCharacters)}" autocomplete="off" enterkeyhint="search" />${end}</label>`
+  `<label class="find">${icon('search')}<input type="search" placeholder="${esc(texts.live.searchCharacters)}" aria-label="${esc(texts.live.searchCharacters)}" autocomplete="off" enterkeyhint="search" />${end}</label>`
 /** A field that leaves only the rows with `data-also` that have what is typed in them; `before`: links */
 export const finder = (view: View, before = '') =>
   `<div class="tools" id="find">${before}${findField(view)}
@@ -233,10 +233,10 @@ export const filters = (
 ${groups
   .map(
     ({ name, options }) =>
-      `<div role="group" aria-label="${esc(name)}" hidden>${options.map(({ is, shown, name: title, kind }) => `<button type="button"${kind ? ` class="${kind}"` : ''} aria-pressed="false" data-only="${is}"${title ? ` title="${esc(title)}" aria-label="${esc(title)}"` : ''}>${shown}</button>`).join('')}</div>`
+      `<div role="group" aria-label="${esc(name)}">${options.map(({ is, shown, name: title, kind }) => `<button type="button"${kind ? ` class="${kind}"` : ''} aria-pressed="false" data-only="${is}"${title ? ` title="${esc(title)}" aria-label="${esc(title)}"` : ''}>${shown}</button>`).join('')}</div>`
   )
   .join('\n')}
-<button type="button" class="clear" title="${esc(clear)}" aria-label="${esc(clear)}" disabled hidden>${icon('reset')}</button></div>
+<button type="button" class="clear" title="${esc(clear)}" aria-label="${esc(clear)}" disabled>${icon('reset')}</button></div>
 <p class="nobody" role="status" hidden>${esc(none)}</p>
 ${FIND}`
 
@@ -260,10 +260,11 @@ export const characterTiles = (
 /** The splash art of a page's character, wide */
 export function splash(view: View, name: string) {
   const { key } = characterOf(view, name)
-  const { small, large, face: at } = view.art.splash(key)
+  const { small, large, phone, face: at } = view.art.splash(key)
   // (the picture is about 1.8 times as wide as its place, which is to have the face in its middle)
   const x = Math.min(1, Math.max(0, (1.8 * at[0] - 0.5) / 0.8))
-  return `<img class="splash" src="${view.to(small)}" srcset="${view.to(small)} 1024w, ${view.to(large)} 2048w" sizes="(max-width:800px) 760px, 1120px" alt="${esc(view.language.character(name))}" width="1024" height="512" fetchpriority="high" style="object-position:${(x * 100).toFixed(0)}% 50%" />`
+  // (its height on a phone is 80% of the width up to there: pages.css)
+  return `<picture class="splash"><source media="(max-width:525px)" srcset="${view.to(phone)}" /><img src="${view.to(small)}" srcset="${view.to(small)} 1024w, ${view.to(large)} 2048w" sizes="(max-width:800px) 840px, 1000px" alt="${esc(view.language.character(name))}" width="1024" height="512" fetchpriority="high" style="object-position:${(x * 100).toFixed(0)}% 50%" /></picture>`
 }
 
 /** The splash art of a team's member, upright */

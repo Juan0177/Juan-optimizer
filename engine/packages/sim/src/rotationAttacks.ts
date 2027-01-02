@@ -448,10 +448,13 @@ function playAttacks(
         new Map([...late].map((place) => [place, settled[place]]))
       )
     }
-    if (then === states) return undefined
+    // (what the sheets give the active member alone goes by who that is, with the same buffs on)
+    const sameField = onField === (hit.onField ?? characterKey)
+    if (sameField && then === states) return undefined
     // (the hit's own states stand at both times)
     const standing = new Map([...own.keys()].map((p) => [p, states[p]]))
-    if (own.size && withChanges(then, standing) === states) return undefined
+    if (sameField && own.size && withChanges(then, standing) === states)
+      return undefined
     const stats = castStatsOf(hit)
     /** (the hit's own states hold at the snapshot too, unless it snapshotted another value) */
     const takenStates = () => {
