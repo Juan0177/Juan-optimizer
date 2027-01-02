@@ -6,6 +6,7 @@ import { buildSync, transformSync } from 'esbuild'
 // biome-ignore lint/style/noRestrictedImports: build-time Node code, by the same rule as the app
 import { directionOf } from '../../../libs/gi/i18n/src/siteLanguage'
 import type { BetaContent } from '../vite-plugin-released.mts'
+import { feedbackForm, generatedNote } from './feedback.mts'
 import { fontTags } from './fonts.mts'
 import { drawingsFor } from './icons.mts'
 import {
@@ -111,14 +112,15 @@ export const readLoc = (file: string) =>
 /** Something to copy: a command, settings, a rotation */
 export const code = (text: string) => `<pre><code>${esc(text)}</code></pre>`
 
-/** A style sheet of this folder, as it stands in a page's head */
-export function styleTag(file: string) {
+function styleOf(file: string) {
   const css = readFileSync(resolve(import.meta.dirname, file), 'utf8')
-  const { code } = transformSync(css, { loader: 'css', minify: true })
-  return `<style>${code.trim()}</style>`
+  return transformSync(css, { loader: 'css', minify: true }).code.trim()
 }
+/** A style sheet of this folder, as it stands in a page's head */
+export const styleTag = (file: string) => `<style>${styleOf(file)}</style>`
 const STYLE = styleTag('pages.css')
-/** …and a script of this folder, as it stands at the end of a page's body */
+const ONE_ROW = styleOf('oneRow.css')
+/** …and a script of this folder, which runs once the page is there */
 export function scriptTag(file: string) {
   const js = readFileSync(resolve(import.meta.dirname, file), 'utf8')
   const { code } = transformSync(js, { format: 'esm', minify: true })
@@ -127,6 +129,9 @@ export function scriptTag(file: string) {
 
 const COPY = scriptTag('copy.js')
 const GEAR = scriptTag('gear.js')
+const FEEDBACK = scriptTag('feedback.js')
+/** (before a page's own script, which asks it for the fight) */
+const FIGHT = scriptTag('fight.js')
 const [COUNT] = buildSync({
   entryPoints: [resolve(import.meta.dirname, 'count.ts')],
   ...{ bundle: true, minify: true, write: false },
@@ -147,12 +152,8 @@ export const LEAVE_WWW = `<script>try{if(location.hostname.startsWith('www.')&&!
  */
 export const KEEP_SOURCE = `<script>try{let l=location,m=/[?&]came=([\\w.:-]+)$/.exec(l.search),r=document.referrer,h=m?m[1]:r&&new URL(r).host;if(m)history.replaceState(history.state,'',l.pathname+l.search.slice(0,m.index)+l.hash);if(h&&h.replace(/^www\\./,'')!==l.host.replace(/^www\\./,'')&&!localStorage.getItem('stellar-notrack')&&!/[?&]notrack/.test(l.search))sessionStorage.setItem('stellar-from',JSON.stringify(h.replace(/^www\\./,'')))}catch{}</script>`
 
-/**
- * In the header: a cap on the logo in the holidays (isHolidaySeason in libs/gi/theme), and the page's
- * own tab in the middle where they don't all fit
- */
-// (juanlab: `?.`, the pages have no cap: our logo is not Stellar's)
-const HEADER = `<script>{let d=new Date,m=d.getMonth(),q=s=>document.querySelector('.top '+s),a=q('[aria-current]'),b=a&&a.getBoundingClientRect();if(m==11||!m&&d.getDate()<7)q('.cap')?.removeAttribute('hidden');if(b)q('nav').scrollLeft+=b.left+b.width/2-innerWidth/2}</script>`
+/** In the header: the page's own tab in the middle where they don't all fit */
+const HEADER = `<script>{let q=s=>document.querySelector('.top '+s),a=q('[aria-current]'),b=a&&a.getBoundingClientRect();if(b)q('nav').scrollLeft+=b.left+b.width/2-innerWidth/2}</script>`
 
 /** Search engines show about this much of a title */
 export const MAX_TITLE = 62
@@ -172,18 +173,13 @@ export function fitDescription(text: string, path: string) {
   return fitted
 }
 
-/** What fits beside the name in the header from 1360 px on (pages.css), in Latin letters */
-const MAX_LETTERS = 108
-/** Whether the header's links need a line of their own: Cyrillic letters are wider, Chinese ones twice as wide */
-function isLong(texts: readonly string[]) {
+/** From how many pixels on the header is one row, as measured: Cyrillic letters are wider, Chinese ones twice as wide */
+function oneRowFrom(texts: readonly string[], hasBeta: boolean) {
   const letters = texts.join('')
   const count = (script: RegExp) => letters.match(script)?.length ?? 0
-  return (
-    letters.length +
-      0.2 * count(/[\u0400-\u04ff]/g) +
-      count(/[\u1100-\uffdc]/g) >
-    MAX_LETTERS
-  )
+  const width =
+    letters.length + 0.2 * count(/[\u0400-\u04ff]/g) + count(/[\u1100-\uffdc]/g)
+  return 10 * Math.ceil((505 + 7.55 * width + (hasBeta ? 80 : 0)) / 10)
 }
 
 /** What a link to a page is shown with */
@@ -191,7 +187,8 @@ export const PREVIEW = { width: 1200, height: 630 }
 const SITE_PICTURE = 'og-image.png?v=2'
 
 /** With a space before small print, which has a line of its own here: many readers drop the tags */
-const spaced = (body: string) => body.replace(/(\S)<small>/g, '$1 <small>')
+export const spaced = (body: string) =>
+  body.replace(/(\S)<small>/g, '$1 <small>')
 
 export function page({
   opts,
@@ -207,6 +204,7 @@ export function page({
   extraLd = [],
   head = '',
   tips,
+  drawn = body,
   isAnywhere = false,
 }: {
   opts: Options
@@ -227,10 +225,12 @@ export function page({
   head?: string
   /** Where what the tooltips of its weapons and artifact sets say is (gearTips.mts), from the page */
   tips?: string
+  /** All it can show, where its script changes that: for the icons (switched.mts) */
+  drawn?: string
   /** It is shown at any address: its links cannot start from there */
   isAnywhere?: boolean
 }) {
-  const { lang, folder, texts, html } = language
+  const { lang, folder, texts, guides, html } = language
   const { shell } = texts
   const path = folder + name
   const url = opts.siteUrl + path
@@ -249,6 +249,11 @@ export function page({
     ...numberLinks(texts).slice(1),
   ]
   const open = html(shell.open, { site: opts.siteName })
+  const beta = opts.exclude ? undefined : opts.beta?.label
+  const oneRow = oneRowFrom(
+    [...nav.map(([, words]) => words), guides, open],
+    !!beta
+  )
   const preview = opts.siteUrl + (picture?.file ?? SITE_PICTURE)
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -318,15 +323,16 @@ ${isTranslated && index ? `${alternates(opts.siteUrl, name).join('\n')}\n` : ''}
 <meta name="twitter:image" content="${preview}" />
 <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 ${fontTags(lang, up)}${STYLE}
+<style media="(min-width:${oneRow}px)">${ONE_ROW}</style>
 ${isPublic(opts) ? `${LEAVE_WWW}\n` : ''}${KEEP_SOURCE}
-${head}</head>
+${drawn === body ? '' : FIGHT}${head}</head>
 <body${tips ? ` data-tips="${tips}"` : ''}>
-${drawingsFor(body)}<header class="top${isLong([...nav.map(([, words]) => words), open]) ? ' long' : ''}">
-<div>${logo(opts.siteName, up, home, opts.exclude ? undefined : opts.beta?.label)}<a class="open" href="${home}">${open}</a></div>
+${drawingsFor(drawn)}<header class="top">
+<div>${logo(opts.siteName, up, home, guides, beta)}<a class="open" href="${home}">${open}</a></div>
 <nav>${nav.map(([to, words]) => link(to, words, to === section?.path ? ` aria-current="${to === name ? 'page' : 'true'}"` : '')).join('')}</nav>
 </header>${HEADER}
 <main>
-${
+${nav.some(([to]) => to === section?.path) ? `${generatedNote(language, opts.siteName)}\n` : ''}${
   breadcrumb.length > 2
     ? `<nav class="crumbs">${breadcrumb
         .slice(0, -1)
@@ -349,6 +355,7 @@ ${language === ENGLISH && body.includes('<pre>') ? COPY : ''}${tips ? GEAR : ''}
     .join('')}</ul>
 ${isTranslated ? `<ul class="languages">${LANGUAGES.map((known) => `<li>${known.lang === lang ? `<span aria-current="true">${known.name}</span>` : `<a href="${up}${folderOf(known.lang)}${name}" lang="${known.lang}" hreflang="${known.lang}">${known.name}</a>`}</li>`).join('')}</ul>\n` : ''}<p>${html(shell.notAffiliated, { site: opts.siteName })}</p>
 </div></footer>
+${feedbackForm(language)}${FEEDBACK}
 ${opts.bodyEndHtml ?? ''}${countTag(name)}
 </body>
 </html>

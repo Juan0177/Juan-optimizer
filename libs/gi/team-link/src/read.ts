@@ -284,6 +284,9 @@ function readTeam(raw: unknown, index: number): TeamLink['teams'][number] {
       const build = readBuild(characterKey, m, at, problem, num)
       if (!build) return
       member.build = build
+      const weapon = isObject(m['weapon']) ? m['weapon'] : {}
+      if (bool(weapon['locked'], `${at}.weapon.locked`))
+        member.isWeaponLocked = true
     }
     members.push(member)
   })

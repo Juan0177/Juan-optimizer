@@ -5,6 +5,7 @@ import {
   calculatorParts,
 } from './calculator.mts'
 import { energyNeedOf, energyRange, usualNeed } from './characterTeams.mts'
+import { fightButtons } from './fights.mts'
 import type { Language } from './language.mts'
 import {
   alsoCalled,
@@ -18,6 +19,7 @@ import {
 } from './parts.mts'
 import { type OwnTeam, teamsOf } from './roles.mts'
 import { ENERGY_PATH, esc, page } from './shell.mts'
+import { numbers, switched } from './switched.mts'
 import { type SiteCharacter, teamLabel, teamPath } from './teams.mts'
 import { fill } from './texts'
 
@@ -63,17 +65,15 @@ ${rows
 </tbody></table>`
 }
 
-export function energyPage(
+function energyBody(
   site: Site,
-  files: CalculatorFiles,
-  language: Language
+  language: Language,
+  calculator: ReturnType<typeof calculatorParts>
 ) {
-  const { opts, data, characters } = site
+  const { data, characters } = site
   const view = viewIn(site, language)
-  const { texts, html, to, character: nameOf } = language
-  const { energy: t, shell } = texts
-  const { game } = data
-  const calculator = calculatorParts(view, files, 'energy')
+  const { texts, html, character: nameOf } = language
+  const { energy: t } = texts
   const rows = characters
     .map((character) => ({
       character,
@@ -86,50 +86,53 @@ export function energyPage(
         language.lang
       )
     )
-  const body = `<section class="opening plain">
+  return `<section class="opening plain">
 <h1>${html(t.heading)}</h1>
 <p class="lead">${html(t.lead)}</p>
 </section>
+${fightButtons(view)}
 ${calculator.form}
 <h2>${html(t.howMuch)}</h2>
 ${finder(view)}
-${needsTable(view, rows)}
-<p class="note">${html(t.note)}</p>
-<div class="thirds">
-<section>
-<h2>${html(t.counted)}</h2>
-<p>${html(t.countedText, { count: data.teams.length })}</p>
-</section>
-<section>
-<h2>${html(t.differs)}</h2>
-<p>${html(t.differsText)}</p>
-</section>
-<section>
-<h2>${html(t.inGame)}</h2>
-<p>${html(t.inGameText, { site: opts.siteName }, [to('')])}</p>
-</section>
-</div>
+${numbers(needsTable(view, rows))}
 ${calculator.data}`
-  return page({
-    opts,
-    path: ENERGY_PATH,
-    language,
-    title: fill(t.title, { game }),
-    description: fill(t.description, { game }),
-    body,
-    tips: tipsOf(view),
-    head: calculator.head,
-    dateModified: data.generated,
-    extraLd: [
-      calculatorApp(
-        t.heading,
-        `${opts.siteUrl}${language.folder}${ENERGY_PATH}`,
-        t.features
-      ),
-    ],
-    breadcrumb: [
-      { name: opts.siteName, path: '' },
-      { name: shell.energy, path: ENERGY_PATH },
-    ],
-  })
+}
+
+export function energyPage(
+  site: Site,
+  files: CalculatorFiles,
+  language: Language
+) {
+  const { opts, data } = site
+  const view = viewIn(site, language)
+  const { energy: t, shell } = language.texts
+  const { game } = data
+  const calculator = calculatorParts(view, files, 'energy')
+  return switched(
+    site,
+    (site) => energyBody(site, language, calculator),
+    (parts) =>
+      page({
+        ...parts,
+        opts,
+        path: ENERGY_PATH,
+        language,
+        title: fill(t.title, { game }),
+        description: fill(t.description, { game }),
+        tips: tipsOf(view),
+        head: calculator.head,
+        dateModified: data.generated,
+        extraLd: [
+          calculatorApp(
+            t.heading,
+            `${opts.siteUrl}${language.folder}${ENERGY_PATH}`,
+            t.features
+          ),
+        ],
+        breadcrumb: [
+          { name: opts.siteName, path: '' },
+          { name: shell.energy, path: ENERGY_PATH },
+        ],
+      })
+  )
 }

@@ -158,14 +158,15 @@ describe('the Energy Recharge a team needs', () => {
   })
 
   it('goes by who plays, as simulate_team does', async () => {
+    const asPro = {
+      members: NATIONAL.map(({ character }) =>
+        worn(character, UNARMED[character]!, character === 'Raiden' ? 0 : 6)
+      ),
+    }
+    const { rotation } = await ask(asPro)
     const played = await Promise.all(
       (['pro', 'normal', 'casual'] as const).map(async (playerSkill) => {
-        const team = {
-          members: NATIONAL.map(({ character }) =>
-            worn(character, UNARMED[character]!, character === 'Raiden' ? 0 : 6)
-          ),
-          fight: { playerSkill },
-        }
+        const team = { ...asPro, rotation, fight: { playerSkill } }
         const { data } = await agent.call('simulate_team', team)
         const simulated = data as unknown as {
           rotationSeconds: number

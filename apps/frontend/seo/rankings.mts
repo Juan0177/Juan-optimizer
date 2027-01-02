@@ -4,6 +4,7 @@
  */
 import { asDps, bestBuild, gain, gainText } from './characterTeams.mts'
 import { isFiveStar, type Upgrades } from './facts'
+import { fightButtons } from './fights.mts'
 import type { Language } from './language.mts'
 import {
   alsoCalled,
@@ -26,7 +27,7 @@ import {
   RANKING_PATH,
   TEAMS_PATH,
 } from './shell.mts'
-import { method } from './teamPages.mts'
+import { numbers, switched } from './switched.mts'
 import {
   names,
   type SiteCharacter,
@@ -158,24 +159,18 @@ ${rows
 </tbody></table>`
 }
 
-export function rankingPage(site: Site, language: Language) {
-  const { opts, data, characters } = site
+function rankingBody(site: Site, language: Language) {
+  const { data, characters } = site
   const view = viewIn(site, language)
   const { texts, html, to } = language
-  const { ranking: t, words, shell } = texts
+  const { ranking: t } = texts
   const { game } = data
   const mains = mainCharacters(data, characters)
   const fiveStars = mains.filter(isOfFiveStar)
   const others = mains.filter((each) => !isOfFiveStar(each))
   const judged = judgedCharacters(data, characters).filter(isOfFiveStar)
   const [{ character: first }] = byDps(fiveStars, 0)
-  const body = `<section class="hero titled ${first.element}">
-<h1>${html(t.heading)}</h1>
-<p class="lead">${html(t.lead, { game })}</p>
-${splash(view, first.name)}
-</section>
-${finder(view)}
-<section data-group>
+  const tables = `<section data-group>
 <h2>${html(t.fiveStars)}</h2>
 ${rankingTable(view, fiveStars, 0)}
 <p class="note">${html(t.note)}</p>
@@ -187,7 +182,6 @@ ${rankingTable(view, others, 6)}
 <div class="halves">
 <section>
 <h2>${html(t.firstC1)}</h2>
-<p class="note">${html(t.firstC1Text)}</p>
 ${gainsTable(view, judged, ({ upgrades }) => ({ dps: upgrades.free[1] }))}
 </section>
 <section>
@@ -197,27 +191,42 @@ ${gainsTable(view, judged, ({ upgrades }) => ({ dps: upgrades.free[2] }))}
 </div>
 <section>
 <h2>${html(t.firstWeapon)}</h2>
-<p class="note">${html(t.firstWeaponText)}</p>
 ${gainsTable(view, judged, ({ upgrades: { weapon, withWeapon } }) =>
   weapon?.isSignature && withWeapon ? { weapon, dps: withWeapon[0] } : undefined
 )}
+</section>`
+  return `<section class="hero titled ${first.element}">
+<h1>${html(t.heading)}</h1>
+<p class="lead">${html(t.lead, { game })}</p>
+${splash(view, first.name)}
 </section>
-<p class="note">${html(t.noTierList)}</p>
-<h2>${html(words.howCalculated)}</h2>
-${method(data, language)}
+${fightButtons(view)}
+${finder(view)}
+${numbers(tables)}
 <p>${html(t.more, { count: data.teams.length }, [to(TEAMS_PATH), to(CALCULATOR_PATH)])}</p>`
-  return page({
-    opts,
-    path: RANKING_PATH,
-    language,
-    title: fill(t.title, { game }),
-    description: fill(t.description, { game }),
-    body,
-    tips: tipsOf(view),
-    dateModified: data.generated,
-    breadcrumb: [
-      { name: opts.siteName, path: '' },
-      { name: shell.ranking, path: RANKING_PATH },
-    ],
-  })
+}
+
+export function rankingPage(site: Site, language: Language) {
+  const { opts, data } = site
+  const { ranking: t, shell } = language.texts
+  const { game } = data
+  return switched(
+    site,
+    (site) => rankingBody(site, language),
+    (parts) =>
+      page({
+        ...parts,
+        opts,
+        path: RANKING_PATH,
+        language,
+        title: fill(t.title, { game }),
+        description: fill(t.description, { game }),
+        tips: tipsOf(viewIn(site, language)),
+        dateModified: data.generated,
+        breadcrumb: [
+          { name: opts.siteName, path: '' },
+          { name: shell.ranking, path: RANKING_PATH },
+        ],
+      })
+  )
 }

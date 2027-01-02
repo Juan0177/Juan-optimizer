@@ -12,14 +12,15 @@ const isCode = (file: string) =>
   /\.[mc]?[jt]sx?$/.test(file) && !/\.test\.[jt]sx?$/.test(file)
 
 it('no code of the site has the address of a server of Stellar Optimizer', () => {
-  const found = ['libs', 'apps/frontend/src'].flatMap((folder) =>
-    readdirSync(join(ROOT, folder), { recursive: true, encoding: 'utf8' })
-      .filter((file) => isCode(file) && !file.includes('node_modules'))
-      .map((file) => join(ROOT, folder, file))
-      .filter((file) =>
-        /stellaroptimizer\.com\/api/.test(readFileSync(file, 'utf8'))
-      )
-      .map((file) => relative(ROOT, file).replaceAll('\\', '/'))
+  const found = ['libs', 'apps/frontend/src', 'apps/frontend/seo'].flatMap(
+    (folder) =>
+      readdirSync(join(ROOT, folder), { recursive: true, encoding: 'utf8' })
+        .filter((file) => isCode(file) && !file.includes('node_modules'))
+        .map((file) => join(ROOT, folder, file))
+        .filter((file) =>
+          /stellaroptimizer\.com\/api/.test(readFileSync(file, 'utf8'))
+        )
+        .map((file) => relative(ROOT, file).replaceAll('\\', '/'))
   )
   expect(found).toEqual(KNOWN)
 })

@@ -6,7 +6,12 @@ import { bootEnLocales } from './bootLocales'
 import { addEnglishFallback } from './englishFallback'
 import { LOCALE_LOAD_PATH, localeLoadPath } from './localeLoadPath'
 import { rightToLeftText } from './rightToLeftText'
-import { directionOf, htmlLang, siteLanguage } from './siteLanguage'
+import {
+  directionOf,
+  htmlLang,
+  languageTag,
+  siteLanguage,
+} from './siteLanguage'
 
 // Probably a way to auto-populate this.
 export const languageCodeList = [
@@ -64,7 +69,7 @@ addEnglishFallback(i18n)
 const languageDetector = new LanguageDetector()
 const detect = languageDetector.detect.bind(languageDetector)
 languageDetector.detect = (order) =>
-  [detect(order) ?? []].flat().map(siteLanguage)
+  [detect(order) ?? []].flat().map((tag) => siteLanguage(languageTag(tag)))
 
 i18n.on('languageChanged', (language) => {
   if (typeof document === 'undefined') return

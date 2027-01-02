@@ -11,7 +11,11 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ICachedWeapon } from '@genshin-optimizer/gi/db'
 import { graphValues } from '@genshin-optimizer/gi/solver'
 import { describe, expect, it } from 'vitest'
-import { evaluateNodes, evaluateTeamRotation } from '../evaluate'
+import {
+  evaluateNodes,
+  evaluateTeamRotation,
+  triggeredDamage,
+} from '../evaluate'
 import type { PlayWith } from '../playFormulas'
 import { createPlayFormulas } from '../playFormulas'
 import { damageNode, memberProblem, teamStats } from '../teamFormulas'
@@ -105,7 +109,7 @@ describe('createPlayFormulas', () => {
         const found = formulas.evaluate(arts)
         near(found.total, expected.total)
         for (const key of members) {
-          near(found.members[key]!, expected.members[key]!)
+          near(found.members[key]!, triggeredDamage(expected, key))
           expect(found.attacks[key]!.length).toBe(expected.attacks[key]!.length)
           found.attacks[key]!.forEach((value, j) => {
             near(value, expected.attacks[key]![j])

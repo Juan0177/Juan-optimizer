@@ -21,10 +21,13 @@ import type { BuffContext, CharacterOverride, TeamDataOverrides } from './data'
 import { excludedKey, statesKey } from './data'
 import type { BonusStats, BuffRef } from './members'
 import { teamOptMembers } from './members'
+import type { SharedContribution } from './sharedDamage'
 import type { RotationVariables, TeamSource } from './teamSources'
 import {
   contextSource,
+  rankedReactionNode,
   reactionAttackNode,
+  reactionContributions,
   sharedSource,
   snapshotReader,
   withRules,
@@ -36,6 +39,8 @@ export interface TeamOptTerm {
   /** Index of the attack in its member's rotation */
   attack: number
   node: OptNode
+  /** A shared reaction's contributors, with their damage of one hit (`TeamRotationSettings.shares`) */
+  shared?: { hits: number; contributions: SharedContribution[] }
 }
 
 export interface TeamOptConstraint {
@@ -156,6 +161,8 @@ export interface TeamRotationSettings {
   teamConditional?: TeamDataOverrides['teamConditional']
   /** The enemy instead of the team's (`TeamDataOverrides.enemy`) */
   enemy?: TeamDataOverrides['enemy']
+  /** Whether shared reactions come with their contributors (default: without `dyn`) */
+  shares?: boolean
 }
 
 function rotationNodes(
@@ -190,6 +197,7 @@ function* rotationNodeSteps(
     ownKit,
     teamConditional,
     enemy,
+    shares = !dyn,
   }: TeamRotationSettings,
   shared: boolean
 ): Generator<void, TeamRotationNodes | undefined, void> {
@@ -333,25 +341,63 @@ function* rotationNodeSteps(
         items.forEach((item) => {
           if (item.characterKey !== characterKey) return
           const { hits, def, attack } = item
-          batch.push({
-            node: resetData(
-              prod(
-                constant(hits),
-                reactionAttackNode(
+          const from =
+            shares && def.reactionContributors?.length
+              ? reactionContributions(
                   view,
-                  characterKey,
                   def,
                   teamChar.hitMode,
                   snapshotFor!,
                   source!,
-                  undefined,
                   active
-                ) ?? constant(0)
-              ) as NumNode,
+                )
+              : undefined
+          const damage = from
+            ? rankedReactionNode(from, def, teamChar.hitMode)
+            : reactionAttackNode(
+                view,
+                characterKey,
+                def,
+                teamChar.hitMode,
+                snapshotFor!,
+                source!,
+                undefined,
+                active
+              )
+          let contributions: SharedContribution[] | undefined
+          batch.push({
+            node: resetData(
+              prod(constant(hits), damage ?? constant(0)) as NumNode,
               workerData
             ),
-            add: (node) => terms.push({ characterKey, attack, node }),
+            add: (node) => {
+              contributions = from && []
+              terms.push({
+                characterKey,
+                attack,
+                node,
+                ...(contributions && { shared: { hits, contributions } }),
+              })
+            },
           })
+          const mode = def.hitMode === 'global' ? teamChar.hitMode : def.hitMode
+          for (const { characterKey: of, ...roll } of from ?? []) {
+            const own = { characterKey: of } as SharedContribution
+            const nodes = {
+              ...roll,
+              ...(mode !== 'avgHit' && {
+                chance: constant(mode === 'critHit' ? 1 : 0),
+              }),
+            }
+            for (const part of ['base', 'crit', 'chance'] as const)
+              batch.push({
+                node: resetData(nodes[part], workerData),
+                add: (node) => {
+                  if (part === 'base') contributions!.push(own)
+                  own[part] = node
+                },
+              })
+          }
         })
         if (!withConstraints) continue
         const filters = statFilterToNumNode(
@@ -388,15 +434,23 @@ function* rotationNodeSteps(
   snapshotFor = undefined
   groups.clear()
   if (finish) {
+    const shared = terms.flatMap((t) => t.shared?.contributions ?? [])
     const all = finish([
       ...terms.map((t) => t.node),
       ...constraints.map((c) => c.value),
+      ...shared.flatMap(({ base, crit, chance }) => [base, crit, chance]),
     ])
     terms.forEach((t, i) => {
       t.node = all[i]
     })
     constraints.forEach((c, i) => {
       c.value = all[terms.length + i]
+    })
+    shared.forEach((c, i) => {
+      const at = terms.length + constraints.length + 3 * i
+      c.base = all[at]
+      c.crit = all[at + 1]
+      c.chance = all[at + 2]
     })
   }
   return { terms, constraints }

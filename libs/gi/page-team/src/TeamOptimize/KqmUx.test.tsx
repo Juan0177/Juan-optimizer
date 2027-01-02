@@ -262,6 +262,7 @@ vi.mock('@genshin-optimizer/engine/optimizers/kqm', () => ({
   // (juanlab, KQM Compare's B: the rotation played again in the background, nothing played)
   backgroundKqmReplay: () => ({ replay: () => undefined, close: () => {} }),
   kqmTeamOverrides: () => ({}),
+  kqmResultWithShares: (...args: unknown[]) => args.at(-1),
   // (Automatic ER: the rotation's alone, nothing of the saved members kept)
   kqmAutomaticCalculator: (
     members: { characterKey: string }[],

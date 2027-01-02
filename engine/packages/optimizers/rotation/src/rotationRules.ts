@@ -25,7 +25,7 @@ import {
 } from './rotationEdits'
 import { CLIMB } from './rotationGains'
 import { attacksWaiting } from './rotationKit'
-import { inOtherVisits, setupOf } from './rotationLoop'
+import { beginsLike, inOtherVisits, setupOf } from './rotationLoop'
 import { rotationMoves } from './rotationMoves'
 import type { ErPrice } from './rotationSearchEr'
 import { rotationParts, startRotations } from './rotationStarts'
@@ -228,6 +228,9 @@ export function searchRules(job: RotationSearchJob): {
   const given = job.starts.map((text) => rotationWords(text, members))
   // (a player knows who comes first, and whose Burst is there every time)
   const setup = writtenSteps && setupOf(writtenSteps, main)
+  const begun = writtenSteps
+    ? beginsLike(writtenSteps, main)
+    : (steps: RotationWordStep[]) => steps
   const starts: ClimbStart[] = [
     ...(only && writtenSteps
       ? // (a start is a change too: only one within what the search may change)
@@ -236,7 +239,9 @@ export function searchRules(job: RotationSearchJob): {
     ).map((steps) => [steps]),
     ...(job.fromKits ? startRotations(parts, undefined, setup) : []),
   ].map((ways) =>
-    bursts && !only ? ways.map((steps) => withPaces(steps, bursts)) : ways
+    ways
+      .map((steps) => begun([...steps]))
+      .map((steps) => (bursts && !only ? withPaces(steps, bursts) : steps))
   )
   const from = writtenSteps ?? starts[0]?.[0] ?? []
   const worth = rotationWorth(base, {
@@ -270,7 +275,11 @@ export function searchRules(job: RotationSearchJob): {
       members,
       main,
       allowed: writeRule(job, parts, writtenSteps),
-      moves: (steps, score) => rotationMoves(steps, score, settings),
+      moves: (steps, score) =>
+        rotationMoves(steps, score, settings).map((move) => ({
+          ...move,
+          steps: begun(move.steps),
+        })),
       value: (score, steps, check) =>
         keeps(score, check) && (check || loopSeconds(score) <= longest)
           ? worth.of(score, steps)
@@ -283,7 +292,7 @@ export function searchRules(job: RotationSearchJob): {
         others: (steps, score) =>
           score && shapeOf(steps, main) < 2 && 2 * loopSeconds(score) > longest
             ? []
-            : inOtherVisits(steps, main),
+            : inOtherVisits(steps, main).map(begun),
       },
       exhaustive: true,
       // (a rotation a little worse than the one it comes from may still lead further)

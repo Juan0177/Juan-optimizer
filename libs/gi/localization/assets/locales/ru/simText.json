@@ -282,6 +282,7 @@
   "Crystal Shrapnel": "Кристальная шрапнель",
   "Her Burst’s hits (2.4 s apart) and the party’s Lunar-Crystallize reactions (1 s apart) give it, 6 at most for 300 s; her Skill fires it all as extra shots (C6 keeps what is above 3).": "Её дают удары взрыва (раз в 2.4 с) и реакции Лунный кристалл отряда (раз в 1 с), не больше 6 на 300 с; навык выпускает всё дополнительными выстрелами (C6 сохраняет то, что сверх 3).",
   "Navia: Charged Attack not modelled (gcsim has no frames for it)": "Навия: заряженная атака не смоделирована (в gcsim нет её кадров)",
+  "caramielle's frame count (as gcsim PR 3285), in-game text and game files": "подсчёт кадров caramielle (как в PR 3285 gcsim), тексты и файлы игры",
   "Nefer: Seeds of Deceit are one per Lunar-Bloom in the 15 s after her skill; A4 (Slither Dew) is not modelled.": "Нефер: семена лжи — по одному за каждую Лунную бутонизацию в течение 15 с после навыка; A4 (роса от Скользящей змеи) не смоделировано.",
   "Phantasm Performance": "Игра химер",
   "Shadow Dance": "Танец тени",

@@ -10,6 +10,7 @@ import type { AgentNames } from '../names'
 import { loadNames } from '../names'
 import others from '../otherRotations.json'
 import othersBeta from '../otherRotationsBeta.json'
+import type { AskedTeam } from '../team'
 import { askedTeam, keysOf, rotationNames } from '../team'
 import { englishText } from './englishText'
 import { testAgent } from './testAgent'
@@ -91,31 +92,42 @@ describe('known teams', () => {
 })
 
 describe('the rotation of a known team', () => {
+  interface Others {
+    /** Its own in that fight, where it is another */
+    text?: string
+    free?: { from: number; text?: string }[]
+    weapon?: WeaponKey
+    withWeapon?: { from: number; text?: string }[]
+  }
   const cases = Object.entries({ ...others, ...othersBeta } as Record<
     string,
-    {
-      free?: { from: number; text?: string }[]
-      weapon?: WeaponKey
-      withWeapon?: { from: number; text?: string }[]
-    }
+    Others & { inFights?: Record<string, Others> }
   >)
+  const FIGHTS = ['abyss', 'stygian'].flatMap((mode) =>
+    (['pro', 'normal', 'casual'] as const).map((playerSkill) => ({
+      name: `${mode}-${playerSkill}`,
+      asked: { fight: { mode }, played: { playerSkill } },
+    }))
+  )
   const team = (
     keys: string[],
     main: string,
     constellation: number,
     weapon?: WeaponKey
   ) =>
-    keys.map((key) => ({
-      characterKey: key as CharacterKey,
-      constellation: key === main ? constellation : 0,
-      build: {
-        mains: {},
-        ...(weapon &&
-          key === main && {
-            weapon: { key: weapon, refinement: 1, level: 90, ascension: 6 },
-          }),
-      },
-    })) as Parameters<typeof knownRotation>[0]
+    ({
+      members: keys.map((key) => ({
+        characterKey: key as CharacterKey,
+        constellation: key === main ? constellation : 0,
+        build: {
+          mains: {},
+          ...(weapon &&
+            key === main && {
+              weapon: { key: weapon, refinement: 1, level: 90, ascension: 6 },
+            }),
+        },
+      })),
+    }) as unknown as AskedTeam
 
   const ourTexts = [foundTeams, foundTeamsBeta]
     .flatMap((file) =>
@@ -133,11 +145,22 @@ describe('the rotation of a known team', () => {
     )
   }
 
-  it("suits its main DPS's constellation and weapon", () => {
-    expect(cases.length).toBeGreaterThan(0)
-    for (const [id, { free = [], weapon, withWeapon = [] }] of cases) {
+  it.each(FIGHTS)("suits $name, its main DPS's constellation and weapon", ({
+    name,
+    asked,
+  }) => {
+    expect(cases.some(([, { free, withWeapon }]) => free && withWeapon)).toBe(
+      true
+    )
+    for (const [id, { inFights = {}, ...usual }] of cases) {
       const keys = id.split('-')
-      const { characterKey: main, text: own } = ownOf(keys)
+      const { characterKey: main, text: known } = ownOf(keys)
+      const {
+        text: own = known,
+        free = [],
+        weapon,
+        withWeapon = [],
+      } = inFights[name] ?? usual
       expect(weapon ? allWeaponKeys : [undefined], id).toContain(weapon)
       for (const [steps, on] of [
         [free, undefined] as const,
@@ -145,14 +168,17 @@ describe('the rotation of a known team', () => {
       ])
         for (let c = 0; c <= 6; c++) {
           const step = steps.filter(({ from }) => from <= c).at(-1)
-          const { text } = knownRotation(team(keys, main, c, on))!
+          const { text } = knownRotation({
+            ...team(keys, main, c, on),
+            ...asked,
+          })!
           expect(text, `${id} C${c} ${on}`).toBe(step?.text ?? own)
         }
     }
   })
 
   it('can be played as it is written', () => {
-    for (const [id, { free = [], withWeapon = [] }] of cases) {
+    for (const [id, { inFights = {}, ...usual }] of cases) {
       const input = {
         members: id.split('-').map((key) => ({
           character: names.characterName(key as CharacterKey),
@@ -164,7 +190,13 @@ describe('the rotation of a known team', () => {
         }),
         names
       )
-      for (const { text } of [...free, ...withWeapon])
+      const texts = [usual, ...Object.values(inFights)].flatMap(
+        ({ text, free = [], withWeapon = [] }) => [
+          text,
+          ...[...free, ...withWeapon].map((step) => step.text),
+        ]
+      )
+      for (const text of new Set(texts))
         expect(parseRotation(text ?? '', members).warnings, text).toEqual([])
     }
   })

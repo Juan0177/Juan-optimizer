@@ -586,6 +586,18 @@ describe('Klee', () => {
     expect(coordinated[0].statSnapshots?.every((s) => s.t === 80)).toBe(true)
   })
 
+  it('keeps the pace of a string that goes on after a dash in the burst', () => {
+    const gaps = (text: string) => {
+      const sim = run(text, { members: ['Klee', 'Venti'] })
+      const [second, third] = ['N2', 'N3'].map(
+        (label) => sim.hits.find((h) => h.label === label)!.t
+      )
+      return third - second
+    }
+    expect(gaps('Klee Q N3 W1')).toBe(40)
+    expect(gaps('Klee Q N1 D N2 W1')).toBe(40)
+  })
+
   it('emits real burst instances rather than fractional hits', () => {
     for (const [draw, expected] of [
       [0.1, 30],

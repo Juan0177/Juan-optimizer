@@ -5,11 +5,12 @@ import {
   rotationTemplates,
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
+import { settingOf } from './fight'
 import foundTeams from './foundTeams.json'
 import foundTeamsBeta from './foundTeamsBeta.json'
 import otherRotations from './otherRotations.json'
 import otherRotationsBeta from './otherRotationsBeta.json'
-import type { AskedMember } from './team'
+import type { AskedTeam } from './team'
 
 const KINDS = {
   ...rotationTemplateKinds,
@@ -142,10 +143,13 @@ interface OtherRotations {
   weapon?: WeaponKey
   withWeapon?: RotationFrom[]
 }
+/** In another fight (`settingOf`): the team's own rotation there, where it is another, and its others */
+type InFight = Partial<Pick<KnownTeam, 'text' | 'opener'>> & OtherRotations
+type InEveryFight = OtherRotations & { inFights?: Record<string, InFight> }
 const others = new Map(
-  Object.entries<OtherRotations>({
-    ...(otherRotations as Record<string, OtherRotations>),
-    ...(betaKits && (otherRotationsBeta as Record<string, OtherRotations>)),
+  Object.entries<InEveryFight>({
+    ...(otherRotations as Record<string, InEveryFight>),
+    ...(betaKits && (otherRotationsBeta as Record<string, InEveryFight>)),
   }).map(([members, rotations]) => [
     idOf(members.split('-') as CharacterKey[]),
     rotations,
@@ -154,25 +158,23 @@ const others = new Map(
 
 type Rotation = Pick<KnownTeam, 'text' | 'opener' | 'source'>
 
-/** The known rotation for exactly these members, as it suits their main DPS */
-export function knownRotation(
-  members: readonly Pick<
-    AskedMember,
-    'characterKey' | 'constellation' | 'build'
-  >[]
-): Rotation | undefined {
+/** The known rotation for exactly these members, as it suits their main DPS and the fight */
+export function knownRotation(team: AskedTeam): Rotation | undefined {
+  const { members } = team
   const id = idOf(members.map(({ characterKey }) => characterKey))
   const known = played.get(id)
   if (!known) return undefined
   const { constellation, build } = members.find(
     ({ characterKey }) => characterKey === known.characterKey
   )!
-  const { free, weapon, withWeapon } = others.get(id) ?? {}
+  const other = others.get(id)
+  const inFight = other?.inFights?.[settingOf(team)]
+  const { free, weapon, withWeapon } = inFight ?? other ?? {}
   const suited = (weapon && build.weapon?.key === weapon ? withWeapon : free)
     ?.filter(({ from }) => from <= constellation)
     .at(-1)
-  if (!suited?.text) return known
-  const { text, opener } = suited
+  const { text, opener } = suited?.text ? suited : (inFight ?? {})
+  if (!text) return known
   const { source = OUR_SEARCH } =
     ofGuides.find((team) => team.text === text) ?? {}
   return { text, opener, source }

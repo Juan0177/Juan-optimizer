@@ -282,6 +282,7 @@
   "Crystal Shrapnel": "Crystal Shrapnel",
   "Her Burst’s hits (2.4 s apart) and the party’s Lunar-Crystallize reactions (1 s apart) give it, 6 at most for 300 s; her Skill fires it all as extra shots (C6 keeps what is above 3).": "Dają je trafienia bursta (co 2.4 s) i reakcje Lunar-Crystallize drużyny (co 1 s), najwyżej 6 na 300 s; skill wystrzeliwuje wszystkie jako dodatkowe strzały (C6 zachowuje nadmiar powyżej 3).",
   "Navia: Charged Attack not modelled (gcsim has no frames for it)": "Navia: atak naładowany bez modelu (gcsim nie ma jego klatek)",
+  "caramielle's frame count (as gcsim PR 3285), in-game text and game files": "liczenie klatek: caramielle (jak w PR 3285 gcsim), opis z gry i pliki gry",
   "Nefer: Seeds of Deceit are one per Lunar-Bloom in the 15 s after her skill; A4 (Slither Dew) is not modelled.": "Nefer: Seeds of Deceit: jedno na każde Lunar-Bloom w ciągu 15 s po skillu; A4 (Slither Dew) jest bez modelu.",
   "Phantasm Performance": "Phantasm Performance",
   "Shadow Dance": "Shadow Dance",

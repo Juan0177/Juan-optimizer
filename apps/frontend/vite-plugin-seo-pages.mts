@@ -4,7 +4,7 @@
  * The app is a single page with hash routes (`/#/characters/…`), which search engines treat as one
  * URL. At build time this emits plain HTML pages at real paths instead:
  * - `/<name>/` for every playable character (seo/characterPage.mts). Those in a computed team
- *   (seo-teams.json, made by tools/seo-builds) get what they do and wear in it, for each of their
+ *   (seo-numbers/, made by tools/seo-builds) get what they do and wear in it, for each of their
  *   roles, and are indexed. The others are useful entry points into the app but too similar to each
  *   other to index (Google's doorway/scaled-content policies), so they are `noindex, follow` and
  *   left out of the sitemap until they get computed numbers.
@@ -19,6 +19,8 @@
  * - `/data/team-dps.json` and `.csv`: the teams' numbers for others to use (seo/data.mts), and
  *   `/data/index.json` with a file for each team and character, for programs (seo/facts.ts)
  * - `sitemap.xml` (indexed pages only), `robots.txt` and `llms.txt`
+ * A page has its numbers for the usual fight, and those for the others in a file beside it
+ * (seo/switched.mts).
  * The sitemap's lastmod dates are set when publishing (tools/site/seo-publish.mjs), from what
  * actually changed since the deployed version.
  */
@@ -31,7 +33,7 @@ import {
   type Character,
   characterPath,
   loadCharacters,
-  loadTeams,
+  loadFights,
   siteCharacter,
 } from './seo/characters.mts'
 import { dataFiles } from './seo/data.mts'
@@ -48,6 +50,7 @@ import { movedFiles } from './seo/moved.mts'
 import { notFoundPage } from './seo/notFound.mts'
 import { numberPages } from './seo/numberPages.mts'
 import type { Site } from './seo/parts.mts'
+import { USUAL } from './seo/settings'
 import {
   isPublic,
   KEEP_SOURCE,
@@ -55,6 +58,7 @@ import {
   type Options,
   publicUrl,
 } from './seo/shell.mts'
+import { NUMBERS_FILE, type SwitchedPage } from './seo/switched.mts'
 import { teamPage } from './seo/teamPages.mts'
 import { teamPath } from './seo/teams.mts'
 
@@ -106,10 +110,12 @@ export function seoPagesPlugin(
           ...(opts.languagePages === false ? [] : otherLanguages(characters)),
         ]
         const tips = createGearTips(opts, art, languages)
-        const data = loadTeams(chars, opts)
+        const fights = loadFights(chars, opts)
+        const data = fights[USUAL]
         const site: Site = {
           opts,
           data,
+          fights,
           characters,
           art,
           tips: ({ lang }) => tips.get(lang)!.file,
@@ -119,17 +125,24 @@ export function seoPagesPlugin(
           emitted.push(fileName)
           this.emitFile({ type: 'asset', fileName, source })
         }
+        const emitPage = (
+          path: string,
+          { html, numbers }: Partial<SwitchedPage> & { html: string }
+        ) => {
+          emit(`${path}index.html`, html)
+          if (numbers) emit(path + NUMBERS_FILE, numbers)
+        }
         const calculator = calculatorFiles(site, chars, bundle)
         for (const language of languages)
-          for (const [path, html] of Object.entries(
+          for (const [path, page] of Object.entries(
             numberPages(site, calculator, language)
           ))
-            emit(`${language.folder}${path}index.html`, html)
+            emitPage(language.folder + path, page)
         for (const team of data.teams)
-          emit(`${teamPath(team)}index.html`, teamPage(site, team))
+          emitPage(teamPath(team), teamPage(site, team))
         for (const [file, text] of Object.entries({
-          ...dataFiles(opts, data),
-          ...factFiles(data, characters, calculator.data, engineIn(bundle)),
+          ...dataFiles(site),
+          ...factFiles(site, characters, calculator.data, engineIn(bundle)),
         }))
           emit(file, text)
         const downloads = readDownloads()
@@ -160,7 +173,7 @@ export function seoPagesPlugin(
           for (const [file, text] of landingPages(html, opts)) emit(file, text)
         checkAddresses(chars, [...emitted, ...Object.keys(bundle)])
         for (const c of chars)
-          emit(`${characterPath(c)}index.html`, characterPage(site, c, chars))
+          emitPage(characterPath(c), characterPage(site, c, chars))
         for (const [file, text] of movedFiles(opts, chars, languages))
           emit(file, text)
         for (const { file, content } of tips.values()) emit(file, content)

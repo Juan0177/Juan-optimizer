@@ -10,9 +10,13 @@ export {
   teamOptUIData,
 } from './display'
 export {
+  damageParts,
   evaluateTeamNodes,
   evaluateTeamRotation,
+  sharesReactions,
   teamOptArtValues,
+  triggeredDamage,
+  withShares,
 } from './evaluate'
 export type {
   BareGear,
@@ -53,6 +57,7 @@ export {
   teamOptResultSession,
   withReplayedPicks,
 } from './runTeam'
+export { teamOptResultWithShares } from './savedShares'
 export type { SensitivityLevel, SensitivityTalent } from './sensitivity'
 export {
   MAX_TALENT_LEVEL,

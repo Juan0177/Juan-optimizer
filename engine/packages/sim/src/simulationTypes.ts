@@ -31,7 +31,8 @@ export interface RotationReactions {
   hasAuraAt?: (t: number, element: string) => boolean
   moondriftsAt?: (t: number) => number
   burningAt?: (t: number) => boolean
-  frozenAt?: (t: number) => boolean
+  /** The frames the enemy stays frozen from `t` if nothing else ends it, 0 when it is not */
+  frozenFor?: (t: number) => number
   dewAt?: (t: number) => number
   dewWaitAt?: (t: number) => number
   consumeDewAt?: (t: number, amount: number) => number

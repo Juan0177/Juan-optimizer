@@ -93,7 +93,7 @@ payload = "z." + base64url( deflateRaw( UTF-8 bytes of the JSON ) )</code></pre>
 <tr><td><code>ascension</code></td><td>integer</td><td>what the level needs</td><td>0–6. Use this to distinguish levels shared by two ascension stages, such as 80/80 and 80/90.</td></tr>
 <tr><td><code>constellation</code></td><td>integer</td><td>0</td><td>0–6</td></tr>
 <tr><td><code>talents</code></td><td>object</td><td>10 each</td><td><code>{ "auto", "skill", "burst" }</code>, integers 1–10, <b>without</b> constellation +3 bonuses</td></tr>
-<tr><td><code>weapon</code></td><td>object</td><td></td><td><code>{ "key": WeaponKey, "level": 1–90 (90), "ascension": 0–6, "refinement": 1–5 (1) }</code>. Use a weapon the character can equip. The importer adjusts level and ascension for weapon rarity.</td></tr>
+<tr><td><code>weapon</code></td><td>object</td><td></td><td><code>{ "key": WeaponKey, "level": 1–90 (90), "ascension": 0–6, "refinement": 1–5 (1), "locked": boolean (false) }</code>. Use a weapon the character can equip. The importer adjusts level and ascension for weapon rarity. KQM keeps to a <code>locked</code> weapon and its refinement instead of looking for the best one.</td></tr>
 <tr><td><code>artifacts</code></td><td>object</td><td></td><td>See below</td></tr>
 <tr><td><code>stats</code></td><td>object</td><td></td><td><code>{ "&lt;stat&gt;": number }</code>: totals as the game's character screen shows them, percent stats in percent (<code>"critRate_": 71.5</code>). They replace what <code>artifacts</code> gives, for the stats listed only; the artifact sets still count. Stats: <code>hp atk def eleMas critRate_ critDMG_ enerRech_ heal_ physical_dmg_ &lt;element&gt;_dmg_</code></td></tr>
 <tr><td><code>minEnergyRecharge</code></td><td>number</td><td></td><td>Minimum displayed Energy Recharge in percent, from 0 to 1000. This sets the inventory optimization target and the KQM manual ER target.</td></tr>
@@ -184,7 +184,7 @@ payload = "z." + base64url( deflateRaw( UTF-8 bytes of the JSON ) )</code></pre>
 <tr><td><code>OUT0.8</code> · <code>OUT48f</code></td><td>During Mizuki's Dreamdrifter, spend 0.8 seconds or 48 frames beyond cloud range and then return.</td></tr>
 </table></div>
 <p>For Mizuki's pull-out technique, try <code>YumemizukiMizuki E W0.8 OUT0.8 W7.4</code>. The <code>W0.8</code> gives the first cloud time to fire. The <code>OUT</code> segment changes cloud contact timing during the Skill.</p>
-<p>For a Sacrificial weapon, use <code>E?</code> for a recast that depends on the reset. Team Optimize samples the imported weapon's proc chance at its refinement. In KQM, lock the weapon and its refinement to preview that setup.</p>
+<p>For a Sacrificial weapon, use <code>E?</code> for a recast that depends on the reset. Team Optimize samples the imported weapon's proc chance at its refinement. In KQM, lock the weapon and its refinement to preview that setup (<code>"locked": true</code>).</p>
 <p>Character-specific options include <code>CA[beams=2]</code> for Sandrone, <code>CA[bullets=4]</code> for Chasca, <code>C3F</code> for Mavuika, <code>hE[stacks=1]</code> for Beidou, and <code>N3[movement=4]</code> for Iansan's movement tracking. The rotation writer lists supported options.</p>
 
 <h2 id="benchmark">Match the source benchmark</h2>
@@ -239,7 +239,7 @@ const link = 'https://stellaroptimizer.com/#/teams/import?data=z.' +
 <h2 id="behavior">5. What happens</h2>
 <ol>
 <li>The preview shows the source, members, builds, rotation, and benchmark. The rotation preview flags skipped actions and unrecognized character names.</li>
-<li><b>Import team</b> creates a new team and saves the supplied builds as theorycraft builds. Team Optimize evaluates those builds. KQM uses its own build search and assumptions, with supported imported settings such as constellation and manual ER targets.</li>
+<li><b>Import team</b> creates a new team and saves the supplied builds as theorycraft builds. Team Optimize evaluates those builds. KQM uses its own build search and assumptions, with supported imported settings such as constellation, locked weapons and manual ER targets.</li>
 <li><b>Calculate DPS</b> evaluates a fully fixed imported team. <b>My builds</b> switches available members to the player's own gear for optimization.</li>
 </ol>
 

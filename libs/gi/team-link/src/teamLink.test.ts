@@ -433,6 +433,22 @@ describe('team links', () => {
     expect(database.chars.get('Bennett')).toBeDefined()
   })
 
+  it('keeps KQM to the weapons the link locks', () => {
+    const database = new ArtCharDatabase(1, new SandboxStorage({}))
+    const data = link()
+    const [raiden, , xingqiu] = data.teams[0].members
+    xingqiu.weapon!.locked = true
+    raiden.weapon!.locked = 'yes' as never
+    const [{ team, problems }] = readTeamLink(data).teams
+    expect(problems).toMatchObject([
+      { code: 'boolean', at: 'teams[0].members[0].weapon.locked' },
+    ])
+    const teamId = createTeamFromLink(database, team!, { buildName: '' })
+    expect(database.teams.get(teamId)!.teamOpt!.kqm!.lockedWeapons).toEqual({
+      Xingqiu: [{ key: 'SacrificialSword', refinement: 3 }],
+    })
+  })
+
   it('tags the team as imported, and Optimize team moves the members the player has to their own gear', () => {
     const database = new ArtCharDatabase(1, new SandboxStorage({}))
     // the player has Raiden (built), not Xingqiu (the import adds a level-1 entry for it)

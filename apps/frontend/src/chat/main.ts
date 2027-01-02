@@ -7,14 +7,15 @@ import type { AgentAnswer } from '@genshin-optimizer/gi/agent/catalog'
 import { characterCalled } from '../../seo/characterNames'
 import type { FactsIndex, TeamFacts, TeamReply } from '../../seo/facts'
 import { factsFile, INDEX_FILE, TEAM_REPLY } from '../../seo/facts'
-import { CALCULATOR_PATH, teamQuery } from '../../seo/teamQuery'
+import { fightOf, USUAL } from '../../seo/settings'
+import { CALCULATOR_PATH, copyLinkOf, teamQuery } from '../../seo/teamQuery'
 import { fmtInt, list, pct } from '../../seo/words'
 import type { Child } from '../calculator/dom'
 import { el } from '../calculator/dom'
 import { createEngine, NotLoaded } from '../calculator/engine'
 import { progressView } from '../calculator/progress'
-import type { ShownTeam, TeamAnswer } from '../calculator/result'
-import { createViews } from '../calculator/result'
+import type { ShownTeam } from '../calculator/result'
+import { createViews, teamAnswerOf } from '../calculator/result'
 import { ENGLISH } from '../calculator/words'
 import type { ChatLook, ToolResult } from './host'
 import { connectToChat } from './host'
@@ -105,6 +106,8 @@ const inputOf = ({ members, rotation, opener }: TeamReply) => ({
     }),
   })),
   ...(rotation && { rotation, ...(opener && { opener }) }),
+  // (as the numbers on the site's pages)
+  fight: fightOf(USUAL),
 })
 
 /**
@@ -184,8 +187,9 @@ async function showCalculated(asked: TeamReply, calculator: string) {
   await onceSeen()
   try {
     const answer = await calculate(asked, progress.show)
-    const team = answeredTeam(answer.data as unknown as TeamAnswer)
-    await showTeam(team, answer.link ?? site.href, calculator)
+    const team = answeredTeam(teamAnswerOf(answer))
+    const link = answer.link ? copyLinkOf(answer.link) : site.href
+    await showTeam(team, link, calculator)
     await chat.tellModel(inWords(team)).catch(() => {})
   } catch (error) {
     show(
@@ -210,7 +214,12 @@ async function showResult({ _meta, isError }: ToolResult, input: unknown) {
   const ready =
     page && (await read<TeamFacts>(factsFile(page)).catch(() => undefined))
   if (ready)
-    await showTeam(readyTeam(ready), ready.link, calculator, ready.name)
+    await showTeam(
+      readyTeam(ready),
+      copyLinkOf(ready.link),
+      calculator,
+      ready.name
+    )
   else await showCalculated(asked, calculator)
 }
 

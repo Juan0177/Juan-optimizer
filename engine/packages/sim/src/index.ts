@@ -122,6 +122,7 @@ export { rotationWords, wordsRotationText } from './rotationWords'
 export { isSacrificialWeapon } from './sacrificial'
 // juanlab: a condition's field that needs a member swapped out of the rotation
 export { gcsimFieldLost } from './simConditions'
+export { seenHits } from './seenHits'
 export { simulateRotation } from './simulate'
 export type {
   ActionFrameEdit,

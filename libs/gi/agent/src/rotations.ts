@@ -46,7 +46,7 @@ export async function withRotation(
 ): Promise<{ team: WholeTeam; source?: RotationSource }> {
   if (team.rotation) return { team: { ...team, rotation: team.rotation } }
   const keys = keysOf(team)
-  const known = knownRotation(team.members)
+  const known = knownRotation(team)
   if (known)
     return {
       team: {

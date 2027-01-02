@@ -227,7 +227,7 @@ async function searchTeam(
     poolOf,
     problemIn,
     settledIn,
-    shownIn,
+    publishedIn,
     solve,
     start,
     statFilters,
@@ -574,7 +574,7 @@ async function searchTeam(
   }
   // the damage shown: without the ranking's bonus stats
   for (const alternative of alternatives)
-    alternative.after = shownIn(alternative.state, alternative.after)
+    alternative.after = publishedIn(alternative.state, alternative.after)
 
   const teamWeaponIds = [
     ...new Set(Object.values(weaponsIn(state)).map((weapon) => weapon!.id)),
@@ -614,12 +614,12 @@ async function searchTeam(
   const result: TeamOptResult = {
     builds: state.builds,
     weapons: { ...state.weaponIds },
-    before: shownIn(worn, settledIn(worn) ?? before, worn),
+    before: publishedIn(worn, settledIn(worn) ?? before, worn),
     ...(played && {
       beforeRotationTime: rotationForWeapons?.(weaponsIn(worn), worn)
         ?.rotationTime,
     }),
-    after: shownIn(state, after, state),
+    after: publishedIn(state, after, state),
     rounds: roundsRun(),
     ...(finalCheckLimited && { finalCheckLimited }),
     optimized: order.map((m) => m.characterKey),

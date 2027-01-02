@@ -44,15 +44,22 @@ function tabsOf(nav, label) {
   return tabs.map((tab) => ({ tab, show: () => show(tab) }))
 }
 
-const all = [
-  ['.roles', 'Roles'],
-  ['.kit nav', 'Talents'],
-].flatMap(([selector, label]) => {
+function tabsIn(selector, label) {
   const nav = document.querySelector(selector)
   return nav ? tabsOf(nav, label) : []
+}
+let roles = tabsIn('.roles', 'Roles')
+const talents = tabsIn('.kit nav', 'Talents')
+const tabAt = (hash) =>
+  [...roles, ...talents].find(({ tab }) => tab.hash === hash)
+// (those of another fight are new ones: fight.js)
+document.addEventListener('stellar-numbers', () => {
+  const chosen = roles.find(({ tab }) => tab.ariaSelected === 'true')
+  roles = tabsIn('.roles', 'Roles')
+  if (chosen) tabAt(chosen.tab.hash)?.show()
 })
 function showAsked() {
-  const asked = all.find(({ tab }) => tab.hash === location.hash)
+  const asked = tabAt(location.hash)
   if (!asked) return
   asked.show()
   asked.tab.scrollIntoView({ block: 'center' })

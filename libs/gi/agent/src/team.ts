@@ -49,6 +49,8 @@ export interface AskedBuild {
     level: number
     ascension: number
   }
+  /** What else it has was found for its weapon, which was given */
+  isWeaponGiven?: true
   sets?: Partial<Record<ArtifactSetKey, number>>
   mains: Partial<Record<MainSlot, MainStatKey>>
   substats?: Partial<Record<SubstatKey, number>>
@@ -317,6 +319,7 @@ export function filledBuild(
       level: 90,
       ascension: MAX_ASCENSION,
     },
+    ...(asked.weapon && { isWeaponGiven: true }),
     sets: asked.sets ?? found.sets,
     mains: {
       sands: found.mains.sands,
@@ -346,15 +349,14 @@ function lowerPieces(build: AskedBuild) {
 }
 
 /** (what a link leaves out is level 90 and refinement 1) */
-const linkWeapon = ({
-  key,
-  refinement,
-  level,
-  ascension,
-}: NonNullable<AskedBuild['weapon']>) => ({
+const linkWeapon = (
+  { key, refinement, level, ascension }: NonNullable<AskedBuild['weapon']>,
+  locked?: true
+) => ({
   key,
   ...(refinement !== 1 && { refinement }),
   ...(level < 90 && { level, ascension }),
+  ...(locked && { locked }),
 })
 
 function linkMember(member: AskedMember): TeamLinkMemberJson {
@@ -368,7 +370,9 @@ function linkMember(member: AskedMember): TeamLinkMemberJson {
     }),
     constellation: member.constellation,
     talents: member.talent,
-    ...(build.weapon && { weapon: linkWeapon(build.weapon) }),
+    ...(build.weapon && {
+      weapon: linkWeapon(build.weapon, build.isWeaponGiven),
+    }),
     ...((build.sets || build.substats || !isEmpty(build.mains)) && {
       artifacts: {
         ...(build.sets && { sets: build.sets }),

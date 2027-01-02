@@ -22,7 +22,6 @@ export interface PageWords {
   live: Texts['live']
   legend: Texts['legend']
   elements: Record<string, string>
-  enemy: string
   /** "C{{count}}" and "R{{count}}" */
   constellation: string
   refinement: string

@@ -2,6 +2,7 @@
 import type { Art } from './art.mts'
 import { ENGLISH, type Language } from './language.mts'
 import { bar, icon, rotationTurns, tile, tilesOfSets } from './markup'
+import type { Setting } from './settings'
 import { esc, fmtInt, type Options, readJson, scriptTag } from './shell.mts'
 import {
   NICKNAMES,
@@ -22,7 +23,10 @@ export { bar, beside, icon, mainStats } from './markup'
 /** The site as its pages see it */
 export interface Site {
   opts: Options
+  /** The numbers of the usual fight, or of the one a page is drawn for (switched.mts) */
   data: Teams
+  /** …and of each of them */
+  fights: Record<Setting, Teams>
   characters: readonly SiteCharacter[]
   art: Art
   /** The file with all about the weapons and artifact sets in a language (gearTips.mts) */

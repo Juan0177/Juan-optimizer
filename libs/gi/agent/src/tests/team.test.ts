@@ -8,6 +8,7 @@ import { agentTools } from '../catalog'
 import type { TeamInput } from '../catalog/inputs'
 import type { AgentNames } from '../names'
 import { loadNames } from '../names'
+import { withStandardBuilds } from '../standardBuilds'
 import { askedTeam, teamInputOf, teamJson } from '../team'
 import { englishText } from './englishText'
 
@@ -142,6 +143,34 @@ describe('a team as an agent writes it', () => {
     })
     expect(bennett).toMatchObject({ level: 80, ascension: 6 })
     expect(xiangling).toMatchObject({ level: 80, ascension: 5 })
+  })
+
+  it('has the weapons locked that builds were found for, in its link', () => {
+    const found = (weapon: string) => ({
+      weapon: { key: weapon, refinement: 5 },
+      sets: { NoblesseOblige: 4 },
+      mains: { sands: 'atk_', goblet: 'atk_', circlet: 'critRate_' },
+      rolls: {},
+    })
+    const builds = {
+      Bennett: found('FavoniusSword'),
+      Xiangling: found('TheCatch'),
+    }
+    const members = [
+      { character: 'Bennett', weapon: { name: 'Aquila Favonia' } },
+      { character: 'Xiangling' },
+    ]
+    const filled = withStandardBuilds(asked({ members }), { builds } as never)
+    expect(teamJson(filled, names).teams[0]!.members).toMatchObject([
+      { weapon: { key: 'AquilaFavonia', locked: true } },
+      { weapon: { key: 'TheCatch', refinement: 5 } },
+    ])
+    const [, { weapon }] = teamJson(filled, names).teams[0]!.members
+    expect(weapon).not.toHaveProperty('locked')
+    // (sent back whole, nobody knows any more which were given)
+    const again = asked(teamInputOf(filled, names))
+    for (const { weapon } of teamJson(again, names).teams[0]!.members)
+      expect(weapon).not.toHaveProperty('locked')
   })
 
   it('is told what is wrong', () => {

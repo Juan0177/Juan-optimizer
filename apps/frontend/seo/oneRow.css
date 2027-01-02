@@ -1,0 +1,23 @@
+/* The header in one row, from the width on where it fits (shell.mts) */
+.top {
+  display: flex;
+}
+.top > div {
+  display: contents;
+}
+.top nav {
+  order: 1;
+  padding: 0;
+  border: 0;
+}
+.top nav::before {
+  content: "";
+  flex: none;
+  width: 1px;
+  height: 32px;
+  margin-inline: 12px;
+  background: rgb(236 229 216 / 8%);
+}
+.open {
+  order: 2;
+}

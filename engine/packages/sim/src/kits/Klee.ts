@@ -42,18 +42,14 @@ const kleeNormals: NormalHit[] = [
   },
 ]
 
-/** The first normal after a skill, burst or dash: its hit 9 frames later, and N1's cancels */
-const kleeNormalsLag: NormalHit[] = kleeNormals.map((hit, i) => ({
+/** The first normal after a skill, burst or dash is 9 frames slower; what throws its bomb early is not */
+const kleeNormalsLag: NormalHit[] = kleeNormals.map((hit) => ({
   ...hit,
   hitmarks: hit.hitmarks.map((t) => t + 9),
-  ...(i === 0
-    ? {
-        toNormal: hit.toNormal + 9,
-        toCharged: hit.toCharged + 9,
-        into: { swap: 24 },
-        frames: hit.frames + 9,
-      }
-    : {}),
+  toNormal: hit.toNormal + 9,
+  toCharged: hit.toCharged + 9,
+  into: { swap: (hit.into?.swap ?? hit.toAbil) + 9 },
+  frames: hit.frames + 9,
 }))
 
 /** Sparks'n'Splash waves, from the burst's start */

@@ -6,6 +6,7 @@ import type {
 } from '@genshin-optimizer/engine/team'
 import {
   constValue,
+  sharedParts,
   teamOptMembers,
   teamRotationNodes,
 } from '@genshin-optimizer/engine/team'
@@ -21,7 +22,7 @@ import type {
 import { graphValues, kqmFormulaIR } from '@genshin-optimizer/gi/solver'
 import { getMainStatValue } from '@genshin-optimizer/gi/util'
 import type { Data, OptNode } from '@genshin-optimizer/gi/wr'
-import type { TeamOptEvaluation } from './solveTypes'
+import type { SharedDamage, TeamOptEvaluation } from './solveTypes'
 
 type ArtValues = Readonly<Record<string, number>>
 /** The stats read so far, by the level main stats count at (a stored artifact never changes) */
@@ -173,12 +174,37 @@ export function evaluateTeamNodes(
     result.members[characterKey] = 0
     result.attacks[characterKey] = (attacks[characterKey] ?? []).map(() => 0)
   }
-  for (const { characterKey, attack, node } of nodes.terms) {
+  const credit = (
+    to: Partial<Record<CharacterKey, number>>,
+    key: CharacterKey,
+    value: number
+  ) => {
+    to[key] = (to[key] ?? 0) + value
+  }
+  for (const { characterKey, attack, node, shared } of nodes.terms) {
     const value = amountOf(node) || 0
     result.total += value
-    result.members[characterKey] = (result.members[characterKey] ?? 0) + value
     const perAttack = (result.attacks[characterKey] ??= [])
     perAttack[attack] = (perAttack[attack] ?? 0) + value
+    const parts = sharedParts(
+      (shared?.contributions ?? []).map(({ base, crit, chance }) => ({
+        base: amountOf(base),
+        crit: amountOf(crit),
+        chance: amountOf(chance),
+      }))
+    )
+    const whole = parts.reduce((all, part) => all + part, 0)
+    if (!(whole > 0)) {
+      credit(result.members, characterKey, value)
+      continue
+    }
+    const byAttack = ((result.shared ??= {})[characterKey] ??= {})
+    byAttack[attack] ??= {}
+    shared!.contributions.forEach(({ characterKey: from }, i) => {
+      const part = (value * parts[i]) / whole
+      credit(result.members, from, part)
+      credit(byAttack[attack], from, part)
+    })
   }
   for (const { characterKey, index, path, value, min } of nodes.constraints) {
     const reached = amountOf(value)
@@ -191,6 +217,46 @@ export function evaluateTeamNodes(
     })
   }
   return result
+}
+
+/** What the attacks that `key` triggers deal, a shared reaction's whole damage among them */
+export const triggeredDamage = (
+  { attacks }: Pick<TeamOptEvaluation, 'attacks'>,
+  key: CharacterKey
+) => (attacks[key] ?? []).reduce((all, damage) => all + damage, 0)
+
+/**
+ * What makes up `key`'s damage (`TeamOptEvaluation.members`): its own attacks, and its part of every
+ * shared reaction it contributes to (`trigger`, `attack`: whose attack it is, and which)
+ */
+export function damageParts(
+  { attacks, shared }: Pick<TeamOptEvaluation, 'attacks' | 'shared'>,
+  key: CharacterKey
+): { trigger: CharacterKey; attack: number; damage: number }[] {
+  return (Object.entries(attacks) as [CharacterKey, number[]][]).flatMap(
+    ([trigger, damages]) =>
+      damages.flatMap((damage, attack) => {
+        const by = shared?.[trigger]?.[attack]
+        if (by ? by[key] === undefined : trigger !== key) return []
+        return [{ trigger, attack, damage: by ? by[key]! : damage }]
+      })
+  )
+}
+
+/** Whether several members share a reaction of these attacks */
+export const sharesReactions = (attacks: TeamOpt['attacks']) =>
+  Object.values(attacks).some((list) =>
+    list?.some((attack) => attack.reactionContributors?.length)
+  )
+
+/** `evaluation` with the shared reactions' damage by contributor as `own` has it, of the same team */
+export function withShares(
+  evaluation: TeamOptEvaluation,
+  own: TeamOptEvaluation | undefined
+): TeamOptEvaluation {
+  if (!own?.shared || !(own.total > 0)) return evaluation
+  const { members, shared } = scaled(own, evaluation.total / own.total)
+  return { ...evaluation, members, shared }
 }
 
 /** An evaluation's damage times `scale` (its requirements as they are) */
@@ -212,5 +278,15 @@ export function scaled(
         (list as number[] | undefined)?.map((v) => v * scale),
       ])
     ),
+    ...(evaluation.shared && {
+      shared: Object.fromEntries(
+        Object.entries(evaluation.shared).map(([k, byAttack]) => [
+          k,
+          Object.fromEntries(
+            Object.entries(byAttack).map(([i, by]) => [i, times(by)])
+          ),
+        ])
+      ) as SharedDamage,
+    }),
   }
 }

@@ -875,62 +875,6 @@ export function VDivider() {
   )
 }
 
-/**
- * A small "Beta" tag after a feature's name (new, still being refined): a quiet gold outline,
- * filled gold when its tab is the open one. Its tooltip says what it means.
- */
-export function BetaBadge({
-  label,
-  tip,
-  sx,
-}: {
-  label: string
-  tip?: ReactNode
-  sx?: SxProps<Theme>
-}) {
-  const badge = (
-    <Box
-      component="span"
-      sx={[
-        {
-          display: 'inline-flex',
-          alignItems: 'center',
-          height: 18,
-          px: 0.75,
-          ml: 0.875,
-          borderRadius: tokens.radius.pill,
-          fontSize: 10.5,
-          fontWeight: 700,
-          letterSpacing: '0.03em',
-          lineHeight: 1,
-          textTransform: 'none',
-          whiteSpace: 'nowrap',
-          color: giTokens.goldLight,
-          bgcolor: alpha(giTokens.gold, 0.1),
-          boxShadow: `inset 0 0 0 1px ${alpha(giTokens.gold, 0.38)}`,
-          transition: 'background-color .15s, color .15s, box-shadow .15s',
-          '.Mui-selected &': {
-            color: giTokens.ink,
-            bgcolor: giTokens.gold,
-            boxShadow: 'none',
-          },
-          '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
-        },
-        ...(Array.isArray(sx) ? sx : [sx]),
-      ]}
-    >
-      {label}
-    </Box>
-  )
-  return tip ? (
-    <SuspenseTooltip arrow title={tip}>
-      {badge}
-    </SuspenseTooltip>
-  ) : (
-    badge
-  )
-}
-
 /* ---------- rendering ---------- */
 
 /**

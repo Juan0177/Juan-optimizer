@@ -1,17 +1,14 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
 import type { GenderKey } from '@genshin-optimizer/gi/consts'
 import { ArtCharDatabase, packTeamAttacks } from '@genshin-optimizer/gi/db'
-import {
-  isGuideTeam,
-  sharedTeamData,
-  TeamShareError,
-} from '@genshin-optimizer/gi/ui'
+import { isGuideTeam, TeamShareError } from '@genshin-optimizer/gi/ui'
 import type { i18n } from 'i18next'
 import { useEffect, useRef, useState } from 'react'
 import { calculateOnOpen } from '../TeamOptimize/calculateOnOpen'
 import { saveDrafts } from '../TeamOptimize/rotationStore'
 import { importTeamFromLink } from '../teamLinkApply'
 import { addOwnTeam } from './addOwnTeam'
+import { isGiven, shareData } from './linkData'
 import { ownTeamOf } from './makeLink'
 import type { OwnTeam, SharedTab } from './ownTeam'
 import { readSharedTeam } from './ownTeam'
@@ -102,11 +99,7 @@ async function openShared(
 ): Promise<GuestState> {
   const kept = keptGuest(own, shareId)
   if (kept) return { status: 'ready', ...kept }
-  const {
-    payload,
-    link,
-    own: whole,
-  } = readSharedTeam(await sharedTeamData(shareId))
+  const { payload, link, own: whole } = readSharedTeam(await shareData(shareId))
   const [{ team } = { team: undefined }, ...others] = link.teams
   if (!team || others.length) return { status: 'import', payload }
   const database = guestDatabase(own, shareId)
@@ -116,7 +109,9 @@ async function openShared(
       ...settings,
       source: link.source,
     }))
-  const tab = whole?.tab ?? (isGuideTeam(shareId) ? 'kqm' : 'optimize')
+  // (a guide's or the DPS calculator's team has its numbers on the KQM tab)
+  const isCalculated = isGuideTeam(shareId) || isGiven(shareId)
+  const tab = whole?.tab ?? (isCalculated ? 'kqm' : 'optimize')
   return { status: 'ready', ...calculated({ database, teamId, tab }) }
 }
 

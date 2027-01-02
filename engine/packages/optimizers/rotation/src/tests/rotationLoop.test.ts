@@ -1,6 +1,12 @@
 import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
 import { describe, expect, it } from 'vitest'
-import { inOtherVisits, loopKey, setupOf, wholeLoopKey } from '../rotationLoop'
+import {
+  beginsLike,
+  inOtherVisits,
+  loopKey,
+  setupOf,
+  wholeLoopKey,
+} from '../rotationLoop'
 
 const members = (['Bennett', 'Xingqiu', 'HuTao'] as const).map(
   (characterKey) => ({ characterKey, name: characterKey })
@@ -54,6 +60,43 @@ describe('a rotation in other numbers of the main DPS’s visits', () => {
 
   it('is none without the main DPS', () => {
     expect(others('Bennett E Q -> Xingqiu E Q -> Bennett')).toEqual([])
+  })
+})
+
+describe('a change of a rotation begins where that does', () => {
+  const begun = (written: string, own: string) =>
+    wordsRotationText(beginsLike(words(written), 'HuTao')(words(own)))
+  const text = 'Bennett E Q -> Xingqiu E Q -> HuTao E N2 CA'
+
+  it('with the supports that play before the main DPS', () => {
+    expect(
+      begun(text, 'HuTao E N3 -> Bennett E Q -> Xingqiu E Q -> HuTao')
+    ).toBe('Bennett E Q -> Xingqiu E Q -> HuTao E N3 -> Bennett')
+    // (without its loop back as well)
+    expect(begun(text, 'Xingqiu E Q -> HuTao E N3 -> Bennett E Q')).toBe(
+      'Bennett E Q -> Xingqiu E Q -> HuTao E N3'
+    )
+  })
+
+  it('from its longest turn on, where the main DPS has several', () => {
+    const two =
+      'HuTao E N3 CA N3 CA -> Bennett E Q -> HuTao N1 -> Xingqiu E Q -> HuTao'
+    expect(begun(text, two)).toBe(
+      'Bennett E Q -> HuTao N1 -> Xingqiu E Q -> HuTao E N3 CA N3 CA -> Bennett'
+    )
+  })
+
+  it('as it is, where no more come after the main DPS than there', () => {
+    for (const own of [
+      `${text} -> Bennett`,
+      'HuTao E N1 -> Bennett E Q -> Xingqiu E Q -> HuTao N3 CA -> HuTao',
+    ])
+      expect(begun(text, own)).toBe(wordsRotationText(words(own)))
+    const last = `${text} -> Bennett N1`
+    const other = 'Xingqiu E Q -> Bennett E Q -> HuTao E N3 -> Xingqiu N1'
+    expect(begun(last, other)).toBe(other)
+    const first = 'HuTao E N2 CA -> Bennett E Q -> Xingqiu E Q -> HuTao'
+    expect(begun(first, first)).toBe(first)
   })
 })
 

@@ -1,14 +1,14 @@
 /**
  * The known teams as the pages about them, about characters and the calculator use them. The numbers
- * are in seo-teams.json, made by tools/seo-builds/teams.mjs with the tools AI agents get, so a chat
- * that can only read pages gives the same answer as an agent that calculates.
+ * are in seo-numbers/, made by tools/seo-builds/teams.mjs with the tools AI agents get.
  */
 // biome-ignore lint/style/noRestrictedImports: build-time Node code, by the app's own route
 import { TEAM_SHARE_PATH } from '../../../libs/gi/ui/src/util/teamShare'
 import type { MemberFacts, RankedSet, RankedWeapon, Upgrades } from './facts'
 import { ENGLISH } from './language.mts'
-import type { Ranking } from './rankingsFile.mts'
+import type { Ranking } from './numbersFile.mts'
 import type { RoleId } from './roles.mts'
+import type { Setting } from './settings'
 import {
   CALCULATOR_PATH,
   type Element,
@@ -26,7 +26,7 @@ export type TeamMember = MemberFacts & {
   bestSets: RankedSet[]
   /** the weapon the sets are ranked with */
   setsWith: string
-  /** all there are for them (from rankingsFile.mts) */
+  /** all there are for them */
   all: Ranking
 }
 export type Team = {
@@ -49,6 +49,10 @@ export type Team = {
   link: string
   /** calculated with a beta's characters, weapons and talents */
   isBeta?: boolean
+  /** the fight its numbers are for, where that is not the usual one */
+  fight?: Setting
+  /** another rotation than in the usual fight does more there */
+  isOtherRotation?: boolean
 }
 export type Teams = {
   generated: string
@@ -178,7 +182,8 @@ export const names = (team: Team) => team.members.map((m) => m.character)
 const membersOf = (team: Team) => names(team).map(slugify).join('-')
 export const teamPath = (team: Team) => `teams/${membersOf(team)}/`
 /** The team in the app, to look into and change: what its page's data say, `data/teams/<members>.json` */
-export const openPath = (team: Team) => `#${TEAM_SHARE_PATH}/${membersOf(team)}`
+export const openPath = (team: Team) =>
+  `#${TEAM_SHARE_PATH}/${[membersOf(team), team.fight].filter(Boolean).join('-')}`
 /** The list of all teams with only theirs in it (find.js) */
 export const teamsWith = (name: string) =>
   `${TEAMS_PATH}?find=${encodeURIComponent(name)}#find`
@@ -191,9 +196,13 @@ export function bestOfKinds(teams: readonly Team[], count: number) {
 }
 export const teamName = (team: Team, language = ENGLISH) =>
   language.row(names(team).map(language.character))
-/** The calculator with this team in it, from the site's root */
+/** The calculator with this team in it, from the site's root. By itself it plays the usual rotation */
 export const calculatorLink = (team: Team) =>
-  `${CALCULATOR_PATH}${teamQuery(team.members.map(({ character }) => ({ character })))}`
+  CALCULATOR_PATH +
+  teamQuery(
+    team.members.map(({ character }) => ({ character })),
+    team.isOtherRotation ? team : {}
+  )
 
 export const mainsText = ({ sands, goblet, circlet }: TeamMember) =>
   [sands, goblet, circlet].map(stat).join(' / ')

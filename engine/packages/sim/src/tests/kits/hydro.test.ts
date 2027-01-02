@@ -348,6 +348,49 @@ describe('Yelan', () => {
         )
     ).toEqual(['', '1'])
   })
+
+  it('C6: five arrows each Burst are Breakthrough Barbs, counted one by one', () => {
+    const arrows = (text: string) =>
+      play(text, ['Yelan'], { cons: 6 })
+        .hits.filter((h) => /^(C6 Barb|N\d)/.test(h.label ?? ''))
+        .map((h) => h.label)
+    // N4 shoots two: with one left, its second is a Normal Attack
+    expect(arrows('Yelan Q N1 E N4 E N1 W1')).toEqual([
+      'C6 Barb (N1)',
+      'C6 Barb (N1)',
+      'C6 Barb (N2)',
+      'C6 Barb (N3)',
+      'C6 Barb (N4)',
+      'N4',
+      'N1',
+    ])
+    expect(arrows('Yelan Q N4 N1 W1')).toEqual([
+      'C6 Barb (N1)',
+      'C6 Barb (N2)',
+      'C6 Barb (N3)',
+      'C6 Barb (N4)',
+      'C6 Barb (N4)',
+      'N1',
+    ])
+    expect(arrows('Yelan Q N2 W19 Q N4 N4').slice(2, 8)).toEqual([
+      'C6 Barb (N1)',
+      'C6 Barb (N2)',
+      'C6 Barb (N3)',
+      'C6 Barb (N4)',
+      'C6 Barb (N4)',
+      'N1',
+    ])
+  })
+
+  it('C6: an arrow shot after the 20 s is a Normal Attack', () => {
+    const sim = play('Yelan Q W17.5 N4', ['Yelan'], { cons: 6 })
+    const end = sim.actions[0].start + 20 * 60
+    const arrows = sim.hits.filter((h) => /^(C6 Barb|N\d)/.test(h.label ?? ''))
+    const barb = arrows.map((h) => h.label!.startsWith('C6'))
+    // (10 frames of travel after the shot)
+    expect(barb).toEqual(arrows.map((h) => h.t - 10 < end))
+    expect(new Set(barb).size).toBe(2)
+  })
 })
 
 describe('Yelan Enlightened (7.4 beta)', () => {

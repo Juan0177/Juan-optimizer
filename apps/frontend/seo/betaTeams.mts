@@ -1,6 +1,6 @@
 /**
- * The numbers of the beta site: seo-teams.json, and what a beta adds to it and changes
- * (seo-teams-beta.json). tools/seo-builds/teams.mjs writes both.
+ * The numbers of the beta site: the released game's, and what a beta adds to them and changes
+ * (numbersFile.mts). tools/seo-builds/teams.mjs writes both.
  */
 import type { Team, Teams } from './teams.mts'
 

@@ -1039,9 +1039,6 @@
         "consOwnCount_one": "{{count}} own rotation",
         "consOwnCount_other": "{{count}} own rotations"
       },
-      "beta": "Beta",
-      "betaTip": "New and still being refined: results may change between versions.",
-      "tabBeta": "KQM Theorycrafting (beta)",
       "runningTab": "KQM builds running: {{percent}}%",
       "rollsTitle": "Substat rolls",
       "rollsFixed": "Fixed",

@@ -44,18 +44,18 @@ describe('the team’s tabs', () => {
     screenSize.phone = false
     renderTabs()
     expect(
-      screen.getByRole('tab', { name: 'KQM Theorycrafting (beta)' }).textContent
-    ).toContain('KQM Theorycrafting')
+      screen.getByRole('tab', { name: 'KQM Theorycrafting' }).textContent
+    ).toBe('KQM Theorycrafting')
     expect(
       screen.queryByRole('tab', { name: 'juanlab:kqmCompare.tabAlpha' })
     ).toBeNull()
     expect(screen.queryByText(/kqmCompare/)).toBeNull()
   })
 
-  it('name KQM short on phones, with its badge', () => {
+  it('name KQM short on phones (no beta badge: KQM is out of beta)', () => {
     screenSize.phone = true
     renderTabs()
-    const kqm = screen.getByRole('tab', { name: 'KQM Theorycrafting (beta)' })
-    expect(kqm.textContent).toBe('KQMBeta')
+    const kqm = screen.getByRole('tab', { name: 'KQM Theorycrafting' })
+    expect(kqm.textContent).toBe('KQM')
   })
 })

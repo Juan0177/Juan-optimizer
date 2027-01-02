@@ -80,6 +80,7 @@ import {
   Link,
   Tooltip,
   Typography,
+  useMediaQuery,
 } from '@mui/material'
 import type { ClipboardEvent, ReactNode } from 'react'
 import {
@@ -898,6 +899,12 @@ function WriterModal({
   const [syntaxOpen, setSyntaxOpen] = useState(false)
   const [searching, setSearching] = useState(false)
   const openSearch = useCallback(() => setSearching(true), [])
+  const phone = useMediaQuery((theme: Theme) => theme.breakpoints.down('md'), {
+    noSsr: true,
+  })
+  const narrow = useMediaQuery((theme: Theme) => theme.breakpoints.down('sm'), {
+    noSsr: true,
+  })
   // Import from gcsim: its text, and where a paste into a rotation box would have gone
   const [gcsim, setGcsim] = useState<
     | {
@@ -1515,6 +1522,55 @@ function WriterModal({
     ...new Set([...(result?.sim?.warnings ?? result?.rotation.warnings ?? [])]),
   ]
 
+  const playControls = (
+    <>
+      <RotationsDropdown
+        timing={timing}
+        opener={
+          openerShown && openerText.trim()
+            ? {
+                isCounted: openerCounted(timing),
+                onCounted: (isCounted) =>
+                  setTiming(withOpenerCounted(timing, isCounted)),
+              }
+            : undefined
+        }
+        onChange={setTiming}
+        variant="outlined"
+      />
+      <PlayerSkillDropdown
+        timing={timing}
+        onChange={setTiming}
+        playAt={deferred.trim() ? playAtSkill(playArgs) : undefined}
+        variant="outlined"
+      />
+      <Button
+        size="small"
+        color="inherit"
+        variant="outlined"
+        startIcon={<TuneIcon fontSize="small" />}
+        onClick={() => openFrames('characters')}
+        aria-haspopup="dialog"
+        aria-expanded={!!frameTab}
+        sx={{ borderColor: 'divider', whiteSpace: 'nowrap' }}
+      >
+        {t('teamOpt.frames.button', 'Frame data')}
+        {timingEdited && (
+          <Box
+            component="span"
+            title={t('teamOpt.timing.hasEdits', 'Timing edited')}
+            sx={{
+              ml: 0.75,
+              width: 7,
+              height: 7,
+              borderRadius: '50%',
+              bgcolor: 'primary.main',
+            }}
+          />
+        )}
+      </Button>
+    </>
+  )
   return (
     <ModalWrapper
       open
@@ -1525,83 +1581,79 @@ function WriterModal({
       {/* (phones and tablets: the window scrolls as one; its footer stays at the bottom of the
           screen, so the card must not clip it) */}
       <CardThemed sx={{ overflow: { xs: 'visible', md: 'hidden' } }}>
-        {/* title, rotations counted dropdown, the timing inspector's toggle, close */}
+        {/* title, how the rotation is played, the search, close. Phones and tablets: the title,
+            search and close stay at the top of the screen, as the footer does at its bottom */}
         <Box
           sx={{
             display: 'flex',
             alignItems: 'center',
-            flexWrap: 'wrap',
             gap: 1,
             px: { xs: 2, sm: 2.5 },
-            py: 1.5,
+            py: { xs: 1, md: 1.5 },
+            position: { xs: 'sticky', md: 'static' },
+            top: 0,
+            zIndex: 3,
+            bgcolor: 'contentNormal.main',
+            borderRadius: '12px 12px 0 0',
+            borderBottom: { xs: tokensHairline, md: 'none' },
+            [`@media ${SHORT_SCREEN}`]: { position: 'static' },
           }}
         >
-          <Typography
-            id="rotation-writer-title"
-            component="h2"
-            sx={{ flexGrow: 1, ...type.section }}
+          <Box
+            sx={{
+              flexGrow: 1,
+              minWidth: 0,
+              display: 'flex',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 1,
+            }}
           >
-            {t('teamOpt.writer.title', 'Write rotation')}{' '}
-            <InfoTooltipInline
-              title={t(
-                'teamOpt.writer.subtitle',
-                'Who acts and what they do, step by step. The timeline and hits follow as you type.'
-              )}
-            />
-          </Typography>
-          <RotationsDropdown
-            timing={timing}
-            opener={
-              openerShown && openerText.trim()
-                ? {
-                    isCounted: openerCounted(timing),
-                    onCounted: (isCounted) =>
-                      setTiming(withOpenerCounted(timing, isCounted)),
-                  }
-                : undefined
-            }
-            onChange={setTiming}
-            variant="outlined"
-          />
-          <PlayerSkillDropdown
-            timing={timing}
-            onChange={setTiming}
-            playAt={deferred.trim() ? playAtSkill(playArgs) : undefined}
-            variant="outlined"
-          />
-          <Button
-            size="small"
-            color="inherit"
-            variant="outlined"
-            startIcon={<TuneIcon fontSize="small" />}
-            onClick={() => openFrames('characters')}
-            aria-haspopup="dialog"
-            aria-expanded={!!frameTab}
-            sx={{ borderColor: 'divider', whiteSpace: 'nowrap' }}
-          >
-            {t('teamOpt.frames.button', 'Frame data')}
-            {timingEdited && (
-              <Box
-                component="span"
-                title={t('teamOpt.timing.hasEdits', 'Timing edited')}
-                sx={{
-                  ml: 0.75,
-                  width: 7,
-                  height: 7,
-                  borderRadius: '50%',
-                  bgcolor: 'primary.main',
-                }}
+            <Typography
+              id="rotation-writer-title"
+              component="h2"
+              sx={{ flexGrow: 1, ...type.section }}
+            >
+              {t('teamOpt.writer.title', 'Write rotation')}{' '}
+              <InfoTooltipInline
+                title={t(
+                  'teamOpt.writer.subtitle',
+                  'Who acts and what they do, step by step. The timeline and hits follow as you type.'
+                )}
               />
-            )}
-          </Button>
+            </Typography>
+            {!phone && playControls}
+          </Box>
+          {search && (
+            <RotationSearchButton
+              onClick={openSearch}
+              short={narrow}
+              sx={phone ? { height: 36, px: 1.5 } : undefined}
+            />
+          )}
           <IconButton
             onClick={onClose}
             aria-label={t('teamOpt.editor.close', 'Close')}
+            sx={{ mr: { xs: -1, md: 0 } }}
           >
             <CloseIcon />
           </IconButton>
         </Box>
-        <Divider />
+        {phone && (
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: 1,
+              px: { xs: 1.5, sm: 2.5 },
+              pt: 1.5,
+              pb: { xs: 0, sm: 1.5 },
+            }}
+          >
+            {playControls}
+          </Box>
+        )}
+        <Divider sx={{ display: { xs: 'none', md: 'block' } }} />
         <Box
           sx={{
             display: 'grid',
@@ -1681,29 +1733,11 @@ function WriterModal({
                       <Box
                         sx={{
                           display: 'flex',
-                          flexWrap: 'wrap',
-                          alignItems: 'center',
+                          alignItems: 'flex-start',
                           gap: 0.75,
                           width: { xs: '100%', sm: 'auto' },
-                          // (on phones the search and "?" share a row, over the ways to start)
-                          '& > span': {
-                            display: 'flex',
-                            flexGrow: { xs: 1, sm: 0 },
-                          },
-                          '& > span > .MuiButton-root': { flexGrow: 1 },
-                          '& > [role="group"]': { order: { xs: 1, sm: 0 } },
                         }}
                       >
-                        {search && (
-                          <RotationSearchButton
-                            onClick={openSearch}
-                            sx={{
-                              height: 32,
-                              borderRadius: '10px',
-                              fontSize: 12.5,
-                            }}
-                          />
-                        )}
                         <ToolbarGroup
                           label={t('teamOpt.writer.startGroup', 'Start from')}
                         >

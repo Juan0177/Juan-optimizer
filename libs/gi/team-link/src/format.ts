@@ -37,6 +37,8 @@ export interface TeamLinkMemberJson {
     level?: number
     ascension?: number
     refinement?: number
+    /** KQM Theorycrafting keeps to it (default: looks for the best one) */
+    locked?: boolean
   }
   artifacts?: {
     sets?: Record<string, number>

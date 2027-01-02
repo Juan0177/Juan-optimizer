@@ -1,7 +1,7 @@
 /** https://llmstxt.org: a short Markdown map of the site for AI tools */
 import { COMMANDS, CONNECTOR } from './agents.mts'
 import { type Character, characterPath, plainName } from './characters.mts'
-import { rolesOf } from './characterTeams.mts'
+import { buildIn, dpsWith, rolesOf } from './characterTeams.mts'
 import { DATA_CSV, DATA_JSON } from './data.mts'
 import type { Site } from './parts.mts'
 import {
@@ -54,18 +54,17 @@ Without either, look the team up below, or give the player a link`
 
 ## Characters
 
-Their best teams, every weapon and artifact set ranked by the team's DPS, and what constellations add, for each of their roles. Here with the best weapon and set:
+Their best teams, every weapon and artifact set ranked by the team's DPS, and what constellations add, for each of their roles. Here with the best weapon and set, and the DPS of their best team, where nobody has a weapon from a limited banner:
 
 ${builds
   .map(
     ({ c, roles }) =>
       `- [${c.name}](${opts.siteUrl}${characterPath(c)}): ${roles
-        .map(({ kind, teams: [{ team, member }] }) => {
-          const [[{ weapon, refinement }], [{ sets }]] = [
-            member.bestWeapons,
-            member.bestSets,
-          ]
-          return `${kind}, ${weapon} R${refinement} and ${sets} (${fmtInt(team.dps)} DPS in ${teamName(team)})`
+        .map(({ kind, teams }) => {
+          const [best] = teams
+          const build = buildIn(teams)
+          const { weapon, refinement } = build.weapon
+          return `${kind}, ${weapon} R${refinement} and ${build.sets.sets} (${fmtInt(best.team.dps)} DPS${dpsWith(best, build)} in ${teamName(best.team)})`
         })
         .join('; ')}`
   )

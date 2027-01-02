@@ -144,13 +144,23 @@ export type TeamOptBuilds = Partial<
   Record<CharacterKey, Record<ArtifactSlotKey, string | undefined>>
 >
 
+/** Shared reactions' damage by contributor: of each member that triggers them, by attack */
+export type SharedDamage = Partial<
+  Record<CharacterKey, Record<number, Partial<Record<CharacterKey, number>>>>
+>
+
 export interface TeamOptEvaluation {
   /** The rotation's damage */
   total: number
-  /** Per member, the damage of its own attacks */
+  /**
+   * Per member, the damage of its own attacks; a shared reaction's (Lunar-Crystallize, Lunar-Charged,
+   * Stellar Swirl) counts for each contributor as much as its stats add (`shared`), whoever triggers it
+   */
   members: Partial<Record<CharacterKey, number>>
   /** Per member, each attack's damage per rotation */
   attacks: Partial<Record<CharacterKey, number[]>>
+  /** Of these, a shared reaction's damage by contributor: per member that triggers it, by attack */
+  shared?: SharedDamage
   /** Per member, the indices of its constraints that are not met */
   unmet: Partial<Record<CharacterKey, number[]>>
   /** Per member, its requirements that are not met: what they need, and what the build reaches */

@@ -1,5 +1,5 @@
 import type { SimulationResult } from '@genshin-optimizer/engine/sim'
-import { rotationBuffs } from '@genshin-optimizer/engine/sim'
+import { rotationBuffs, TRAVELER_STORY } from '@genshin-optimizer/engine/sim'
 import type {
   TeamOpt,
   TeamOptAttack,
@@ -79,6 +79,24 @@ export function countedSwitches<T extends object>(
       return counted.length ? [[item, Object.fromEntries(counted)]] : []
     })
   ) as T
+}
+
+/**
+ * The Traveler's story bonuses a written rotation takes as unlocked, as switches: it lists them with
+ * the buffs it times, but they last, so a stat asked of the Traveler has them with no hit to list them
+ */
+export function storySwitches(
+  teamOpt: Pick<TeamOpt, 'rotationBuffs'> | undefined,
+  owner: TeamOptBuffOwner
+): Partial<Record<string, Record<string, string>>> | undefined {
+  const story = teamOpt?.rotationBuffs?.filter(
+    ({ owner: of, path: [sheet, name] }) =>
+      of === owner && sheet === 'Traveler' && TRAVELER_STORY.includes(name)
+  )
+  if (!story?.length) return undefined
+  return {
+    Traveler: Object.fromEntries(story.map(({ path }) => [path[1], 'on'])),
+  }
 }
 
 /**

@@ -282,6 +282,7 @@
   "Crystal Shrapnel": "Mảnh Đạn Pha Lê",
   "Her Burst’s hits (2.4 s apart) and the party’s Lunar-Crystallize reactions (1 s apart) give it, 6 at most for 300 s; her Skill fires it all as extra shots (C6 keeps what is above 3).": "Các đòn của Nộ (cách nhau 2.4 s) và phản ứng Nguyệt-Kết Tinh của đội (cách nhau 1 s) cho nó, tối đa 6 trong 300 s; Kỹ Năng của cô ấy bắn hết thành các phát thêm (C6 giữ lại phần trên 3).",
   "Navia: Charged Attack not modelled (gcsim has no frames for it)": "Navia: Trọng Kích chưa được mô phỏng (gcsim không có frame của đòn này)",
+  "caramielle's frame count (as gcsim PR 3285), in-game text and game files": "số frame do caramielle đếm (như PR 3285 của gcsim), mô tả trong game và tệp game",
   "Nefer: Seeds of Deceit are one per Lunar-Bloom in the 15 s after her skill; A4 (Slither Dew) is not modelled.": "Nefer: mỗi Nguyệt-Sum Suê trong 15 s sau Kỹ Năng cho một Hạt Dối Trá; A4 (Sương Xanh khi Rắn Trườn) chưa được mô phỏng.",
   "Phantasm Performance": "Ảo Kịch",
   "Shadow Dance": "Ảnh Vũ",

@@ -117,10 +117,13 @@ export function ToolbarGroup({
 export function RotationSearchButton({
   onClick,
   disabled,
+  short = false,
   sx,
 }: {
   onClick: () => void
   disabled?: boolean
+  /** In one word, where there is little room */
+  short?: boolean
   /** Its size, where its neighbours' is another */
   sx?: object
 }) {
@@ -149,6 +152,11 @@ export function RotationSearchButton({
           color="inherit"
           startIcon={<AutoFixHighIcon />}
           aria-haspopup="dialog"
+          aria-label={
+            short
+              ? t('teamOpt.search.rotations', 'Search rotations')
+              : undefined
+          }
           onClick={onClick}
           disabled={disabled}
           sx={{
@@ -174,7 +182,9 @@ export function RotationSearchButton({
             ...sx,
           }}
         >
-          {t('teamOpt.search.rotations', 'Search rotations')}
+          {short
+            ? t('teamOpt.search.start', 'Search')
+            : t('teamOpt.search.rotations', 'Search rotations')}
         </Button>
       </span>
     </Tooltip>

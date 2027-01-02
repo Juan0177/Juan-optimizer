@@ -4,7 +4,7 @@ import { doc } from './doc.mts'
 import { esc, type Options, page } from './shell.mts'
 
 const REPOSITORY = 'https://github.com/s-naveen/stellar-optimizer'
-const QUESTIONS = `<p>Use the Feedback button in the app, or <a href="${REPOSITORY}/issues">open an issue on GitHub</a>.</p>`
+const QUESTIONS = `<p>Use the <a href="#feedback">Feedback button</a>, or <a href="${REPOSITORY}/issues">open an issue on GitHub</a>.</p>`
 
 export function privacyPage(opts: Options) {
   const name = esc(opts.siteName)
@@ -30,7 +30,7 @@ export function privacyPage(opts: Options) {
 <h2>What the site counts</h2>
 <p>When a visit is and which pages and features it uses, how long runs take, which site it came from, whether it is your first, the browser, system, kind of device, language and country, and the errors the site runs into (with the memory and processor threads the browser has). There are no cookies and no ID for you, and your IP address is not kept. A visit's own record is deleted after 90 days; the totals of each day stay. In the guides each look at a page counts on its own, and nothing ties those of a visit together. Page views are also counted with Cloudflare Web Analytics, which uses no cookies either. You can turn all of it off in Settings.</p>
 <h2>Messages you send</h2>
-<p>The Feedback button sends what you write, your screenshots and, unless you untick it, a copy of your data with details of the page and your device, so that a problem can be found. Only the site's owner can read them. The copy of your data is deleted after 180 days.</p>
+<p>The Feedback button sends what you write, your screenshots and, unless you untick it, a copy of your data with details of the page and your device, so that a problem can be found. Only the site's owner can read them. The copy of your data is deleted after 180 days. On the guides’ pages it sends only what you write and the page’s address.</p>
 <h2>Imports</h2>
 <p>Import from Enka.Network sends the UID you enter to <a href="https://enka.network/">Enka.Network</a>, and importing a shared simulation sends its link to the site it is from, through our server. Neither is logged.</p>
 <h2>ChatGPT, Claude and other AI agents</h2>
