@@ -4,6 +4,62 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.22.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.22.0) (2027-01-02)
+
+### New
+
+- **Guides.** Every team's DPS in the Spiral Abyss and in Stygian Onslaught, for a pro, a normal and a casual player. Choose above the numbers: rankings, builds, rotations and Energy Recharge change with it, and a team opens in the app as you chose it.
+- **Guides.** 106 more teams.
+- **Guides.** A Feedback button on every page, to report a mistake or send an idea.
+
+### Improved
+
+- **Guides.** DPS counts a fight's first 6 rotations, and about 200 teams have a better rotation.
+- **DPS calculator.** “Open in Stellar Optimizer” opens a copy of the team in KQM Theorycrafting, with the same DPS and the weapons you chose, instead of asking you to import it.
+
+### Fixed
+
+- **Rotation timing.** Attacks right after a dash or a Skill take as long as in the game for one more character, and a Burst's bubble on a frozen enemy pops as the freeze ends.
+- **Export to gcsim.** Some Skills and attacks on the way down play there as they do here.
+- **Team optimize.** Minimum stats count the bonuses a character gets from the story.
+
+## [v2.21.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.21.2) (2027-01-02)
+
+### Fixed
+
+- **Search rotations.** When you have written a rotation, the search keeps its order: supports that act before the main DPS stay before them. Before, it could list the same loop with the supports at the end as a better one, although its first round was weaker.
+
+## [v2.21.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.21.1) (2027-01-02)
+
+### Fixed
+
+- **Arrows with charges.** A Constellation that makes a set number of arrows stronger counted one too many when the last charge fell on an attack with two arrows. It counts each arrow now.
+- **Weapons.** The Max HP one weapon always gives was missing from its wearer's stats. All weapons with such a fixed stat were checked: it was the only one.
+
+## [v2.21.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.21.0) (2027-01-02)
+
+### Improved
+
+- **Rotation search.** The button to start and stop a search stays at the top while you scroll, on phones too. The rotation window keeps its search button in view as well.
+- **KQM Theorycrafting** is no longer in beta.
+
+## [v2.20.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.20.0) (2027-01-02)
+
+### Improved
+
+- **Damage per character.** A reaction that several characters share (Lunar-Crystallize, Lunar-Charged, Stellar Swirl) counts for each of them by how much their stats add to it, no longer only for the one who triggers it. Team DPS is the same, and saved results show it too.
+- **Attacks of a rotation.** The number of hits is the one the timeline shows. When hits have a chance to come twice, that is written below it.
+
+### Fixed
+
+- **Shields that lower enemy RES.** The effect ends on time in long rotations. The DPS of some teams is slightly lower.
+
+## [v2.19.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.19.3) (2027-01-02)
+
+### Fixed
+
+- The site opens in browsers that give their language in an unusual form, instead of showing an error on every page.
+
 ## [v2.19.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.19.2) (2027-01-02)
 
 ### Fixed

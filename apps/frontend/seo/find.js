@@ -4,6 +4,7 @@
  * Of the rows with `data-is`, only those that are one of what is pressed in each group of buttons:
  * that stays in the page's address. Typing anywhere on the page is a search, and so is a link with
  * `?find=`. A long list begins with its first rows, and the button after it (`.rest`) adds the others.
+ * With the numbers of another fight (fight.js) there are other rows: what is searched for stays.
  */
 const field = document.querySelector('.find')
 const input = field.querySelector('input')
@@ -12,12 +13,6 @@ const nobody = document.querySelector('.nobody')
 const clear = document.querySelector('.filters > .clear')
 const groups = [...document.querySelectorAll('.filters > [role="group"]')]
 const buttons = groups.flatMap((group) => [...group.children])
-const restButton = document.querySelector('.rest')
-let rest = restButton
-  ? [...restButton.previousElementSibling.tBodies[0].rows].slice(
-      Number(restButton.dataset.after)
-    )
-  : []
 const hasMouse = matchMedia('(hover: hover)').matches
 const plain = (text) =>
   text
@@ -34,7 +29,7 @@ const textsIn = (row) => {
 }
 const wordsIn = (row, ...more) =>
   plain(['', row.dataset.also, ...textsIn(row), ...more].join(' '))
-const rows = [...document.querySelectorAll('[data-also]')].map((row) => {
+function rowOf(row) {
   const { is, has } = row.dataset
   const alts = [...row.querySelectorAll('img[alt]')].map(({ alt }) => alt)
   return {
@@ -45,8 +40,31 @@ const rows = [...document.querySelectorAll('[data-also]')].map((row) => {
       is && plain(` ${row.dataset.also} ${row.querySelector('b').textContent}`),
     text: wordsIn(row, has, ...alts),
   }
-})
-const sections = new Set(rows.map(({ section }) => section).filter(Boolean))
+}
+let rows
+let sections
+/** The button after a long list, and the rows it adds */
+let more
+let rest
+let isWhole = false
+function readRows() {
+  rows = [...document.querySelectorAll('[data-also]')].map(rowOf)
+  sections = new Set(rows.map(({ section }) => section).filter(Boolean))
+  more = document.querySelector('.rest')
+  rest =
+    more && !isWhole
+      ? [...more.previousElementSibling.tBodies[0].rows].slice(
+          Number(more.dataset.after)
+        )
+      : []
+  more?.addEventListener('click', () => {
+    const [next] = rest
+    isWhole = true
+    rest = []
+    show()
+    next.querySelector('a').focus({ preventScroll: true })
+  })
+}
 const isLatin = (word) => /^[a-z0-9]+$/.test(word)
 const isIn = (text, word) => text.includes(isLatin(word) ? ` ${word}` : word)
 /** Two letters are the start of a name, not of everything there is about someone */
@@ -77,7 +95,7 @@ function show() {
       : undefined
   first = called?.row
   const isAsked = words.length + only.length > 0
-  if (restButton) restButton.hidden = isAsked || !rest.length
+  if (more) more.hidden = isAsked || !rest.length
   for (const each of rows) {
     const { row } = each
     row.hidden = !shown.includes(each) || (!isAsked && rest.includes(row))
@@ -106,12 +124,6 @@ function filter() {
 }
 
 input.addEventListener('input', show)
-restButton?.addEventListener('click', () => {
-  const [next] = rest
-  rest = []
-  show()
-  next.querySelector('a').focus({ preventScroll: true })
-})
 for (const button of buttons)
   button.addEventListener('click', () => {
     press(button, !isPressed(button))
@@ -146,6 +158,11 @@ const asked = decodeURIComponent(location.hash.slice(1)).split(',')
 for (const button of buttons)
   if (asked.includes(button.dataset.only)) press(button, true)
 input.value = new URLSearchParams(location.search).get('find') ?? ''
+readRows()
 show()
+document.addEventListener('stellar-numbers', () => {
+  readRows()
+  show()
+})
 // (going back to the page can fill the field in after this)
 window.addEventListener('pageshow', show)

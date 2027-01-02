@@ -28,6 +28,7 @@ import PageTeam from '..'
 import { addOwnTeam, takeBackTeam } from '../share/addOwnTeam'
 import type { GuestState } from '../share/guest'
 import { keepGuest, shareIdOfTeam, useGuest } from '../share/guest'
+import { shareIdIn } from '../share/linkData'
 import { ownTeamOf, teamToShare } from '../share/makeLink'
 import { packSharedTeam, readSharedTeam } from '../share/ownTeam'
 import { TEAM_SHARE } from '../TeamActions'
@@ -81,19 +82,21 @@ const nobodys = () => new ArtCharDatabase(1, new SandboxStorage({}))
 const MEMBERS: CharacterKey[] = ['Bennett', 'Sucrose']
 /** The same team in a guide: its link is in what its page says */
 const GUIDE = 'bennett-sucrose'
-const keepGuide = () => {
+const guideData = () => {
   const team = {
     name: 'Two of a guide',
     members: MEMBERS.map((character) => ({ character })),
     // (how often her Burst comes is worked out once the team is open: the rotation is played again)
     rotation: { text: 'Bennett E N1 W18 -> Sucrose E Q? N2' },
   }
-  const data = encodeTeamLink({
+  return encodeTeamLink({
     format: TEAM_LINK_FORMAT,
     version: 1,
     teams: [team],
   } as never)
-  const link = `https://guides.test/#/teams/import?data=${data}`
+}
+const keepGuide = () => {
+  const link = `https://guides.test/#/teams/import?data=${guideData()}`
   kept.set(`${GUIDE}.json`, JSON.stringify({ link }))
 }
 /** A team with a rotation, played */
@@ -394,6 +397,25 @@ describe('a link opened', () => {
     expect(again.database.teams.get(again.teamId)!.name).toBe('Changed')
   })
 
+  it('with the team in it needs nobody, and opens on the KQM tab', async () => {
+    isOffline = true
+    const own = nobodys()
+    const id = shareIdIn(guideData())
+    const first = await open(own, id)
+    const guest = guestOf(first.result.current.state)
+    expect(guest).toMatchObject({ tab: 'kqm', teamId: `team_shared-${id}` })
+    expect(shareIdOfTeam(guest.database.teams.duplicate(guest.teamId))).toBe(id)
+    guest.database.teams.set(guest.teamId, { name: 'Changed' })
+    act(() => void first.result.current.startOver())
+    await waitFor(() => {
+      const { state } = first.result.current
+      const { database, teamId } = guestOf(state)
+      expect(database.teams.get(teamId)!.name).toBe('Two of a guide')
+    })
+    // (in another browser its address alone has nothing)
+    expect((await open(own, '0abc')).result.current.state.status).toBe('gone')
+  })
+
   it('says when there is none, and tries again after a failure', async () => {
     const own = nobodys()
     expect((await open(own, 'Nothere')).result.current.state.status).toBe(
@@ -489,6 +511,16 @@ describe('its page', () => {
     expect(address).toBe(`/teams/team_shared-${GUIDE}/kqm`)
     expect(text()).not.toContain('Setup changed')
     expect(own.teams.keys).toEqual([])
+  })
+
+  it('has a short address where the link had the whole team', async () => {
+    const data = guideData()
+    openPage(nobodys(), data)
+    await waitFor(() => expect(text()).toContain('Shared team'), {
+      timeout: 30_000,
+    })
+    expect(address).toBe(`/teams/team_shared-${shareIdIn(data)}/kqm`)
+    expect(address.length).toBeLessThan(50)
   })
 
   it('says so when nothing is there', async () => {

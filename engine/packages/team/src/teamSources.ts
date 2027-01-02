@@ -30,6 +30,7 @@ import {
 import type { BuffContext, TeamDataOverrides } from './data'
 import { buffContextKey, getTeamDataWith } from './data'
 import { teamRuleConditionals } from './ruleConditionals'
+import { SHARED_EACH, SHARED_HIGHEST, SHARED_SECOND } from './sharedDamage'
 import type { TeamDataSelect } from './teamDataSelect'
 import { getTeamDataSelect } from './teamDataSelect'
 
@@ -561,9 +562,9 @@ export function rankedReactionNode(
     )
     const second = pairs.length ? max(...pairs) : constant(0)
     return sum(
-      prod(0.05, sum(...values)),
-      prod(0.55, highest),
-      prod(0.25, second)
+      prod(SHARED_EACH, sum(...values)),
+      prod(SHARED_HIGHEST, highest),
+      prod(SHARED_SECOND, second)
     )
   }
   const mode = attack.hitMode === 'global' ? hitMode : attack.hitMode

@@ -182,7 +182,10 @@ class KitContext implements SimContext {
     return this.reactions?.burningAt?.(this.now) ?? false
   }
   get isFrozen() {
-    return this.reactions?.frozenAt?.(this.now) ?? false
+    return this.frozenFor > 0
+  }
+  get frozenFor() {
+    return this.reactions?.frozenFor?.(this.now) ?? 0
   }
   get hasStellarSwirl() {
     return (

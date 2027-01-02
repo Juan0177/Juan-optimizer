@@ -11,6 +11,7 @@
     "privacy": "Datenschutz",
     "terms": "Nutzungsbedingungen",
     "open": "{{site}} öffnen",
+    "generated": "Alles hier wird von {{site}} automatisch erstellt und kann Fehler enthalten. Wenn du einen findest, <0>melde ihn bitte</0>.",
     "notAffiliated": "{{site}} gehört nicht zu HoYoverse und wird nicht von HoYoverse unterstützt. Genshin Impact und seine Figuren sind Marken ihrer Inhaber."
   },
   "words": {
@@ -24,7 +25,6 @@
     "enemy": "einen Gegner der Stufe 100 mit 10% WDS",
     "traveler": "Reisende",
     "teamLabel": "{{character}} – {{kind}}",
-    "howCalculated": "So wurde gerechnet",
     "constellation": "C{{count}}",
     "refinement": "R{{count}}",
     "percent": "{{value}}%",
@@ -57,13 +57,6 @@
     "Cryo": "Kryo",
     "Geo": "Geo"
   },
-  "method": [
-    "Die Rotation wird Treffer für Treffer gespielt, mit den Frame-Daten des Spiels, Abklingzeiten, internen Abklingzeiten, Buffs und Energie. Die DPS sind die der wiederholten Rotation, mit durchschnittlichen kritischen Treffern.",
-    "Gerechnet wird gegen {{enemy}}. Ohne Essen und ohne Buffs aus dem Gewundenen Abgrund oder anderen Modi.",
-    "Artefakte: 5★ +20 mit Substats nach KQM-Standard, 20 der Rolls so verteilt, dass das Team die meisten DPS macht. Ihre Aufladerate reicht für jede Spezialfähigkeit der Rotation, soweit Artefakte das schaffen: Auf der Seite eines Teams steht, wem etwas fehlt.",
-    "Waffen: für das Team die besten, die nicht aus einem limitierten Banner sind. Stufe 90, Talente 10.",
-    "Berechnet mit Stellar Optimizer {{version}} am {{date}}."
-  ],
   "from": {
     "limited banner": "limitierter Banner",
     "standard wishes": "Standardgebet",
@@ -109,28 +102,15 @@
     "title": "DPS- und Schadensrechner für Genshin-Impact-Teams",
     "description": "Die DPS jedes Genshin-Impact-Teams in Sekunden: Wähle vier Charaktere und sieh Schaden, nötige Aufladerate, Builds und Rotation. Kostenlos im Browser.",
     "short": "Team-DPS-Rechner",
-    "lead": "Wähle vier Charaktere und erfahre, wie viel DPS ihr Team macht, wer wie viel beiträgt, welche Aufladerate sie brauchen, dazu Builds und eine Rotation. Kostenlos und ohne Konto, direkt in deinem Browser.",
+    "lead": "Wähle vier Charaktere und erfahre, wie viel DPS ihr Team macht, wer wie viel beiträgt, welche Aufladerate sie brauchen, dazu Builds und eine Rotation.",
     "features": [
       "Team-DPS und Schadensanteil jedes Mitglieds",
       "Nötige Aufladerate",
       "Waffen, Artefaktsets und Sternbilder",
       "Eigene Rotationen und eine Rotationssuche"
     ],
-    "how": "Wie werden die Team-DPS berechnet?",
-    "howText": "Die Rotation wird Treffer für Treffer gespielt, mit den Frame-Daten des Spiels, Abklingzeiten, internen Abklingzeiten, Reaktionen, Buffs und Energie. Die DPS sind der Schaden der wiederholten Rotation geteilt durch ihre Dauer, mit durchschnittlichen kritischen Treffern, gegen {{enemy}}.",
-    "leftOut": "Was du weglässt, wird ergänzt: 5★-Charaktere mit C0 bis C2 und 4★-Charaktere mit C6, Stufe 90, Talente 10, Artefakte nach KQM-Standard mit dem Set und den Mainstats, die zum Team passen, und eine bekannte oder für das Team erstellte Rotation.",
-    "accuracy": "Wie genau ist das?",
-    "accuracyText": "Gespielt wie die Teams in KQMs öffentlicher Simulationsdatenbank, weichen die DPS im Schnitt um {{average}}% von deren Werten ab, bei der Hälfte um weniger als {{half}}% ({{teams}} Teams, {{when}}). Im Spiel hängt deine Zahl auch von deinen Artefakten, deinem Timing und Gegnern ab, die sich bewegen.",
-    "comparedIn": "Dezember 2026",
     "known": "DPS bekannter Teams",
-    "allTeams": "Alle {{count}} Teams mit ihren Rotationen und besten Waffen",
-    "link": "Kann ich die DPS eines Teams verlinken?",
-    "linkText": "Ja: Das Team steht in der Adresse, und wer sie öffnet, bekommt das Ergebnis. Sternbilder, Waffen und Verfeinerungen sind optional:",
-    "linkRotation": "Mit {{part}} gibst du eine eigene Rotation an.",
-    "own": "Kann ich meine eigenen Artefakte nehmen?",
-    "ownText": "Ja, in <0>{{site}}</0>: Importiere sie über deine UID oder einen Scanner, und es findet die besten für das ganze Team.",
-    "agents": "Können ChatGPT oder Claude die DPS meines Teams berechnen?",
-    "agentsText": "Mit <0>{{site}} als Erweiterung</0> nutzen sie genau diese Berechnung, auf deinem Computer. Ohne sie frag nach einem Link zu dieser Seite mit deinem Team darin."
+    "allTeams": "Alle {{count}} Teams mit ihren Rotationen und besten Waffen"
   },
   "form": {
     "calculateDps": "DPS berechnen",
@@ -140,7 +120,6 @@
     "opener": "Die erste Rotation",
     "openerHint": "Das erste Mal, falls es anders ist",
     "notation": "E: Fähigkeit, hE: gehalten, Q: Spezialfähigkeit, N3: drei Standardangriffe, C: heftiger Schlag, P: Angriff aus dem Fall, D: Sprint, J: Sprung, Q?: nur wenn bereit. Ohne Angabe bekommt das Team eine Rotation.",
-    "freeWeapons": "Kostenlose Waffe: die beste, die nicht aus einem limitierten Banner ist.",
     "try": "Probier {{teams}}",
     "needsScript": "Der Rechner braucht JavaScript. Die Zahlen darunter nicht."
   },
@@ -171,9 +150,9 @@
     "copied": "Kopiert",
     "dpsTitle": "{{dps}} DPS: {{team}}",
     "energyTitle": "Aufladerate: {{team}}",
-    "against": "{{damage}} Schaden in einer Rotation von {{seconds}} s, gegen {{enemy}}.",
+    "total": "{{damage}} Schaden in einer Rotation von {{seconds}} s.",
     "energyNeeded": "So viel Aufladerate brauchen sie",
-    "energyNote": "Damit jede Spezialfähigkeit rechtzeitig bereit ist, wenn diese Rotation von {{seconds}} s wiederholt wird. 100% hat jeder von sich aus. Die DPS des Teams: {{dps}}.",
+    "energyNote": "Damit jede Spezialfähigkeit rechtzeitig bereit ist, wenn diese Rotation von {{seconds}} s wiederholt wird. Die DPS des Teams: {{dps}}.",
     "needs": "{{has}}, braucht {{needs}}",
     "builds": "Builds",
     "weaponAndArtifacts": "Waffe und Artefakte",
@@ -230,38 +209,28 @@
     "teams": {
       "one": "{{count}} Team",
       "other": "{{count}} Teams"
-    },
-    "note": "100% hat jeder von sich aus, dann ist nichts nötig. Üblich: die mittlere Hälfte der Teams.",
-    "counted": "Wie wird gezählt?",
-    "countedText": "In jedem von {{count}} bekannten Teams, für seine endlos wiederholte Rotation: die Elementarteilchen aller Fähigkeiten und wer sie fängt, Energie aus Waffen und Sternbildern und 9 Teilchen vom Gegner alle 90 s. Teilchen, die vom Zufall abhängen, sind vorsichtig gezählt.",
-    "differs": "Warum ist es in jedem Team anders?",
-    "differsText": "Ein zweiter Charakter desselben Elements, eine Favonius-Waffe oder eine längere Rotation bringt mehr Energie, und eine Spezialfähigkeit, die nur jedes zweite Mal eingesetzt wird, braucht halb so viel. Berechne also dein eigenes Team, mit deiner eigenen Rotation.",
-    "inGame": "Und im Spiel?",
-    "inGameText": "Es zählt, wie du spielst. In <0>{{site}}</0> schreibst du deine Rotation so auf, wie du sie spielst, und erfährst, welche Aufladerate alle brauchen und mit welchen Artefakten du sie am besten erreichst."
+    }
   },
   "ranking": {
     "title": "Genshin DPS-Rangliste {{game}}: Charaktere mit C0, C2 und C6",
     "description": "Alle Haupt-DPS in Genshin Impact {{game}} nach den DPS ihres besten Teams mit C0, C2, C6 und eigener Waffe, und welche Sternbilder am meisten bringen.",
     "heading": "Genshin Impact: DPS-Rangliste der Charaktere",
-    "lead": "Alle Haupt-DPS in Version {{game}}, geordnet nach den DPS ihres besten Teams, Treffer für Treffer und für alle nach denselben Regeln berechnet.",
+    "lead": "Alle Haupt-DPS in Version {{game}}, geordnet nach den DPS ihres besten Teams.",
     "fiveStars": "5★-Charaktere",
     "withWeapon": "{{constellation}} + Waffe",
-    "note": "Jede Zahl sind die DPS des ganzen Teams in der besten dafür gefundenen Rotation, mit Waffen, die nicht aus einem limitierten Banner sind. „+ Waffe“ ist mit der eigenen Waffe aus einem limitierten Banner, oder mit der besten, wenn der Charakter keine eigene hat. Alle anderen im Team haben jedes Mal dieselben Sternbilder: 5★-Charaktere C0 bis C2, 4★-Charaktere C6.",
+    "note": "Mit Waffen, die nicht aus einem limitierten Banner sind. „+ Waffe“ ist mit der eigenen Waffe aus einem limitierten Banner, oder mit der besten, wenn der Charakter keine eigene hat.",
     "fourStars": "4★-Charaktere und Reisende",
     "adds": "Bringt",
     "firstC1": "Welche C1 bringt am meisten DPS?",
-    "firstC1Text": "Von allen 5★-Charakteren, auch Supports: was ihr erstes Sternbild den DPS ihres besten Teams bringt.",
     "firstC2": "Welche C2 bringt am meisten DPS?",
     "firstWeapon": "Welche Signaturwaffe bringt am meisten DPS?",
-    "firstWeaponText": "Die eigene Waffe jedes Charakters aus einem limitierten Banner mit R1, verglichen mit der besten, die nicht aus einem limitierten Banner ist.",
-    "noTierList": "Das ist keine Tierliste: Es gibt nur einen Gegner, und ein Support wird in einem einzigen Team bewertet. Ein Haupt-DPS bekommt für jedes Sternbild die beste gefundene Rotation. Bei einem Support bleibt die Rotation gleich, ein Sternbild, das eine bessere erlaubt, ist also mehr wert als hier angegeben.",
     "more": "<0>Alle {{count}} Teams</0> ansehen oder <1>ein anderes berechnen</1>."
   },
   "teams": {
     "title": "Genshin Team-DPS-Rangliste: {{count}} Teams im Vergleich ({{game}})",
     "description": "Die DPS von {{count}} Genshin-Impact-Teams nach denselben Regeln, auch die besten nur mit 4★-Charakteren: Rotationen, Builds, Aufladerate und Waffen.",
     "heading": "Genshin Impact: Rangliste der Team-DPS",
-    "lead": "{{count}} Teams, jedes Treffer für Treffer mit eigener Rotation und Builds nach KQM-Standard gespielt, alle nach denselben Regeln: gegen {{enemy}} und ohne Waffen aus limitierten Bannern.",
+    "lead": "{{count}} Teams mit Builds nach KQM-Standard, gegen {{enemy}} und ohne Waffen aus limitierten Bannern.",
     "bestWith": "Das beste Team mit",
     "any": "Beliebigen Charakteren",
     "oneFiveStar": "Einem 5★-Charakter",
@@ -269,19 +238,9 @@
     "theBest": "Die besten {{count}}",
     "all": "Alle {{count}}",
     "allTeams": "Alle Teams",
-    "mostDamage": "Höchster Schaden von",
     "with": "mit {{names}}",
-    "noTierList": "Das ist keine Tierliste. Es gibt nur einen Gegner, eine andere Rotation kann mehr oder weniger bringen, und die Teams brauchen unterschiedlich viele 5★-Charaktere. 5★-Charaktere haben C0, wenn nichts anderes dabeisteht, 4★-Charaktere C6.",
     "bestOneFiveStar": "Die besten Teams mit einem 5★-Charakter",
-    "bestFourStars": "Die besten Teams nur mit 4★-Charakteren",
-    "most": "<strong>{{names}} machen am meisten: {{dps}} DPS</strong>, mit Waffen, die nicht aus einem limitierten Banner sind.",
-    "someShown": "Das sind die besten {{count}} von {{of}} hier berechneten.",
-    "allShown": "{{count}} sind hier berechnet.",
-    "traveler": "Reisende zählen nicht als 5★-Charakter: Die hat jeder.",
-    "use": "Diese Zahlen verwenden",
-    "useText": "Als Tabelle (<0>CSV</0>) oder mit allen Builds und Rotationen (<1>JSON</1>). Wenn du sie zitierst, nenne {{site}} und verlinke diese Seite.",
-    "another": "Ein anderes Team oder deine eigenen Builds",
-    "anotherText": "Der <0>Team-DPS-Rechner</0> spielt jedes andere Team nach denselben Regeln. In <1>{{site}}</1> nimmst du deine eigenen Charaktere und Artefakte, kostenlos und ohne Konto. Oder lass <2>einen KI-Agenten wie ChatGPT oder Claude</2> für dich rechnen."
+    "bestFourStars": "Die besten Teams nur mit 4★-Charakteren"
   },
   "builds": {
     "title": "Genshin Builds für alle Charaktere: Waffen, Artefakte, ER ({{game}})",
@@ -298,16 +257,14 @@
   "gear": {
     "bestFor": "Am besten für",
     "goodFor": "Auch gut für",
-    "percent": "Die Prozentzahl ist der Anteil der DPS, den ihr Team behält, verglichen mit der besten Wahl. Unter {{least}}% steht nichts da.",
-    "oneTeam": "Jeder Charakter wird in einem Team betrachtet, seinem besten. In einem anderen kann etwas anderes besser sein: Auf der Seite des Charakters stehen alle seine Teams."
+    "percent": "Die Prozentzahl ist der Anteil der DPS, den ihr Team behält, verglichen mit der besten Wahl."
   },
   "weapons": {
     "title": "Genshin Waffen: Für welche Charaktere ist jede am besten? ({{game}})",
     "description": "Für welche Charaktere jede Waffe in Genshin Impact {{game}} am besten ist, nach den DPS ihres Teams, und die besten Waffen ohne limitierten Banner.",
     "heading": "Für welche Charaktere ist jede Waffe am besten?",
-    "lead": "Alle Waffen, die für {{count}} Charaktere in Version {{game}} zu den besten gehören, nach den DPS ihres Teams mit ihnen, Treffer für Treffer berechnet.",
+    "lead": "Alle Waffen, die für {{count}} Charaktere in Version {{game}} zu den besten gehören, nach den DPS ihres Teams mit ihnen.",
     "free": "Die besten Waffen, die nicht aus einem limitierten Banner sind",
-    "freeText": "Die beste davon für jeden Charakter, mit dem Anteil der DPS, den ihr Team verglichen mit der besten Waffe überhaupt behält.",
     "bestOfThese": "Beste davon für",
     "types": {
       "sword": "Schwerter",
@@ -315,20 +272,16 @@
       "polearm": "Stangenwaffen",
       "bow": "Bögen",
       "catalyst": "Katalysatoren"
-    },
-    "how": "Jede Waffe wird mit den Artefakten probiert, die mit ihr am besten sind. Mehr: <0>für welche Charaktere jedes Artefaktset am besten ist</0>, <1>der Build jedes Charakters</1>."
+    }
   },
   "artifacts": {
     "title": "Genshin Artefaktsets: Für welche Charaktere? ({{game}})",
     "description": "Für welche Charaktere jedes Artefaktset in Genshin Impact {{game}} am besten ist, nach den DPS ihres Teams damit, und wer es sonst noch nutzen kann.",
     "heading": "Für welche Charaktere ist jedes Artefaktset am besten?",
-    "lead": "Alle Artefaktsets, die für {{count}} Charaktere in Version {{game}} zu den besten gehören, nach den DPS ihres Teams mit ihnen, Treffer für Treffer berechnet.",
+    "lead": "Alle Artefaktsets, die für {{count}} Charaktere in Version {{game}} zu den besten gehören, nach den DPS ihres Teams mit ihnen.",
     "whole": "Sets mit 4 Teilen",
     "halves": "Zwei Sets mit je 2 Teilen",
     "set": "Set",
-    "sets": "Sets",
-    "farm": "Welches Set soll ich farmen?",
-    "farmText": "Eines mit vielen Charakteren, die du spielst, denn beide Sets einer Sphäre fallen zusammen. Ein paar Prozent sind oft weniger, als bessere Substats bringen: Gute Artefakte eines anderen Sets aus der Zeile können also die bessere Wahl sein. <0>{{site}}</0> findet den besten Build aus den Artefakten, die du hast.",
-    "how": "Jedes Set wird mit den Main- und Substats probiert, die mit ihm am besten sind, auf einer Waffe. Mehr: <0>für welche Charaktere jede Waffe am besten ist</0>, <1>der Build jedes Charakters</1>."
+    "sets": "Sets"
   }
 }

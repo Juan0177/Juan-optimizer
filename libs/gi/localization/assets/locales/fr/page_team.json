@@ -908,7 +908,10 @@
       "parts_one": "{{count}} partie",
       "parts_other": "{{count}} parties",
       "parts_many": "{{count}} parties",
-      "showAttacks": "Afficher les attaques : {{name}}"
+      "showAttacks": "Afficher les attaques : {{name}}",
+      "triggeredBy": "Déclenchée par {{names}}",
+      "hitTwice": "{{percent}} % touchent deux fois",
+      "hitTwiceHint": "Pendant le Déchaînement élémentaire de {{name}}, chacun de ces coups a 33 % de chances de toucher une seconde fois. Les dégâts en tiennent compte en moyenne ; le nombre de coups ne les compte pas, comme la chronologie."
     },
     "run": {
       "allKept": "Le build de chaque membre est gardé : rien à optimiser.",
@@ -1711,8 +1714,6 @@
       "artifactTotalsTipTier": "Les cinq artéfacts : stats principales et tous les jets de substats (les 4 lignes de chaque pièce et ses améliorations). Sans les bonus du personnage, de l’arme et du set. Survolez une stat pour son détail.",
       "artifactsColumnTipStandard": "Les artéfacts de ce membre : Standard KQM, un palier (Bon, Excellent, Top, Parfait) ou Personnalisé : combien de ses 45 jets tombent sur des stats voulues. « Artéfacts » ci-dessus règle ceux de tous les membres.",
       "behindTipStandard": "Jets de substats ajoutés à ce build, chacun valant un jet de son standard d’artéfacts ; mêmes coéquipiers. Les minimums de RE et les plafonds par substat s’appliquent toujours.",
-      "beta": "Bêta",
-      "betaTip": "Nouveau et encore en cours d’ajustement : les résultats peuvent changer d’une version à l’autre.",
       "membersAll": "Membres",
       "chooseSets": "Choisir les sets",
       "chooseWeapons": "Choisir les armes",
@@ -1860,7 +1861,6 @@
       "standardAllTipCustomFull": "Règle les artéfacts de tous les membres ; chacun peut être changé dans sa ligne. Le Standard KQM est celui de KQM : 20 jets placés pour les DGT plus 2 de chaque substat, au plus 2 par pièce et par stat. Occasionnel, Bon, Excellent, Top et Parfait sont propres à ce site : chaque pièce est faite comme dans le jeu (4 lignes différentes, jamais sa stat principale, et 4 ou 5 améliorations) ; ses jets utiles vont aux stats voulues par le build, le reste à des stats qu’il n’utilise pas. Une pièce qui ne peut pas avoir autant de lignes voulues (sa stat principale en est une) en a plus d’aléatoires. Parfait correspond aux cinq meilleurs artéfacts que le jeu peut donner. Personnalisé : pour chaque membre, les jets de chaque substat que vous réglez (à partir des builds de la dernière recherche), à la valeur moyenne ou max ; KQM choisit les sets, stats principales et armes autour. Une pièce 4★ a 2 jets de moins, chacun valant 0.8 d’un jet 5★. Chaque jet a la valeur moyenne de KQM (taux CRIT 3.31%, DGT CRIT 6.62%), sauf ceux de Parfait, à la valeur la plus haute. CV : la plus grande valeur CRIT que les cinq artéfacts peuvent atteindre, les 62.2 d’un diadème CRIT compris. Sans diadème CRIT, ce sont les substats seules : Bon 172, Excellent 205, Top 232.",
       "standardMixed": "Variés",
       "stillImproving": "encore en amélioration",
-      "tabBeta": "Theorycraft KQM (bêta)",
       "takenFrom": "Pris à",
       "talentsTipStandard": "Les niveaux d’aptitude de tous les membres (attaque normale, compétence, déchaînement ; les constellations ajoutent les leurs). Les standards KQM utilisent 10/10/10. Votre dernier choix sert pour les nouvelles équipes.",
       "teamDmg": "DGT d’équipe",
@@ -3606,7 +3606,8 @@
       "title": "Personnages à qui prendre des artéfacts"
     },
     "staminaWaits": "L’équipe a 240 d’endurance, et en récupère 25 par seconde à partir de 1.5 s après la dernière utilisation. Une attaque chargée ou un sprint qui en demande plus qu’il n’en reste l’attend, ce qui baisse le DPS. Utilisez-en moins, annulez par un saut (J) au lieu d’un sprint, ou faites jouer entre-temps quelqu’un qui n’en consomme pas.",
-    "noSig": "Sans signature"
+    "noSig": "Sans signature",
+    "sharedCredit": "Une réaction partagée par plusieurs membres (Sélénocristallisation, Sélénocution, Astrodispersion) compte pour chacun selon ce que ses stats y ajoutent, peu importe qui la déclenche."
   },
   "buffState": {
     "autoAverage": "D’après la rotation : {{share}} des coups de ce personnage en profitent. La valeur change d’un coup à l’autre : ceci est la moyenne approximative.",

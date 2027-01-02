@@ -115,3 +115,20 @@ describe('the counter of the pages', () => {
     )
   })
 })
+
+it('has the script that knows the chosen fight before a page’s own, which asks for it', () => {
+  const own = '<script type="module" src="calculator.js"></script>'
+  const pageOf = (drawn?: string) =>
+    page({
+      opts: { siteUrl: `${SITE}/`, siteName: 'Stellar Optimizer' },
+      language: ENGLISH,
+      ...{ path: 'genshin-dps-calculator/', title: '', description: '' },
+      ...{ body: '72,018', drawn, head: own },
+      breadcrumb: [{ name: '', path: '' }],
+    })
+  const html = pageOf('72,018 48,059')
+  const [before = '', after] = html.split(own)
+  expect(before).toContain('numbers.bin')
+  expect(after).not.toContain('numbers.bin')
+  expect(pageOf()).not.toContain('numbers.bin')
+})

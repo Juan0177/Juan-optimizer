@@ -1,5 +1,6 @@
 import type { FightEstimate, FightNote } from '@genshin-optimizer/engine/fight'
 import { FIGHT_LIMIT } from '@genshin-optimizer/engine/fight'
+import { damageParts } from '@genshin-optimizer/engine/optimizers/team'
 import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
@@ -83,13 +84,12 @@ function damageBySource(
   names: AgentNames
 ) {
   const sums = new Map<string, number>()
-  const dealt = played.evaluation.attacks[key] ?? []
-  played.teamOpt.attacks[key]?.forEach((attack, i) => {
-    const damage = dealt[i] ?? 0
-    if (!(damage > 0)) return
+  for (const part of damageParts(played.evaluation, key)) {
+    const attack = played.teamOpt.attacks[part.trigger]?.[part.attack]
+    if (!attack || !(part.damage > 0)) continue
     const source = sourceOf(attack, names)
-    sums.set(source, (sums.get(source) ?? 0) + damage)
-  })
+    sums.set(source, (sums.get(source) ?? 0) + part.damage)
+  }
   return [...sums]
     .sort((a, b) => b[1] - a[1])
     .map(([source, damage]) => ({ source, damage: rounded(damage) }))

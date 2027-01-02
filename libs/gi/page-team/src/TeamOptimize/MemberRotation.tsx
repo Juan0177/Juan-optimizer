@@ -15,7 +15,11 @@ import {
   type CharacterKey,
   charKeyToLocGenderedCharKey,
 } from '@genshin-optimizer/gi/consts'
-import type { TeamOptAttack, TeamOptBuffOwner } from '@genshin-optimizer/gi/db'
+import type {
+  TeamOpt,
+  TeamOptAttack,
+  TeamOptBuffOwner,
+} from '@genshin-optimizer/gi/db'
 import {
   initTeamOptAttack,
   TEAM_OPT_MAX_ATTACKS,
@@ -69,16 +73,23 @@ import {
   groupAttacks,
   holdsItem,
   type MemberGear,
+  SHARED_CREDIT,
+  type SharedFromOthers,
+  type ShownHits,
+  sharedFromOthers,
+  shownHits,
   totalHits,
 } from './attackGroups'
 import type { TeamBuff } from './buffs'
 import { describe } from './buffs'
 import type { ExpandStore } from './expandStore'
 import { formatDamage, formatHits, formatRate } from './format'
+import { HitTwice } from './HitTwice'
 import { MemberAvatar } from './MemberAvatar'
 import {
   EmptyLine,
   focusSx,
+  memberName,
   numSx,
   quickSx,
   selectedSx,
@@ -99,6 +110,7 @@ export const MemberRotation = section(function MemberRotation({
   members,
   onField,
   rotationTime,
+  teamAttacks,
   footer,
   expanded = true,
   expandStore,
@@ -109,6 +121,7 @@ export const MemberRotation = section(function MemberRotation({
   played = false,
   overrides,
   gear,
+  isLunarDomain = false,
   onEdit,
   head,
 }: {
@@ -116,6 +129,8 @@ export const MemberRotation = section(function MemberRotation({
   member: TeamOptMember
   teamData: TeamData | undefined
   attacks: TeamOptAttack[]
+  /** Every member's, as the evaluation counts them (a shared reaction others trigger is listed) */
+  teamAttacks?: TeamOpt['attacks']
   setAttacks: (update: (attacks: TeamOptAttack[]) => TeamOptAttack[]) => void
   evaluation: TeamOptEvaluation | undefined
   /** The buffs that can affect this member's attacks */
@@ -158,6 +173,8 @@ export const MemberRotation = section(function MemberRotation({
    * attacks carry the buff states of every weapon and set it could pick, which then name no part
    */
   gear?: MemberGear
+  /** Columbina's Lunar Domain is on where an attack does not say (`shownHits`) */
+  isLunarDomain?: boolean
   /** Opens its setup from its level, constellation and talents (none: they are not shown) */
   onEdit?: () => void
   /** For its header, which a mouse can take it by to move it in the team */
@@ -245,7 +262,7 @@ export const MemberRotation = section(function MemberRotation({
     (indices: readonly number[]) => latest.current.remove(new Set(indices)),
     []
   )
-  const hits = totalHits(attacks)
+  const { hits } = shownHits(attacks, isLunarDomain)
   const parts = useGroupParts(groups, attacks, onField, buffs, teamData, gear)
 
   const damage = evaluation?.members[characterKey]
@@ -254,6 +271,10 @@ export const MemberRotation = section(function MemberRotation({
       ? damage / evaluation.total
       : undefined
   const full = attacks.length >= TEAM_OPT_MAX_ATTACKS
+  const fromOthers = useMemo(
+    () => sharedFromOthers(evaluation, teamAttacks, characterKey),
+    [evaluation, teamAttacks, characterKey]
+  )
 
   // (a buff the rotation times is on only where an attack lists it: a new one has those most of the
   // member's hits have)
@@ -540,14 +561,19 @@ export const MemberRotation = section(function MemberRotation({
                 figures: figures || !!evaluation,
                 selecting,
                 readOnly: played,
+                isLunarDomain,
                 onClick: onRowClick,
                 onRemove: onRowRemove,
               }
               const [first] = indices
               const damageOf = (of: readonly number[]) => {
-                const all = of.map(
-                  (i) => evaluation?.attacks[characterKey]?.[i]
-                )
+                // (of a shared reaction: what this member's stats add to it)
+                const all = of.map((i) => {
+                  const shared = evaluation?.shared?.[characterKey]?.[i]
+                  return shared
+                    ? (shared[characterKey] ?? 0)
+                    : evaluation?.attacks[characterKey]?.[i]
+                })
                 return all.every((d) => d !== undefined)
                   ? all.reduce<number>((sum, d) => sum + (d ?? 0), 0)
                   : undefined
@@ -578,7 +604,10 @@ export const MemberRotation = section(function MemberRotation({
                   indices={indices}
                   data={data}
                   attack={attacks[first]}
-                  hits={totalHits(indices.map((i) => attacks[i]))}
+                  {...shownHits(
+                    indices.map((i) => attacks[i]),
+                    isLunarDomain
+                  )}
                   damage={damageOf(indices)}
                   partCount={groupParts?.length ?? indices.length}
                   figures={rowProps.figures}
@@ -616,7 +645,17 @@ export const MemberRotation = section(function MemberRotation({
                 </AttackGroupRow>
               )
             })}
-            {!attacks.length && (
+            {fromOthers.map((shared) => (
+              <SharedRow
+                key={shared.key}
+                shared={shared}
+                data={data}
+                figures={figures || !!evaluation}
+                isLunarDomain={isLunarDomain}
+                besideRemove={!played && !selecting}
+              />
+            ))}
+            {!attacks.length && !fromOthers.length && (
               <EmptyLine
                 sx={{ mx: 0.75 }}
                 info={t(
@@ -806,6 +845,7 @@ export const MemberRotation = section(function MemberRotation({
           <AttackEditor
             open
             readOnly={played}
+            isLunarDomain={isLunarDomain}
             overrides={overrides}
             onClose={() => setEditing(undefined)}
             teamId={teamId}
@@ -1057,6 +1097,7 @@ const AttackRow = memo(function AttackRow({
   onRemove,
   figures,
   readOnly = false,
+  isLunarDomain,
   part,
 }: {
   index: number
@@ -1064,6 +1105,7 @@ const AttackRow = memo(function AttackRow({
   attack: TeamOptAttack
   /** A played attack: it opens, read-only, and is not removed here */
   readOnly?: boolean
+  isLunarDomain: boolean
   /** One part of a grouped attack: named by what sets it apart (the group names the attack) */
   part?: PartLabel
   /** Its damage column (none without figures) */
@@ -1137,7 +1179,11 @@ const AttackRow = memo(function AttackRow({
             )}
           </Box>
         </Box>
-        <RowFigures figures={figures} damage={damage} hits={attack.hits} />
+        <RowFigures
+          figures={figures}
+          damage={damage}
+          {...shownHits([attack], isLunarDomain)}
+        />
         {part && <PartConditions part={part} indent={selecting} />}
       </ButtonBase>
       {!selecting && !readOnly && (
@@ -1160,6 +1206,7 @@ const AttackGroupRow = memo(function AttackGroupRow({
   data,
   attack,
   hits,
+  twice,
   damage,
   figures,
   open,
@@ -1178,7 +1225,6 @@ const AttackGroupRow = memo(function AttackGroupRow({
   data: UIData | undefined
   /** Its first part (the parts share the name, reaction and hit mode) */
   attack: TeamOptAttack
-  hits: number
   damage: number | undefined
   figures: boolean
   open: boolean
@@ -1188,7 +1234,7 @@ const AttackGroupRow = memo(function AttackGroupRow({
   onClick: (key: string, indices: readonly number[]) => void
   onRemove: (indices: readonly number[]) => void
   children: ReactNode
-}) {
+} & ShownHits) {
   const { t } = useTranslation('page_team')
   const parts = t('teamOpt.rotation.parts', {
     defaultValue: '{{count}} parts',
@@ -1245,6 +1291,7 @@ const AttackGroupRow = memo(function AttackGroupRow({
             figures={figures}
             damage={damage}
             hits={hits}
+            twice={twice}
             parts={parts}
           />
         </ButtonBase>
@@ -1272,6 +1319,84 @@ const AttackGroupRow = memo(function AttackGroupRow({
         </Box>
       </Fold>
     </>
+  )
+})
+
+/** A shared reaction that teammates trigger, and what the member's stats add to it */
+const SharedRow = memo(function SharedRow({
+  shared: { attacks, triggers, damage },
+  data,
+  figures,
+  isLunarDomain,
+  besideRemove,
+}: {
+  shared: SharedFromOthers
+  data: UIData | undefined
+  figures: boolean
+  isLunarDomain: boolean
+  /** The rows above have a remove button: its room is kept, so the figures line up */
+  besideRemove: boolean
+}) {
+  const { t } = useTranslation(['page_team', 'charNames_gen'])
+  const { gender } = useDBMeta()
+  const [attack] = attacks
+  const who = t('teamOpt.rotation.triggeredBy', {
+    defaultValue: 'Triggered by {{names}}',
+    names: triggers.map((key) => memberName(t, key, gender)).join(', '),
+  })
+  return (
+    <Tooltip
+      placement="top"
+      title={
+        <>
+          <Box>{who}</Box>
+          <Box>{t('teamOpt.sharedCredit', SHARED_CREDIT)}</Box>
+        </>
+      }
+    >
+      <Box sx={(theme) => rowSx(theme, false)}>
+        <Box
+          sx={{
+            ...rowButtonSx,
+            cursor: 'default',
+            pr: 0.25,
+            mr: besideRemove ? '26px' : 0,
+          }}
+        >
+          <Box
+            sx={{
+              flex: '1 1 0',
+              minWidth: 0,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 0.75,
+            }}
+          >
+            <AttackName
+              data={data}
+              path={attack.path}
+              oneLine
+              wrap
+              playedElement={attack.element}
+            />
+            <Box
+              role="img"
+              aria-label={who}
+              sx={{ display: 'inline-flex', flexShrink: 0, gap: 0.25 }}
+            >
+              {triggers.map((key) => (
+                <MemberAvatar key={key} characterKey={key} size={18} />
+              ))}
+            </Box>
+          </Box>
+          <RowFigures
+            figures={figures}
+            damage={damage}
+            {...shownHits(attacks, isLunarDomain)}
+          />
+        </Box>
+      </Box>
+    </Tooltip>
   )
 })
 
@@ -1617,13 +1742,13 @@ function RowFigures({
   figures,
   damage,
   hits,
+  twice,
   parts,
 }: {
   figures: boolean
   damage: number | undefined
-  hits: number
   parts?: string
-}) {
+} & ShownHits) {
   return (
     <Box sx={{ flexShrink: 0, textAlign: 'right' }}>
       <Box
@@ -1662,6 +1787,7 @@ function RowFigures({
           {parts}
         </Typography>
       )}
+      <HitTwice twice={twice} />
     </Box>
   )
 }

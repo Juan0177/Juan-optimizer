@@ -141,18 +141,33 @@ document.addEventListener('keydown', ({ key }) => {
 })
 window.addEventListener('resize', hide)
 
-for (const button of document.querySelectorAll('button.all')) {
-  const rest = button.previousElementSibling.querySelectorAll('tr[hidden]')
-  const all = button.textContent
-  const open = (isOpen) => {
-    const { top } = button.getBoundingClientRect()
-    for (const row of rest) row.hidden = !isOpen
-    button.setAttribute('aria-expanded', String(isOpen))
-    button.textContent = isOpen ? 'Show fewer' : all
-    // (the button stays where it was pressed: it would be far down the page)
-    if (!isOpen) scrollBy(0, button.getBoundingClientRect().top - top)
+/** Which of the page's rankings are open: these stay so with the numbers of another fight (fight.js) */
+const opened = new Set()
+function setRankings() {
+  for (const [at, table] of document.querySelectorAll('.ranks').entries()) {
+    const button = table.nextElementSibling
+    if (!button?.matches('.all')) continue
+    const rest = table.querySelectorAll('tr[hidden]')
+    const all = button.textContent
+    const open = (isOpen) => {
+      for (const row of rest) row.hidden = !isOpen
+      button.ariaExpanded = String(isOpen)
+      button.textContent = isOpen ? 'Show fewer' : all
+      opened[isOpen ? 'add' : 'delete'](at)
+    }
+    button.hidden = false
+    open(opened.has(at))
+    button.onclick = () => {
+      const { top } = button.getBoundingClientRect()
+      const isOpen = !opened.has(at)
+      open(isOpen)
+      // (the button stays where it was pressed: it would be far down the page)
+      if (!isOpen) scrollBy(0, button.getBoundingClientRect().top - top)
+    }
   }
-  button.hidden = false
-  button.setAttribute('aria-expanded', 'false')
-  button.onclick = () => open(button.getAttribute('aria-expanded') === 'false')
 }
+setRankings()
+document.addEventListener('stellar-numbers', () => {
+  hide()
+  setRankings()
+})

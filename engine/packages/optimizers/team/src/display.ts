@@ -3,6 +3,7 @@ import type { TeamDataOverrides } from '@genshin-optimizer/engine/team'
 import {
   getTeamDataWith,
   memberRotation,
+  storySwitches,
   teamOptExtraBuffs,
   teamOptMembers,
 } from '@genshin-optimizer/engine/team'
@@ -136,7 +137,7 @@ export function teamOptHitUIData(
  * Each member's stats as its character screen shows them, with the builds and weapons of a Team
  * Optimize result (without one: what is equipped now): the member alone, every effect a switch
  * turns on off, no teammates' buffs, resonance or extra buffs. The Traveler's story bonuses are on
- * that screen: as their switches are.
+ * that screen: as their switches are, and as a written rotation takes them.
  */
 export function teamOptSheetUIData(
   database: ArtCharDatabase,
@@ -160,8 +161,11 @@ export function teamOptSheetUIData(
       members.flatMap(({ characterKey, teamChar }) => {
         const switches: Partial<Record<string, Record<string, string>>> =
           teamChar.conditional
-        const story = switches['Traveler']
-        return story ? [[characterKey, { Traveler: story }]] : []
+        const story = {
+          ...switches['Traveler'],
+          ...storySwitches(teamOpt, characterKey)?.['Traveler'],
+        }
+        return [[characterKey, { Traveler: story }]]
       })
     ),
     teamConditional: { resonance: {}, reaction: {} },

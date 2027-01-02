@@ -42,7 +42,7 @@ function buildText(facts: CharacterFacts, site: Site) {
   const [best] = facts.teams
   return [
     best &&
-      `${facts.name}'s weapons and artifacts, compared in ${lineOf(best, site)}. 100% is the team's DPS with the best one. Less than 2% apart is a tie.`,
+      `${facts.name}'s weapons and artifacts, compared in ${lineOf(best, site)}. That DPS is without weapons from limited banners. 100% is what the team does with the best one below, which can be more. Less than 2% apart is a tie.`,
     `Weapons:\n${facts.weapons.map(weaponText).join('\n')}`,
     `Artifact sets with ${facts.setsWith}, and their main stats (sands / goblet / circlet):\n${facts.sets.map(setText).join('\n')}`,
     facts.upgrades && upgradesText(facts.upgrades),

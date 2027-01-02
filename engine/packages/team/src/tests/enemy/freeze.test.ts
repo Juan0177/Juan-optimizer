@@ -1,5 +1,5 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
-import type { KitModel } from '@genshin-optimizer/engine/sim'
+import type { KitModel, SimHit } from '@genshin-optimizer/engine/sim'
 import {
   annulusHitChance,
   kitModels,
@@ -144,7 +144,7 @@ it('targets Ganyu shards once per mark interval and models only collateral hits 
 })
 it('applies Omen during Mona’s intact bubble and keeps Frozen damage from popping it early', () => {
   const sim = run('Mona Q W15', {
-    reactions: { onHit() {}, frozenAt: () => true },
+    reactions: { onHit() {}, frozenFor: () => 600 },
   })
   expect(sim.hits.find((h) => h.label === 'Illusory Bubble (Initial)')?.t).toBe(
     107
@@ -158,6 +158,56 @@ it('applies Omen during Mona’s intact bubble and keeps Frozen damage from popp
   expect(omen.start).toBe(107)
   // (a gcsim status is still active on its expiry frame: the window ends one frame after it)
   expect(omen.end).toBe(888)
+})
+it('pops Mona’s bubble as the freeze that kept it ends, by itself or by the hit that shatters it', () => {
+  const explosion = (hit: Partial<SimHit>) => {
+    const sim = run('Mona Q W15', {
+      members: ['Mona', 'Kaeya', 'Noelle'],
+      elements: { Mona: 'hydro', Kaeya: 'cryo', Noelle: 'geo' },
+      kits: {
+        Mona: kitModels.Mona,
+        Kaeya: {
+          characterKey: 'Kaeya',
+          element: 'cryo',
+          source: 'test',
+          onStart(c) {
+            c.hit(60, {
+              path: ['skill', 'dmg'],
+              tag: 'skill',
+              element: 'cryo',
+              durability: 50,
+              applies: true,
+              label: 'Cryo',
+            })
+          },
+          act: () => ({ frames: 1 }),
+        },
+        Noelle: {
+          characterKey: 'Noelle',
+          element: 'geo',
+          source: 'test',
+          onStart(c) {
+            c.hit(200, {
+              path: ['skill', 'dmg'],
+              tag: 'skill',
+              element: 'physical',
+              label: 'Hit',
+              ...hit,
+            })
+          },
+          act: () => ({ frames: 1 }),
+        },
+      },
+    })
+    return sim.hits.find((h) => h.label === 'Illusory Bubble (explosion)')?.t
+  }
+  const frozen = Math.round((2 * Math.sqrt(5 * 2 + 4) - 4) * 60)
+  expect(Math.abs(explosion({})! - (107 + frozen + 1))).toBeLessThanOrEqual(1)
+  expect(explosion({ element: 'geo' })).toBe(201)
+  expect(explosion({ tag: 'normal', path: ['normal', '0'] })).toBe(201)
+  expect(explosion({ element: 'pyro', durability: 100, applies: true })).toBe(
+    201
+  )
 })
 it('lets a damaging transformative reaction pop an unfrozen bubble, while ignoring markers', () => {
   const original = kitModels.Mona!
@@ -180,7 +230,7 @@ it('lets a damaging transformative reaction pop an unfrozen bubble, while ignori
   }
   const sim = run('Mona Q W7', {
     kits: { Mona: probe },
-    reactions: { onHit() {}, frozenAt: () => false },
+    reactions: { onHit() {}, frozenFor: () => 0 },
   })
   expect(
     sim.hits.find((h) => h.label === 'Illusory Bubble (explosion)')?.t

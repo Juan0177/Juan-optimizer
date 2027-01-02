@@ -295,6 +295,7 @@ export function MemberStatsDialog({
             <MemberDamagePanel
               characterKey={ck}
               details={details}
+              result={result}
               teamOpt={teamOpt}
               rotationTime={rotationTime}
               compare={compare}

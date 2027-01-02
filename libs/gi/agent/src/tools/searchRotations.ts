@@ -57,7 +57,7 @@ function startOf(asked: AskedTeam): {
   team: AskedTeam
   source?: RotationSource
 } {
-  const known = asked.rotation ? undefined : knownRotation(asked.members)
+  const known = asked.rotation ? undefined : knownRotation(asked)
   if (!known) return { team: asked }
   const { text: rotation, opener } = known
   return {

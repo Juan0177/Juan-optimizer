@@ -141,6 +141,53 @@
     "entries": [
       {
         "date": "2027-01-02",
+        "title": "Update to Stellar Optimizer 2.22.0",
+        "summary": "The guides show every team's DPS in the Spiral Abyss and Stygian Onslaught for three levels of player, with 106 more teams and a Feedback button; shared reactions' damage is split among the members, KQM Theorycrafting is out of beta, and several rotation timings are fixed.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Guides**: every team's DPS in the Spiral Abyss and in Stygian Onslaught, for a pro, a normal and a casual player. Choose above the numbers: rankings, builds, rotations and Energy Recharge change with it, and a team opens in the app as you chose it.",
+              "**Guides**: 106 more teams.",
+              "**Guides**: a Feedback button on every page, to report a mistake or send an idea."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Guides**: DPS counts a fight's first 6 rotations and about 200 teams have a better rotation; known teams are played with the rotation that suits the fight and the player's skill.",
+              "**DPS calculator**: \"Open in Juan-optimizer\" opens a copy of the team in KQM Theorycrafting, with the same DPS and the weapons you chose, instead of asking you to import it; a link can hold the whole team.",
+              "**Damage per character**: a reaction several members share (Lunar-Crystallize, Lunar-Charged, Stellar Swirl) counts for each of them by how much their stats add to it, no longer only for the one who triggers it. Team DPS is the same.",
+              "**Attacks of a rotation**: the number of hits is the one the timeline shows; when hits can come twice, that is written below it.",
+              "**Rotation search**: the button to start and stop it stays at the top while you scroll, on phones too.",
+              "**KQM Theorycrafting** is no longer in beta."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Rotation timing**: Klee's attacks right after a dash or a Skill take as long as in the game, and Mona's bubble on a frozen enemy pops as the freeze ends.",
+              "**Export to gcsim**: Oz, Iansan's moves and plunging hits play there as they do here.",
+              "**Team optimize**: minimum stats count the Traveler's story bonuses.",
+              "**Rotation search**: with a written rotation the search keeps its order, and supports that act before the main DPS stay before them.",
+              "**Arrows with charges**: Yelan's C6 counts each arrow, so a Burst strengthens five arrows.",
+              "**Weapons**: the one weapon that always gives Max HP adds it to its wearer's stats.",
+              "**Shields that lower RES**: the effect ends on time in long rotations (Zhongli's shield); some teams' DPS is slightly lower.",
+              "The site opens in browsers that give their language in an unusual form, instead of showing an error."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The guides' Feedback button sends messages to Juan-optimizer's service (a GitHub issue and Discord), like the app's, not to Stellar.",
+              "At the top of the guides our icon and the site's name stay, with the new Guides button beside them.",
+              "Texts translated into Italian: 5 new, already translated by Stellar."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2027-01-02",
         "title": "Update to Stellar Optimizer 2.19.2",
         "summary": "A small fix in Team optimize: an extra buff's \"Remove\" tip shows on its button only.",
         "sections": [

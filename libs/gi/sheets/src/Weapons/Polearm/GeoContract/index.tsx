@@ -13,11 +13,16 @@ const {
   duration,
   energy,
   energyCd,
+  hp_,
   key,
 } = weaponFormulas.GeoContract
 
 const sheet: IWeaponSheet = {
   document: [
+    {
+      header: headerTemplate(key, st('base')),
+      fields: [{ node: hp_ }],
+    },
     {
       header: headerTemplate(key, st('conditional')),
       path: condContractPath,

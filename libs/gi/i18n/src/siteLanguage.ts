@@ -1,3 +1,10 @@
+/**
+ * A browser's language tag up to what no tag may have: some give the system's own locale
+ * (`en-US@posix`, `en_US.UTF-8`), and everything that writes dates or lists throws on it
+ */
+export const languageTag = (locale: string) =>
+  locale.replace(/_/g, '-').match(/^[a-z\d]+(-[a-z\d]+)*/i)?.[0] ?? ''
+
 /** The site's code for a browser's language tag: its Chinese files are `chs` and `cht`, not `zh` */
 export function siteLanguage(tag: string) {
   if (!/^zh\b/i.test(tag)) return tag
@@ -24,7 +31,9 @@ export function dateLocale(language: string) {
   if (language === 'en') return undefined
   const own = typeof navigator === 'undefined' ? [] : navigator.languages
   return (
-    own?.find((tag) => siteLanguage(tag).split('-')[0] === language) ??
+    own
+      ?.map(languageTag)
+      .find((tag) => siteLanguage(tag).split('-')[0] === language) ??
     htmlLang(language)
   )
 }

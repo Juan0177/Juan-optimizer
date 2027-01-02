@@ -204,17 +204,14 @@ export const kit = defineKit({
     const cons = ctx.constellation('Yelan')
     switch (action.kind) {
       case 'normal': {
-        // C6: each normal attack (string step) is barb arrows while the window lasts and fewer than
-        // 5 were shot (gcsim decides per attack; N4's two arrows both count)
-        let barbs = false
+        // C6: an arrow is a barb while the window lasts and fewer than 5 were shot. The game counts
+        // each arrow as it is shot, N4's two as well (game files; gcsim decides once per attack)
         const result = normalString(
           yelanNormals,
           action.count ?? 1,
           (i, d, j) => {
-            if (j === 0) barbs = cons >= 6 && ctx.now < s.c6End && s.c6Count < 5
-            if (barbs) {
+            if (cons >= 6 && s.c6Count < 5 && ctx.now + d - TRAVEL < s.c6End) {
               s.c6Count++
-              if (s.c6Count >= 5) s.c6End = ctx.now
               ctx.hit(d, {
                 path: ['constellation6', 'barbDmg'],
                 tag: 'charged',

@@ -141,6 +141,53 @@
     "entries": [
       {
         "date": "2027-01-02",
+        "title": "Aggiornamento a Stellar Optimizer 2.22.0",
+        "summary": "Le guide mostrano il DPS di ogni squadra nell'Abisso a spirale e nell'Assalto stigio per tre livelli di giocatore, con 106 squadre in più e un pulsante Feedback; il danno delle reazioni condivise si divide tra i membri, KQM Theorycrafting esce dalla beta e arrivano diverse correzioni dei tempi delle rotazioni.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Guide**: il DPS di ogni squadra nell'Abisso a spirale e nell'Assalto stigio, per un giocatore esperto, medio o occasionale. Si sceglie sopra i numeri: classifiche, build, rotazioni e ricarica di energia cambiano di conseguenza, e la squadra si apre nell'app così come scelta.",
+              "**Guide**: 106 squadre in più.",
+              "**Guide**: un pulsante Feedback in ogni pagina, per segnalare un errore o proporre un'idea."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Guide**: il DPS conta le prime 6 rotazioni di un combattimento e circa 200 squadre hanno una rotazione migliore; le squadre conosciute usano la rotazione adatta al combattimento e al livello del giocatore.",
+              "**Calcolatore di DPS**: «Apri in Juan-optimizer» apre una copia della squadra in KQM Theorycrafting con lo stesso DPS e le armi scelte, invece di chiedere di importarla; un link può contenere l'intera squadra.",
+              "**Danno per personaggio**: una reazione condivisa da più membri (Cristallizzazione lunare, Carica lunare, Turbinio astrale) conta per ognuno quanto vi aggiungono le sue statistiche, non più solo per chi la innesca. Il DPS della squadra non cambia.",
+              "**Attacchi della rotazione**: il numero di colpi è quello della timeline; quando dei colpi possono arrivare due volte, è scritto sotto.",
+              "**Ricerca delle rotazioni**: il pulsante per avviarla e fermarla resta in alto mentre si scorre, anche sul telefono.",
+              "**KQM Theorycrafting** non è più in beta."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Tempi della rotazione**: gli attacchi di Klee subito dopo uno scatto o un'Abilità durano quanto nel gioco, e la bolla di Mona su un nemico congelato scoppia quando finisce il congelamento.",
+              "**Esportazione in gcsim**: Oz, i movimenti di Iansan e i colpi in caduta si giocano lì come qui.",
+              "**Ottimizza squadra**: le statistiche minime contano i bonus della storia del Viaggiatore.",
+              "**Ricerca delle rotazioni**: con una rotazione scritta la ricerca ne mantiene l'ordine, e i supporti che agiscono prima del DPS principale restano prima.",
+              "**Frecce con cariche**: la C6 di Yelan conta ogni freccia, quindi un Tripudio potenzia cinque frecce.",
+              "**Armi**: l'unica arma che dà sempre PS max li aggiunge alle statistiche di chi la porta.",
+              "**Scudi che riducono la RES**: l'effetto finisce in tempo nelle rotazioni lunghe (lo scudo di Zhongli); il DPS di alcune squadre è un po' più basso.",
+              "Il sito si apre anche nei browser che indicano la lingua in una forma insolita, invece di mostrare un errore."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Il pulsante Feedback delle guide manda i messaggi al servizio di Juan-optimizer (una issue su GitHub e Discord), come quello dell'app, e non a Stellar.",
+              "In cima alle guide restano la nostra icona e il nome del sito, con accanto il nuovo pulsante Guide.",
+              "Testi tradotti in italiano: 5 nuovi, già tradotti da Stellar."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2027-01-02",
         "title": "Aggiornamento a Stellar Optimizer 2.19.2",
         "summary": "Una piccola correzione in Ottimizza squadra: il suggerimento «Rimuovi» dei buff extra compare solo sul suo pulsante.",
         "sections": [

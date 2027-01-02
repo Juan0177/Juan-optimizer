@@ -88,3 +88,30 @@ export const holdsGcsim = (
   lookup: GcsimLookup,
   unknown?: Set<string>
 ) => truth(evaluateGcsim(expr, lookup, unknown))
+
+/** Whose Burst or Skill a condition asks to be ready (".x.burst.ready", or a full ".x.energy") */
+export function readyCheck(
+  e: GcsimExpr
+): { name: string; action: 'Q' | 'E' } | undefined {
+  if (e.kind === 'field') {
+    const [name, ability, ready] = e.path
+    if (e.path.length !== 3 || ready !== 'ready') return undefined
+    if (ability === 'burst') return { name, action: 'Q' }
+    return ability === 'skill' ? { name, action: 'E' } : undefined
+  }
+  if (e.kind !== 'binary' || e.right.kind !== 'field') return undefined
+  // (Fischl's "E?" as the export writes it: with Oz out, his recall is ready)
+  if (e.op === '||' && e.right.path[1] === 'oz') {
+    const summon = readyCheck(e.left)
+    return summon?.action === 'E' ? summon : undefined
+  }
+  const full =
+    (e.op === '>=' || e.op === '==') &&
+    e.left.kind === 'field' &&
+    e.left.path.length === 2 &&
+    e.right.path.length === 2 &&
+    e.left.path[0] === e.right.path[0] &&
+    e.left.path[1] === 'energy' &&
+    e.right.path[1] === 'energymax'
+  return full ? { name: e.right.path[0], action: 'Q' } : undefined
+}

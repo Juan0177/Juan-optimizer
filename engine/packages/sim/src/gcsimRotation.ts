@@ -1,4 +1,5 @@
 import { actionWords, shortText } from './gcsimActions'
+import { readyCheck } from './gcsimEval'
 import { GCSIM_NAMES, type GcsimName, gcsimFound } from './gcsimNames'
 import { withPatience } from './gcsimPatience'
 import {
@@ -203,34 +204,9 @@ class Player {
       const inner = this.check(e.arg, line)
       return inner && { ...inner, negated: !inner.negated }
     }
-    let name: string | undefined
-    let action: 'Q' | 'E' | undefined
-    if (
-      e.kind === 'field' &&
-      e.path.length === 3 &&
-      e.path[2] === 'ready' &&
-      (e.path[1] === 'burst' || e.path[1] === 'skill')
-    ) {
-      name = e.path[0]
-      action = e.path[1] === 'burst' ? 'Q' : 'E'
-    }
-    if (
-      e.kind === 'binary' &&
-      (e.op === '>=' || e.op === '==') &&
-      e.left.kind === 'field' &&
-      e.right.kind === 'field' &&
-      e.left.path.length === 2 &&
-      e.right.path.length === 2 &&
-      e.left.path[0] === e.right.path[0] &&
-      e.left.path[1] === 'energy' &&
-      e.right.path[1] === 'energymax'
-    ) {
-      name = e.left.path[0]
-      action = 'Q'
-    }
-    if (!name || !action) return undefined
-    const member = this.member(name, line)
-    return member && { member, action, negated: false }
+    const read = readyCheck(e)
+    const member = read && this.member(read.name, line)
+    return member && { member, action: read.action, negated: false }
   }
 
   condition(

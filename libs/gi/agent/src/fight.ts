@@ -218,6 +218,10 @@ export const tabRotation = ({
 const isStygian = ({ enemy, fight }: AskedFight) =>
   (fight?.mode ?? (enemy?.stygianBoss ? 'stygian' : 'abyss')) === 'stygian'
 
+/** Where a team fights and how well it is played: what its known rotations are told apart by */
+export const settingOf = (asked: AskedFight) =>
+  `${isStygian(asked) ? 'stygian' : 'abyss'}-${asked.played?.playerSkill ?? 'pro'}`
+
 /** The enemy's level, and its resistances: "10% RES (pyro 70%)" */
 function enemyFigures({ enemy = {} }: AskedFight) {
   const { stygianBoss, difficulty = 'dire', resistance = 10 } = enemy

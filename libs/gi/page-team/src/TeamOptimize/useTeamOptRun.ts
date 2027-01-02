@@ -11,6 +11,7 @@ import {
   runTeamOpt,
   startTeamOptWorker,
   TeamOptCancelled,
+  teamOptResultWithShares,
 } from '@genshin-optimizer/engine/optimizers/team'
 import type { BonusStats, RunAttackState } from '@genshin-optimizer/engine/team'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
@@ -192,7 +193,12 @@ function savedRun(
   } = saved
   return {
     type: 'done',
-    result: result as unknown as TeamOptResult,
+    result: teamOptResultWithShares(
+      database,
+      teamId,
+      teamOpt,
+      result as unknown as TeamOptResult
+    ),
     seconds,
     teamOpt,
     ...(enemy ? { enemy } : {}),

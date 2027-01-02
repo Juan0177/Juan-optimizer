@@ -11,6 +11,7 @@ import type { BondChange, HpChange, PendingHeal } from './healthEvents'
 import type { NormalStateStart } from './normalStates'
 import type { RotationAction } from './parse'
 import type { HeldButtons } from './playerSkill'
+import type { ReactionContext } from './reactionContext'
 import type { StaminaContext, StaminaKit } from './stamina'
 import type { InfusionSource } from './weaponInfusion'
 
@@ -309,7 +310,7 @@ export interface ActionResult {
 }
 
 /** The simulation, as a character's kit sees it */
-export interface SimContext extends StaminaContext {
+export interface SimContext extends StaminaContext, ReactionContext {
   frameTrace?: import('./frameTrace').FrameTrace
   hitlagEdit?: Record<string, number>
   /** Frame the current action started */
@@ -399,30 +400,8 @@ export interface SimContext extends StaminaContext {
   calculate(characterKey: CharacterKey, path: string[]): number | undefined
   /** Capture the current conditions for offensive stat snapshots, including event order. */
   snapshot(characterKey?: CharacterKey): SimSnapshot
-  /** Shared Verdant + Moonridge Dew; Lauma and Columbina consume the same party resource. */
-  readonly dew: number
-  /** Frames until there is a Dew, if Lunar-Blooms go on (Infinity: none has come lately) */
-  readonly dewWait: number
-  consumeDew(amount: number): number
-  addMoonridgeDew(): void
   /** Whether a member is in their own Nightsoul's Blessing now */
   inNightsoul(member: CharacterKey): boolean
-  /** Verdant Dew accrues `rate` times faster for `duration` frames from now */
-  boostDew(duration: number, rate: number): void
-  endDewBoost(): void
-  /** Bursts every Dendro Core now (Kaveh): each blooms a frame later, owned by its creator */
-  ruptureDendroCores(): void
-  /** A Bloom on a Dendro object of a kit's (the Traveler's Lamp), which `owner`'s Hydro set off */
-  bloomObject(owner: CharacterKey): void
-  /** Keeps a Polestar Field up for `duration` frames from now, without a Stellar-Conduct (Mitya's Beacons) */
-  holdPolestarField(duration: number): void
-  /** Converts live Dendro Cores into Seeds of Deceit and suppresses new cores for `duration` frames. */
-  suppressCores(duration: number): number
-  /** Forces a Moondrift Harmony immediately (Linnea C2) with all Hydro/Geo members as contributors. */
-  triggerHarmony(): void
-  readonly isBurning: boolean
-  readonly isFrozen: boolean
-  readonly moondrifts: number
   /** Geo constructs up now, and created so far, replacements included (kqmsim's OnConstructSpawned) */
   readonly constructs: number
   readonly constructsSpawned: number

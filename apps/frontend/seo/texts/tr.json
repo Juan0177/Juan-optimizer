@@ -11,6 +11,7 @@
     "privacy": "Gizlilik",
     "terms": "Koşullar",
     "open": "{{site}} uygulamasını aç",
+    "generated": "Buradaki her şeyi {{site}} oluşturur, bu yüzden hatalar olabilir. Bir hata bulursan lütfen <0>bildir</0>.",
     "notAffiliated": "{{site}}, HoYoverse ile bağlantılı değildir ve onun tarafından desteklenmez. Genshin Impact ve karakterleri, sahiplerinin ticari markalarıdır."
   },
   "words": {
@@ -24,7 +25,6 @@
     "enemy": "100. seviye, %10 dirençli tek düşman",
     "traveler": "Gezgin",
     "teamLabel": "{{character}} {{kind}}",
-    "howCalculated": "Nasıl hesaplanıyor",
     "constellation": "C{{count}}",
     "refinement": "R{{count}}",
     "percent": "%{{value}}",
@@ -57,13 +57,6 @@
     "Cryo": "Buz",
     "Geo": "Toprak"
   },
-  "method": [
-    "Rotasyon vuruş vuruş oynanır: oyunun kare verileri, bekleme süreleri, dahili bekleme süreleri, güçlendirmeler ve Enerji dahil. DPS, tekrarlanan rotasyonun DPS’idir ve kritikler ortalama alınır.",
-    "Düşman: {{enemy}}. Yemek yok, Hiçlik Sarmalı veya başka bir modun güçlendirmesi yok.",
-    "Yadigarlar: 5★ +20, alt özellikler KQM standardında; 20 roll takıma en çok DPS kazandıran yere konur. Enerji Yüklemesi, yadigarlarla ulaşılabildiği kadar, rotasyondaki her Element Patlamasına yeter: birinde eksik kalırsa takımın sayfasında yazar.",
-    "Silahlar: sınırlı dilekler dışında takım için en iyisi. Seviye 90, yetenekler 10.",
-    "{{date}} tarihinde Stellar Optimizer {{version}} ile hesaplandı."
-  ],
   "from": {
     "limited banner": "sınırlı dilek",
     "standard wishes": "standart dilek",
@@ -109,28 +102,15 @@
     "title": "Genshin Impact takım DPS ve hasar hesaplayıcı",
     "description": "Herhangi bir Genshin Impact takımının DPS’i saniyeler içinde: dört karakter seç, hasarı, gereken Enerji Yüklemesini, dizilimleri ve rotasyonu gör. Ücretsiz.",
     "short": "Takım DPS hesaplayıcı",
-    "lead": "Dört karakter seç; takımın DPS’ini, herkesin payını, gereken Enerji Yüklemesini, dizilimleri ve rotasyonu gör. Ücretsiz ve hesap açmadan: tarayıcında çalışır.",
+    "lead": "Dört karakter seç; takımın DPS’ini, herkesin payını, gereken Enerji Yüklemesini, dizilimleri ve rotasyonu gör.",
     "features": [
       "Takım DPS’i ve her üyenin hasar payı",
       "Gereken Enerji Yüklemesi",
       "Silahlar, yadigar setleri ve takımyıldızlar",
       "Kendi rotasyonun ve rotasyon arama"
     ],
-    "how": "Bir takımın DPS’i nasıl hesaplanıyor?",
-    "howText": "Rotasyon vuruş vuruş oynanır: oyunun kare verileri, bekleme süreleri, dahili bekleme süreleri, tepkimeler, güçlendirmeler ve Enerji dahil. DPS, tekrarlanan rotasyonun hasarının süresine bölümüdür; kritikler ortalama alınır, hedef: {{enemy}}.",
-    "leftOut": "Boş bıraktıkların doldurulur: 5★ karakterler C0 ile C2 arası, 4★ karakterler C6, seviye 90, yetenekler 10, takıma uyan set ve ana özelliklerle KQM standardında yadigarlar ve bilinen ya da takım için oluşturulmuş bir rotasyon.",
-    "accuracy": "Ne kadar doğru?",
-    "accuracyText": "KQM’nin herkese açık simülasyon veritabanındaki takımlar gibi oynandığında DPS onlarınkinden ortalama %{{average}} farklı, yarısında ise fark %{{half}} altında ({{teams}} takım, {{when}}). Oyunda sayıların yadigarlarına, zamanlamana ve hareket eden düşmanlara da bağlıdır.",
-    "comparedIn": "Aralık 2026",
     "known": "Bilinen takımların DPS’i",
-    "allTeams": "{{count}} takımın tümü, rotasyonları ve en iyi silahlarıyla",
-    "link": "Bir takımın DPS’ine bağlantı paylaşabilir miyim?",
-    "linkText": "Evet: takım adresin içinde yer alır, açan herkes sonucu görür. Takımyıldız, silah ve saflaştırma isteğe bağlıdır:",
-    "linkRotation": "Kendi rotasyonun için {{part}} ekle.",
-    "own": "Kendi yadigarlarımı kullanabilir miyim?",
-    "ownText": "Evet, <0>{{site}}</0> içinde: UID veya tarayıcı programla içe aktar, tüm takım için en iyileri bulunur.",
-    "agents": "ChatGPT veya Claude takımımın DPS’ini hesaplayabilir mi?",
-    "agentsText": "<0>{{site}} eklendiğinde</0> aynı hesabı senin bilgisayarında yaparlar. Eklenmemişse, içinde takımın olan bir sayfa bağlantısı iste."
+    "allTeams": "{{count}} takımın tümü, rotasyonları ve en iyi silahlarıyla"
   },
   "form": {
     "calculateDps": "DPS’i hesapla",
@@ -140,7 +120,6 @@
     "opener": "İlk rotasyon",
     "openerHint": "İlk sefer farklıysa",
     "notation": "E: Beceri, hE: basılı tutma, Q: Patlama, N3: üç Normal Saldırı, C: Yüklü Saldırı, P: Havadan Saldırı, D: atılma, J: zıplama, Q?: yalnızca hazırsa. Boş bırakırsan takıma bir rotasyon verilir.",
-    "freeWeapons": "Ücretsiz silah: sınırlı dilekler dışındaki en iyisi.",
     "try": "Dene: {{teams}}",
     "needsScript": "Hesaplayıcı JavaScript gerektirir. Aşağıdaki sayılar gerektirmez."
   },
@@ -171,9 +150,9 @@
     "copied": "Kopyalandı",
     "dpsTitle": "{{dps}} DPS: {{team}}",
     "energyTitle": "Enerji Yüklemesi: {{team}}",
-    "against": "{{seconds}} sn’lik rotasyonda {{damage}} hasar, hedef: {{enemy}}.",
+    "total": "{{seconds}} sn’lik rotasyonda {{damage}} hasar.",
     "energyNeeded": "Gereken Enerji Yüklemesi",
-    "energyNote": "Bu {{seconds}} sn’lik rotasyon tekrarlanırken her Patlamanın zamanında hazır olması için. %100 herkeste zaten var. Takımın DPS’i: {{dps}}.",
+    "energyNote": "Bu {{seconds}} sn’lik rotasyon tekrarlanırken her Patlamanın zamanında hazır olması için. Takımın DPS’i: {{dps}}.",
     "needs": "{{has}}, gereken {{needs}}",
     "builds": "Dizilimler",
     "weaponAndArtifacts": "Silah ve yadigarlar",
@@ -230,38 +209,28 @@
     "teams": {
       "one": "{{count}} takım",
       "other": "{{count}} takım"
-    },
-    "note": "%100 herkeste zaten var, yani eklemen gerekmiyor. Genelde: takımların ortadaki yarısı.",
-    "counted": "Nasıl sayılıyor?",
-    "countedText": "Bilinen {{count}} takımın her birinde, rotasyonu sonsuza kadar tekrarlanırken: herkesin Becerisinden çıkan parçacıklar ve onları kimin topladığı, silah ve takımyıldızlardan gelen Enerji ve düşmandan her 90 sn’de gelen 9 parçacık. Şansa bağlı parçacıklar temkinli sayılır.",
-    "differs": "Neden takımdan takıma değişiyor?",
-    "differsText": "Aynı elementten ikinci bir karakter, Favonius silahları veya daha uzun bir rotasyon daha çok Enerji verir; iki rotasyonda bir kullanılan bir Patlamaya yarısı yeter. Bu yüzden kendi takımını kendi rotasyonunla hesapla.",
-    "inGame": "Peki ya oyunda?",
-    "inGameText": "Belirleyici olan kendi rotasyonun. <0>{{site}}</0> içinde onu oynadığın gibi yazarsın; herkese gereken Enerji Yüklemesini ve ona ulaşan en iyi yadigarları alırsın."
+    }
   },
   "ranking": {
     "title": "Genshin {{game}} DPS sıralaması: C0, C2 ve C6 karakterler",
     "description": "Genshin Impact {{game}} içindeki tüm ana DPS’ler, en iyi takımlarının DPS’ine göre: C0, C2, C6 ve imza silahıyla. En çok katkı veren takımyıldızlar da var.",
     "heading": "Genshin Impact karakter DPS sıralaması",
-    "lead": "{{game}} sürümündeki tüm ana DPS’ler, en iyi takımlarının DPS’ine göre sıralandı; hepsi aynı kurallarla, vuruş vuruş hesaplandı.",
+    "lead": "{{game}} sürümündeki tüm ana DPS’ler, en iyi takımlarının DPS’ine göre sıralandı.",
     "fiveStars": "5★ karakterler",
     "withWeapon": "{{constellation}} + silah",
-    "note": "Her sayı, takım için bulunan en iyi rotasyonda tüm takımın DPS’idir; silahlar sınırlı dilekler dışındandır. “+ silah”, karakterin sınırlı dilekteki imza silahıyla demektir; imza silahı yoksa en iyisiyle. Diğerlerinin takımyıldızları hep aynıdır: 5★ karakterler C0 ile C2 arası, 4★ karakterler C6.",
+    "note": "Silahlar sınırlı dilekler dışındandır. “+ silah”, karakterin sınırlı dilekteki imza silahıyla demektir; imza silahı yoksa en iyisiyle.",
     "fourStars": "4★ karakterler ve Gezgin",
     "adds": "Artış",
     "firstC1": "Hangi C1 en çok DPS kazandırıyor?",
-    "firstC1Text": "Destekler dahil tüm 5★ karakterlerde: ilk takımyıldızın en iyi takımlarının DPS’ine katkısı.",
     "firstC2": "Hangi C2 en çok DPS kazandırıyor?",
     "firstWeapon": "Hangi imza silah en çok DPS kazandırıyor?",
-    "firstWeaponText": "Her karakterin sınırlı dilekteki imza silahı (R1), sınırlı dilekler dışındaki en iyisiyle karşılaştırıldı.",
-    "noTierList": "Bu bir tier list değil: tek düşman var ve destekler yalnızca bir takımda ölçülüyor. Ana DPS’ler her takımyıldız için bulunan en iyi rotasyonu alır. Desteklerde rotasyon aynı kalır; bu yüzden daha iyi bir rotasyonu mümkün kılan takımyıldız buradaki sayıdan daha değerlidir.",
     "more": "<0>{{count}} takımın tümü</0> veya <1>başka bir takım hesapla</1>."
   },
   "teams": {
     "title": "Genshin takım DPS sıralaması: {{count}} takım ({{game}})",
     "description": "Aynı kurallarla {{count}} Genshin Impact takımının DPS’i ve yalnızca 4★ karakterli en iyiler: rotasyon, dizilimler, gereken Enerji Yüklemesi ve silahlar.",
     "heading": "Genshin Impact takım DPS sıralaması",
-    "lead": "{{count}} takım, her biri kendi rotasyonu ve KQM standardındaki dizilimlerle vuruş vuruş oynandı; kurallar hepsi için aynı: {{enemy}}, sınırlı dilek silahı yok.",
+    "lead": "KQM standardındaki dizilimlerle {{count}} takım: {{enemy}}, sınırlı dilek silahı yok.",
     "bestWith": "En iyi takımlar, içinde",
     "any": "Herhangi biri",
     "oneFiveStar": "Tek 5★ karakter",
@@ -269,19 +238,9 @@
     "theBest": "En iyi {{count}}",
     "all": "{{count}} takımın tümü",
     "allTeams": "Tüm takımlar",
-    "mostDamage": "En çok hasar veren",
     "with": "{{names}} ile",
-    "noTierList": "Bu bir tier list değil. Tek düşman var, başka bir rotasyon daha çok veya daha az verebilir ve takımların ihtiyaç duyduğu 5★ karakter sayısı farklıdır. Aksi yazmıyorsa 5★ karakterler C0, 4★ karakterler C6.",
     "bestOneFiveStar": "Tek 5★ karakterli en iyi takımlar",
-    "bestFourStars": "Yalnızca 4★ karakterli en iyi takımlar",
-    "most": "<strong>En yüksek: {{names}}, {{dps}} DPS</strong>, sınırlı dilekler dışındaki silahlarla.",
-    "someShown": "Burada hesaplanan {{of}} takımın en iyi {{count}} tanesi.",
-    "allShown": "Burada {{count}} takım hesaplandı.",
-    "traveler": "Gezgin 5★ karakter sayılmaz: herkeste var.",
-    "use": "Bu sayıları kullan",
-    "useText": "Tablo olarak (<0>CSV</0>) veya tüm dizilim ve rotasyonlarla (<1>JSON</1>). Alıntılarken {{site}} adını belirt ve bu sayfaya bağlantı ver.",
-    "another": "Başka bir takım veya kendi dizilimlerin",
-    "anotherText": "<0>Takım DPS hesaplayıcı</0> başka her takımı aynı kurallarla oynar. <1>{{site}}</1> içinde kendi karakterlerini ve yadigarlarını kullanırsın; ücretsiz ve hesap açmadan. İstersen hesabı <2>ChatGPT veya Claude gibi bir yapay zeka</2> senin için yapar."
+    "bestFourStars": "Yalnızca 4★ karakterli en iyi takımlar"
   },
   "builds": {
     "title": "Tüm Genshin dizilimleri: silah, yadigar, ER ({{game}})",
@@ -298,16 +257,14 @@
   "gear": {
     "bestFor": "En iyi olduğu karakterler",
     "goodFor": "Şunlarda da iyi",
-    "percent": "Yüzde, takımın en iyi seçeneğe göre DPS’in ne kadarını koruduğudur. %{{least}} altı gösterilmez.",
-    "oneTeam": "Her karaktere tek takımda, en iyi takımında bakılır. Başka bir takımda başka bir şey daha iyi olabilir: karakterin sayfasında tüm takımları var."
+    "percent": "Yüzde, takımın en iyi seçeneğe göre DPS’in ne kadarını koruduğudur."
   },
   "weapons": {
     "title": "Genshin silahları: hangisi en çok kime yarıyor? ({{game}})",
     "description": "Genshin Impact {{game}} içindeki her silah en çok hangi karakterlere yarıyor: takım DPS’ine göre. Sınırlı dilekler dışındaki en iyi silahlar da burada.",
     "heading": "Hangi silah en çok kime yarıyor?",
-    "lead": "{{game}} sürümündeki {{count}} karakter için en iyiler arasına giren tüm silahlar; takımın onlarla ulaştığı DPS’e göre vuruş vuruş hesaplandı.",
+    "lead": "{{game}} sürümündeki {{count}} karakter için takım DPS’ine göre en iyiler arasına giren tüm silahlar.",
     "free": "Sınırlı dilekler dışındaki en iyi silahlar",
-    "freeText": "Her karakter için bunların en iyisi ve takımın, tüm silahların en iyisine göre DPS’in ne kadarını koruduğu.",
     "bestOfThese": "Bunların içinde en iyi olduğu karakterler",
     "types": {
       "sword": "Kılıç",
@@ -315,20 +272,16 @@
       "polearm": "Mızrak",
       "bow": "Yay",
       "catalyst": "Katalizör"
-    },
-    "how": "Her silah kendisine en çok uyan yadigarlarla denendi. Devamı: <0>hangi yadigar seti en çok kime yarıyor</0>, <1>her karakterin dizilimi</1>."
+    }
   },
   "artifacts": {
     "title": "Genshin yadigar setleri: hangisi en çok kime yarıyor? ({{game}})",
     "description": "Genshin Impact {{game}} içindeki her yadigar seti en çok hangi karakterlere yarıyor: setle ulaşılan takım DPS’ine göre. Başka kimler kullanabilir?",
     "heading": "Hangi yadigar seti en çok kime yarıyor?",
-    "lead": "{{game}} sürümündeki {{count}} karakter için en iyiler arasına giren tüm yadigar setleri; takımın onlarla ulaştığı DPS’e göre vuruş vuruş hesaplandı.",
+    "lead": "{{game}} sürümündeki {{count}} karakter için takım DPS’ine göre en iyiler arasına giren tüm yadigar setleri.",
     "whole": "4 parçalık setler",
     "halves": "2’şer parçadan iki set",
     "set": "Set",
-    "sets": "Setler",
-    "farm": "Hangi seti kasmalıyım?",
-    "farmText": "Satırında oynadığın çok karakter olanı; çünkü bir zindanın iki seti birlikte düşer. Yüzde birkaçlık fark çoğu zaman iyi alt özelliklerin kazandırdığından azdır; bu yüzden satırdaki başka bir setin iyi yadigarları daha iyi seçim olabilir. <0>{{site}}</0>, elindeki yadigarlardan en iyi dizilimi bulur.",
-    "how": "Her set, kendisine en çok uyan ana ve alt özelliklerle, tek bir silahta denendi. Devamı: <0>hangi silah en çok kime yarıyor</0>, <1>her karakterin dizilimi</1>."
+    "sets": "Setler"
   }
 }

@@ -57,6 +57,10 @@ const writeMember = ({
     .filter(Boolean)
     .join(' ')
 
+/** A link that imports a team (libs/gi/team-link) as one that opens a copy of it, with its results */
+export const copyLinkOf = (link: string) =>
+  link.replace('#/teams/import?data=', '#/t/')
+
 /** Readable in an address: only what one cannot have is escaped */
 const escaped = (text: string) =>
   encodeURIComponent(text)

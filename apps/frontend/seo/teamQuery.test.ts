@@ -1,4 +1,5 @@
-import { readTeam, teamQuery } from './teamQuery'
+import { teamLinkUrl } from '@genshin-optimizer/gi/team-link'
+import { copyLinkOf, readTeam, teamQuery } from './teamQuery'
 
 const read = (query: string) =>
   readTeam(new URLSearchParams(query).get('team') ?? '')
@@ -87,4 +88,9 @@ describe('the team in the calculator’s address', () => {
       'Diluc E N1 -> Traveler E'
     )
   })
+})
+
+it('makes a link that opens a copy of a team out of one that imports it', () => {
+  const link = teamLinkUrl('https://x.test/', 'z.a-B_9')
+  expect(copyLinkOf(link)).toBe('https://x.test/#/t/z.a-B_9')
 })

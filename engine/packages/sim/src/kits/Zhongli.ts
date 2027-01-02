@@ -80,8 +80,21 @@ const zhongliNormals: NormalHit[] = [
 const STELE_FRAMES = 1860
 /** The Jade Shield, a party shield, lasts 1200 frames (20 s) */
 const JADE_SHIELD = 1200
-/** The Jade Shield's resist shred: 1200 frames of shield, each shred 60 frames */
-const SHRED_FRAMES = JADE_SHIELD + 60
+/**
+ * The Jade Shield shreds every 18 frames while it stands, 60 frames each (gcsim): the enemy's hitlag
+ * prolongs the last one only
+ */
+const LAST_SHRED = 1188
+const SHRED_FRAMES = 60
+
+/** The shred of a Jade Shield that comes `shield` frames from now, on from `from` */
+function jadeShred(ctx: SimContext, from: number, shield: number) {
+  const last = shield + LAST_SHRED
+  ctx.buff('Zhongli', ['Zhongli', 'skill'], 'on', from, last - from)
+  ctx.buff('Zhongli', ['Zhongli', 'skill'], 'on', last, SHRED_FRAMES, {
+    hitlag: 'enemy',
+  })
+}
 
 interface ZhongliState {
   /** Turret particle ICDs (kqmsim's particle callbacks): each one's next ready frame */
@@ -344,16 +357,7 @@ export const kit = defineKit({
           )
             ctx.at(48, (c2) => newStele(c2, s, maxStele))
           // (kqmsim queues the hold hit and the stele before the shield: neither is shredded)
-          ctx.buff(
-            'Zhongli',
-            ['Zhongli', 'skill'],
-            'on',
-            49,
-            SHRED_FRAMES - 1,
-            {
-              hitlag: 'enemy',
-            }
-          )
+          jadeShred(ctx, 49, 48)
           shieldMarker(ctx, 48, JADE_SHIELD, 'Jade Shield')
           return {
             cooldown: { key: 'skill', frames: 720, delay: 47 },
@@ -405,16 +409,7 @@ export const kit = defineKit({
         }
         if (c >= 2) {
           // (game files: Debuff_On_GeoOrder shreds every 0.3 s from the cast until the shield's own)
-          ctx.buff(
-            'Zhongli',
-            ['Zhongli', 'skill'],
-            'on',
-            0,
-            BURST_HIT + SHRED_FRAMES,
-            {
-              hitlag: 'enemy',
-            }
-          )
+          jadeShred(ctx, 0, BURST_HIT)
           shieldMarker(ctx, BURST_HIT, JADE_SHIELD, 'Jade Shield (C2)')
         }
         return {

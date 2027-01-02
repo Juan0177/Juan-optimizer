@@ -29,9 +29,9 @@ if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
 fi
 gh repo view $OWNER/$REPO >/dev/null 2>&1 || gh repo create $OWNER/$REPO --public --description "Genshin Optimizer (unofficial build)"
 
-# what players see, checked in ~20 s before anything is built: every sheet label reads as English
+# what players see, checked in ~20 s (minutes on a Mac that saves power) before anything is built: every sheet label reads as English
 # text, no sheet renames a stat for the others, the released build's sheets have every talent
-if ! (cd libs/gi/sheets && npx vitest run --maxWorkers=4 --reporter=dot); then
+if ! (cd libs/gi/sheets && npx vitest run --maxWorkers=4 --testTimeout=180000 --reporter=dot); then
   echo "ABORT: the sheet tests failed (labels, released sheets): fix them before deploying"; exit 1
 fi
 

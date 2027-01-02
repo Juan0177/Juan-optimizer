@@ -21,7 +21,14 @@ import type {
   TeamOpt,
 } from '@genshin-optimizer/gi/db'
 import { packRefLists, withForcedSet } from '@genshin-optimizer/gi/db'
-import { evaluateNodes, evaluateTeamRotation, scaled } from './evaluate'
+import {
+  evaluateNodes,
+  evaluateTeamRotation,
+  scaled,
+  sharesReactions,
+  triggeredDamage,
+  withShares,
+} from './evaluate'
 import { createPlayFormulas } from './playFormulas'
 import { createRequirements } from './requirements'
 import { rulesWearing, type SetsWorn } from './setChoices'
@@ -497,6 +504,20 @@ export function createTeamSetup({
       ? settledIn(s)
       : undefined
   }
+  const directlyIn = (s: TeamState, shown: boolean, ctx: TeamGearContext) => {
+    const weapons = weaponsIn(s)
+    const arts = fixedArtsIn(s)
+    return evaluateTeamRotation(database, teamId, gender, {
+      arts,
+      attacks: heldAttacksIn(arts, weapons, undefined, ctx),
+      mainStatAssumptionLevel,
+      statFilters: requirementsFor(weapons).filters,
+      weapons,
+      onField: teamOpt.onField,
+      bonusStats: shown ? shownBonusStats : bonusStats,
+      ownBonusStats,
+    })
+  }
   const evaluateInRaw = (
     s: TeamState,
     shown = false,
@@ -508,17 +529,7 @@ export function createTeamSetup({
       (shown && rankingBonusStats
         ? undefined
         : formulasIn(weapons, ctx)
-      )?.evaluate(arts) ??
-      evaluateTeamRotation(database, teamId, gender, {
-        arts,
-        attacks: heldAttacksIn(arts, weapons, undefined, ctx),
-        mainStatAssumptionLevel,
-        statFilters: requirementsFor(weapons).filters,
-        weapons,
-        onField: teamOpt.onField,
-        bonusStats: shown ? shownBonusStats : bonusStats,
-        ownBonusStats,
-      })
+      )?.evaluate(arts) ?? directlyIn(s, shown, ctx)
     const scale = shown ? 1 : timeScaleOf(weapons, ctx)
     return evaluation && scale !== 1 ? scaled(evaluation, scale) : evaluation
   }
@@ -534,6 +545,18 @@ export function createTeamSetup({
     rankingBonusStats || timeScaleOf(weaponsIn(s), ctx) !== 1
       ? (evaluateInRaw(s, true, ctx) ?? ranked)
       : ranked
+  const shares = sharesReactions(attacks)
+  /** `shownIn` with each member's share of the shared reactions, which the run's formulas lack */
+  const publishedIn = (
+    s: TeamState,
+    ranked: TeamOptEvaluation,
+    ctx: TeamGearContext = context
+  ): TeamOptEvaluation => {
+    const evaluation = shownIn(s, ranked, ctx)
+    return shares && !evaluation.shared
+      ? withShares(evaluation, directlyIn(s, true, ctx))
+      : evaluation
+  }
 
   const before = evaluateIn(state)
   if (!before) return undefined
@@ -547,8 +570,8 @@ export function createTeamSetup({
       (a, b) =>
         (savedOrder.get(a.characterKey) ?? members.length) -
           (savedOrder.get(b.characterKey) ?? members.length) ||
-        (before.members[b.characterKey] ?? 0) -
-          (before.members[a.characterKey] ?? 0)
+        triggeredDamage(before, b.characterKey) -
+          triggeredDamage(before, a.characterKey)
     )
 
   /**
@@ -746,6 +769,7 @@ export function createTeamSetup({
     playKeyIn,
     poolOf,
     problemIn,
+    publishedIn,
     requirementsFor,
     setsIn,
     settledIn,

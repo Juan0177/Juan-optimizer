@@ -206,7 +206,7 @@ describe('the DPS of an answer', () => {
     const asked = askedTeam({ members: named(...keys) }, names, () => {
       throw new Error('nobody is equipped here')
     })
-    const { text: rotation, opener } = knownRotation(asked.members)!
+    const { text: rotation, opener } = knownRotation(asked)!
     const run = await standardBuilds({ ...asked, rotation, opener }, names, {
       gender: 'F',
     })

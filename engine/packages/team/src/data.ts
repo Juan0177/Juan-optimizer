@@ -29,7 +29,7 @@ import {
   stateNumber,
   teamOptMembers,
 } from './members'
-import { countedSwitches, isRotationBuff } from './rotationBuffs'
+import { countedSwitches, isRotationBuff, storySwitches } from './rotationBuffs'
 import { teamRuleConditionals } from './ruleConditionals'
 
 /**
@@ -333,7 +333,10 @@ export function membersData(
               mergeConditionals(
                 extraConditionals[characterKey],
                 ownConditionalOf(
-                  countedSwitches(team.teamOpt, characterKey, conditional),
+                  mergeConditionals(
+                    storySwitches(team.teamOpt, characterKey),
+                    countedSwitches(team.teamOpt, characterKey, conditional)
+                  ),
                   ownBuild,
                   ownKit
                 )

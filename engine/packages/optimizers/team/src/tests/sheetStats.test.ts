@@ -65,6 +65,22 @@ describe("a member's stats as its character screen shows them", () => {
     database.teamChars.set(teamCharIds[0], { conditional: switches })
     expect(energyRecharge()).toBeCloseTo(1.2, 6)
   })
+
+  it('has them once a written rotation takes them as unlocked', () => {
+    const { database, teamId } = team(['TravelerCryo', 'Xiangling'])
+    const rotationBuffs = TRAVELER_STORY.map((each) => ({
+      owner: 'TravelerCryo' as const,
+      path: ['Traveler', each],
+    }))
+    const shown = teamOptSheetUIData(database, teamId, 'F', {
+      ...initTeamOpt(),
+      rotationBuffs,
+    })
+    const energyRecharge = (key: 'TravelerCryo' | 'Xiangling') =>
+      shown?.[key]?.get(uiInput.total.enerRech_).value
+    expect(energyRecharge('TravelerCryo')).toBeCloseTo(1.2, 6)
+    expect(energyRecharge('Xiangling')).toBeCloseTo(1, 6)
+  })
 })
 
 describe("a member's stats as most of its hits have them", () => {

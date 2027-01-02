@@ -5,7 +5,10 @@ import {
   kqmWeaponData,
   kqmWeapons,
 } from '@genshin-optimizer/engine/optimizers/kqm'
-import { evaluateTeamNodes } from '@genshin-optimizer/engine/optimizers/team'
+import {
+  evaluateTeamNodes,
+  triggeredDamage,
+} from '@genshin-optimizer/engine/optimizers/team'
 import {
   parseRotation,
   rotationAttacks,
@@ -244,7 +247,10 @@ describe('a rotation’s damage with one set of builds, each run of hits worked 
         expect(expected.total).toBeGreaterThan(0)
         expect(first.total / expected.total).toBeCloseTo(1, 10)
         for (const k of members) {
-          expect(first.members[k] ?? 0).toBeCloseTo(expected.members[k] ?? 0, 4)
+          expect(first.members[k] ?? 0).toBeCloseTo(
+            triggeredDamage(expected, k),
+            4
+          )
           // (the same damage by talent and by attack)
           const sum = (own: Iterable<number>) =>
             [...own].reduce((total, n) => total + n, 0)

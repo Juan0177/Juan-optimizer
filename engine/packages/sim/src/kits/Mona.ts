@@ -34,6 +34,8 @@ interface MonaState {
   bubbleUntil: number
   /** Which bubble the time-out check belongs to */
   bubbleId: number
+  /** The latest look at when the freeze that keeps the bubble ends */
+  freezeCheck: number
   /** The Omen debuff is on until this frame */
   omenUntil: number
   /** The Omen is on the enemy (cleared by its expiry on the enemy's clock) */
@@ -104,6 +106,18 @@ function popBubble(ctx: SimContext, s: MonaState) {
     icd: 'burst',
     label: 'Illusory Bubble (explosion)',
   })
+}
+
+/** A freeze keeps the bubble from popping, and pops it as it ends (gcsim's "Freeze Broken") */
+function popAfterFreeze(ctx: SimContext, s: MonaState) {
+  const id = ++s.freezeCheck
+  if (ctx.now >= s.bubbleUntil) return
+  const left = ctx.frozenFor
+  if (left)
+    ctx.at(left, (c) => {
+      if (s.freezeCheck === id) popAfterFreeze(c, s)
+    })
+  else popBubble(ctx, s)
 }
 
 /** A1: each check (while dashing) queues a phantom that explodes 2 s later, and checks again */
@@ -288,6 +302,9 @@ function monaAct(
           icd: 'burst',
           label: 'Illusory Bubble (Initial)',
         })
+        at.at(1, (c2) => {
+          if (c2.isFrozen) popAfterFreeze(c2, s)
+        })
       })
       ctx.at(107 + 480, (c2) => {
         if (s.bubbleId === id && c2.now < s.bubbleUntil) popBubble(c2, s)
@@ -350,6 +367,7 @@ export const kit = defineKit({
     bubbleFrom: -1e9,
     bubbleUntil: -1e9,
     bubbleId: 0,
+    freezeCheck: 0,
     omenUntil: -1e9,
     omenActive: false,
     omenId: 0,
@@ -422,10 +440,12 @@ export const kit = defineKit({
       s.omenRefreshIcd = hit.t + 31
       omenExpiry(ctx, s, Math.max(0, s.omenUntil - ctx.now) + 120)
     }
-    // the bubble pops on a hit that lands on the enemy while it is up (not on engine reaction marks)
-    const impulse = !ctx.isFrozen || (hit.blunt && (hit.poiseDamage ?? 0) > 0)
-    if (!marker && impulse && hit.t >= s.bubbleFrom && hit.t < s.bubbleUntil)
-      popBubble(ctx, s)
+    // the bubble pops on a hit that lands on the enemy while it is up (not on engine reaction
+    // marks), on a frozen one once that hit has ended the freeze
+    if (!marker && hit.t >= s.bubbleFrom && hit.t < s.bubbleUntil) {
+      if (ctx.isFrozen) ctx.at(0, (c2) => popAfterFreeze(c2, s))
+      else popBubble(ctx, s)
+    }
     if (!own) return
     // Hexerei (Secret Rite): Astral Glow of Mercury, a stack per hit (0.1 s ICD, 3 max, 8 s)
     if (secretRite(ctx) && hit.t >= s.glowIcd) {

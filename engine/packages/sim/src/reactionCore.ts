@@ -14,6 +14,7 @@ import {
   vortexInitStacks,
   ZERO,
 } from './reactionTables'
+import { LUNAR_DOMAIN_HITS } from './seenHits'
 import type { SimContext, SimHit } from './types'
 
 // Dendro cores (Bloom, Hyperbloom, Burgeon) and Bountiful Cores
@@ -43,7 +44,7 @@ export function createReactionCore({
   const stellarConductEnabled = has(reactionEnablers.stellarConduct)
   const stellarSwirlEnabled = has(reactionEnablers.stellarSwirl)
   const passesIcd = icdTracker()
-  const weight = (t: number) => (domainActive(t) ? 1.33 : 1)
+  const weight = (t: number) => (domainActive(t) ? LUNAR_DOMAIN_HITS : 1)
 
   const dur = Object.fromEntries(
     MODS.map((m) => [m, new Map<CharacterKey, number>()])
@@ -284,6 +285,18 @@ export function createReactionCore({
     )[a.element]
     if (m) attachNormal(m, a.dur, a.hit.characterKey)
   }
+  /** The frames a freeze lasts from here by its own decay, 0 without one */
+  const freezeLeft = (): number => {
+    let left = memberAura('frozen')
+    let rate = decay.frozen
+    let frames = 0
+    while (left > ZERO) {
+      rate += FRZ_DELTA
+      left -= rate
+      frames++
+    }
+    return frames
+  }
   /** Read-only check whether an enemy aura is present `dt` frames ahead, without mutating gauges */
   const peekAura = (
     element: string,
@@ -294,15 +307,7 @@ export function createReactionCore({
     if (element === innateAura) return true
     const steps = Math.max(0, Math.min(7200, dt - hitlag))
     const left = (m: Mod): boolean => {
-      if (m === 'frozen') {
-        let f = memberAura('frozen')
-        let r = decay.frozen
-        for (let k = 0; k < steps && f > ZERO; k++) {
-          r += FRZ_DELTA
-          f -= r
-        }
-        return f > ZERO
-      }
+      if (m === 'frozen') return freezeLeft() > steps
       if (m === 'burning')
         return (
           aura('burning') > ZERO &&
@@ -381,6 +386,7 @@ export function createReactionCore({
     trySpread,
     blunt,
     attachOrRefill,
+    freezeLeft,
     peekAura,
   }
 }

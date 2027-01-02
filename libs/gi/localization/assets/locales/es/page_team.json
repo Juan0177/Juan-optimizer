@@ -908,7 +908,10 @@
       "parts_one": "{{count}} parte",
       "parts_other": "{{count}} partes",
       "parts_many": "{{count}} partes",
-      "showAttacks": "Mostrar los ataques: {{name}}"
+      "showAttacks": "Mostrar los ataques: {{name}}",
+      "triggeredBy": "Provocada por {{names}}",
+      "hitTwice": "{{percent}}% golpea dos veces",
+      "hitTwiceHint": "Durante la Habilidad Definitiva de {{name}}, cada uno de estos golpes tiene un 33% de probabilidad de golpear otra vez. El daño lo incluye como promedio; el número de golpes no, igual que la línea de tiempo."
     },
     "run": {
       "allKept": "Se mantiene la build de todos los miembros: no hay nada que optimizar.",
@@ -1709,8 +1712,6 @@
       "artifactTotalsTipTier": "Los cinco artefactos: stats principales y todas las tiradas de substats (las 4 líneas de cada pieza y sus mejoras). No incluye las bonificaciones de personaje, arma ni conjunto. Pasa el cursor por un stat para ver su desglose.",
       "artifactsColumnTipStandard": "Los artefactos de este miembro: Estándar KQM, un nivel (Bueno, Genial, Top, Perfecto) o Personalizado: cuántas de sus 45 tiradas caen en stats deseados. Artefactos, arriba, pone los de todos los miembros.",
       "behindTipStandard": "Tiradas de substats añadidas a esta build, cada una como una tirada del estándar de sus artefactos; con los mismos compañeros. Siguen valiendo los requisitos de RE y los topes por substat.",
-      "beta": "Beta",
-      "betaTip": "Nuevo y aún en desarrollo: los resultados pueden cambiar entre versiones.",
       "membersAll": "Miembros",
       "chooseSets": "Elegir conjuntos",
       "chooseWeapons": "Elegir armas",
@@ -1858,7 +1859,6 @@
       "standardAllTipCustomFull": "Pone los artefactos de todos los miembros; cada uno se puede cambiar en su fila. Estándar KQM es el de KQM: 20 tiradas colocadas para el daño más 2 de cada substat, como máximo 2 por pieza y stat. Casual, Bueno, Genial, Top y Perfecto son de esta web: cada pieza se construye como las hace el juego (4 líneas distintas, nunca su stat principal, y 4 o 5 mejoras); sus tiradas útiles van a los stats que quiere la build y el resto a stats que no usa. Una pieza en la que no caben tantas líneas deseadas (su stat principal es una de ellas) tiene más al azar. Perfecto son los cinco mejores artefactos que puede hacer el juego. Personalizado: por miembro, las tiradas de cada substat como las pongas (partiendo de las builds de la última búsqueda), con valores medios o máximos; KQM elige los conjuntos, stats principales y armas en torno a ellas. Una pieza de 4★ tiene 2 tiradas menos, cada una de 0.8 de una de 5★. Cada tirada es el valor medio de KQM (Prob. CRIT 3.31%, Daño CRIT 6.62%), salvo en Perfecto, con el máximo. CV: el máximo valor crítico que pueden alcanzar los cinco artefactos, incluidos los 62.2 de una tiara crítica. Sin tiara crítica, son solo los substats: Bueno 172, Genial 205, Top 232.",
       "standardMixed": "Mixto",
       "stillImproving": "aún mejorando",
-      "tabBeta": "Theorycraft KQM (beta)",
       "takenFrom": "Tomada de",
       "talentsTipStandard": "Los niveles de talento de todos los miembros (Ataque Normal, Habilidad, Definitiva; las constelaciones suman los suyos). Los estándares de KQM usan 10/10/10. Tu última elección se usa para los equipos nuevos.",
       "teamDmg": "daño de equipo",
@@ -3604,7 +3604,8 @@
       "title": "Personajes de los que tomar artefactos"
     },
     "staminaWaits": "El equipo tiene 240 de Aguante y recupera 25 por segundo desde 1.5 s después del último uso. Un Ataque Cargado o esprint que necesita más de lo que queda espera a tenerlo, lo que baja el DPS. Usa menos, cancela con un salto (J) en vez de un esprint o deja que juegue entre medias alguien que no lo gaste.",
-    "noSig": "Sin exclusiva"
+    "noSig": "Sin exclusiva",
+    "sharedCredit": "Una reacción que comparten varios miembros (Cristalización Lunar, Electrocargado Lunar, Torbellino Estelar) cuenta para cada uno según lo que aportan sus atributos, la provoque quien la provoque."
   },
   "buffState": {
     "autoAverage": "Según la rotación: lo tienen el {{share}} de los golpes de este personaje. El número cambia de un golpe a otro: esta es aproximadamente la media.",

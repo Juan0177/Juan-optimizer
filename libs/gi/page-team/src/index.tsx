@@ -60,6 +60,7 @@ import Content from './CharacterDisplay/Content'
 import { RotationTargetProvider } from './CharacterDisplay/RotationTarget'
 import { kqmTheorycraftingEnabled } from './featureFlags'
 import { shareIdOfTeam } from './share/guest'
+import { shareIdIn } from './share/linkData'
 import { SharedTeam } from './share/SharedTeam'
 import TeamCharacterSelector from './TeamCharacterSelector'
 import TeamBuildWorkspace from './TeamOptimize'
@@ -79,10 +80,11 @@ const KQM_COMPARE_PATH = 'kqm-compare'
 
 /** `/teams/:teamId/…`, and `/t/:shareId`: a shared team, opened in a database of its own */
 export default function PageTeam() {
-  const { teamId, shareId = shareIdOfTeam(teamId) } = useParams<{
+  const { teamId, shareId: end = shareIdOfTeam(teamId) } = useParams<{
     teamId?: string
     shareId?: string
   }>()
+  const shareId = useMemo(() => end && shareIdIn(end), [end])
   return shareId ? (
     <SharedTeam key={shareId} shareId={shareId} teamId={teamId}>
       <OpenTeam />

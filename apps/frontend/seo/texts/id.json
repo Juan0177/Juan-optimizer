@@ -11,6 +11,7 @@
     "privacy": "Privasi",
     "terms": "Ketentuan",
     "open": "Buka {{site}}",
+    "generated": "Semua yang ada di sini dibuat oleh {{site}}, jadi bisa saja ada kesalahan. Jika kamu menemukannya, tolong <0>laporkan</0>.",
     "notAffiliated": "{{site}} tidak berafiliasi dengan atau didukung oleh HoYoverse. Genshin Impact dan karakternya adalah merek dagang milik pemiliknya."
   },
   "words": {
@@ -24,7 +25,6 @@
     "enemy": "satu musuh level 100 dengan 10% RES",
     "traveler": "Pengembara",
     "teamLabel": "{{character}} {{kind}}",
-    "howCalculated": "Cara menghitungnya",
     "constellation": "C{{count}}",
     "refinement": "R{{count}}",
     "percent": "{{value}}%",
@@ -57,13 +57,6 @@
     "Cryo": "Cryo",
     "Geo": "Geo"
   },
-  "method": [
-    "Rotasi dimainkan hit demi hit, dengan data frame dari game, cooldown, internal cooldown, buff, dan Energy. DPS-nya adalah DPS dari rotasi yang diulang, dengan CRIT rata-rata.",
-    "Musuh: {{enemy}}. Tanpa makanan, tanpa buff dari Spiral Abyss atau mode lain.",
-    "Artefak: 5★ +20 dengan substat standar KQM, 20 roll di antaranya ditaruh di tempat yang memberi DPS tim terbanyak. Energy Recharge-nya cukup untuk setiap Elemental Burst dalam rotasi, sejauh yang bisa dicapai artefak: halaman tim menyebutkan siapa yang kurang.",
-    "Senjata: yang terbaik untuk tim di luar banner terbatas. Level 90, talenta 10.",
-    "Dihitung dengan Stellar Optimizer {{version}} pada {{date}}."
-  ],
   "from": {
     "limited banner": "banner terbatas",
     "standard wishes": "wish standar",
@@ -109,28 +102,15 @@
     "title": "Kalkulator DPS dan damage tim Genshin Impact",
     "description": "DPS tim Genshin Impact mana pun dalam hitungan detik: pilih empat karakter dan lihat damage, Energy Recharge yang dibutuhkan, build, dan rotasi. Gratis.",
     "short": "Kalkulator DPS tim",
-    "lead": "Pilih empat karakter dan dapatkan DPS timnya, bagian tiap karakter, Energy Recharge yang mereka butuhkan, build, dan rotasi. Gratis tanpa akun: berjalan di browser kamu.",
+    "lead": "Pilih empat karakter dan dapatkan DPS timnya, bagian tiap karakter, Energy Recharge yang mereka butuhkan, build, dan rotasi.",
     "features": [
       "DPS tim dan bagian damage tiap anggota",
       "Energy Recharge yang dibutuhkan",
       "Senjata, set artefak, dan konstelasi",
       "Rotasi buatan sendiri dan pencarian rotasi"
     ],
-    "how": "Bagaimana DPS tim dihitung?",
-    "howText": "Rotasi dimainkan hit demi hit, dengan data frame dari game, cooldown, internal cooldown, reaksi, buff, dan Energy. DPS adalah damage dari rotasi yang diulang dibagi durasinya, dengan CRIT rata-rata, melawan {{enemy}}.",
-    "leftOut": "Yang tidak kamu isi akan dilengkapi: karakter 5★ dengan C0 sampai C2 dan karakter 4★ dengan C6, level 90, talenta 10, artefak standar KQM dengan set dan main stat yang cocok untuk tim, serta rotasi yang sudah dikenal atau dibuat untuk tim itu.",
-    "accuracy": "Seberapa akurat?",
-    "accuracyText": "Jika dimainkan seperti tim di database simulasi publik KQM, DPS-nya berbeda rata-rata {{average}}% dari hasil mereka, dan kurang dari {{half}}% untuk separuhnya ({{teams}} tim, {{when}}). Di dalam game, angkamu juga bergantung pada artefak, timing, dan musuh yang bergerak.",
-    "comparedIn": "Desember 2026",
     "known": "DPS tim yang sudah dikenal",
-    "allTeams": "Semua {{count}} tim, dengan rotasi dan senjata terbaiknya",
-    "link": "Bisakah aku membagikan tautan ke DPS sebuah tim?",
-    "linkText": "Bisa: alamatnya memuat tim itu, dan siapa pun yang membukanya mendapat hasilnya. Konstelasi, senjata, dan refinement bersifat opsional:",
-    "linkRotation": "Tambahkan {{part}} untuk rotasi buatanmu sendiri.",
-    "own": "Bisakah aku memakai artefakku sendiri?",
-    "ownText": "Bisa, di <0>{{site}}</0>: impor dari UID atau pemindai, dan yang terbaik untuk seluruh tim akan dicarikan.",
-    "agents": "Bisakah ChatGPT atau Claude menghitung DPS timku?",
-    "agentsText": "Dengan <0>{{site}} ditambahkan</0>, mereka memakai perhitungan yang sama di komputermu. Tanpa itu, minta tautan ke halaman ini dengan timmu di dalamnya."
+    "allTeams": "Semua {{count}} tim, dengan rotasi dan senjata terbaiknya"
   },
   "form": {
     "calculateDps": "Hitung DPS",
@@ -140,7 +120,6 @@
     "opener": "Rotasi pertama",
     "openerHint": "Kali pertama, jika berbeda",
     "notation": "E: Skill, hE: ditahan, Q: Burst, N3: tiga Normal Attack, C: Charged Attack, P: Plunging Attack, D: dash, J: lompat, Q?: hanya jika siap. Tanpa rotasi, tim akan diberi satu.",
-    "freeWeapons": "Senjata gratis: yang terbaik di luar banner terbatas.",
     "try": "Coba {{teams}}",
     "needsScript": "Kalkulator ini butuh JavaScript. Angka di bawah tidak."
   },
@@ -171,9 +150,9 @@
     "copied": "Tersalin",
     "dpsTitle": "{{dps}} DPS: {{team}}",
     "energyTitle": "Energy Recharge: {{team}}",
-    "against": "{{damage}} damage dalam rotasi {{seconds}} s, melawan {{enemy}}.",
+    "total": "{{damage}} damage dalam rotasi {{seconds}} s.",
     "energyNeeded": "Energy Recharge yang mereka butuhkan",
-    "energyNote": "Agar setiap Burst siap tepat waktu saat rotasi {{seconds}} s ini diulang. 100% dimiliki semua karakter. DPS tim: {{dps}}.",
+    "energyNote": "Agar setiap Burst siap tepat waktu saat rotasi {{seconds}} s ini diulang. DPS tim: {{dps}}.",
     "needs": "{{has}}, butuh {{needs}}",
     "builds": "Build",
     "weaponAndArtifacts": "Senjata dan artefak",
@@ -229,38 +208,28 @@
     "most": "Tertinggi",
     "teams": {
       "other": "{{count}} tim"
-    },
-    "note": "100% dimiliki semua karakter, jadi tidak perlu ditambah. Umumnya: separuh tim yang di tengah.",
-    "counted": "Bagaimana menghitungnya?",
-    "countedText": "Di masing-masing dari {{count}} tim yang sudah dikenal, untuk rotasinya yang diulang tanpa henti: partikel dari Skill semua karakter dan siapa yang menangkapnya, Energy dari senjata dan konstelasi, serta 9 partikel dari musuh tiap 90 s. Partikel yang muncul secara acak dihitung dengan aman.",
-    "differs": "Kenapa berbeda di tiap tim?",
-    "differsText": "Karakter kedua dengan elemen yang sama, senjata Favonius, atau rotasi yang lebih panjang memberi lebih banyak Energy, dan Burst yang dipakai hanya setiap dua rotasi butuh setengahnya. Jadi hitung timmu sendiri, dengan rotasimu sendiri.",
-    "inGame": "Bagaimana dengan di dalam game?",
-    "inGameText": "Yang menentukan adalah rotasimu sendiri. Di <0>{{site}}</0> kamu menuliskannya seperti cara kamu bermain, lalu mendapat Energy Recharge yang dibutuhkan tiap karakter dan artefak terbaik untuk mencapainya."
+    }
   },
   "ranking": {
     "title": "Peringkat DPS Genshin {{game}}: karakter di C0, C2, dan C6",
     "description": "Semua main DPS di Genshin {{game}}, diurutkan menurut DPS tim terbaiknya di C0, C2, C6, dan dengan senjatanya, serta konstelasi yang paling berpengaruh.",
     "heading": "Peringkat DPS karakter Genshin Impact",
-    "lead": "Semua main DPS di versi {{game}}, diurutkan menurut DPS tim terbaiknya, dihitung hit demi hit dengan aturan yang sama untuk semua.",
+    "lead": "Semua main DPS di versi {{game}}, diurutkan menurut DPS tim terbaiknya.",
     "fiveStars": "Karakter 5★",
     "withWeapon": "{{constellation}} + senjata",
-    "note": "Setiap angka adalah DPS seluruh tim dalam rotasi terbaik yang ditemukan untuknya, dengan senjata di luar banner terbatas. “+ senjata” berarti dengan senjata khas karakter itu dari banner terbatas, atau yang terbaik bagi yang tidak punya. Anggota lain selalu punya konstelasi yang sama: karakter 5★ C0 sampai C2, karakter 4★ C6.",
+    "note": "Dengan senjata di luar banner terbatas. “+ senjata” berarti dengan senjata khas karakter itu dari banner terbatas, atau yang terbaik bagi yang tidak punya.",
     "fourStars": "Karakter 4★ dan Pengembara",
     "adds": "Tambahan",
     "firstC1": "C1 mana yang menambah DPS paling banyak?",
-    "firstC1Text": "Dari semua karakter 5★, termasuk support: berapa yang ditambahkan konstelasi pertama mereka ke DPS tim terbaiknya.",
     "firstC2": "C2 mana yang menambah DPS paling banyak?",
     "firstWeapon": "Senjata khas mana yang menambah DPS paling banyak?",
-    "firstWeaponText": "Senjata khas tiap karakter dari banner terbatas di R1, dibandingkan dengan yang terbaik di luar banner terbatas.",
-    "noTierList": "Ini bukan tier list: musuhnya hanya satu, dan support dinilai dalam satu tim saja. Main DPS mendapat rotasi terbaik yang ditemukan untuk tiap konstelasi. Untuk support rotasinya tetap sama, jadi konstelasi yang memungkinkan rotasi lebih baik nilainya lebih dari angka ini.",
     "more": "<0>Semua {{count}} tim</0>, atau <1>hitung tim lain</1>."
   },
   "teams": {
     "title": "Peringkat DPS tim Genshin: {{count}} tim dibandingkan ({{game}})",
     "description": "DPS {{count}} tim Genshin Impact dengan aturan yang sama, dan yang terbaik dengan karakter 4★ saja: rotasi, build, kebutuhan Energy Recharge, dan senjata.",
     "heading": "Peringkat DPS tim Genshin Impact",
-    "lead": "{{count}} tim, masing-masing dimainkan hit demi hit dengan rotasinya sendiri dan build standar KQM, semuanya dengan aturan yang sama: {{enemy}}, dan tanpa senjata dari banner terbatas.",
+    "lead": "{{count}} tim dengan build standar KQM, melawan {{enemy}}, tanpa senjata dari banner terbatas.",
     "bestWith": "Tim terbaik dengan",
     "any": "Karakter apa pun",
     "oneFiveStar": "Satu karakter 5★",
@@ -268,19 +237,9 @@
     "theBest": "{{count}} terbaik",
     "all": "Semua {{count}}",
     "allTeams": "Semua tim",
-    "mostDamage": "Damage terbanyak dari",
     "with": "dengan {{names}}",
-    "noTierList": "Ini bukan tier list. Musuhnya hanya satu, rotasi lain bisa memberi lebih atau kurang, dan jumlah karakter 5★ yang dibutuhkan tiap tim berbeda. Karakter 5★ di C0 kecuali disebutkan lain, karakter 4★ di C6.",
     "bestOneFiveStar": "Tim terbaik dengan satu karakter 5★",
-    "bestFourStars": "Tim terbaik dengan karakter 4★ saja",
-    "most": "<strong>{{names}} memberi paling banyak: {{dps}} DPS</strong>, dengan senjata di luar banner terbatas.",
-    "someShown": "Ini {{count}} terbaik dari {{of}} yang dihitung di sini.",
-    "allShown": "{{count}} dihitung di sini.",
-    "traveler": "Pengembara tidak dihitung sebagai karakter 5★: semua orang memilikinya.",
-    "use": "Pakai angka-angka ini",
-    "useText": "Sebagai tabel (<0>CSV</0>) atau dengan semua build dan rotasi (<1>JSON</1>). Saat mengutipnya, sebutkan {{site}} dan tautkan ke halaman ini.",
-    "another": "Tim lain, atau build kamu sendiri",
-    "anotherText": "<0>Kalkulator DPS tim</0> memainkan tim lain mana pun dengan aturan yang sama. Di <1>{{site}}</1> kamu memakai karakter dan artefakmu sendiri, gratis dan tanpa akun. Atau biarkan <2>agen AI seperti ChatGPT atau Claude</2> menghitungnya untukmu."
+    "bestFourStars": "Tim terbaik dengan karakter 4★ saja"
   },
   "builds": {
     "title": "Build Genshin semua karakter: senjata, artefak, ER ({{game}})",
@@ -297,16 +256,14 @@
   "gear": {
     "bestFor": "Terbaik untuk",
     "goodFor": "Juga bagus untuk",
-    "percent": "Persentasenya adalah bagian DPS yang dipertahankan tim mereka dibandingkan pilihan terbaiknya. Di bawah {{least}}% tidak ditampilkan.",
-    "oneTeam": "Tiap karakter dilihat dalam satu tim, yaitu tim terbaiknya. Di tim lain bisa saja yang lain lebih baik: halamannya memuat semua timnya."
+    "percent": "Persentasenya adalah bagian DPS yang dipertahankan tim mereka dibandingkan pilihan terbaiknya."
   },
   "weapons": {
     "title": "Senjata Genshin: terbaik untuk karakter mana? ({{game}})",
     "description": "Tiap senjata di Genshin Impact {{game}} terbaik untuk karakter mana, menurut DPS timnya, dan senjata terbaik di luar banner terbatas.",
     "heading": "Tiap senjata terbaik untuk karakter mana?",
-    "lead": "Semua senjata yang termasuk terbaik untuk {{count}} karakter di versi {{game}}, menurut DPS tim mereka dengannya, dihitung hit demi hit.",
+    "lead": "Semua senjata yang termasuk terbaik untuk {{count}} karakter di versi {{game}}, menurut DPS tim mereka dengannya.",
     "free": "Senjata terbaik di luar banner terbatas",
-    "freeText": "Yang terbaik di antaranya untuk tiap karakter, dengan bagian DPS yang dipertahankan timnya dibandingkan senjata terbaik dari semuanya.",
     "bestOfThese": "Terbaik di antaranya untuk",
     "types": {
       "sword": "Sword",
@@ -314,20 +271,16 @@
       "polearm": "Polearm",
       "bow": "Bow",
       "catalyst": "Catalyst"
-    },
-    "how": "Tiap senjata dicoba dengan artefak yang paling cocok dengannya. Lainnya: <0>tiap set artefak terbaik untuk karakter mana</0>, <1>build tiap karakter</1>."
+    }
   },
   "artifacts": {
     "title": "Set artefak Genshin: terbaik untuk karakter mana? ({{game}})",
     "description": "Tiap set artefak di Genshin Impact {{game}} terbaik untuk karakter mana, menurut DPS timnya dengan set itu, dan siapa lagi yang bisa memakainya.",
     "heading": "Tiap set artefak terbaik untuk karakter mana?",
-    "lead": "Semua set artefak yang termasuk terbaik untuk {{count}} karakter di versi {{game}}, menurut DPS tim mereka dengannya, dihitung hit demi hit.",
+    "lead": "Semua set artefak yang termasuk terbaik untuk {{count}} karakter di versi {{game}}, menurut DPS tim mereka dengannya.",
     "whole": "Set 4 bagian",
     "halves": "Dua set masing-masing 2 bagian",
     "set": "Set",
-    "sets": "Set",
-    "farm": "Set mana yang sebaiknya difarm?",
-    "farmText": "Yang barisnya berisi banyak karakter yang kamu mainkan, karena kedua set dari satu domain jatuh bersamaan. Beberapa persen sering kali lebih kecil dari hasil substat yang lebih bagus, jadi artefak bagus dari set lain di baris itu bisa jadi pilihan yang lebih baik. <0>{{site}}</0> mencari build terbaik dari artefak yang kamu punya.",
-    "how": "Tiap set dicoba dengan main stat dan substat yang paling cocok dengannya, pada satu senjata. Lainnya: <0>tiap senjata terbaik untuk karakter mana</0>, <1>build tiap karakter</1>."
+    "sets": "Set"
   }
 }

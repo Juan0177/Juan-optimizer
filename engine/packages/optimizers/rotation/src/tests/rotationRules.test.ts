@@ -194,6 +194,37 @@ describe('what a search may write', () => {
     expect(Math.max(...short)).toBe(18)
   })
 
+  it('begins as the rotation written does: the supports’ turns aren’t put after the main DPS’s', async () => {
+    const mainFirst = (own: string) => own.startsWith('HuTao')
+    const search = (own: string, isWritten: boolean) =>
+      searchWith(
+        // (the same loop plays a little better or worse from another visit)
+        (play) =>
+          played(
+            (mainFirst(play.text) ? 104 : 100) +
+              Math.min(play.text.length, 200) / 200
+          ),
+        {
+          job: {
+            members,
+            main: 'HuTao',
+            starts: [own, 'HuTao E 4[N2 CA D] Q -> Xingqiu E Q -> Bennett E Q'],
+            ...(isWritten && { written: written(own) }),
+          },
+        }
+      )
+    const { best, plays } = await search(text, true)
+    expect(best.length).toBeGreaterThan(1)
+    expect(plays.filter((p) => mainFirst(p.text))).toEqual([])
+    // the supports may still change places
+    expect(plays.some((p) => p.text.startsWith('Xingqiu'))).toBe(true)
+    // one written from the main DPS’s turn may begin with it
+    const turned = 'HuTao E 4[N2 CA D] Q -> Bennett E Q -> Xingqiu E Q -> HuTao'
+    expect(
+      (await search(turned, true)).best.some((c) => mainFirst(c.text))
+    ).toBe(true)
+  })
+
   it('the field is not handed to a support, however much that would deal', async () => {
     const handed = (own: string) => /Bennett[^>]*N\d/.test(own)
     const { best, plays } = await searchWith(

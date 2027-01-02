@@ -105,6 +105,7 @@ export {
 export {
   countedSwitches,
   isRotationBuff,
+  storySwitches,
   withOwnStates,
 } from './rotationBuffs'
 export type { ArtifactAmounts } from './rotationCalculation'
@@ -123,6 +124,7 @@ export {
   teamRuleInputs,
   teamRuleOptions,
 } from './ruleConditionals'
+export { sharedPartNode, sharedParts } from './sharedDamage'
 export { simTeamPrint } from './simTeamPrint'
 export { sheetStatesByHand, withStatesByHand } from './statesByHand'
 export {

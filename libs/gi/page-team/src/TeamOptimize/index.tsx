@@ -600,6 +600,8 @@ export default memo(function TeamBuildWorkspace({
   const kqmRun = mode === 'kqm' ? kqmResult : undefined
   const kqmRunShown = kqmRun ? (kqmView ?? kqmRun.result) : undefined
   const kqmRunSettings = kqmRun?.runTeamOpt.kqm
+  const isKqmLunarDomain =
+    kqmRunSettings?.passives?.Columbina?.['Columbina']?.['burstDomain'] === 'on'
   useEffect(
     () =>
       kqmRunShown &&
@@ -1029,6 +1031,12 @@ export default memo(function TeamBuildWorkspace({
     ),
     [searchInput, takeFound]
   )
+  const cardAttacks =
+    mode === 'kqm'
+      ? (kqmAttacks ?? teamOpt.attacks)
+      : teamShown
+        ? shownTeamOpt.attacks
+        : teamOpt.attacks
   const tabDps = useMemo(
     () =>
       mode === 'kqm'
@@ -1798,13 +1806,8 @@ export default memo(function TeamBuildWorkspace({
                     teamId={teamId}
                     member={member}
                     teamData={teamData}
-                    attacks={
-                      (mode === 'kqm'
-                        ? (kqmAttacks ?? teamOpt.attacks)
-                        : teamShown
-                          ? shownTeamOpt.attacks
-                          : teamOpt.attacks)[member.characterKey] ?? NO_ATTACKS
-                    }
+                    attacks={cardAttacks[member.characterKey] ?? NO_ATTACKS}
+                    teamAttacks={cardAttacks}
                     setAttacks={setAttacks(member.characterKey)}
                     evaluation={
                       mode === 'inventory'
@@ -1813,6 +1816,7 @@ export default memo(function TeamBuildWorkspace({
                     }
                     figures={mode === 'inventory'}
                     played={kqmPlayed}
+                    isLunarDomain={mode === 'kqm' && isKqmLunarDomain}
                     overrides={
                       mode === 'kqm'
                         ? kqmOverrides

@@ -92,8 +92,9 @@ function GameModeName({ mode }: { mode: GameMode }) {
  * A search's settings, its own column beside what it finds: the main DPS, the fight's game mode and
  * starting Energy, the rotations counted and how well they are played (the tab's own: changed here,
  * they change there), how long a rotation may be, how long it may take, whether it keeps to a rotation of yours and what it may
- * change of it, and its one button (Search, Stop, Search again). On a phone they fold under one row
- * with that button, folded while a search runs.
+ * change of it, under its one button (Search, Stop, Search again), which stays in view. On a phone
+ * they fold under one row with that button, folded while a search runs; that row stays at the top of
+ * what scrolls, so it must be drawn right in it.
  */
 export const SearchSettingsPane = memo(function SearchSettingsPane({
   teamId,
@@ -345,14 +346,19 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
   )
   if (phone)
     return (
-      <Box sx={{ borderBottom: hairline }}>
+      <>
         <Box
           sx={{
+            position: 'sticky',
+            top: 0,
+            zIndex: 2,
             display: 'flex',
             alignItems: 'center',
             gap: 1,
             px: 1.5,
             py: 1,
+            bgcolor: 'contentNormal.main',
+            borderBottom: hairline,
           }}
         >
           <ButtonBase
@@ -399,25 +405,21 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
           {action}
         </Box>
         <Fold in={open}>
-          <Box sx={{ px: 1.5, pb: 1.5 }}>{controls}</Box>
+          <Box sx={{ p: 1.5, borderBottom: hairline }}>{controls}</Box>
         </Fold>
-      </Box>
+      </>
     )
   return (
     <Box
       sx={{
         borderRight: hairline,
-        px: 2,
-        py: 2,
         display: 'flex',
         flexDirection: 'column',
-        gap: 2,
-        overflowY: 'auto',
+        minHeight: 0,
       }}
     >
-      {controls}
-      <Box sx={{ flexGrow: 1 }} />
-      <Box sx={{ display: 'grid', '& > *': { width: '100%' } }}>{action}</Box>
+      <Box sx={{ display: 'grid', p: 2, borderBottom: hairline }}>{action}</Box>
+      <Box sx={{ p: 2, minHeight: 0, overflowY: 'auto' }}>{controls}</Box>
     </Box>
   )
 })

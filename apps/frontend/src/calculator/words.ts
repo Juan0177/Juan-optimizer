@@ -12,8 +12,7 @@ import type { Energy } from './result'
 type Name = (name: string) => string
 
 /** What the calculator says, and how it calls what the engine names in English */
-export interface Words
-  extends Pick<PageWords, 'live' | 'legend' | 'elements' | 'enemy'> {
+export interface Words extends Pick<PageWords, 'live' | 'legend' | 'elements'> {
   /** "C2", "R1" */
   constellation: (count: number) => string
   refinement: (count: number) => string
@@ -44,7 +43,6 @@ export const ENGLISH: Words = {
   live,
   legend,
   elements,
-  enemy: general.enemy,
   constellation: (count) => fill(general.constellation, { count }),
   refinement: (count) => fill(general.refinement, { count }),
   percent: pct,

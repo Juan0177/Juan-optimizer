@@ -282,6 +282,7 @@
   "Crystal Shrapnel": "Fragmentos de metralla",
   "Her Burst’s hits (2.4 s apart) and the party’s Lunar-Crystallize reactions (1 s apart) give it, 6 at most for 300 s; her Skill fires it all as extra shots (C6 keeps what is above 3).": "Los dan los golpes de su Definitiva (cada 2.4 s) y las reacciones de Cristalización Lunar del equipo (cada 1 s), 6 como máximo durante 300 s; su Habilidad los dispara todos como tiros extra (la C6 conserva los que pasan de 3).",
   "Navia: Charged Attack not modelled (gcsim has no frames for it)": "Navia: Ataque Cargado sin modelar (gcsim no tiene sus frames)",
+  "caramielle's frame count (as gcsim PR 3285), in-game text and game files": "conteo de frames de caramielle (como en el PR 3285 de gcsim), texto y archivos del juego",
   "Nefer: Seeds of Deceit are one per Lunar-Bloom in the 15 s after her skill; A4 (Slither Dew) is not modelled.": "Néfer: los núcleos artificiosos son uno por cada Florecimiento Lunar en los 15 s siguientes a su Habilidad; el A4 (rocío del movimiento serpentino) está sin modelar.",
   "Phantasm Performance": "Espectáculo fantasmagórico",
   "Shadow Dance": "Danza de las sombras",

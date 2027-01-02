@@ -15,13 +15,15 @@ import {
 import { cond } from '../../sheetUtil'
 import { dataObjForWeaponSheet, wielderFrom } from '../dataUtil'
 
-// 7.4 beta polearm (13519, Goldbound Pact). Its HP% is the data's refinementBonus.
+// 7.4 beta polearm (13519, Goldbound Pact)
 export const key = 'GeoContract' satisfies WeaponKey
 
+const hp_arr = [-1, 0.16, 0.2, 0.24, 0.28, 0.32]
 const dmgPer1000Hp_arr = [-1, 0.007, 0.009, 0.011, 0.013, 0.015]
 const maxDmg_arr = [-1, 0.28, 0.36, 0.44, 0.52, 0.6]
 const energy_arr = [-1, 14, 15, 16, 17, 18]
 const liyueBonus = 0.5
+export const hp_ = subscript(input.weapon.refinement, hp_arr, { unit: '%' })
 export const duration = 20
 export const energyCd = 18
 export const energy = equal(
@@ -65,6 +67,7 @@ const contract_team_dmg_ = equal(
 
 export const data = dataObjForWeaponSheet(key, {
   premod: {
+    hp_,
     all_dmg_: contract_all_dmg_,
   },
   teamBuff: {
