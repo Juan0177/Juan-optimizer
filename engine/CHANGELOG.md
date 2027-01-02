@@ -3,6 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
+- 2027-01-02 06:20 +05:30 · pending · sim: Klee’s first attack after a dash, a Skill or a Burst is 9 frames slower wherever her string goes on from, with what follows it; her second and third attack only landed later, and the next one started before their bomb was thrown. Rotations with “N2 D” in her Burst do up to 2 % less. pyro.test.ts
 - 2027-01-02 05:22 +05:30 · pending · team, optimizers/team: a stat asked of the Traveler in a team with a written rotation has the story bonuses the rotation takes as unlocked (`storySwitches`; 20 % Energy Recharge, 10 % CRIT Rate), and so do the stats as its character screen shows them (`teamOptSheetUIData`). The rotation lists them with the buffs it times, and those count for no requirement: a run looked for builds with that much more than asked. storySwitches.test.ts, sheetStats.test.ts
 - 2027-01-02 14:00 +05:30 · d177c7db · optimizers/rotation: a search over changes of a written rotation begins each where that does (`beginsLike`): supports that play before the main DPS aren’t put after it. That was the same loop with a worse first round, listed as better where its DPS came out higher by chance.
 - 2027-01-02 13:46 +05:30 · f013fb2a · formulas: Goldbound Pact adds its Max HP (16% to 32%). It was only in the weapon’s data, so nobody had it; a test now checks the fixed stat of every weapon.
