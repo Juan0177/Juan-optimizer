@@ -141,6 +141,19 @@
     "entries": [
       {
         "date": "2027-01-02",
+        "title": "Update to Stellar Optimizer 2.19.2",
+        "summary": "A small fix in Team optimize: an extra buff's \"Remove\" tip shows on its button only.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "**Team optimize**: in Extra buffs, a buff's \"Remove\" tip shows only over its button, no longer over the empty space beside it."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2027-01-02",
         "title": "Update to Stellar Optimizer 2.19.1",
         "summary": "From the guides a team opens in KQM Theorycrafting with its builds and DPS, and \"Optimize\" starts a new team with that character; all guide teams are calculated again and KQM's DPS is more exact.",
         "sections": [

@@ -38,8 +38,8 @@ type Stats = Partial<Record<InputPremodKey, number>>
 const rowSx = {
   display: 'grid',
   gridTemplateColumns: {
-    xs: 'minmax(0, 1fr) 120px auto',
-    sm: 'minmax(0, 320px) 132px auto',
+    xs: 'minmax(0, 1fr) 120px max-content',
+    sm: 'minmax(0, 320px) 132px max-content',
   },
   alignItems: 'center',
   gap: 1,
