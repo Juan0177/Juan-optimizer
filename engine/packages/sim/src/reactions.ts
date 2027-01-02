@@ -76,6 +76,7 @@ export function elementalReactions({
     trySpread,
     blunt,
     attachOrRefill,
+    freezeLeft,
     peekAura,
   } = core
   const {
@@ -638,9 +639,10 @@ export function elementalReactions({
       advance(t)
       return aura('burning') > ZERO
     },
-    frozenAt(t) {
+    frozenFor(t) {
       advance(t)
-      return aura('frozen') > ZERO
+      const frames = freezeLeft()
+      return frames && frames + frozenFrames
     },
     verdantDewAt: dewAt,
     dewAt: (t: number) => dewAt(t) + moonridgeDewCount(),

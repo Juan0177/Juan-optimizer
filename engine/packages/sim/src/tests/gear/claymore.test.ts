@@ -1090,7 +1090,7 @@ describe('procs of weapons/claymore2.ts', () => {
           reactions: {
             onHit() {},
             absorbAt: () => undefined,
-            frozenAt: () => true,
+            frozenFor: () => 60,
           },
         }
       )
