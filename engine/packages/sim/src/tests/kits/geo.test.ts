@@ -627,13 +627,31 @@ describe("Zhongli's Jade Shield shred", () => {
     ])
   })
 
-  it('C2: shredded from the cast (Debuff_On_GeoOrder) to 21 s after Planet Befall, which brings the shield (game files)', () => {
+  it('the enemy’s hitlag prolongs only the last of its shreds, one every 0.3 s (gcsim)', () => {
+    const text = 'Zhongli hE -> Itto E Q 6[N4 CA] W5'
+    const sim = play(text, ['Zhongli', 'AratakiItto'])
+    const shield = hitFrames(sim, 'Jade Shield')[0]
+    const [first, last] = sim.buffWindows
+      .filter((w) => w.path.join('.') === 'Zhongli.skill')
+      .map(({ start, end, hitlag }) => ({ start, end, hitlag }))
+    expect(first).toEqual({ start: shield + 1, end: shield + 1188 })
+    expect(last).toEqual({
+      start: shield + 1188,
+      end: shield + 1248,
+      hitlag: 'enemy',
+    })
+  })
+
+  it('C2: shredded from the cast (Debuff_On_GeoOrder) to 20.8 s after Planet Befall, which brings the shield (game files)', () => {
     const sim = play('Zhongli Q N1', ['Zhongli', 'Bennett'], { cons: 2 })
     expect(
       sim.buffWindows
         .filter((w) => w.path.join('.') === 'Zhongli.skill')
         .map((w) => [w.start, w.end])
-    ).toEqual([[0, 101 + 1260]])
+    ).toEqual([
+      [0, 101 + 1188],
+      [101 + 1188, 101 + 1248],
+    ])
     expect(hitFrames(sim, 'Planet Befall')).toEqual([101])
     expect(hitFrames(sim, 'Jade Shield (C2)')).toEqual([101])
     expect(shredded('Zhongli Q N1', 2, 'Bennett')).toEqual([
