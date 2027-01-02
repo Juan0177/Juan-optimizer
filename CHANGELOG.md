@@ -4,6 +4,25 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.22.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.22.0) (2027-01-02)
+
+### New
+
+- **Guides.** Every team's DPS in the Spiral Abyss and in Stygian Onslaught, for a pro, a normal and a casual player. Choose above the numbers: rankings, builds, rotations and Energy Recharge change with it, and a team opens in the app as you chose it.
+- **Guides.** 106 more teams.
+- **Guides.** A Feedback button on every page, to report a mistake or send an idea.
+
+### Improved
+
+- **Guides.** DPS counts a fight's first 6 rotations, and about 200 teams have a better rotation.
+- **DPS calculator.** “Open in Stellar Optimizer” opens a copy of the team in KQM Theorycrafting, with the same DPS and the weapons you chose, instead of asking you to import it.
+
+### Fixed
+
+- **Rotation timing.** Attacks right after a dash or a Skill take as long as in the game for one more character, and a Burst's bubble on a frozen enemy pops as the freeze ends.
+- **Export to gcsim.** Some Skills and attacks on the way down play there as they do here.
+- **Team optimize.** Minimum stats count the bonuses a character gets from the story.
+
 ## [v2.21.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.21.2) (2027-01-02)
 
 ### Fixed
