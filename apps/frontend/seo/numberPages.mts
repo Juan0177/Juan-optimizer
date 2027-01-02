@@ -15,6 +15,7 @@ import {
   TEAMS_PATH,
   WEAPONS_PATH,
 } from './shell.mts'
+import type { SwitchedPage } from './switched.mts'
 import { teamsPage } from './teamPages.mts'
 
 /** By path, without the language's folder */
@@ -22,8 +23,8 @@ export const numberPages = (
   site: Site,
   calculator: CalculatorFiles,
   language: Language
-): Record<string, string> => ({
-  [GUIDES_PATH]: hubPage(site, language),
+): Record<string, Partial<SwitchedPage> & { html: string }> => ({
+  [GUIDES_PATH]: { html: hubPage(site, language) },
   [TEAMS_PATH]: teamsPage(site, language),
   [CALCULATOR_PATH]: calculatorPage(site, calculator, language),
   [RANKING_PATH]: rankingPage(site, language),

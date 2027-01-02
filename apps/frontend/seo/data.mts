@@ -2,6 +2,8 @@
  * The numbers of the team pages as files anyone can use: `/data/team-dps.json` with everything,
  * `/data/team-dps.csv` as a table with a line for each team
  */
+import type { Site } from './parts.mts'
+import { ROTATIONS, SETTINGS, USUAL } from './settings'
 import type { Options } from './shell.mts'
 import {
   calculatorLink,
@@ -15,7 +17,9 @@ import { ENEMY, setsText } from './words'
 export const DATA_JSON = 'data/team-dps.json'
 export const DATA_CSV = 'data/team-dps.csv'
 
-const ABOUT = `The DPS of Genshin Impact teams, each played hit by hit with its rotation against ${ENEMY}, with KQM-standard artifacts and no weapons from limited banners.`
+const ABOUT = `The DPS of Genshin Impact teams over their first ${ROTATIONS} rotations in the Spiral Abyss and in Stygian Onslaught, each played hit by hit against ${ENEMY}, with KQM-standard artifacts and no weapons from limited banners. Where it says nothing else, a number is for the Abyss, played by a pro.`
+
+const OTHERS = SETTINGS.filter((setting) => setting !== USUAL)
 
 const memberData = ({
   character,
@@ -44,12 +48,24 @@ const csvCell = (value: string | number) =>
     ? `"${String(value).replaceAll('"', '""')}"`
     : String(value)
 
-export function dataFiles(opts: Options, data: Teams) {
+export function dataFiles({ opts, data, fights }: Site) {
   const { teams, generated, version, game, upgrades } = data
+  const dpsIn = SETTINGS.map(
+    (setting) =>
+      [
+        setting,
+        new Map(
+          fights[setting].teams.map((team) => [teamPath(team), team.dps])
+        ),
+      ] as const
+  )
   const rows = teams.map((team, i) => ({
     rank: i + 1,
     name: teamLabel(team),
     dps: team.dps,
+    dpsByFight: Object.fromEntries(
+      dpsIn.map(([setting, dps]) => [setting, dps.get(teamPath(team))!])
+    ),
     rotationSeconds: team.rotationSeconds,
     damagePerRotation: team.damagePerRotation,
     members: team.members.map(memberData),
@@ -111,6 +127,7 @@ export function dataFiles(opts: Options, data: Teams) {
     'rank',
     'team',
     'dps',
+    ...OTHERS.map((setting) => `dps_${setting.replace('-', '_')}`),
     'rotation_seconds',
     'damage_per_rotation',
     ...[1, 2, 3, 4].flatMap((n) => [
@@ -129,6 +146,7 @@ export function dataFiles(opts: Options, data: Teams) {
       row.rank,
       row.name,
       row.dps,
+      ...OTHERS.map((setting) => row.dpsByFight[setting]!),
       row.rotationSeconds,
       row.damagePerRotation,
       ...row.members.flatMap((m) => [

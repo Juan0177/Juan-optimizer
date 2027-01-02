@@ -1,6 +1,7 @@
 /** `/faq/`: plain answers, written to be quoted (search snippets, AI answers) */
 import { type Character, characterPath, plainName } from './characters.mts'
 import type { Site } from './parts.mts'
+import { ROTATIONS } from './settings'
 import {
   CALCULATOR_PATH,
   ENERGY_PATH,
@@ -11,6 +12,10 @@ import {
 } from './shell.mts'
 import { fewFiveStars } from './teamPages.mts'
 import { type Team, teamName, teamPath } from './teams.mts'
+import { ENEMY } from './words'
+
+/** KQM's published teams played by our simulator, those both can play the same way */
+const COMPARED = { teams: 328, average: 2.8, half: 1.5, when: 'December 2026' }
 
 export function faqPage(
   { opts, data, characters }: Site,
@@ -63,6 +68,18 @@ export function faqPage(
     {
       q: "How do I calculate my team's DPS?",
       a: `Pick the four characters in the <a href="../${CALCULATOR_PATH}">team DPS calculator</a>: it plays a rotation hit by hit and gives the team's DPS, each member's share and the Energy Recharge they need, with standard builds or the weapons and constellations you choose. For the number with your own artifacts, import them into <a href="../">${esc(opts.siteName)}</a>. The <a href="../teams/">team DPS ranking</a> has ${teams.length} known teams.`,
+    },
+    {
+      q: "How is a team's DPS calculated?",
+      a: `Its rotation is played hit by hit, with the game's frame data, cooldowns, internal cooldowns, reactions, buffs and Energy. The DPS is the damage of the first ${ROTATIONS} rotations divided by the time they take, with average CRIT, against ${ENEMY}, without food or the buffs of a game mode. In the Spiral Abyss a team starts with full Energy, in Stygian Onslaught with none. What you leave out is filled in: 5★ characters at C0 to C2 and 4★ characters at C6, level 90, talents 10, the best weapon that is not from a limited banner, and artifacts by KQM Standards with the Energy Recharge the rotation needs, as far as artifacts reach.`,
+    },
+    {
+      q: 'How accurate is it?',
+      a: `Played like the teams of KQM's public simulation database, its DPS differs from theirs by ${COMPARED.average}% on average, and by less than ${COMPARED.half}% for half of them (${COMPARED.teams} teams, ${COMPARED.when}). In the game your number also depends on your artifacts, your timing, and enemies that move.`,
+    },
+    {
+      q: 'Is the DPS ranking a tier list?',
+      a: 'No. It has one enemy only, a support is judged in one team, and teams differ in how many 5★ characters they need.',
     },
     {
       q: 'Which Genshin Impact team does the most damage?',

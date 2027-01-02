@@ -2,24 +2,28 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { GUIDES_PATH } from './paths'
 import { esc } from './words'
 
-const APP = resolve(import.meta.dirname, '../src/app')
-const source = readFileSync(resolve(APP, 'go_logo.svg'))
+const source = readFileSync(
+  resolve(import.meta.dirname, '../src/app/go_logo.svg')
+)
 const hash = createHash('sha1').update(source).digest('hex').slice(0, 8)
 const file = `assets/logo-${hash}.svg`
 
 /** By address, from the site's root */
 export const logoFiles: [string, Uint8Array][] = [[file, source]]
 
-/** The drawing in the app's component, as HTML */
-const cap = readFileSync(resolve(APP, 'HolidayCap.tsx'), 'utf8')
-  .match(/<defs>[\s\S]*(?=<\/Box>)/)![0]
-  .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
-  .replace(/className="[^"]*"/g, '')
-  .replaceAll('stopColor', 'stop-color')
-  .replace(/\s+/g, ' ')
+/** As on the app's tab that leads here (MenuBookRounded) */
+const BOOK =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 4.5c-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5-1.45 0-2.99.22-4.28.79C1.49 5.62 1 6.33 1 7.14v11.28c0 1.3 1.22 2.26 2.48 1.94.98-.25 2.02-.36 3.02-.36 1.56 0 3.22.26 4.56.92.6.3 1.28.3 1.87 0 1.34-.67 3-.92 4.56-.92 1 0 2.04.11 3.02.36 1.26.33 2.48-.63 2.48-1.94V7.14c0-.81-.49-1.52-1.22-1.85-1.28-.57-2.82-.79-4.27-.79zM21 17.23c0 .63-.58 1.09-1.2.98-.75-.14-1.53-.2-2.3-.2-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5.92 0 1.83.09 2.7.28.46.1.8.51.8.98v9.47z"/></svg>'
 
-/** `up` leads from the page to the site's root, `home` to the app. The cap is for the holidays (HEADER in shell.mts) */
-export const logo = (name: string, up: string, home: string, beta?: string) =>
-  `<a class="brand" href="${home}"><img src="${up}${file}" alt="${esc(name)}" width="188" height="22" /><svg class="cap" viewBox="0 0 40 34" aria-hidden="true" hidden>${cap}</svg></a>${beta ? `<span class="beta">${esc(beta)}</span>` : ''}`
+/** `up` leads from the page to the site's root, `home` to the app. `guides`: what tells these pages from it */
+export const logo = (
+  name: string,
+  up: string,
+  home: string,
+  guides: string,
+  beta?: string
+) =>
+  `<a class="brand" href="${home}"><img src="${up}${file}" alt="${esc(name)}" width="188" height="22" /></a><a class="guides" href="${home}${GUIDES_PATH}">${BOOK}${esc(guides)}</a>${beta ? `<span class="beta">${esc(beta)}</span>` : ''}`

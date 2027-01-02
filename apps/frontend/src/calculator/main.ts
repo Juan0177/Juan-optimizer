@@ -2,8 +2,9 @@ import type { AgentAnswer } from '@genshin-optimizer/gi/agent/catalog'
 import { characterCalled } from '../../seo/characterNames'
 import type { PageCharacter, PageData } from '../../seo/pageData'
 import { CALCULATED } from '../../seo/pageData'
+import { FIGHT_PARAM, fightOf, isSetting, USUAL } from '../../seo/settings'
 import type { AskedMember, Rotation } from '../../seo/teamQuery'
-import { readTeam, teamQuery } from '../../seo/teamQuery'
+import { copyLinkOf, readTeam, teamQuery } from '../../seo/teamQuery'
 import { fill } from '../../seo/texts'
 import { fmtInt } from '../../seo/words'
 import { createTeamView } from './cards'
@@ -12,7 +13,7 @@ import { createEngine, NotLoaded } from './engine'
 import { createPicker } from './picker'
 import { progressView } from './progress'
 import type { ShownTeam, TeamAnswer } from './result'
-import { createViews } from './result'
+import { createViews, teamAnswerOf } from './result'
 import { wordsOf } from './words'
 
 const SITE_NAME = 'Stellar Optimizer'
@@ -58,6 +59,7 @@ const form = byId('calculator') as HTMLFormElement
 const showsEnergy = form.dataset['shows'] === 'energy'
 const slotList = byId('slots')
 const output = byId('output')
+const fightBar = document.querySelector<HTMLElement>('.fights')
 const rotationField = byId('rotation') as HTMLTextAreaElement
 const openerField = byId('opener') as HTMLTextAreaElement
 
@@ -104,6 +106,17 @@ function slotAsked({
   }
 }
 
+/** The one chosen over the page's numbers (seo/fight.js) */
+const fightNow = () => {
+  const fight = fightBar?.dataset['fight']
+  return isSetting(fight) ? fight : USUAL
+}
+const queryOf = (members: readonly AskedMember[], rotation: Rotation) => {
+  const fight = fightNow()
+  const query = teamQuery(members, rotation)
+  return fight === USUAL ? query : `${query}&${FIGHT_PARAM}=${fight}`
+}
+
 const askedOf = ({
   character,
   asked = '',
@@ -135,6 +148,7 @@ const inputOf = () => {
     ),
     ...(rotation && { rotation }),
     ...(rotation && opener && { opener }),
+    fight: fightOf(fightNow()),
   }
 }
 
@@ -319,8 +333,6 @@ function copyButton() {
   return button
 }
 
-const resultOf = ({ data }: AgentAnswer) => data as unknown as TeamAnswer
-
 /** Those the page could not tell from their names, as the answer calls them */
 function learnNames(members: readonly Slot[], { team }: TeamAnswer) {
   team.members.forEach(({ character, constellation }, i) => {
@@ -337,10 +349,9 @@ const dpsSum = ({ dps, damagePerRotation, rotationSeconds }: ShownTeam) => [
   el(
     'p',
     { className: 'note' },
-    fill(live.against, {
+    fill(live.total, {
       damage: fmtInt(damagePerRotation),
       seconds: rotationSeconds,
-      enemy: words.enemy,
     })
   ),
 ]
@@ -354,7 +365,7 @@ const energySum = ({ dps, rotationSeconds }: ShownTeam) => [
 ]
 
 function showAnswer(answer: AgentAnswer, members: readonly Slot[]) {
-  const result = resultOf(answer)
+  const result = teamAnswerOf(answer)
   learnNames(members, result)
   const team = answeredTeam(result)
   const looks = members.map(({ character }) => character)
@@ -375,7 +386,10 @@ function showAnswer(answer: AgentAnswer, members: readonly Slot[]) {
           { className: 'go' },
           el(
             'a',
-            { className: 'cta', href: answer.link ?? root.href },
+            {
+              className: 'cta',
+              href: answer.link ? copyLinkOf(answer.link) : root.href,
+            },
             fill(live.open, { site: SITE_NAME })
           ),
           !showsEnergy &&
@@ -418,7 +432,7 @@ async function run(
       progress(p.progress, doing ?? p.message)
     )
     if (ask !== asks) return
-    const url = teamQuery(asked, rotationOf(resultOf(answer)))
+    const url = queryOf(asked, rotationOf(teamAnswerOf(answer)))
     shown.set(url, answer)
     if (url !== location.search) history.pushState(null, '', url)
     showAnswer(answer, members)
@@ -463,6 +477,16 @@ function findRotation({ team: { rotation, opener } }: TeamAnswer) {
   )
 }
 
+/** What the team as it stands does, under its address: at once where it was calculated before */
+function showTeam() {
+  const url = queryOf(slots.map(askedOf), writtenRotation())
+  history.replaceState(null, '', url)
+  const known = shown.get(url)
+  if (known) showAnswer(known, slots)
+  // (one alone is where a team starts from)
+  else if (slots.length > 1) void calculate()
+}
+
 function readAddress() {
   asks += 1
   const query = new URLSearchParams(location.search)
@@ -475,13 +499,7 @@ function readAddress() {
   drawSlots()
   output.replaceChildren()
   document.title = pageTitle
-  if (!slots.length) return
-  const url = teamQuery(slots.map(askedOf), writtenRotation())
-  history.replaceState(null, '', url)
-  const known = shown.get(url)
-  if (known) showAnswer(known, slots)
-  // (one alone is where a team starts from)
-  else if (slots.length > 1) void calculate()
+  if (slots.length) showTeam()
 }
 
 form.onsubmit = (event) => {
@@ -501,6 +519,10 @@ document.addEventListener('click', (event) => {
   event.preventDefault()
   history.pushState(null, '', link.search)
   readAddress()
+})
+document.addEventListener('stellar-fight', () => {
+  asks += 1
+  if (output.childElementCount) showTeam()
 })
 addEventListener('popstate', readAddress)
 readAddress()

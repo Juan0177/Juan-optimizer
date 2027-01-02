@@ -53,10 +53,11 @@ describe('what a guide is called', () => {
     expect(called('genshin-weapons')).toEqual({ name: 'Weapons', who: [] })
   })
   it('is four names for every team there is', () => {
-    const teams = ['seo-teams.json', 'seo-teams-beta.json'].flatMap(
+    const teams = ['abyss-pro.json', 'abyss-pro-beta.json'].flatMap(
       (file) =>
-        JSON.parse(readFileSync(join(ROOT, 'apps/frontend', file), 'utf8'))
-          .teams
+        JSON.parse(
+          readFileSync(join(ROOT, 'apps/frontend/seo-numbers', file), 'utf8')
+        ).teams
     )
     expect(teams.length).toBeGreaterThan(400)
     const addressOf = Object.fromEntries(

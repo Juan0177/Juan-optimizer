@@ -102,18 +102,24 @@ export interface FactsIndex {
   teams: TeamLine[]
 }
 
-export interface TeamFacts extends Omit<TeamLine, 'members'> {
-  game: string
-  members: MemberFacts[]
+/** What a team does in a fight, with the rotation that does the most there */
+export interface FightFacts {
+  dps: number
   rotationSeconds: number
   damagePerRotation: number
   rotation: string
   /** What the first rotation is played as, where it differs */
   opener?: string
-  source: { name: string; url?: string }
-  notes: string[]
   /** Opens the team in the app */
   link: string
+}
+export interface TeamFacts extends Omit<TeamLine, 'members'>, FightFacts {
+  game: string
+  members: MemberFacts[]
+  source: { name: string; url?: string }
+  notes: string[]
+  /** In the others than the usual one (settings.ts) */
+  fights: Record<string, FightFacts>
 }
 
 export interface CharacterFacts {

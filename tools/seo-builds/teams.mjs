@@ -1,129 +1,92 @@
 #!/usr/bin/env node
 /**
- * Computes what the team pages say (apps/frontend/seo-teams.json), with the tools AI agents get
- * (apps/mcp), so a page and an agent give the same answer: each known team's DPS, builds and Energy
- * needs, the best weapons and artifact sets for each member, and what a character's constellations
- * and own weapon add in the best team of each role they have (apps/frontend/seo/roles.mts). All
- * weapons and sets, ranked, are in seo-rankings.json. The rotations it finds for the constellations
- * are also what the tools play then (otherRotations.mjs).
+ * Computes the numbers of the guides (apps/frontend/seo-numbers), with the tools AI agents get
+ * (apps/mcp), so a page and an agent give the same answer. For each fight (apps/frontend/seo/
+ * settings.ts): each known team's rotation, DPS, builds and Energy needs, all weapons and artifact
+ * sets for each member, ranked, and what a character's constellations and own weapon add in the best
+ * team of each role they have (apps/frontend/seo/roles.mts).
  *
- *   GO_RELEASED=1 nx build mcp && node tools/seo-builds/teams.mjs [--teams | --constellations | --missing | --rotations] [character…]
+ *   GO_RELEASED=1 nx build mcp && node tools/seo-builds/teams.mjs [--search] [--teams | --constellations] [character…]
  *
  * With characters, only their teams and constellations are computed again (`Hu Tao/Yelan/…`: only
- * this team, and nobody's constellations); with --teams the constellations stay as they are, with
- * --constellations the teams; with --rotations too, and rotations are searched again where they were
- * before: each time finds a few. --missing: only the constellations of roles whose best team is
- * another now, or does another DPS. All of it takes hours, the teams alone ten minutes.
+ * this team, and nobody's constellations). --teams: the teams alone; --constellations: what they add
+ * alone, by itself for all whose best team has other numbers now. --search: better rotations are
+ * looked for too, in each fight. What it finds for the usual one is what the tools play then
+ * (foundTeams.json, otherRotations.json): build them again.
  *
- * With --beta: the beta site's, with the unreleased characters and kits: by itself the teams of whom
- * the beta changes, and those who are best in them. seo-teams-beta.json has what is not the same as in
- * seo-teams.json; for another beta, delete it and seo-rankings-beta.json first.
+ * With --beta: the beta site's, with the unreleased characters and kits (`GO_BETA=1 nx build mcp`),
+ * by itself the teams of whom the beta changes, and those who are best in them. The `-beta` files have
+ * what is not the same as in the released ones; for another beta, delete them first.
+ *
+ * It is hours of work for one computer: --workers has others help (run.mjs).
  */
-import { existsSync, writeFileSync } from 'node:fs'
-import { resolve } from 'node:path'
-import { onlyBeta } from '../../apps/frontend/seo/betaTeams.mts'
-import {
-  packRankings,
-  teamId,
-  unpackRankings,
-} from '../../apps/frontend/seo/rankingsFile.mts'
+import { teamId, withBest } from '../../apps/frontend/seo/numbersFile.mts'
 import { hasNumbersFor, rolesIn } from '../../apps/frontend/seo/roles.mts'
-import {
-  each,
-  FOUND_TEAMS,
-  FOUND_TEAMS_BETA,
-  isBeta,
-  keyOf,
-  lackingEnergy,
-  RANKINGS,
-  RANKINGS_BETA,
-  ROOT,
-  readJson,
-  readTeams,
-  startAgent,
-  TEAMS,
-  TEAMS_BETA,
-  TEMPLATES,
-} from './agent.mjs'
-import { writeExample } from './example.mjs'
-import { writeOtherRotations } from './otherRotations.mjs'
+import { fightOf, SETTINGS, USUAL } from '../../apps/frontend/seo/settings.ts'
+import { each, startAgent } from './agent.mjs'
+import { beta, isBeta, readNumbers, writeNumbers } from './files.mjs'
+import { MAINS } from './foundTeams.mjs'
+import { runJobs } from './run.mjs'
+import { writeToAgent } from './toAgent.mjs'
 
-const beta = readJson(resolve(ROOT, 'apps/frontend/beta-content.json'))
 /** The game's version the numbers are for */
 const GAME_VERSION = isBeta ? beta.label : '7.3'
-const WEAPONS = 8
-/** ...and as many that are not from a limited banner, from further down where these are not among them */
-const FREE_WEAPONS = 4
-/** (what the ranking gives at most: all there are) */
-const RANKED = 200
-const SETS = 5
-const CONSTELLATIONS = [0, 1, 2, 3, 4, 5, 6]
-const FOUND_BY_US = 'Stellar Optimizer search'
-/**
- * At these a rotation is searched for the main DPS, and on their weapon at the one they have in the
- * team. At C0 where that is a higher one, which its rotation can need (Hu Tao's Stamina).
- */
-const SEARCHED = [0, 2, 6]
-/** ...and for anyone who does less than this share of what a lower one, or a free weapon, does */
-const FITS = 0.98
-const SEARCH_SECONDS = 30
+const FOUND_BY_US = { name: 'Stellar Optimizer search' }
+const isOurs = ({ source }) => source.name === FOUND_BY_US.name
+const SEARCH_SECONDS = 40
 /** Another rotation is taken when it does this many times as much: less is a tie */
 const WORTH = 1.02
-/** These only add talent levels: the rotation of the constellation before stays the best */
-const ONLY_LEVELS = [3, 5]
 
 const args = process.argv.slice(2)
-const searchesAgain = args.includes('--rotations')
-const isTeamsOnly = args.includes('--teams')
-const isMissingOnly = args.includes('--missing')
-const keepsTeams =
-  searchesAgain || isMissingOnly || args.includes('--constellations')
+const has = (option) => args.includes(option)
 const named = args.filter((arg) => !arg.startsWith('--'))
 /** "HuTao" -> "Hu Tao" */
 const nameOf = (key) => key.replace(/(?<=[a-z])(?=[A-Z])/g, ' ')
 const only = (
-  named.length || !isBeta || isMissingOnly
+  named.length || !isBeta
     ? named
     : [...beta.characters, ...beta.kitUpdates].map(nameOf)
 ).map((name) => name.toLowerCase())
-const isAsked = (names) =>
+const isAsked = (members) =>
   !only.length ||
   only.some((part) =>
     part.includes('/')
-      ? teamId(part.split('/')) ===
-        teamId(names.map((name) => name.toLowerCase()))
-      : names.some((name) => name.toLowerCase().includes(part))
+      ? teamId(part.split('/').map((name) => name.trim())) ===
+        teamId(members.map((name) => name.toLowerCase()))
+      : members.some((name) => name.toLowerCase().includes(part))
   )
 
-const { call, close, version } = await startAgent()
+const membersOf = ({ members }) => members.map((m) => m.character)
+const idOf = (team) => teamId(membersOf(team))
+const rotationOf = ({ rotation, opener }) => ({
+  rotation,
+  ...(opener && { opener }),
+})
+/** Each once, by its text */
+const unique = (rotations) => [
+  ...new Map(
+    rotations.filter(Boolean).map((each) => [each.rotation, rotationOf(each)])
+  ).values(),
+]
+/** What `of` makes of every one of `list`, by that */
+const by = (list, of) => new Map(list.map((each) => [each, of(each)]))
 
-const isLimited = ({ from }) => from === 'limited banner'
-
-function shownWeapons(weapons) {
-  const free = weapons
-    .filter((weapon) => !isLimited(weapon))
-    .slice(0, FREE_WEAPONS)
-  return weapons.filter(
-    (weapon) => weapon.rank <= WEAPONS || free.includes(weapon)
-  )
-}
-
-const rankingsFile = isBeta ? RANKINGS_BETA : RANKINGS
-/** Everyone's weapons and sets in the teams of its file (rankingsFile.mts) */
-const rankings = existsSync(rankingsFile)
-  ? unpackRankings(readJson(rankingsFile))
-  : {}
+/** What there is so far */
+const before = by(SETTINGS, (setting) => readNumbers(setting))
+const teamsBefore = by(
+  SETTINGS,
+  (setting) =>
+    new Map(
+      (before.get(setting)?.teams ?? []).map((team) => [idOf(team), team])
+    )
+)
+const { call, close, version } = await startAgent(isBeta)
 
 /** The known teams, each once, with its known rotations: a guide's first */
 async function knownTeams() {
   const teams = new Map()
-  const mains = new Set(
-    [TEMPLATES, FOUND_TEAMS, ...(isBeta ? [FOUND_TEAMS_BETA] : [])].flatMap(
-      (file) => Object.keys(readJson(file))
-    )
-  )
   for (const list of await each(
-    [...mains],
+    MAINS,
     async (character) => (await call('find_teams', { character })).teams
   ))
     for (const team of list) {
@@ -134,543 +97,224 @@ async function knownTeams() {
   return [...teams.values()]
 }
 
-async function answerOf({ name, kind, mainDps, members, rotations }) {
-  const named = members.map((character) => ({ character }))
-  const {
-    name: id,
-    team,
-    ...played
-  } = await call('simulate_team', { members: named })
-  const { link } = await call('open_team', { team: id, onlyLink: true })
-  // (none: one found for its constellations, which does more in the team as it is too)
-  const { source } = rotations.find(
-    (each) => each.rotation === team.rotation
-  ) ?? { source: { name: FOUND_BY_US } }
-  const guide =
-    source.name === FOUND_BY_US &&
-    rotations.find((each) => each.source.name !== FOUND_BY_US)
-  const asInGuide =
-    guide &&
-    (await call('simulate_team', { members: named, ...rotationOf(guide) }))
-  const ranks = await each(team.members, async ({ character }) => {
-    const ranked = await call('rank_builds', {
-      ...team,
-      rankFor: character,
-      top: RANKED,
-    })
-    const weapons = ranked.weapons.map(
-      ({ mainStats, teamDps, ...weapon }, i) => ({ rank: i + 1, ...weapon })
-    )
-    const sets = ranked.artifactSets.map(
-      ({ sets, mainStats, percentOfBest, missesEnergyNeeds }) => ({
-        sets,
-        mainStats,
-        percentOfBest,
-        ...(missesEnergyNeeds && { missesEnergyNeeds }),
-      })
-    )
-    return {
-      character,
-      bestWeapons: shownWeapons(weapons),
-      setsWith: ranked.artifactSets[0]?.weapon,
-      bestSets: sets.slice(0, SETS),
-      all: { weapons, sets },
-    }
-  })
-  rankings[teamId(members)] = Object.fromEntries(
-    ranks.map(({ character, all }) => [character, all])
+/** By fight, each team's rotation: the one it has, unless another does more */
+async function rotationsOf(teams) {
+  const places = SETTINGS.flatMap((setting) =>
+    teams.map((team) => ({
+      setting,
+      team,
+      own: teamsBefore.get(setting).get(teamId(team.members)),
+    }))
   )
-  console.log(`${played.dps} DPS  ${members.join(' / ')}`)
-  return {
-    ...(name && { name }),
-    kind,
-    mainDps,
-    dps: played.dps,
-    rotationSeconds: played.rotationSeconds,
-    damagePerRotation: played.damagePerRotation,
-    rotation: team.rotation,
-    ...(team.opener && { opener: team.opener }),
-    source,
-    ...(guide && {
-      guide: {
-        dps: asInGuide.dps,
-        rotation: guide.rotation,
-        source: guide.source,
-      },
-    }),
-    notes: played.warnings ?? [],
-    members: team.members.map(
-      ({ character, constellation, weapon, artifacts }, i) => {
-        const { dps, sharePercent, energyRecharge, statsOnCharacterScreen } =
-          played.members[i]
-        const { substats, ...build } = artifacts
-        const { all, ...best } = ranks[i]
-        return {
-          character,
-          constellation,
-          dps,
-          sharePercent,
-          energyRecharge,
-          weapon,
-          ...build,
-          stats: statsOnCharacterScreen,
-          ...best,
-        }
-      }
-    ),
-    link,
+  const knownOf = ({ team, own }) =>
+    unique([
+      own,
+      ...SETTINGS.map((other) =>
+        teamsBefore.get(other).get(teamId(team.members))
+      ),
+      ...team.rotations,
+    ])
+  const jobOf = ({ setting, team }, rotations, seconds) => ({
+    kind: 'rotation',
+    members: team.members,
+    mainDps: team.mainDps,
+    fight: fightOf(setting),
+    rotations,
+    ...(seconds && { seconds }),
+  })
+  const due = places.filter(({ own }) => !own || has('--search'))
+  const found = new Map()
+  for (const seconds of [SEARCH_SECONDS, undefined]) {
+    const tried = due.map((place) => [
+      ...knownOf(place),
+      // (what was found for another fight)
+      ...(seconds
+        ? []
+        : due
+            .filter(({ team }) => team === place.team)
+            .map((other) => found.get(other))),
+    ])
+    const answers = await runJobs(
+      due.map((place, i) => jobOf(place, unique(tried[i]), seconds)),
+      seconds ? 'searches' : 'rotations to compare'
+    )
+    for (const [i, place] of due.entries()) {
+      const { played, ...best } = answers[i]
+      const own = place.own && played[0]
+      found.set(place, own && best.worth < WORTH * own.worth ? own : best)
+    }
   }
+  const byTeam = by(SETTINGS, () => new Map())
+  for (const place of places)
+    byTeam
+      .get(place.setting)
+      .set(place.team, rotationOf(found.get(place) ?? place.own))
+  return byTeam
 }
 
-const rotationOf = ({ rotation, opener }) => ({
-  rotation,
-  ...(opener && { opener }),
+/** Every team's numbers in a fight, as its file has them */
+async function numbersOf(teams, rotations) {
+  const jobs = SETTINGS.flatMap((setting) =>
+    teams.map((team) => ({ setting, team }))
+  ).map(({ setting, team }) => {
+    const rotation = rotations.get(setting).get(team)
+    const { source = FOUND_BY_US } =
+      team.rotations.find((each) => each.rotation === rotation.rotation) ?? {}
+    // (none: nobody else has one)
+    const guide =
+      isOurs({ source }) && team.rotations.find((each) => !isOurs(each))
+    return { setting, team, rotation, source, guide }
+  })
+  const answers = await runJobs(
+    jobs.map(({ setting, team, rotation, guide }) => ({
+      kind: 'team',
+      members: team.members,
+      rotation,
+      ...(guide && { guide: rotationOf(guide) }),
+      fight: fightOf(setting),
+    })),
+    'teams'
+  )
+  const bySetting = by(SETTINGS, () => [])
+  for (const [i, { setting, team, source, guide }] of jobs.entries()) {
+    const { name, kind, mainDps } = team
+    const { guideDps, notes, members, link, ...played } = answers[i]
+    bySetting.get(setting).push({
+      ...(name && { name }),
+      kind,
+      mainDps,
+      ...played,
+      source,
+      ...(guide && {
+        guide: {
+          dps: guideDps,
+          rotation: guide.rotation,
+          source: guide.source,
+        },
+      }),
+      notes,
+      members: members.map(({ all, ...member }) => withBest(member, all)),
+      link,
+    })
+  }
+  return bySetting
+}
+
+const isPro = (setting) => setting.endsWith('-pro')
+/** Those of the same mode in the usual skill, then of the usual fight: what was found there is tried */
+const likes = (setting) => [
+  setting,
+  SETTINGS.find(
+    (other) => isPro(other) && other.split('-')[0] === setting.split('-')[0]
+  ),
+  USUAL,
+]
+const isLimited = ({ from }) => from === 'limited banner'
+const toPlay = ({ members, mainDps, ...team }) => ({
+  members: members.map(({ character, constellation, weapon }) => ({
+    character,
+    constellation,
+    weapon,
+  })),
+  mainDps,
+  ...rotationOf(team),
 })
 
-/**
- * The team with each constellation of a character, everyone's builds made anew: on weapons anyone
- * can get, and on `weapon`. Both can ask for another rotation than the team's (an attack that lasts
- * longer, no more second Skill from a Sacrificial weapon), so some are searched: for the main DPS
- * (SEARCHED), and for anyone where the team does less than with the constellation before, or than on
- * a weapon anyone can get. Each number is with the best of them. `known`: what this found before,
- * to go on from.
- */
-async function byConstellation(character, team, weapon, known) {
-  const { members, mainDps } = team
-  const inTeam = members.find((m) => m.character === character)
-  const cellsOn = (weapon) =>
-    CONSTELLATIONS.map((constellation) => ({
-      weapon,
-      constellation,
-      isTeam: !weapon && constellation === inTeam.constellation,
-    }))
-  const startOf = ({ weapon, constellation, isTeam }) =>
-    (!isTeam &&
-      known?.rotations?.find((each) =>
-        each[weapon ? 'withWeapon' : 'free']?.includes(constellation)
-      )) ||
-    team
-  const free = cellsOn()
-  const onWeapon = weapon ? cellsOn(weapon) : []
-  const cells = [...free, ...onWeapon]
-
-  const play = async ({ weapon, constellation }, rotation) => ({
-    ...(await call('simulate_team', {
-      members: members.map((m) =>
-        m.character === character
-          ? { character, constellation, ...(weapon && { weapon }) }
-          : { character: m.character, constellation: m.constellation }
-      ),
-      ...rotationOf(rotation),
-    })),
-    weapon,
-  })
-  /** Much faster: nobody's builds are made anew */
-  const playOnBuildsOf = async (
-    { team, weapon: worn, byItself = 1 },
-    { weapon, constellation }
-  ) => {
-    const { dps, ...played } = await call('simulate_team', {
-      ...team,
-      members: team.members.map((m) =>
-        m.character === character
-          ? {
-              ...m,
-              constellation,
-              weapon: weapon ?? (worn ? inTeam.weapon : m.weapon),
-            }
-          : m
-      ),
-    })
-    return { ...played, dps: Math.round(dps / byItself), byItself, weapon }
-  }
-  /** The better one stays, where it is better by more than a tie or `isListed` for others anyway */
-  const take = (cell, played, isListed) => {
-    const { most, isTeam } = cell
-    const isSame = played.team.rotation === most.team.rotation
-    // (as they are in the team, its number and rotation hold)
-    if (isSame && isTeam) return
-    const least = isSame || (isListed && !isTeam) ? 1 : WORTH
-    if (
-      played.dps > least * most.dps &&
-      lackingEnergy(played) <= lackingEnergy(most)
-    )
-      cell.most = played
-  }
-
-  const searched = new Set()
-  const search = async (cell) => {
-    const { constellation, weapon } = cell
-    const found = await call('search_rotations', {
-      members: members.map((m) =>
-        m.character === character
-          ? { character, constellation, ...(weapon && { weapon }) }
-          : { character: m.character, constellation: m.constellation }
-      ),
-      mainDps,
-      seconds: SEARCH_SECONDS,
-    })
-    searched.add(constellation)
-    const played = await play(cell, found)
-    take(cell, played)
-    await each(
-      cells.filter(
-        (other) => other !== cell && !ONLY_LEVELS.includes(other.constellation)
-      ),
-      async (other) => {
-        const { dps } = await playOnBuildsOf(played, other)
-        if (dps > WORTH * Math.max(other.most.dps, other.likely?.dps ?? 0))
-          other.likely = { dps, found }
-      }
-    )
-  }
-  /** The rotation that did the most on another's builds, on builds of its own */
-  const playLikely = () =>
-    each(
-      cells.filter(({ likely }) => likely),
-      async (cell) => {
-        const { found } = cell.likely
-        delete cell.likely
-        take(cell, await play(cell, found))
-      }
-    )
-  const before = ({ weapon, constellation }) =>
-    (weapon ? onWeapon : free)[constellation - 1]
-  const after = ({ weapon, constellation }) =>
-    (weapon ? onWeapon : free)[constellation + 1]
-  const onOther = ({ weapon, constellation }) =>
-    (weapon ? free : onWeapon)[constellation]
-  /** Now and then the rotation or builds of the constellation next to it, or on the other weapon, do more */
-  const tryBuildsOfOthers = async ({ keepsRotations = false } = {}) => {
-    for (const cell of cells)
-      for (const other of [before(cell), onOther(cell), after(cell)]) {
-        const isSame = other?.most.team.rotation === cell.most.team.rotation
-        if (other && (isSame || !keepsRotations))
-          take(cell, await playOnBuildsOf(other.most, cell), true)
-      }
-  }
-  /** As few rotations as possible: another's stays where it does about as much */
-  const settle = async () => {
-    const { constellation: usual } = inTeam
-    for (const [cell, ...others] of [
-      ...free.slice(usual + 1).map((cell) => [cell, before(cell)]),
-      ...free
-        .slice(0, usual)
-        .reverse()
-        .map((cell) => [cell, free[cell.constellation + 1]]),
-      ...onWeapon.map((cell) => [cell, before(cell), onOther(cell)]),
-    ])
-      for (const other of others) {
-        if (!other) continue
-        if (other.most.team.rotation === cell.most.team.rotation) break
-        const played = await play(cell, other.most.team)
-        if (
-          WORTH * played.dps < cell.most.dps ||
-          lackingEnergy(played) > lackingEnergy(cell.most)
+/** What constellations add in each fight, where its teams have other numbers than these are for */
+async function addUpgrades(numbers) {
+  const tablesOf = (setting, character) =>
+    [numbers, before]
+      .flatMap((all) => likes(setting).map((like) => all.get(like)))
+      .flatMap((data) => Object.values(data?.upgrades[character] ?? {}))
+      .filter(Boolean)
+  // (the other skills take what is found for the usual one)
+  for (const settings of [
+    SETTINGS.filter(isPro),
+    SETTINGS.filter((setting) => !isPro(setting)),
+  ]) {
+    const due = settings.flatMap((setting) => {
+      const { teams, upgrades } = numbers.get(setting)
+      const characters = [...new Set(teams.flatMap(membersOf))].sort()
+      return characters.flatMap((character) => {
+        const known = upgrades[character] ?? {}
+        const roles = rolesIn(character, teams).map(
+          ({ id, teams: [best] }) => ({
+            ...{ setting, character, id, best },
+            isRight: hasNumbersFor(best, known[id]),
+          })
         )
-          continue
-        cell.most = played
-        break
-      }
+        const isAllRight =
+          roles.every(({ isRight }) => isRight) &&
+          roles.length === Object.keys(known).length
+        if (named.length ? !isAsked([character]) : isAllRight) return []
+        upgrades[character] = Object.fromEntries(
+          roles.map(({ id, isRight }) => [id, isRight && known[id]])
+        )
+        return roles.filter(({ isRight }) => named.length || !isRight)
+      })
+    })
+    const answers = await runJobs(
+      due.map(({ setting, character, best: { team, member } }) => {
+        const known = tablesOf(setting, character).filter(
+          ({ members }) => members.join() === membersOf(team).join()
+        )
+        const limited = member.all.weapons.find(isLimited)
+        return {
+          kind: 'constellations',
+          character,
+          team: toPlay(team),
+          ...(limited && {
+            limited: { name: limited.weapon, refinement: limited.refinement },
+          }),
+          fight: fightOf(setting),
+          known: {
+            rotations: known.flatMap(({ rotations = [] }) => rotations),
+            searched: [
+              ...new Set(known.flatMap(({ searched = [] }) => searched)),
+            ],
+          },
+          isSearched: isPro(setting),
+        }
+      }),
+      'constellations'
+    )
+    for (const [i, { setting, character, id }] of due.entries())
+      numbers.get(setting).upgrades[character][id] = answers[i]
   }
+}
 
-  await each(cells, async (cell) => {
-    cell.most = await play(cell, startOf(cell))
-  })
-  const wasSearched = (c) => !searchesAgain && known?.searched?.includes(c)
-  if (character === mainDps)
-    for (const cell of [
-      ...onWeapon.filter((cell) => cell.constellation === inTeam.constellation),
-      ...free.filter(
-        ({ constellation: c }) =>
-          SEARCHED.includes(c) &&
-          c !== inTeam.constellation &&
-          (c > inTeam.constellation || c === 0)
-      ),
-    ])
-      if (!wasSearched(cell.constellation)) await search(cell)
-  await playLikely()
-  await tryBuildsOfOthers()
-  // (once is enough on a weapon that does less than a free one: it can just be the worse one)
-  let isWeaponSearched = false
-  for (const cell of cells) {
-    const { constellation: c, weapon } = cell
-    const doesLessThan = (other) =>
-      other && cell.most.dps < FITS * other.most.dps
-    const isUnfit =
-      doesLessThan(before(cell)) ||
-      (weapon && !isWeaponSearched && doesLessThan(onOther(cell)))
-    if (!isUnfit || wasSearched(c) || searched.has(c)) continue
-    if (weapon) isWeaponSearched = true
-    await search(cell)
-  }
-  await playLikely()
-  await tryBuildsOfOthers()
-  await settle()
-  await tryBuildsOfOthers({ keepsRotations: true })
+const isTeamsOnly = has('--teams')
+const keepsTeams = has('--constellations')
+const known = keepsTeams ? [] : await knownTeams()
+const asked = known.filter(({ members }) => isAsked(members))
+await close()
+const rotations = await rotationsOf(asked)
+const computed = await numbersOf(asked, rotations)
+const ids = new Set(asked.map(({ members }) => teamId(members)))
+const knownIds = new Set(known.map(({ members }) => teamId(members)))
+/** (a team that is no longer known leaves with the next run of all) */
+const isKept = (team) =>
+  !ids.has(idOf(team)) &&
+  (only.length || keepsTeams || knownIds.has(idOf(team)))
+const numbers = by(SETTINGS, (setting) => {
+  const { teams = [], upgrades = {} } = before.get(setting) ?? {}
   return {
-    free: free.map(({ most }) => most),
-    onWeapon: onWeapon.map(({ most }) => most),
-    searched: [...new Set([...(known?.searched ?? []), ...searched])].sort(),
-  }
-}
-
-/**
- * The rotations that do more than the team's own, each with the constellations it does so at: on
- * weapons anyone can get, and on the one they would wish for
- */
-function otherRotations(own, { free, onWeapon }) {
-  const others = new Map()
-  for (const [on, best] of Object.entries({ free, withWeapon: onWeapon }))
-    for (const [constellation, { team }] of best.entries()) {
-      const { rotation, opener } = team
-      if (rotation === own) continue
-      const other = others.get(rotation) ?? {
-        rotation,
-        ...(opener && { opener }),
-      }
-      other[on] = [...(other[on] ?? []), constellation]
-      others.set(rotation, other)
-    }
-  return [...others.values()]
-}
-
-/** The weapon a player would wish for: their own, or the best from a limited banner without one */
-async function wishedWeapon(character, { bestWeapons }) {
-  const { signatureWeapon } = await call('get_game_data', {
-    name: character,
-    kind: 'character',
-  })
-  if (
-    signatureWeapon &&
-    isLimited(
-      await call('get_game_data', { name: signatureWeapon, kind: 'weapon' })
-    )
-  )
-    return { name: signatureWeapon, refinement: 1, isSignature: true }
-  const best = bestWeapons.find(isLimited)
-  return best && { name: best.weapon, refinement: best.refinement }
-}
-
-/** What a character's constellations add to the team, without and with that weapon */
-async function upgradesOf(character, team, last) {
-  const inTeam = team.members.find((m) => m.character === character)
-  const wished = await wishedWeapon(character, inTeam)
-  const { name, refinement } = wished ?? {}
-  const played = await byConstellation(
-    character,
-    team,
-    wished && { name, refinement },
-    last
-  )
-  const { searched } = played
-  const rotations = otherRotations(team.rotation, played)
-  const [free, withWeapon] = [played.free, played.onWeapon].map((best) =>
-    best.map(({ dps }) => dps)
-  )
-  console.log(
-    `${free.join(' ')}  ${character}${wished ? `, ${name}: ${withWeapon.join(' ')}` : ''}`
-  )
-  for (const { free = [], withWeapon = [], rotation } of rotations)
-    console.log(
-      `  ${free.includes(inTeam.constellation) ? 'BETTER FOR THE TEAM TOO, ' : ''}C${free.join('')}, on their weapon C${withWeapon.join('')}: ${rotation}`
-    )
-  return {
-    members: team.members.map((m) => m.character),
-    free,
-    ...(wished && { weapon: wished, withWeapon }),
-    ...(searched.length && { searched }),
-    ...(rotations.length && { rotations }),
-  }
-}
-
-const known = await knownTeams()
-const asked = keepsTeams ? [] : known.filter(({ members }) => isAsked(members))
-console.log(`${asked.length} of ${known.length} teams`)
-const before =
-  (keepsTeams || isTeamsOnly || only.length) && existsSync(TEAMS)
-    ? readTeams()
-    : undefined
-const kept = (before?.teams ?? []).filter(
-  ({ members }) => keepsTeams || !isAsked(members.map((m) => m.character))
-)
-const teams = [...kept, ...(await each(asked, answerOf))].sort(
-  (a, b) => b.dps - a.dps
-)
-const upgrades = { ...before?.upgrades }
-/** A team with another rotation now: its former one stays known for the constellations it was played at */
-for (const { members, rotation, opener } of before?.teams ?? []) {
-  const order = members.map((m) => m.character).join()
-  const now = teams.find(
-    (team) => team.members.map((m) => m.character).join() === order
-  )
-  if (!now || now.rotation === rotation) continue
-  for (const [character, byRole] of Object.entries(upgrades))
-    upgrades[character] = Object.fromEntries(
-      Object.entries(byRole).map(([id, table]) => [
-        id,
-        table.members.join() === order
-          ? withFormer(table, { rotation, opener })
-          : table,
-      ])
-    )
-}
-function withFormer(table, { rotation, opener }) {
-  const { rotations = [] } = table
-  const playedAt = (on) =>
-    (table[on] ?? []).flatMap((_, constellation) =>
-      rotations.some((each) => each[on]?.includes(constellation))
-        ? []
-        : [constellation]
-    )
-  const [free, withWeapon] = [playedAt('free'), playedAt('withWeapon')]
-  if (!free.length && !withWeapon.length) return table
-  const former = {
-    rotation,
-    ...(opener && { opener }),
-    ...(free.length && { free }),
-    ...(withWeapon.length && { withWeapon }),
-  }
-  return { ...table, rotations: [...rotations, former] }
-}
-
-const lines = (entries) => entries.map((entry) => `    ${entry}`).join(',\n')
-const byName = (values) =>
-  lines(
-    Object.entries(values)
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(
-        ([name, value]) => `${JSON.stringify(name)}: ${JSON.stringify(value)}`
-      )
-  )
-// (a line for each, so that a change shows whom it is about)
-function save() {
-  const all = {
     generated: new Date().toISOString().slice(0, 10),
     version,
     game: GAME_VERSION,
-    teams,
-    upgrades,
+    teams: [...teams.filter(isKept), ...computed.get(setting)].sort(
+      (a, b) => b.dps - a.dps
+    ),
+    upgrades: { ...upgrades },
   }
-  const written = isBeta ? onlyBeta(all, readJson(TEAMS)) : all
-  writeFileSync(
-    isBeta ? TEAMS_BETA : TEAMS,
-    `{
-  "generated": "${written.generated}",
-  "version": "${written.version}",
-  "game": "${written.game}",
-  "teams": [
-${lines(written.teams.map((team) => JSON.stringify(team)))}
-  ],
-  "upgrades": {
-${byName(written.upgrades)}
-  }
+})
+const save = () => {
+  for (const [setting, data] of numbers) writeNumbers(setting, data)
 }
-`
-  )
-  const { teams: ranked, ...names } = packRankings(
-    Object.fromEntries(
-      written.teams
-        .map(({ members }) => teamId(members.map((m) => m.character)))
-        .filter((id) => rankings[id])
-        .sort()
-        .map((id) => [id, rankings[id]])
-    )
-  )
-  writeFileSync(
-    rankingsFile,
-    `{
-${Object.entries(names)
-  .map(([of, list]) => `  "${of}": ${JSON.stringify(list)},`)
-  .join('\n')}
-  "teams": {
-${byName(ranked)}
-  }
-}
-`
-  )
-}
-
 save()
-const characters = isTeamsOnly
-  ? []
-  : [
-      ...new Set(
-        teams.flatMap(({ members }) => members.map((m) => m.character))
-      ),
-    ].sort()
-const released = readJson(TEAMS)
-const changed = new Set(
-  onlyBeta({ teams, upgrades }, released).teams.map(({ members }) =>
-    teamId(members.map((m) => m.character))
-  )
-)
-/** What is known of someone: in a beta that does not change them, the released game's too */
-const changedKits = new Set([...beta.characters, ...(beta.kitUpdates ?? [])])
-const tablesOf = (character) => [
-  ...Object.values(upgrades[character] ?? {}),
-  ...(isBeta && !changedKits.has(keyOf(character))
-    ? Object.values(released.upgrades[character] ?? {})
-    : []),
-]
-/**
- * What is known of someone in the team as it is now: a rotation found for their constellations can
- * have become its own, which is no other one then. Nothing, where the rest was played with the one
- * it had before.
- */
-function stillRight(table, { team }) {
-  const { rotations = [], ...numbers } = table
-  const isOwn = ({ rotation }) => rotation === team.rotation
-  if (!rotations.some(isOwn)) return table
-  const others = rotations.filter((each) => !isOwn(each))
-  const isListed = (on) =>
-    (numbers[on] ?? []).every((_, constellation) =>
-      rotations.some((each) => each[on]?.includes(constellation))
-    )
-  if (!isListed('free') || !isListed('withWeapon')) return undefined
-  return { ...numbers, ...(others.length && { rotations: others }) }
-}
-const isChanged = ({ members }) =>
-  changed.has(teamId(members.map((m) => m.character)))
-const isDue = (character, roles) => {
-  const known = upgrades[character] ?? {}
-  if (isMissingOnly)
-    return (
-      isAsked([character]) &&
-      (Object.keys(known).length !== roles.length ||
-        !roles.every(
-          ({ id, teams: [best] }) =>
-            hasNumbersFor(best, known[id]) &&
-            stillRight(known[id], best) === known[id]
-        ))
-    )
-  return isBeta && !named.length
-    ? roles.some(({ teams: [best] }) => isChanged(best.team))
-    : isAsked([character])
-}
-for (const character of characters) {
-  const roles = rolesIn(character, teams)
-  if (!isDue(character, roles)) continue
-  const last = tablesOf(character)
-  const byRole = {}
-  for (const {
-    id,
-    teams: [best],
-  } of roles) {
-    const known = last.find((each) =>
-      isMissingOnly
-        ? hasNumbersFor(best, each)
-        : each.members.join() ===
-          best.team.members.map((m) => m.character).join()
-    )
-    byRole[id] =
-      (isMissingOnly && known && stillRight(known, best)) ||
-      (await upgradesOf(character, best.team, known))
-  }
-  upgrades[character] = byRole
+if (!isTeamsOnly) {
+  await addUpgrades(numbers)
   save()
 }
-if (!isBeta) writeExample(teams)
-writeOtherRotations({ teams, upgrades })
-await close()
-console.log(`${teams.length} teams`)
+writeToAgent(numbers)
+console.log(`${numbers.get(USUAL).teams.length} teams`)

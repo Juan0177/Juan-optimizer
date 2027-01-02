@@ -1,13 +1,7 @@
-#!/usr/bin/env node
-/**
- * The team the demo on the MCP page asks about (libs/gi/page-mcp), with the numbers
- * of its team page. teams.mjs writes it with them; by itself:
- *
- *   node tools/seo-builds/example.mjs
- */
+/** The team the demo on the MCP page asks about (libs/gi/page-mcp), with the numbers of its page */
 import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { keyOf, ROOT, readJson, TEAMS } from './agent.mjs'
+import { keyOf, ROOT } from './files.mjs'
 
 const OUT = resolve(ROOT, 'libs/gi/page-mcp/src/example.json')
 
@@ -31,6 +25,3 @@ export function exampleOf(teams) {
 
 export const writeExample = (teams) =>
   writeFileSync(OUT, `${JSON.stringify(exampleOf(teams), null, 2)}\n`)
-
-if (process.argv[1] === import.meta.filename)
-  writeExample(readJson(TEAMS).teams)

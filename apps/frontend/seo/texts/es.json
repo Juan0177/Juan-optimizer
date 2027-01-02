@@ -11,6 +11,7 @@
     "privacy": "Privacidad",
     "terms": "Términos",
     "open": "Abrir {{site}}",
+    "generated": "Todo lo que ves aquí lo genera {{site}}, así que puede haber errores. Si encuentras alguno, por favor, <0>avísanos</0>.",
     "notAffiliated": "{{site}} no está afiliado a HoYoverse ni cuenta con su respaldo. Genshin Impact y sus personajes son marcas de sus propietarios."
   },
   "words": {
@@ -24,7 +25,6 @@
     "enemy": "un enemigo de nivel 100 con 10% de RES",
     "traveler": "Viajero",
     "teamLabel": "{{character}} – {{kind}}",
-    "howCalculated": "Cómo se calculó",
     "constellation": "C{{count}}",
     "refinement": "R{{count}}",
     "percent": "{{value}}%",
@@ -57,13 +57,6 @@
     "Cryo": "Cryo",
     "Geo": "Geo"
   },
-  "method": [
-    "La rotación se juega golpe a golpe, con los datos de frames del juego, los tiempos de enfriamiento, los enfriamientos internos, los buffs y la Energía. El DPS es el de la rotación repetida, con CRIT promedio.",
-    "Contra {{enemy}}. Sin comida ni buffs de la Espiral del Abismo u otros modos.",
-    "Artefactos: 5★ +20 con substats del estándar de KQM, con 20 de las tiradas puestas donde más DPS dan al equipo. Tienen Recarga de Energía suficiente para cada Habilidad Definitiva de la rotación, hasta donde alcanzan los artefactos: la página de un equipo dice a quién le falta.",
-    "Armas: las mejores para el equipo que no son de un gachapón limitado. Nivel 90, talentos 10.",
-    "Calculado con Stellar Optimizer {{version}} el {{date}}."
-  ],
   "from": {
     "limited banner": "gachapón limitado",
     "standard wishes": "gachapón permanente",
@@ -109,28 +102,15 @@
     "title": "Calculadora de daño y DPS de equipos de Genshin Impact",
     "description": "El DPS de cualquier equipo de Genshin Impact en segundos: elige cuatro personajes y mira su daño, Recarga de Energía, builds y rotación. Gratis.",
     "short": "Calculadora de DPS de equipos",
-    "lead": "Elige cuatro personajes y obtén el DPS de su equipo, lo que aporta cada uno, la Recarga de Energía que necesitan, builds y una rotación. Gratis y sin cuenta: funciona en tu navegador.",
+    "lead": "Elige cuatro personajes y obtén el DPS de su equipo, lo que aporta cada uno, la Recarga de Energía que necesitan, builds y una rotación.",
     "features": [
       "DPS del equipo y parte del daño de cada miembro",
       "Recarga de Energía necesaria",
       "Armas, conjuntos de artefactos y constelaciones",
       "Rotaciones propias y búsqueda de rotaciones"
     ],
-    "how": "¿Cómo se calcula el DPS de un equipo?",
-    "howText": "La rotación se juega golpe a golpe, con los datos de frames del juego, los tiempos de enfriamiento, los enfriamientos internos, las reacciones, los buffs y la Energía. El DPS es el daño de la rotación repetida dividido entre su duración, con CRIT promedio, contra {{enemy}}.",
-    "leftOut": "Lo que no indiques se completa: personajes de 5★ con C0 a C2 y de 4★ con C6, nivel 90, talentos 10, artefactos del estándar de KQM con el conjunto y los stats principales que convienen al equipo, y una rotación conocida o creada para él.",
-    "accuracy": "¿Qué tan preciso es?",
-    "accuracyText": "Jugados como los equipos de la base de simulaciones pública de KQM, su DPS se aparta del de ellos un {{average}}% en promedio, y menos de un {{half}}% en la mitad ({{teams}} equipos, {{when}}). En el juego tu número depende también de tus artefactos, de tu ritmo y de los enemigos que se mueven.",
-    "comparedIn": "diciembre de 2026",
     "known": "DPS de equipos conocidos",
-    "allTeams": "Los {{count}} equipos, con sus rotaciones y mejores armas",
-    "link": "¿Puedo compartir un enlace al DPS de un equipo?",
-    "linkText": "Sí: la dirección contiene el equipo, y quien la abra obtiene el resultado. Las constelaciones, las armas y los refinamientos son opcionales:",
-    "linkRotation": "Añade {{part}} para tu propia rotación.",
-    "own": "¿Puedo usar mis propios artefactos?",
-    "ownText": "Sí, en <0>{{site}}</0>: impórtalos con tu UID o un escáner, y encuentra los mejores para todo el equipo.",
-    "agents": "¿ChatGPT o Claude pueden calcular el DPS de mi equipo?",
-    "agentsText": "Con <0>{{site}} añadido</0> usan este mismo cálculo, en tu ordenador. Sin él, pídeles un enlace a esta página con tu equipo."
+    "allTeams": "Los {{count}} equipos, con sus rotaciones y mejores armas"
   },
   "form": {
     "calculateDps": "Calcular DPS",
@@ -140,7 +120,6 @@
     "opener": "La primera rotación",
     "openerHint": "La primera vez, si es distinta",
     "notation": "E: Habilidad, hE: mantenida, Q: Definitiva, N3: tres Ataques Normales, C: Ataque Cargado, P: Ataque Descendente, D: sprint, J: salto, Q?: solo cuando está lista. Sin una, el equipo recibe una rotación.",
-    "freeWeapons": "Un arma gratuita: la mejor que no es de un gachapón limitado.",
     "try": "Prueba {{teams}}",
     "needsScript": "La calculadora necesita JavaScript. Los números de abajo, no."
   },
@@ -171,9 +150,9 @@
     "copied": "Copiado",
     "dpsTitle": "{{dps}} DPS: {{team}}",
     "energyTitle": "Recarga de Energía: {{team}}",
-    "against": "{{damage}} de daño en una rotación de {{seconds}} s, contra {{enemy}}.",
+    "total": "{{damage}} de daño en una rotación de {{seconds}} s.",
     "energyNeeded": "Recarga de Energía que necesitan",
-    "energyNote": "Para tener cada Definitiva a tiempo al repetir esta rotación de {{seconds}} s. 100% es lo que tienen todos. DPS del equipo: {{dps}}.",
+    "energyNote": "Para tener cada Definitiva a tiempo al repetir esta rotación de {{seconds}} s. DPS del equipo: {{dps}}.",
     "needs": "{{has}}, necesita {{needs}}",
     "builds": "Builds",
     "weaponAndArtifacts": "Arma y artefactos",
@@ -231,38 +210,28 @@
       "one": "{{count}} equipo",
       "many": "{{count}} equipos",
       "other": "{{count}} equipos"
-    },
-    "note": "100% es lo que tienen todos, así que no hay que añadir nada. Lo habitual: la mitad central de los equipos.",
-    "counted": "¿Cómo se cuenta?",
-    "countedText": "En cada uno de {{count}} equipos conocidos, para su rotación repetida sin fin: las partículas de las Habilidades de todos y quién las recoge, la Energía de armas y constelaciones, y 9 partículas del enemigo cada 90 s. Las partículas que dependen de la suerte se cuentan con prudencia.",
-    "differs": "¿Por qué cambia de un equipo a otro?",
-    "differsText": "Un segundo personaje del mismo elemento, un arma de Favonius o una rotación más larga dan más Energía, y una Definitiva que se usa solo una de cada dos veces necesita la mitad. Así que calcula tu propio equipo, con tu propia rotación.",
-    "inGame": "¿Y en el juego?",
-    "inGameText": "Lo que cuenta es tu rotación. En <0>{{site}}</0> la escribes tal como la juegas, y obtienes la Recarga de Energía que necesita cada uno y los mejores artefactos para alcanzarla."
+    }
   },
   "ranking": {
     "title": "Ranking de DPS de Genshin {{game}}: personajes con C0, C2 y C6",
     "description": "Todos los DPS principales de Genshin Impact {{game}}, por el DPS de su mejor equipo con C0, C2, C6 y con su arma, y qué constelaciones suman más.",
     "heading": "Ranking de DPS de los personajes de Genshin Impact",
-    "lead": "Todos los DPS principales de la versión {{game}}, ordenados por el DPS de su mejor equipo, calculado golpe a golpe con las mismas reglas para todos.",
+    "lead": "Todos los DPS principales de la versión {{game}}, ordenados por el DPS de su mejor equipo.",
     "fiveStars": "Personajes de 5★",
     "withWeapon": "{{constellation}} + arma",
-    "note": "Cada número es el DPS de todo el equipo en la mejor rotación encontrada para él, con armas que no son de un gachapón limitado. “+ arma” es con el arma propia del personaje de un gachapón limitado, o la mejor si no tiene una. Los demás tienen siempre las mismas constelaciones: personajes de 5★ con C0 a C2, de 4★ con C6.",
+    "note": "Con armas que no son de un gachapón limitado. “+ arma” es con el arma propia del personaje de un gachapón limitado, o la mejor si no tiene una.",
     "fourStars": "Personajes de 4★ y el Viajero",
     "adds": "Suma",
     "firstC1": "¿Qué C1 suma más DPS?",
-    "firstC1Text": "De todos los personajes de 5★, también los de apoyo: lo que su primera constelación suma al DPS de su mejor equipo.",
     "firstC2": "¿Qué C2 suma más DPS?",
     "firstWeapon": "¿Qué arma característica suma más DPS?",
-    "firstWeaponText": "El arma propia de cada personaje de un gachapón limitado con R1, frente a la mejor que no es de un gachapón limitado.",
-    "noTierList": "Esto no es una tier list: solo hay un enemigo, y a un personaje de apoyo se le juzga en un solo equipo. Un DPS principal tiene la mejor rotación encontrada para cada constelación. Con uno de apoyo la rotación no cambia, así que una constelación que permite una mejor vale más de lo que dice aquí.",
     "more": "<0>Los {{count}} equipos</0>, o <1>calcula otro</1>."
   },
   "teams": {
     "title": "Ranking de DPS de equipos de Genshin: {{count}} equipos ({{game}})",
     "description": "El DPS de {{count}} equipos de Genshin Impact con las mismas reglas, y los mejores solo con personajes de 4★: rotaciones, builds, recarga y armas.",
     "heading": "Ranking de DPS de equipos de Genshin Impact",
-    "lead": "{{count}} equipos, cada uno jugado golpe a golpe con su propia rotación y builds del estándar de KQM, todos con las mismas reglas: contra {{enemy}} y sin armas de gachapones limitados.",
+    "lead": "{{count}} equipos con builds del estándar de KQM, contra {{enemy}} y sin armas de gachapones limitados.",
     "bestWith": "El mejor equipo con",
     "any": "Cualquier personaje",
     "oneFiveStar": "Un solo personaje de 5★",
@@ -270,19 +239,9 @@
     "theBest": "Los {{count}} mejores",
     "all": "Los {{count}}",
     "allTeams": "Todos los equipos",
-    "mostDamage": "Más daño de",
     "with": "con {{names}}",
-    "noTierList": "Esto no es una tier list. Solo hay un enemigo, otra rotación puede dar más o menos, y no todos los equipos necesitan los mismos personajes de 5★. Los personajes de 5★ tienen C0 si no se dice otra cosa, los de 4★ C6.",
     "bestOneFiveStar": "Los mejores equipos con un solo personaje de 5★",
-    "bestFourStars": "Los mejores equipos solo con personajes de 4★",
-    "most": "<strong>{{names}} son los que más hacen: {{dps}} DPS</strong>, con armas que no son de un gachapón limitado.",
-    "someShown": "Estos son los {{count}} mejores de los {{of}} calculados aquí.",
-    "allShown": "Aquí hay {{count}} calculados.",
-    "traveler": "El Viajero no cuenta como personaje de 5★: lo tiene todo el mundo.",
-    "use": "Usa estos números",
-    "useText": "En una tabla (<0>CSV</0>) o con todas las builds y rotaciones (<1>JSON</1>). Si los citas, nombra a {{site}} y enlaza esta página.",
-    "another": "Otro equipo, o tus propias builds",
-    "anotherText": "La <0>calculadora de DPS de equipos</0> juega cualquier otro equipo con las mismas reglas. En <1>{{site}}</1> usas tus propios personajes y artefactos, gratis y sin cuenta. O deja que <2>un agente de IA como ChatGPT o Claude</2> lo calcule por ti."
+    "bestFourStars": "Los mejores equipos solo con personajes de 4★"
   },
   "builds": {
     "title": "Builds de Genshin de todos los personajes: armas y artefactos ({{game}})",
@@ -299,16 +258,14 @@
   "gear": {
     "bestFor": "La mejor opción para",
     "goodFor": "También buena para",
-    "percent": "El porcentaje es la parte del DPS que conserva su equipo frente a la mejor opción. Por debajo de {{least}}% no se muestra.",
-    "oneTeam": "A cada personaje se le mira en un solo equipo, el mejor. En otro puede convenir otra cosa: su página tiene todos sus equipos."
+    "percent": "El porcentaje es la parte del DPS que conserva su equipo frente a la mejor opción."
   },
   "weapons": {
     "title": "Armas de Genshin: para qué personajes es mejor cada una ({{game}})",
     "description": "Para qué personajes de Genshin Impact {{game}} es mejor cada arma, por el DPS de su equipo, y las mejores armas que no son de un gachapón limitado.",
     "heading": "¿Para qué personajes es mejor cada arma?",
-    "lead": "Todas las armas que están entre las mejores para {{count}} personajes en la versión {{game}}, por el DPS de su equipo con ellas, calculado golpe a golpe.",
+    "lead": "Todas las armas que están entre las mejores para {{count}} personajes en la versión {{game}}, por el DPS de su equipo con ellas.",
     "free": "Las mejores armas que no son de un gachapón limitado",
-    "freeText": "La mejor de ellas para cada personaje, con la parte del DPS que conserva su equipo frente a la mejor arma de todas.",
     "bestOfThese": "La mejor de ellas para",
     "types": {
       "sword": "Espadas ligeras",
@@ -316,20 +273,16 @@
       "polearm": "Lanzas",
       "bow": "Arcos",
       "catalyst": "Catalizadores"
-    },
-    "how": "Cada arma se prueba con los artefactos que mejor le van. Más: <0>para qué personajes es mejor cada conjunto de artefactos</0>, <1>la build de cada personaje</1>."
+    }
   },
   "artifacts": {
     "title": "Artefactos de Genshin: para qué personajes es mejor cada set ({{game}})",
     "description": "Para qué personajes de Genshin Impact {{game}} es mejor cada conjunto de artefactos, por el DPS de su equipo con él, y quién más puede usarlo.",
     "heading": "¿Para qué personajes es mejor cada conjunto de artefactos?",
-    "lead": "Todos los conjuntos de artefactos que están entre los mejores para {{count}} personajes en la versión {{game}}, por el DPS de su equipo con ellos, calculado golpe a golpe.",
+    "lead": "Todos los conjuntos de artefactos que están entre los mejores para {{count}} personajes en la versión {{game}}, por el DPS de su equipo con ellos.",
     "whole": "Conjuntos de 4 piezas",
     "halves": "Dos conjuntos de 2 piezas cada uno",
     "set": "Conjunto",
-    "sets": "Conjuntos",
-    "farm": "¿Qué conjunto debería farmear?",
-    "farmText": "Uno con muchos personajes que juegues en su fila, ya que los dos conjuntos de un dominio caen juntos. Un pequeño porcentaje suele ser menos de lo que dan mejores substats, así que unos buenos artefactos de otro conjunto de la fila pueden ser mejor opción. <0>{{site}}</0> encuentra la mejor build con los artefactos que tienes.",
-    "how": "Cada conjunto se prueba con los stats principales y substats que mejor le van, con una sola arma. Más: <0>para qué personajes es mejor cada arma</0>, <1>la build de cada personaje</1>."
+    "sets": "Conjuntos"
   }
 }

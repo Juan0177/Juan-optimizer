@@ -1,17 +1,15 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { expect, it } from 'vitest'
 import type { Character } from './characters.mts'
 import { llmsTxt } from './llms.mts'
+import { numbersFile, unpackNumbers } from './numbersFile.mts'
 import type { Site } from './parts.mts'
 import { rolesIn } from './roles.mts'
-import type { Teams } from './teams.mts'
+import { USUAL } from './settings'
+import { readJson } from './shell.mts'
 import { setsText } from './words'
 
-const data: Teams = JSON.parse(
-  readFileSync(resolve(__dirname, '..', 'seo-teams.json'), 'utf8')
-)
+const data = unpackNumbers(readJson(numbersFile(USUAL)))
 /** (the Traveler has other names on the site) */
 const NAMES = Object.keys(data.upgrades).filter((name) => !name.includes('('))
 

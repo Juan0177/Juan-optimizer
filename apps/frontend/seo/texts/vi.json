@@ -11,6 +11,7 @@
     "privacy": "Quyền riêng tư",
     "terms": "Điều khoản",
     "open": "Mở {{site}}",
+    "generated": "Mọi nội dung ở đây đều do {{site}} tạo ra nên có thể có sai sót. Nếu bạn phát hiện lỗi, vui lòng <0>báo cho chúng tôi</0>.",
     "notAffiliated": "{{site}} không liên kết với HoYoverse và không được HoYoverse chứng thực. Genshin Impact và các nhân vật là nhãn hiệu của chủ sở hữu tương ứng."
   },
   "words": {
@@ -24,7 +25,6 @@
     "enemy": "một kẻ địch cấp 100 với 10% Kháng",
     "traveler": "Nhà Lữ Hành",
     "teamLabel": "{{character}} {{kind}}",
-    "howCalculated": "Cách tính",
     "constellation": "C{{count}}",
     "refinement": "R{{count}}",
     "percent": "{{value}}%",
@@ -57,13 +57,6 @@
     "Cryo": "Băng",
     "Geo": "Nham"
   },
-  "method": [
-    "Rotation được chơi từng đòn một, với dữ liệu khung hình của game, thời gian hồi, thời gian hồi ẩn, buff và Năng Lượng. DPS là của rotation được lặp lại, với bạo kích trung bình.",
-    "Kẻ địch: {{enemy}}. Không dùng món ăn, không có buff của La Hoàn Thâm Cảnh hay chế độ khác.",
-    "Thánh Di Vật: 5★ +20 với dòng phụ theo chuẩn KQM, trong đó 20 roll được đặt vào chỗ cho đội nhiều DPS nhất. Hiệu Quả Nạp Nguyên Tố đủ cho mọi Kỹ Năng Nộ trong rotation, trong khả năng của Thánh Di Vật: trang của đội cho biết ai còn thiếu.",
-    "Vũ khí: tốt nhất cho đội trong số không thuộc banner giới hạn. Cấp 90, thiên phú 10.",
-    "Tính bằng Stellar Optimizer {{version}} ngày {{date}}."
-  ],
   "from": {
     "limited banner": "banner giới hạn",
     "standard wishes": "Cầu Nguyện thường",
@@ -109,28 +102,15 @@
     "title": "Công cụ tính DPS và sát thương đội Genshin Impact",
     "description": "DPS của mọi đội Genshin Impact trong vài giây: chọn bốn nhân vật để xem sát thương, Hiệu Quả Nạp cần có, build và rotation. Miễn phí, ngay trên trình duyệt.",
     "short": "Công cụ tính DPS của đội",
-    "lead": "Chọn bốn nhân vật để biết DPS của đội, phần đóng góp của từng người, Hiệu Quả Nạp Nguyên Tố họ cần, build và rotation. Miễn phí, không cần tài khoản: chạy ngay trên trình duyệt của bạn.",
+    "lead": "Chọn bốn nhân vật để biết DPS của đội, phần đóng góp của từng người, Hiệu Quả Nạp Nguyên Tố họ cần, build và rotation.",
     "features": [
       "DPS của đội và phần sát thương của từng thành viên",
       "Hiệu Quả Nạp Nguyên Tố cần có",
       "Vũ khí, bộ Thánh Di Vật và cung mệnh",
       "Rotation tự viết và tìm rotation"
     ],
-    "how": "DPS của đội được tính thế nào?",
-    "howText": "Rotation được chơi từng đòn một, với dữ liệu khung hình của game, thời gian hồi, thời gian hồi ẩn, phản ứng, buff và Năng Lượng. DPS là sát thương của rotation được lặp lại chia cho thời lượng của nó, với bạo kích trung bình, khi đánh {{enemy}}.",
-    "leftOut": "Những gì bạn bỏ trống sẽ được điền sẵn: nhân vật 5★ từ C0 đến C2 và nhân vật 4★ ở C6, cấp 90, thiên phú 10, Thánh Di Vật theo chuẩn KQM với bộ và dòng chính hợp với đội, cùng một rotation đã biết hoặc được tạo cho đội.",
-    "accuracy": "Kết quả chính xác đến đâu?",
-    "accuracyText": "Khi chơi giống các đội trong cơ sở dữ liệu mô phỏng công khai của KQM, DPS lệch so với của họ trung bình {{average}}%, và dưới {{half}}% ở một nửa số đội ({{teams}} đội, {{when}}). Trong game, con số của bạn còn tùy vào Thánh Di Vật, nhịp bấm và kẻ địch di chuyển.",
-    "comparedIn": "tháng 12 năm 2026",
     "known": "DPS của các đội đã biết",
-    "allTeams": "Tất cả {{count}} đội, kèm rotation và vũ khí tốt nhất",
-    "link": "Có thể chia sẻ liên kết tới DPS của một đội không?",
-    "linkText": "Có: đội nằm ngay trong địa chỉ, ai mở cũng nhận được kết quả. Cung mệnh, vũ khí và tinh luyện là tùy chọn:",
-    "linkRotation": "Thêm {{part}} để dùng rotation của riêng bạn.",
-    "own": "Có thể dùng Thánh Di Vật của mình không?",
-    "ownText": "Có, trong <0>{{site}}</0>: nhập bằng UID hoặc công cụ quét, và bộ tốt nhất cho cả đội sẽ được tìm ra.",
-    "agents": "ChatGPT hay Claude có tính được DPS của đội mình không?",
-    "agentsText": "Khi <0>đã thêm {{site}}</0>, chúng dùng chính phép tính này, ngay trên máy tính của bạn. Nếu chưa, hãy yêu cầu một liên kết tới trang này với đội của bạn."
+    "allTeams": "Tất cả {{count}} đội, kèm rotation và vũ khí tốt nhất"
   },
   "form": {
     "calculateDps": "Tính DPS",
@@ -140,7 +120,6 @@
     "opener": "Rotation đầu tiên",
     "openerHint": "Lần đầu tiên, nếu khác",
     "notation": "E: Kỹ Năng, hE: nhấn giữ, Q: Nộ, N3: ba Tấn Công Thường, C: Trọng Kích, P: Tấn Công Khi Đáp, D: lướt, J: nhảy, Q?: chỉ khi đã sẵn sàng. Nếu bỏ trống, đội sẽ được cho một rotation.",
-    "freeWeapons": "Vũ khí miễn phí: tốt nhất trong số không thuộc banner giới hạn.",
     "try": "Thử {{teams}}",
     "needsScript": "Công cụ tính cần JavaScript. Các con số bên dưới thì không."
   },
@@ -171,9 +150,9 @@
     "copied": "Đã sao chép",
     "dpsTitle": "{{dps}} DPS: {{team}}",
     "energyTitle": "Hiệu Quả Nạp: {{team}}",
-    "against": "{{damage}} sát thương trong một rotation {{seconds}} s, khi đánh {{enemy}}.",
+    "total": "{{damage}} sát thương trong một rotation {{seconds}} s.",
     "energyNeeded": "Hiệu Quả Nạp Nguyên Tố họ cần",
-    "energyNote": "Để mọi Kỹ Năng Nộ đều kịp lúc khi rotation {{seconds}} s này được lặp lại. 100% là mức ai cũng có. DPS của đội: {{dps}}.",
+    "energyNote": "Để mọi Kỹ Năng Nộ đều kịp lúc khi rotation {{seconds}} s này được lặp lại. DPS của đội: {{dps}}.",
     "needs": "{{has}}, cần {{needs}}",
     "builds": "Build",
     "weaponAndArtifacts": "Vũ khí và Thánh Di Vật",
@@ -229,38 +208,28 @@
     "most": "Cao nhất",
     "teams": {
       "other": "{{count}} đội"
-    },
-    "note": "100% là mức ai cũng có, tức là không cần thêm gì. Thường: nửa số đội ở giữa.",
-    "counted": "Được tính thế nào?",
-    "countedText": "Trong mỗi đội của {{count}} đội đã biết, với rotation lặp lại vô hạn: hạt từ Kỹ Năng của mọi người và ai hứng chúng, Năng Lượng từ vũ khí và cung mệnh, cùng 9 hạt từ kẻ địch mỗi 90 s. Những hạt rơi ngẫu nhiên được tính ở mức an toàn.",
-    "differs": "Vì sao mỗi đội một khác?",
-    "differsText": "Nhân vật thứ hai cùng nguyên tố, vũ khí Tây Phong hoặc rotation dài hơn cho nhiều Năng Lượng hơn, và Kỹ Năng Nộ chỉ dùng cách một rotation thì cần một nửa. Vì vậy hãy tính đội của chính bạn, với rotation của chính bạn.",
-    "inGame": "Còn trong game?",
-    "inGameText": "Rotation của bạn quyết định tất cả. Trong <0>{{site}}</0>, bạn viết lại đúng cách mình chơi, rồi nhận được Hiệu Quả Nạp mỗi người cần và Thánh Di Vật tốt nhất để đạt mức đó."
+    }
   },
   "ranking": {
     "title": "Xếp hạng DPS Genshin {{game}}: nhân vật ở C0, C2 và C6",
     "description": "Mọi DPS chính của Genshin Impact {{game}}, xếp theo DPS của đội mạnh nhất ở C0, C2, C6 và với vũ khí riêng, cùng những cung mệnh tăng nhiều nhất.",
     "heading": "Xếp hạng DPS nhân vật Genshin Impact",
-    "lead": "Mọi DPS chính ở phiên bản {{game}}, xếp theo DPS của đội mạnh nhất của họ, tính từng đòn một với cùng quy tắc cho tất cả.",
+    "lead": "Mọi DPS chính ở phiên bản {{game}}, xếp theo DPS của đội mạnh nhất của họ.",
     "fiveStars": "Nhân vật 5★",
     "withWeapon": "{{constellation}} + vũ khí",
-    "note": "Mỗi con số là DPS của cả đội trong rotation tốt nhất tìm được, với vũ khí không thuộc banner giới hạn. “+ vũ khí” là với vũ khí riêng của nhân vật từ banner giới hạn, hoặc vũ khí tốt nhất nếu họ không có. Những người còn lại luôn có cùng cung mệnh: nhân vật 5★ từ C0 đến C2, nhân vật 4★ ở C6.",
+    "note": "Với vũ khí không thuộc banner giới hạn. “+ vũ khí” là với vũ khí riêng của nhân vật từ banner giới hạn, hoặc vũ khí tốt nhất nếu họ không có.",
     "fourStars": "Nhân vật 4★ và Nhà Lữ Hành",
     "adds": "Tăng",
     "firstC1": "C1 nào tăng nhiều DPS nhất?",
-    "firstC1Text": "Của mọi nhân vật 5★, kể cả hỗ trợ: cung mệnh đầu tiên tăng bao nhiêu DPS cho đội mạnh nhất của họ.",
     "firstC2": "C2 nào tăng nhiều DPS nhất?",
     "firstWeapon": "Vũ khí riêng nào tăng nhiều DPS nhất?",
-    "firstWeaponText": "Vũ khí riêng của từng nhân vật từ banner giới hạn ở R1, so với vũ khí tốt nhất không thuộc banner giới hạn.",
-    "noTierList": "Đây không phải tier list: chỉ có một kẻ địch, và hỗ trợ được xét trong một đội duy nhất. DPS chính có rotation tốt nhất tìm được cho từng cung mệnh. Với hỗ trợ thì rotation giữ nguyên, nên cung mệnh nào cho phép rotation tốt hơn sẽ đáng giá hơn con số ở đây.",
     "more": "<0>Tất cả {{count}} đội</0>, hoặc <1>tính một đội khác</1>."
   },
   "teams": {
     "title": "Xếp hạng DPS đội hình Genshin: so sánh {{count}} đội ({{game}})",
     "description": "DPS của {{count}} đội Genshin Impact theo cùng quy tắc, và đội mạnh nhất chỉ dùng nhân vật 4★: rotation, build, Hiệu Quả Nạp cần có và vũ khí.",
     "heading": "Xếp hạng DPS đội hình Genshin Impact",
-    "lead": "{{count}} đội, mỗi đội được chơi từng đòn một với rotation riêng và build chuẩn KQM, tất cả theo cùng quy tắc: {{enemy}}, và không dùng vũ khí từ banner giới hạn.",
+    "lead": "{{count}} đội với build chuẩn KQM, khi đánh {{enemy}} và không dùng vũ khí từ banner giới hạn.",
     "bestWith": "Đội mạnh nhất với",
     "any": "Nhân vật bất kỳ",
     "oneFiveStar": "Một nhân vật 5★",
@@ -268,19 +237,9 @@
     "theBest": "{{count}} đội mạnh nhất",
     "all": "Tất cả {{count}}",
     "allTeams": "Tất cả các đội",
-    "mostDamage": "Nhiều sát thương nhất",
     "with": "với {{names}}",
-    "noTierList": "Đây không phải tier list. Chỉ có một kẻ địch, rotation khác có thể cho nhiều hoặc ít hơn, và mỗi đội cần số nhân vật 5★ khác nhau. Nhân vật 5★ ở C0 trừ khi có ghi chú khác, nhân vật 4★ ở C6.",
     "bestOneFiveStar": "Đội mạnh nhất với một nhân vật 5★",
-    "bestFourStars": "Đội mạnh nhất chỉ với nhân vật 4★",
-    "most": "<strong>{{names}} cho nhiều nhất: {{dps}} DPS</strong>, với vũ khí không thuộc banner giới hạn.",
-    "someShown": "Đây là {{count}} đội mạnh nhất trong {{of}} đội được tính ở đây.",
-    "allShown": "Có {{count}} đội được tính ở đây.",
-    "traveler": "Nhà Lữ Hành không tính là nhân vật 5★: ai cũng có.",
-    "use": "Dùng những con số này",
-    "useText": "Dạng bảng (<0>CSV</0>) hoặc kèm mọi build và rotation (<1>JSON</1>). Khi trích dẫn, hãy ghi tên {{site}} và dẫn liên kết tới trang này.",
-    "another": "Đội khác, hoặc build của riêng bạn",
-    "anotherText": "<0>Công cụ tính DPS của đội</0> chơi mọi đội khác theo cùng quy tắc. Trong <1>{{site}}</1>, bạn dùng nhân vật và Thánh Di Vật của chính mình, miễn phí và không cần tài khoản. Hoặc để <2>một AI như ChatGPT hay Claude</2> tính giúp bạn."
+    "bestFourStars": "Đội mạnh nhất chỉ với nhân vật 4★"
   },
   "builds": {
     "title": "Build Genshin cho mọi nhân vật: vũ khí, Thánh Di Vật ({{game}})",
@@ -297,16 +256,14 @@
   "gear": {
     "bestFor": "Hợp nhất với",
     "goodFor": "Cũng hợp với",
-    "percent": "Phần trăm là phần DPS mà đội còn giữ được so với lựa chọn tốt nhất. Dưới {{least}}% thì không hiển thị.",
-    "oneTeam": "Mỗi nhân vật được xét trong một đội, đội mạnh nhất của họ. Ở đội khác, thứ khác có thể tốt hơn: trang của nhân vật có mọi đội của họ."
+    "percent": "Phần trăm là phần DPS mà đội còn giữ được so với lựa chọn tốt nhất."
   },
   "weapons": {
     "title": "Vũ khí Genshin: hợp nhất với nhân vật nào? ({{game}})",
     "description": "Mỗi vũ khí trong Genshin Impact {{game}} hợp nhất với nhân vật nào, theo DPS của đội, và những vũ khí tốt nhất không thuộc banner giới hạn.",
     "heading": "Mỗi vũ khí hợp nhất với nhân vật nào?",
-    "lead": "Mọi vũ khí thuộc nhóm tốt nhất cho {{count}} nhân vật ở phiên bản {{game}}, theo DPS của đội khi dùng chúng, tính từng đòn một.",
+    "lead": "Mọi vũ khí thuộc nhóm tốt nhất cho {{count}} nhân vật ở phiên bản {{game}}, theo DPS của đội khi dùng chúng.",
     "free": "Vũ khí tốt nhất không thuộc banner giới hạn",
-    "freeText": "Vũ khí tốt nhất trong số đó cho từng nhân vật, kèm phần DPS mà đội còn giữ được so với vũ khí tốt nhất trong tất cả.",
     "bestOfThese": "Tốt nhất trong số này cho",
     "types": {
       "sword": "Kiếm Đơn",
@@ -314,20 +271,16 @@
       "polearm": "Vũ Khí Cán Dài",
       "bow": "Cung",
       "catalyst": "Pháp Khí"
-    },
-    "how": "Mỗi vũ khí được thử với Thánh Di Vật hợp với nó nhất. Xem thêm: <0>mỗi bộ Thánh Di Vật hợp nhất với nhân vật nào</0>, <1>build của từng nhân vật</1>."
+    }
   },
   "artifacts": {
     "title": "Bộ Thánh Di Vật Genshin: hợp nhất với nhân vật nào? ({{game}})",
     "description": "Mỗi bộ Thánh Di Vật trong Genshin Impact {{game}} hợp nhất với nhân vật nào, theo DPS của đội khi dùng nó, và còn ai có thể dùng.",
     "heading": "Mỗi bộ Thánh Di Vật hợp nhất với nhân vật nào?",
-    "lead": "Mọi bộ Thánh Di Vật thuộc nhóm tốt nhất cho {{count}} nhân vật ở phiên bản {{game}}, theo DPS của đội khi dùng chúng, tính từng đòn một.",
+    "lead": "Mọi bộ Thánh Di Vật thuộc nhóm tốt nhất cho {{count}} nhân vật ở phiên bản {{game}}, theo DPS của đội khi dùng chúng.",
     "whole": "Bộ 4 món",
     "halves": "Hai bộ, mỗi bộ 2 món",
     "set": "Bộ",
-    "sets": "Bộ",
-    "farm": "Nên farm bộ nào?",
-    "farmText": "Bộ nào có nhiều nhân vật bạn chơi trong hàng của nó, vì hai bộ của một Bí Cảnh rơi cùng nhau. Vài phần trăm thường ít hơn những gì dòng phụ tốt hơn mang lại, nên Thánh Di Vật tốt của một bộ khác trong hàng có thể là lựa chọn hay hơn. <0>{{site}}</0> tìm build tốt nhất từ Thánh Di Vật bạn có.",
-    "how": "Mỗi bộ được thử với dòng chính và dòng phụ hợp với nó nhất, trên một vũ khí. Xem thêm: <0>mỗi vũ khí hợp nhất với nhân vật nào</0>, <1>build của từng nhân vật</1>."
+    "sets": "Bộ"
   }
 }

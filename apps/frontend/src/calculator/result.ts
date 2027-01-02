@@ -1,3 +1,4 @@
+import type { AgentAnswer } from '@genshin-optimizer/gi/agent/catalog'
 import type { MemberFacts, TeamFacts } from '../../seo/facts'
 import type { PageCharacter } from '../../seo/pageData'
 import type { Values } from '../../seo/texts'
@@ -40,6 +41,19 @@ export interface TeamAnswer {
   rotationSource?: { kind: string; name?: string; url?: string }
   rotationsTried?: number
   gainPercent?: number
+}
+
+/** …with the DPS its page and the KQM tab have for the team, where it was calculated as they do */
+export function teamAnswerOf({ data, kqm }: AgentAnswer): TeamAnswer {
+  const answer = data as unknown as TeamAnswer
+  return {
+    ...answer,
+    ...kqm,
+    members: answer.members.map((member, i) => ({
+      ...member,
+      ...kqm?.members[i],
+    })),
+  }
 }
 
 /** A team and its numbers, calculated just now or one of the site's (seo/facts.ts) */
@@ -161,10 +175,9 @@ export function createViews(words: Words) {
       el(
         'p',
         { className: 'note' },
-        fill(live.against, {
+        fill(live.total, {
           damage: fmtInt(damagePerRotation),
           seconds: rotationSeconds,
-          enemy: words.enemy,
         })
       ),
       el(

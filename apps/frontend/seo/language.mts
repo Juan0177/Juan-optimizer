@@ -64,6 +64,8 @@ export interface Language {
   /** Where its pages are, from the site's root: `''` for English, `'ja/'` */
   folder: string
   texts: Texts
+  /** What the app calls these pages */
+  guides: string
   /** As HTML. `links`: the addresses for the words in `<0>`, `<1>`… */
   html: (
     text: string | Plural,
@@ -160,6 +162,7 @@ function createLanguage(
     lang,
     folder,
     texts,
+    guides: readGameText<{ tabs: { guides: string } }>('ui', code).tabs.guides,
     constellation: (count) => fill(texts.words.constellation, { count }),
     refinement: (count) => fill(texts.words.refinement, { count }),
     percent: (n) => fill(texts.words.percent, { value: decimal(n) }),

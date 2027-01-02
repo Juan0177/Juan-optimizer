@@ -12,6 +12,7 @@ import {
   isInTeams,
   type Role,
 } from './characterTeams.mts'
+import { fightButtons } from './fights.mts'
 import { icon } from './markup'
 import {
   characterTiles,
@@ -35,6 +36,7 @@ import {
   page,
   scriptTag,
 } from './shell.mts'
+import { numbers, type SwitchedPage, switched } from './switched.mts'
 import { talentsView } from './talents.mts'
 import type { Teams } from './teams.mts'
 
@@ -136,19 +138,13 @@ ${face(view, plainName(c), { size: 64, isNamed: true })}
 <p class="go"><a class="cta" href="${newTeamWith(view, c, own)}">Optimize</a> <a class="cta quiet" href="${calculatorWith(view, c)}">Calculate a team</a></p>
 </section>`
 
-export function characterPage(
-  site: Site,
-  c: Character,
-  all: readonly Character[]
-) {
-  const { opts, data } = site
+function characterBody(site: Site, c: Character, all: readonly Character[]) {
   const view = viewAt(site, 1)
-  const name = plainName(c)
-  const own = characterInTeams(view, name)
+  const own = characterInTeams(view, plainName(c))
   const related = all.filter((o) => o.element === c.element && o !== c)
-  const body = [
+  return [
     hero(view, c, own),
-    own?.html,
+    own && `${fightButtons(view)}\n${numbers(own.html)}`,
     c.kit.auto && talentsView(view, c),
     withYourOwn(view, c, own),
     related.length &&
@@ -158,20 +154,36 @@ ${characterTiles(view, related.map(siteCharacter))}`,
   ]
     .filter(Boolean)
     .join('\n')
-  return page({
-    opts,
-    path: characterPath(c),
-    title: titleOf(c, own, data.game),
-    description: descriptionOf(c, own, data.game),
-    body,
-    picture: { file: site.art.preview(c.key), alt: name },
-    tips: tipsOf(view),
-    index: isWorthIndexing(c, data),
-    dateModified: own && data.generated,
-    breadcrumb: [
-      { name: opts.siteName, path: '' },
-      { name: 'Character builds', path: GUIDES_PATH },
-      { name, path: characterPath(c) },
-    ],
-  })
+}
+
+export function characterPage(
+  site: Site,
+  c: Character,
+  all: readonly Character[]
+): Partial<SwitchedPage> & { html: string } {
+  const { opts, data } = site
+  const view = viewAt(site, 1)
+  const name = plainName(c)
+  const own = characterInTeams(view, name)
+  const pageOf = (parts: { body: string; drawn?: string }) =>
+    page({
+      ...parts,
+      opts,
+      path: characterPath(c),
+      title: titleOf(c, own, data.game),
+      description: descriptionOf(c, own, data.game),
+      picture: { file: site.art.preview(c.key), alt: name },
+      tips: tipsOf(view),
+      index: isWorthIndexing(c, data),
+      dateModified: own && data.generated,
+      breadcrumb: [
+        { name: opts.siteName, path: '' },
+        { name: 'Character builds', path: GUIDES_PATH },
+        { name, path: characterPath(c) },
+      ],
+    })
+  const bodyOf = (site: Site) => characterBody(site, c, all)
+  return own
+    ? switched(site, bodyOf, pageOf)
+    : { html: pageOf({ body: bodyOf(site) }) }
 }

@@ -4,6 +4,7 @@
  */
 import { bestBuild } from './characterTeams.mts'
 import type { GearFacts, Gear as GearFile } from './facts'
+import { fightButtons } from './fights.mts'
 import { ENGLISH, type Language } from './language.mts'
 import {
   alsoCalled,
@@ -18,15 +19,8 @@ import {
   viewIn,
   weaponTile,
 } from './parts.mts'
-import {
-  ARTIFACTS_PATH,
-  esc,
-  GUIDES_PATH,
-  page,
-  slugify,
-  WEAPONS_PATH,
-} from './shell.mts'
-import { method } from './teamPages.mts'
+import { ARTIFACTS_PATH, esc, page, slugify, WEAPONS_PATH } from './shell.mts'
+import { numbers, switched } from './switched.mts'
 import type { SiteCharacter, TeamMember, Teams } from './teams.mts'
 import { fill } from './texts'
 
@@ -127,9 +121,6 @@ ${rows
 </tbody></table>`
 }
 
-const notes = ({ html, texts: { gear } }: Language) =>
-  `<p class="note">${html(gear.percent, { least: GOOD })} ${html(gear.oneTeam)}</p>`
-
 type Weapon = TeamMember['bestWeapons'][number]
 const weaponName = ({ weapon }: Weapon) => weapon
 const originOf = (
@@ -164,11 +155,11 @@ const freeWeapons = (built: Built[]) =>
     weaponName
   )
 
-export function weaponsPage(site: Site, language: Language) {
-  const { opts, data, characters, art } = site
+function weaponsBody(site: Site, language: Language) {
+  const { data, characters, art } = site
   const view = viewIn(site, language)
-  const { texts, html, to } = language
-  const { weapons: t, words, shell } = texts
+  const { texts, html } = language
+  const { weapons: t, words } = texts
   const { game } = data
   const cell = weaponCell(view)
   const built = builtCharacters(data, characters)
@@ -179,14 +170,9 @@ export function weaponsPage(site: Site, language: Language) {
   const types = Object.entries(t.types)
   const typeIcon = (type: string) =>
     `<img class="type" src="${at(view, art.weaponType(type))}" alt="" width="28" height="28" />`
-  const body = `<section class="opening plain">
-<h1>${html(t.heading)}</h1>
-<p class="lead">${html(t.lead, { count: built.length, game })}</p>
-</section>
-${finder(view, `<nav class="jump">${types.map(([type, title]) => `<a href="#${type}">${typeIcon(type)}${title}</a>`).join('')}</nav>`)}
-<section data-group>
+  const tables = `<section data-group>
 <h2>${html(t.free)}</h2>
-<p class="note">${html(t.freeText)}</p>
+<p class="note">${html(texts.gear.percent)}</p>
 <table class="gear free"><thead><tr><th>${words.weapon}</th><th>${t.bestOfThese}</th></tr></thead><tbody>
 ${free
   .map(
@@ -214,36 +200,25 @@ ${gearTable(
 )}
 </section>`
   )
-  .join('\n')}
-${notes(language)}
-<h2>${html(words.howCalculated)}</h2>
-${method(data, language)}
-<p>${html(t.how, {}, [to(ARTIFACTS_PATH), to(GUIDES_PATH)])}</p>`
-  return page({
-    opts,
-    path: WEAPONS_PATH,
-    language,
-    title: fill(t.title, { game }),
-    description: fill(t.description, { game }),
-    body,
-    tips: tipsOf(view),
-    dateModified: data.generated,
-    breadcrumb: [
-      { name: opts.siteName, path: '' },
-      { name: shell.weapons, path: WEAPONS_PATH },
-    ],
-  })
+  .join('\n')}`
+  return `<section class="opening plain">
+<h1>${html(t.heading)}</h1>
+<p class="lead">${html(t.lead, { count: built.length, game })}</p>
+</section>
+${fightButtons(view)}
+${finder(view, `<nav class="jump">${types.map(([type, title]) => `<a href="#${type}">${typeIcon(type)}${title}</a>`).join('')}</nav>`)}
+${numbers(tables)}`
 }
 
 type Sets = TeamMember['bestSets'][number]
 const setsName = ({ sets }: Sets) => sets.replace(/^4 /, '')
 const isMixed = ({ gear }: Gear<Sets>) => gear.sets.includes(' + ')
 
-export function artifactsPage(site: Site, language: Language) {
-  const { opts, data, characters } = site
+function artifactsBody(site: Site, language: Language) {
+  const { data, characters } = site
   const view = viewIn(site, language)
-  const { texts, html, to } = language
-  const { artifacts: t, words, shell } = texts
+  const { texts, html } = language
+  const { artifacts: t } = texts
   const { game } = data
   const built = builtCharacters(data, characters)
   const all = byGear(built, (member) => member.bestSets, setsName)
@@ -253,40 +228,59 @@ export function artifactsPage(site: Site, language: Language) {
       setTiles(view, sets, 52),
       `<b>${esc(language.sets(sets).replace(/^4 /, ''))}</b>`
     )
-  const body = `<section class="opening plain">
-<h1>${html(t.heading)}</h1>
-<p class="lead">${html(t.lead, { count: built.length, game })}</p>
-</section>
-${finder(view)}
-<section data-group>
+  const tables = `<section data-group>
 <h2>${html(t.whole)}</h2>
+<p class="note">${html(texts.gear.percent)}</p>
 ${gearTable(view, t.set, whole, setsName, cell)}
 </section>
 <section data-group>
 <h2>${html(t.halves)}</h2>
 ${gearTable(view, t.sets, all.filter(isMixed), setsName, cell)}
+</section>`
+  return `<section class="opening plain">
+<h1>${html(t.heading)}</h1>
+<p class="lead">${html(t.lead, { count: built.length, game })}</p>
 </section>
-${notes(language)}
-<h2>${html(t.farm)}</h2>
-<p>${html(t.farmText, { site: opts.siteName }, [to('')])}</p>
-<h2>${html(words.howCalculated)}</h2>
-${method(data, language)}
-<p>${html(t.how, {}, [to(WEAPONS_PATH), to(GUIDES_PATH)])}</p>`
-  return page({
-    opts,
-    path: ARTIFACTS_PATH,
-    language,
-    title: fill(t.title, { game }),
-    description: fill(t.description, { game }),
-    body,
-    tips: tipsOf(view),
-    dateModified: data.generated,
-    breadcrumb: [
-      { name: opts.siteName, path: '' },
-      { name: shell.artifacts, path: ARTIFACTS_PATH },
-    ],
-  })
+${fightButtons(view)}
+${finder(view)}
+${numbers(tables)}`
 }
+
+/** A page of these in a language, with its numbers in each fight */
+function gearPage(
+  site: Site,
+  language: Language,
+  of: 'weapons' | 'artifacts',
+  path: string,
+  bodyOf: (site: Site, language: Language) => string
+) {
+  const { opts, data } = site
+  const { shell, [of]: t } = language.texts
+  const { game } = data
+  return switched(
+    site,
+    (site) => bodyOf(site, language),
+    (parts) =>
+      page({
+        ...parts,
+        opts,
+        path,
+        language,
+        title: fill(t.title, { game }),
+        description: fill(t.description, { game }),
+        tips: tipsOf(viewIn(site, language)),
+        dateModified: data.generated,
+        breadcrumb: [
+          { name: opts.siteName, path: '' },
+          { name: shell[of], path },
+        ],
+      })
+  )
+}
+export const weaponsPage = (site: Site, language: Language) =>
+  gearPage(site, language, 'weapons', WEAPONS_PATH, weaponsBody)
+export const artifactsPage = (site: Site, language: Language) =>
+  gearPage(site, language, 'artifacts', ARTIFACTS_PATH, artifactsBody)
 
 /** The same for programs */
 export function gearFile(

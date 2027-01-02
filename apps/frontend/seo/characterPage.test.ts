@@ -1,20 +1,17 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { expect, it } from 'vitest'
 import { descriptionOf } from './characterPage.mts'
 import type { Character } from './characters.mts'
 import { buildIn, rolesOf } from './characterTeams.mts'
-import { MAX_DESCRIPTION } from './shell.mts'
-import type { Teams } from './teams.mts'
+import { numbersFile, unpackNumbers } from './numbersFile.mts'
+import { USUAL } from './settings'
+import { MAX_DESCRIPTION, readJson } from './shell.mts'
 
 it.each([
-  'seo-teams.json',
-  'seo-teams-beta.json',
-])('the descriptions from %s have the best weapon and sets, and a search shows them whole', (file) => {
-  const data: Teams = JSON.parse(
-    readFileSync(resolve(__dirname, '..', file), 'utf8')
-  )
+  false,
+  true,
+])('the descriptions have the best weapon and sets, and a search shows them whole (beta: %s)', (isBeta) => {
+  const data = unpackNumbers(readJson(numbersFile(USUAL, isBeta)))
   const wrong = Object.keys(data.upgrades).flatMap((name) => {
     const roles = rolesOf(name, data)
     if (!roles.length) return []

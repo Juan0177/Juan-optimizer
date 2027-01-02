@@ -4,6 +4,7 @@
  * is plain HTML; the script (src/calculator) starts the engine once there is something to
  * calculate. A link can name the team, in words an AI that only writes text can put together.
  */
+import { fightButtons } from './fights.mts'
 import type { Language } from './language.mts'
 import { icon } from './markup'
 import type { PageData } from './pageData'
@@ -17,14 +18,13 @@ import {
 } from './parts.mts'
 import {
   CALCULATOR_PATH,
-  code,
   ELEMENTS,
   esc,
   page,
   styleTag,
   TEAMS_PATH,
 } from './shell.mts'
-import { teamQuery } from './teamQuery'
+import { numbers, switched } from './switched.mts'
 import {
   calculatorLink,
   names,
@@ -35,8 +35,6 @@ import {
 import { fill } from './texts'
 import { shortStat } from './words'
 
-/** KQM's published teams played by our simulator, those both can play the same way */
-const COMPARED = { teams: 328, average: 2.8, half: 1.5 }
 const LISTED = 12
 const STYLE = styleTag('calculator.css')
 /** Icons the script shows: their drawings have to be in the page */
@@ -77,7 +75,6 @@ function localized(
       live,
       legend,
       elements,
-      enemy: words.enemy,
       constellation: words.constellation,
       refinement: words.refinement,
       percent: words.percent,
@@ -122,8 +119,7 @@ function calculatorForm(view: View, shows: Shows) {
 <label>${form.opener}<textarea id="opener" name="opener" rows="2" placeholder="${form.openerHint}"></textarea></label>
 <p class="note">${form.notation}</p>
 </details>
-<div class="go"><button type="submit" class="cta">${shows === 'dps' ? form.calculateDps : form.calculateEnergy}</button>
-<p class="note">${form.freeWeapons}</p></div>
+<p class="go"><button type="submit" class="cta">${shows === 'dps' ? form.calculateDps : form.calculateEnergy}</button></p>
 </form>
 <p class="try">${fill(form.try, { teams: tried.map(teamLink).join(' ') })}</p>
 <div id="output" aria-live="polite"></div>
@@ -165,83 +161,67 @@ export const calculatorApp = (
   featureList,
 })
 
-const EXAMPLE = [
-  {
-    character: 'Hu Tao',
-    constellation: 1,
-    weapon: 'Staff of Homa',
-    refinement: 1,
-  },
-  { character: 'Xingqiu' },
-  { character: 'Yelan' },
-  { character: 'Zhongli' },
-]
+function calculatorBody(
+  site: Site,
+  language: Language,
+  { form, data }: ReturnType<typeof calculatorParts>
+) {
+  const { data: teams } = site
+  const view = viewIn(site, language)
+  const { texts, html, to } = language
+  const { calculator: t, words } = texts
+  const { named, best } = wellKnown(teams)
+  const known = [...named, ...best].sort((a, b) => b.dps - a.dps)
+  const table = `<table class="teams unranked"><thead><tr><th>${words.team}</th><th class="n">DPS</th></tr></thead><tbody>
+${teamRows(view, known, { isRanked: false })}
+</tbody></table>`
+  return `<section class="opening plain">
+<h1>${html(t.title)}</h1>
+<p class="lead">${html(t.lead)}</p>
+</section>
+${fightButtons(view)}
+${form}
+<h2>${html(t.known)}</h2>
+${numbers(table)}
+<p><a href="${to(TEAMS_PATH)}">${html(t.allTeams, { count: teams.teams.length })}</a></p>
+${data}`
+}
 
 export function calculatorPage(
   site: Site,
   files: CalculatorFiles,
   language: Language
 ) {
-  const { opts, data: teams } = site
+  const { opts, data } = site
   const view = viewIn(site, language)
-  const { texts, html, to, folder } = language
-  const { calculator: t, words } = texts
+  const { calculator: t } = language.texts
   const { siteName } = opts
-  const address = `${opts.siteUrl}${folder}${CALCULATOR_PATH}`
-  const { named, best } = wellKnown(teams)
-  const { head, form, data } = calculatorParts(view, files, 'dps')
-  const { enemy } = words
-  const known = [...named, ...best].sort((a, b) => b.dps - a.dps)
-  const body = `<section class="opening plain">
-<h1>${html(t.title)}</h1>
-<p class="lead">${html(t.lead)}</p>
-</section>
-${form}
-<h2>${html(t.known)}</h2>
-<table class="teams unranked"><thead><tr><th>${words.team}</th><th class="n">DPS</th></tr></thead><tbody>
-${teamRows(view, known, { isRanked: false })}
-</tbody></table>
-<p><a href="${to(TEAMS_PATH)}">${html(t.allTeams, { count: teams.teams.length })}</a></p>
-<div class="halves">
-<section>
-<h2>${html(t.how)}</h2>
-<p>${html(t.howText, { enemy })}</p>
-<p>${html(t.leftOut)}</p>
-</section>
-<section>
-<h2>${html(t.accuracy)}</h2>
-<p>${html(t.accuracyText, { ...COMPARED, when: t.comparedIn })}</p>
-</section>
-</div>
-<h2>${html(t.link)}</h2>
-<p>${html(t.linkText)}</p>
-${code(`${address}${teamQuery(EXAMPLE)}`)}
-<p>${fill(t.linkRotation, { part: '<code>&amp;rotation=</code>' })}</p>
-<div class="halves">
-<section>
-<h2>${html(t.own)}</h2>
-<p>${html(t.ownText, { site: siteName }, [to('')])}</p>
-</section>
-<section>
-<h2>${html(t.agents)}</h2>
-<p>${html(t.agentsText, { site: siteName }, [to('mcp/')])}</p>
-</section>
-</div>
-${data}`
-  return page({
-    opts,
-    path: CALCULATOR_PATH,
-    language,
-    title: `${t.title} | ${siteName}`,
-    description: t.description,
-    body,
-    tips: tipsOf(view),
-    head,
-    dateModified: teams.generated,
-    breadcrumb: [
-      { name: siteName, path: '' },
-      { name: t.short, path: CALCULATOR_PATH },
-    ],
-    extraLd: [calculatorApp(t.title, address, t.features)],
-  })
+  const calculator = calculatorParts(view, files, 'dps')
+  return switched(
+    site,
+    (site) => calculatorBody(site, language, calculator),
+    (parts) =>
+      page({
+        ...parts,
+        opts,
+        path: CALCULATOR_PATH,
+        language,
+        title: `${t.title} | ${siteName}`,
+        description: t.description,
+        tips: tipsOf(view),
+        head: calculator.head,
+        dateModified: data.generated,
+        breadcrumb: [
+          { name: siteName, path: '' },
+          { name: t.short, path: CALCULATOR_PATH },
+        ],
+        extraLd: [
+          calculatorApp(
+            t.title,
+            `${opts.siteUrl}${language.folder}${CALCULATOR_PATH}`,
+            t.features
+          ),
+        ],
+      })
+  )
 }

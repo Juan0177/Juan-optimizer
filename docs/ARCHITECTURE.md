@@ -108,7 +108,7 @@ A library uses only libraries below it. Nothing imports a page (the app loads th
 | `tools/enka` | Generates the Enka id tables |
 | `tools/dump-import` | Imports a game data dump, deploy script for the beta site |
 | `tools/stygian` | Generates the Stygian Onslaught boss presets |
-| `tools/seo-builds` | Computes what the SEO pages say (`apps/frontend/seo-teams.json`, `seo-rankings.json`): known teams, all weapons and sets ranked, constellations |
+| `tools/seo-builds` | Computes what the guides say (`apps/frontend/seo-numbers`, a file for each fight of `seo/settings.ts`): known teams, all weapons and sets ranked, constellations. Other computers can help (`run.mjs`) |
 | `tools/site` | Release, leak scan, SEO publish, source maps, and the owner's viewer of feedback, errors and usage (`feedback-viewer.mjs`; its pages, plain modules without a build, are in `viewer/pages/`) |
 | `tools/scripts` | Node version check, publish, benchmarks |
 
