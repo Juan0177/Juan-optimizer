@@ -1,5 +1,16 @@
 [
   {
+    "version": "2.20.0",
+    "date": "2027-01-02",
+    "improved": [
+      "**Damage per character.** A reaction that several characters share (Lunar-Crystallize, Lunar-Charged, Stellar Swirl) counts for each of them by how much their stats add to it, no longer only for the one who triggers it. Team DPS is the same, and saved results show it too.",
+      "**Attacks of a rotation.** The number of hits is the one the timeline shows. When hits have a chance to come twice, that is written below it."
+    ],
+    "fixed": [
+      "**Shields that lower enemy RES.** The effect ends on time in long rotations. The DPS of some teams is slightly lower."
+    ]
+  },
+  {
     "version": "2.19.3",
     "date": "2027-01-02",
     "fixed": [

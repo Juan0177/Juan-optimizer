@@ -4,6 +4,17 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.20.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.20.0) (2027-01-02)
+
+### Improved
+
+- **Damage per character.** A reaction that several characters share (Lunar-Crystallize, Lunar-Charged, Stellar Swirl) counts for each of them by how much their stats add to it, no longer only for the one who triggers it. Team DPS is the same, and saved results show it too.
+- **Attacks of a rotation.** The number of hits is the one the timeline shows. When hits have a chance to come twice, that is written below it.
+
+### Fixed
+
+- **Shields that lower enemy RES.** The effect ends on time in long rotations. The DPS of some teams is slightly lower.
+
 ## [v2.19.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.19.3) (2027-01-02)
 
 ### Fixed
