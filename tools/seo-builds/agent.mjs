@@ -89,6 +89,8 @@ export async function startAgent() {
         ),
       ],
       stderr: 'inherit',
+      // (the agent is only given what stands here: its tools are not counted as somebody's visit)
+      env: { STELLAR_OPTIMIZER_USAGE: 'off' },
     })
   )
   return {
