@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.19.2",
+    "date": "2027-01-02",
+    "fixed": [
+      "**Team optimize.** In Extra buffs, the Remove tip shows on its button only, no longer on the empty space beside it."
+    ]
+  },
+  {
     "version": "2.19.1",
     "date": "2027-01-02",
     "fixed": [
