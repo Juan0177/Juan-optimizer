@@ -6,7 +6,9 @@ import type { ParsedRotation, RotationAction, RotationStep } from './parse'
 import { simulateRotation } from './simulate'
 
 /** Who gcsim has another name or setting for an action of, by the form they are in as it is played */
-const FORMS = new Set<CharacterKey>(['Mavuika', 'Tartaglia'])
+const FORMS = new Set<CharacterKey>(['Fischl', 'Mavuika', 'Tartaglia'])
+/** Fischl's Skill that recalls Oz: gcsim's `recast=1`, which summons him where he is not out */
+const RECALL = 'recast'
 
 const flat = (steps: readonly RotationStep[] = []) =>
   steps.flatMap((s) => s.actions)
@@ -67,14 +69,18 @@ export function playedForGcsim(
   for (const i of waits.loop) shardAfter.add(loop[i])
   for (const i of waits.opener) shardAfter.add(opener[i])
   const varies = new Set<RotationAction>()
+  const recalled = new Set<RotationAction>()
   for (const action of actions) {
     if (!FORMS.has(action.characterKey)) continue
     const a = written(action)
     if (!a) continue
     const form = action.variant?.key ?? ''
     if ((forms.get(a) ?? form) !== form) varies.add(a)
+    if (form === RECALL) recalled.add(a)
     forms.set(a, form)
   }
-  for (const a of varies) forms.delete(a)
+  for (const a of varies)
+    if (recalled.has(a)) forms.set(a, RECALL)
+    else forms.delete(a)
   return { shardAfter, forms, skips }
 }

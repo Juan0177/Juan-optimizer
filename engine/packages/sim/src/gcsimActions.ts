@@ -1,6 +1,7 @@
 import { skippedTries } from './gcsimClouds'
 import type { GcsimAction, GcsimExpr } from './gcsimScript'
 import { HELD_SPIN, type Note } from './gcsimSteps'
+import { DEFAULT_MOVEMENT } from './kits/Iansan'
 import { CLOUD_TRAVEL } from './kits/YumemizukiMizuki'
 import type { RotationMember } from './parse'
 import { MOST_NORMALS } from './rotationTokens'
@@ -185,7 +186,9 @@ export function actionWords(
         word += '[short]'
       if (has('collision')) {
         const share = finiteNonNeg(take('collision'))
-        if (share)
+        // (every plunge of hers has it here)
+        if (key === 'Varesa' && share && share >= 1) word = 'P'
+        else if (share)
           word +=
             share >= 1 ? '[collision]' : `[collision=${+share.toFixed(2)}]`
       }
@@ -248,9 +251,10 @@ export function actionWords(
   // (a movement after any action, as the writer reads it)
   if (has('movement')) {
     const movement = finiteNonNeg(take('movement'))
-    if (movement !== undefined)
+    if (movement === undefined)
+      note(line, `${member.name}: ${said} played without movement`)
+    else if (movement !== DEFAULT_MOVEMENT)
       tokens = tokens.map((t) => `${t}[movement=${movement}]`)
-    else note(line, `${member.name}: ${said} played without movement`)
   }
   const ignored = [...params.keys()].filter((k) => !used.has(k))
   if (ignored.length)

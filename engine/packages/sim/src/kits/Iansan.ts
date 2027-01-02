@@ -58,7 +58,7 @@ const RESTORE = 60
 /** Nightsoul points a metre the active member moves (gcsim's restoreNSRatio) */
 const MOVEMENT_POINTS = 0.67
 /** The metres each action of the active member moves when its [movement=N] isn't written */
-const DEFAULT_MOVEMENT = 6
+export const DEFAULT_MOVEMENT = 6
 
 interface IansanState {
   /** Nightsoul's blessing is on */

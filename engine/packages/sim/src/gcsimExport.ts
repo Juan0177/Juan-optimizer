@@ -5,6 +5,7 @@ import { waitLoop } from './gcsimPatience'
 import { playedForGcsim } from './gcsimPlay'
 import { shardDue } from './gcsimShards'
 import { kitModels } from './kits'
+import { DEFAULT_MOVEMENT } from './kits/Iansan'
 import {
   parseRotation,
   type RotationAction,
@@ -27,6 +28,9 @@ export function gcsimCharacterName(key: CharacterKey, gender: GenderKey = 'F') {
     ? `${gender === 'M' ? 'aether' : 'lumine'}${key.slice('Traveler'.length).toLowerCase()}`
     : key.toLowerCase()
 }
+
+/** Beidou's held Skill without [stacks=1], in gcsim's `counter` */
+const BEIDOU_STACKS = 2
 
 /** Kirara's hold is her whole roll here; gcsim's `hold` is its length in frames */
 const KIRARA_ROLL = 600
@@ -120,6 +124,16 @@ export function rotationToGcsim({
   /** Mavuika's Skill on cooldown in her blessing: gcsim waits for the cooldown without `recast` */
   const switches = (a: RotationAction) =>
     forms.get(a) === 'recastBike' || forms.get(a) === 'recastRing'
+  /** Fischl's Skill with Oz out: the same */
+  const recalls = (a: RotationAction) => forms.get(a) === 'recast'
+  /** Her Scale counts how far the others move, which gcsim takes only as written */
+  const scaled = [...(first?.steps ?? []), ...rotation.steps].some(
+    (s) =>
+      s.characterKey === 'Iansan' &&
+      s.actions.some((a) =>
+        [a, ...(a.otherwise ?? [])].some((b) => b.kind === 'burst')
+      )
+  )
 
   /** One action as gcsim's verb and settings ("attack:4", "skill[hold=1]"); wait: a line (`after` it) */
   const actionOf = (
@@ -127,10 +141,13 @@ export function rotationToGcsim({
     a: RotationAction
   ): { part: string; after?: string } | { line: string } | undefined => {
     const who = shownName(key)
-    const moved =
-      a.movement !== undefined
-        ? ([['movement', a.movement]] as [string, number][])
-        : []
+    const moved: [string, number | undefined][] = [
+      [
+        'movement',
+        a.movement ??
+          (scaled && key !== 'Iansan' ? DEFAULT_MOVEMENT : undefined),
+      ],
+    ]
     switch (a.kind) {
       case 'normal': {
         const count = a.count ?? 1
@@ -140,27 +157,37 @@ export function rotationToGcsim({
       }
       case 'skill': {
         const unseal = doomOf.get(a)
-        if (unseal !== undefined) return { part: `skill[unseal=${unseal}]` }
+        if (unseal !== undefined)
+          return { part: `skill${params([['unseal', unseal], ...moved])}` }
         if (a.foresight)
           note(
             `${who}: ${a.text}: gcsim has no Subtle Foresight order (a plain Skill)`
           )
         if (a.assumeReset)
           note(`${who}: ${a.text}: played as a Skill used when ready`)
-        if (crushTap.has(a)) return { part: 'skill, skill' }
+        if (crushTap.has(a)) return { part: `skill${params(moved)}, skill` }
+        if (key === 'Beidou' && a.hold)
+          note(
+            `${who}: ${a.text}: gcsim has its stacks, not the time it is held`
+          )
         return {
           part: `skill${params([
             [
               'hold',
-              a.hold && a.stacks === undefined && !a.short
+              a.hold && a.stacks === undefined && !a.short && key !== 'Beidou'
                 ? key === 'Kirara'
                   ? KIRARA_ROLL
                   : 1
                 : undefined,
             ],
-            ['counter', a.counter ?? a.stacks],
+            [
+              'counter',
+              a.counter ??
+                a.stacks ??
+                (key === 'Beidou' && a.hold ? BEIDOU_STACKS : undefined),
+            ],
             ['short_hold', a.short ? 1 : undefined],
-            ['recast', a.recast || switches(a) ? 1 : undefined],
+            ['recast', a.recast || switches(a) || recalls(a) ? 1 : undefined],
             ...moved,
           ])}`,
         }
@@ -197,7 +224,14 @@ export function rotationToGcsim({
           const held = (spinsBefore.get(a) ?? 0) + spins === 3
           return {
             part: [
-              `charge${spins > 1 ? `:${spins}` : ''}`,
+              ...(moved[0][1] === undefined
+                ? [`charge${spins > 1 ? `:${spins}` : ''}`]
+                : [
+                    `charge${params(moved)}`,
+                    ...(spins > 1
+                      ? [`charge${spins > 2 ? `:${spins - 1}` : ''}`]
+                      : []),
+                  ]),
               ...(a.final
                 ? [...(held ? ['charge[hold=6]'] : []), 'charge[final=1]']
                 : []),
@@ -220,9 +254,11 @@ export function rotationToGcsim({
         if (!a.height) note(`${who}: ${a.text}: written as a high plunge`)
         return {
           part: `${a.height === 'low' ? 'low' : 'high'}_plunge${params([
-            ['collision', a.collision],
+            // (every plunge of hers has it here)
+            ['collision', a.collision ?? (key === 'Varesa' ? 1 : undefined)],
             ['short', a.short ? 1 : undefined],
             ['man_chai_delay', a.manChaiDelay],
+            ...moved,
           ])}`,
         }
       }
@@ -231,10 +267,11 @@ export function rotationToGcsim({
           part: `dash${params([
             ['pickup_droplets', a.pickup],
             ['charge_cancel', earlyDash.has(a) ? 1 : undefined],
+            ...moved,
           ])}`,
         }
       case 'jump':
-        return { part: 'jump' }
+        return { part: `jump${params(moved)}` }
       case 'swap':
         return { part: 'swap' }
       case 'wait': {
@@ -250,7 +287,12 @@ export function rotationToGcsim({
           }
         }
         return a.walk || surfs.has(a)
-          ? { part: `walk[f=${f}]` }
+          ? {
+              part: `walk${params([
+                ['f', f],
+                ['movement', a.movement],
+              ])}`,
+            }
           : { line: `wait(${f});` }
       }
     }
@@ -367,7 +409,9 @@ export function rotationToGcsim({
   const abilityOf = (key: CharacterKey, a: RotationAction) =>
     `.${nameOf(key)}.${a.kind === 'burst' ? 'burst' : 'skill'}`
   const ready = (key: CharacterKey, a: RotationAction) =>
-    `${abilityOf(key, a)}.ready`
+    recalls(a)
+      ? `(${abilityOf(key, a)}.ready || .${nameOf(key)}.oz)`
+      : `${abilityOf(key, a)}.ready`
 
   /** The counters of the loop's "[every=2]" actions: 0 in the rotations those come round in */
   const counters = new Map<string, { n: number; from: number }>()

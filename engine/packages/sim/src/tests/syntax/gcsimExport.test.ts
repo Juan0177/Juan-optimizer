@@ -179,9 +179,12 @@ describe('rotation to gcsim', () => {
       rotation: 'Xiangling [Q? E E E : N6] -> Bennett E -> Xiangling',
       notes: [],
     })
-    const block = roundTrip('{Fischl N1 E? | Fischl N2 Q} -> Bennett E', team)
+    const block = roundTrip(
+      '{Xiangling N1 E? | Xiangling N2 Q} -> Bennett E',
+      team
+    )
     expect(block.script).toContain(
-      '  if .fischl.skill.ready {\n    fischl attack, skill;\n  } else {\n    fischl attack:2, burst;\n  }'
+      '  if .xiangling.skill.ready {\n    xiangling attack, skill;\n  } else {\n    xiangling attack:2, burst;\n  }'
     )
   })
 
@@ -417,6 +420,64 @@ describe('rotation to gcsim', () => {
     expect(script).toContain('  kirara skill[hold=600];')
     expect(script).toContain('  yaoyao skill[hold=1];')
     expect(script).toContain('  kirara skill[short_hold=1];')
+  })
+
+  it("Fischl's Skill with Oz out recalls him, which gcsim waits for without `recast`", () => {
+    const team = names(['Fischl', 'Bennett', 'Xiangling'])
+    const script = (text: string) =>
+      rotationToGcsim({ text, members: team }).script
+    expect(
+      script('Fischl E N2 -> Bennett E N5 -> Fischl E -> Xiangling W22')
+    ).toContain(
+      '  fischl skill, attack:2;\n  bennett skill, attack:5;\n  fischl skill[recast=1];'
+    )
+    // (out in the first rotation only, and "ready" with either)
+    const optional = script('Fischl E? N2 -> Bennett E N5 -> Xiangling N5')
+    expect(optional).toContain(
+      '  if (.fischl.skill.ready || .fischl.oz) {\n    fischl skill[recast=1];\n  }'
+    )
+    expect(gcsimRotation(optional, team)).toMatchObject({
+      rotation:
+        'Fischl E[recast]? N2 -> Bennett E N5 -> Xiangling N5 -> Fischl',
+      notes: [],
+    })
+  })
+
+  it("the metres Iansan's Scale counts for each action, unless the rotation has its own", () => {
+    const team = names(['Iansan', 'Varesa', 'Bennett'])
+    const { script } = roundTrip(
+      'Iansan E Q -> Varesa E CA N2[movement=3] D W0.5 -> Bennett Q N1',
+      team
+    )
+    expect(script).toContain(
+      [
+        '  iansan skill, burst;',
+        '  varesa skill[movement=6], charge[movement=6], attack[movement=3]:2, dash[movement=6];',
+        '  wait(30);',
+        '  bennett burst[movement=6], attack[movement=6];',
+      ].join('\n')
+    )
+    expect(roundTrip('Iansan E -> Bennett Q N1', team).script).toContain(
+      '  bennett burst, attack;'
+    )
+  })
+
+  it("Varesa's plunges hit on the way down, as they do here", () => {
+    const { script } = roundTrip('Varesa E CA P', names(['Varesa']))
+    expect(script).toContain(
+      '  varesa skill, charge, high_plunge[collision=1];'
+    )
+  })
+
+  it("Beidou's held Skill is a counter, the only one gcsim has", () => {
+    const { script, notes } = rotationToGcsim({
+      text: 'Beidou hE N1 hE[stacks=1] N1 E',
+      members: names(['Beidou']),
+    })
+    expect(script).toContain(
+      '  beidou skill[counter=2], attack, skill[counter=1], attack, skill;'
+    )
+    expect(notes).toHaveLength(2)
   })
 
   it("Itto's Burst out of an attack asks for the stack an N1 leaves him", () => {
