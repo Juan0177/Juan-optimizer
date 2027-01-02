@@ -368,7 +368,7 @@ ${setsTable(view, member)}
   ].join('\n')
 }
 
-const AS: Record<Role['kind'], string> = {
+export const AS: Record<Role['kind'], string> = {
   DPS: ' as the DPS',
   'sub-DPS': ' as a sub-DPS',
   driver: '',
