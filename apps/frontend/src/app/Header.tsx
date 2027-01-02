@@ -14,7 +14,7 @@ import {
 import { DriveSyncIcon } from '@genshin-optimizer/gi/drive-sync'
 import { htmlLang } from '@genshin-optimizer/gi/i18n'
 import { FlowerIcon } from '@genshin-optimizer/gi/svgicons'
-import { giTokens, isHolidaySeason } from '@genshin-optimizer/gi/theme'
+import { giTokens } from '@genshin-optimizer/gi/theme'
 import { countUse } from '@genshin-optimizer/gi/usage'
 import ArticleIcon from '@mui/icons-material/Article'
 import BookIcon from '@mui/icons-material/Book'
@@ -66,7 +66,6 @@ import { folderOf, GUIDES_PATH } from '../../seo/paths'
 import { BETA, BetaBadge } from './BetaSiteLink'
 import { openFeedback } from './Feedback'
 import goLogo from './go_logo.svg'
-import { HolidayCap } from './HolidayCap'
 import { LogoOrbit } from './LogoOrbit'
 
 type NavEntry = {
@@ -493,7 +492,6 @@ function Brand({
 }) {
   const { t } = useTranslation('ui')
   const select = useContext(SelectNavContext)
-  const [holiday] = useState(isHolidaySeason)
   return (
     <Box
       component={RouterLink}
@@ -513,8 +511,7 @@ function Brand({
         minWidth: 0,
       }}
     >
-      {/* the logo: gold orbit + polestar mark with the serif wordmark (outlined, no font file);
-          in the winter holidays, a cap on the orbit */}
+      {/* the logo: gold orbit + polestar mark with the serif wordmark (outlined, no font file) */}
       <Box sx={{ position: 'relative', display: 'flex', minWidth: 0 }}>
         <Box
           component="img"
@@ -534,7 +531,6 @@ function Brand({
         />
         <LeftToRight>
           <LogoOrbit />
-          {holiday && <HolidayCap />}
         </LeftToRight>
       </Box>
       {shouldShowDevComponents && (
