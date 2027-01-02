@@ -141,6 +141,19 @@
     "entries": [
       {
         "date": "2027-01-02",
+        "title": "Aggiornamento a Stellar Optimizer 2.19.2",
+        "summary": "Una piccola correzione in Ottimizza squadra: il suggerimento «Rimuovi» dei buff extra compare solo sul suo pulsante.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "**Ottimizza squadra**: nella sezione Buff extra il suggerimento «Rimuovi» di un buff compare solo passando sul suo pulsante, non più sullo spazio vuoto accanto."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2027-01-02",
         "title": "Aggiornamento a Stellar Optimizer 2.19.1",
         "summary": "Dalle guide una squadra si apre in KQM Theorycrafting con le sue build e il suo DPS, e «Ottimizza» avvia una squadra nuova con quel personaggio; tutte le squadre delle guide sono ricalcolate e il DPS di KQM è più preciso.",
         "sections": [
