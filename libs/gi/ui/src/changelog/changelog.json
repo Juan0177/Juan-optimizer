@@ -1,5 +1,13 @@
 [
   {
+    "version": "2.21.0",
+    "date": "2027-01-02",
+    "improved": [
+      "**Rotation search.** The button to start and stop a search stays at the top while you scroll, on phones too. The rotation window keeps its search button in view as well.",
+      "**KQM Theorycrafting** is no longer in beta."
+    ]
+  },
+  {
     "version": "2.20.0",
     "date": "2027-01-02",
     "improved": [

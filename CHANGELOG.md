@@ -4,6 +4,13 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.21.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.21.0) (2027-01-02)
+
+### Improved
+
+- **Rotation search.** The button to start and stop a search stays at the top while you scroll, on phones too. The rotation window keeps its search button in view as well.
+- **KQM Theorycrafting** is no longer in beta.
+
 ## [v2.20.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.20.0) (2027-01-02)
 
 ### Improved
