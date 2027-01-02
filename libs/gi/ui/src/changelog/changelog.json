@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.19.3",
+    "date": "2027-01-02",
+    "fixed": [
+      "The site opens in browsers that give their language in an unusual form, instead of showing an error on every page."
+    ]
+  },
+  {
     "version": "2.19.2",
     "date": "2027-01-02",
     "fixed": [
