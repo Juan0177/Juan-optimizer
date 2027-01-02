@@ -3,6 +3,7 @@ import {
   directionOf,
   htmlLang,
   i18n,
+  languageTag,
   siteLanguage,
 } from '@genshin-optimizer/gi/i18n'
 import { describe, expect, it, vi } from 'vitest'
@@ -21,6 +22,31 @@ describe('siteLanguage', () => {
     ['pt-BR', 'pt-BR'],
     ['en', 'en'],
   ])('%s is %s', (tag, code) => expect(siteLanguage(tag)).toBe(code))
+})
+
+it.each([
+  ['en-US@posix', 'en-US'],
+  ['zh_TW.UTF-8', 'zh-TW'],
+  ['pt_BR', 'pt-BR'],
+  ['zh-Hant-HK', 'zh-Hant-HK'],
+  ['de-', 'de'],
+  ['*', ''],
+  ['', ''],
+])('reads %s as %s', (locale, tag) => expect(languageTag(locale)).toBe(tag))
+
+it('starts in a language dates can be written in, whatever the browser gives', () => {
+  const own = vi.spyOn(navigator, 'languages', 'get')
+  const started = (...languages: string[]) => {
+    own.mockReturnValue(languages)
+    const [language] = i18n.services.languageDetector.detect(['navigator'])
+    expect(() =>
+      new Date().toLocaleDateString(htmlLang(language))
+    ).not.toThrow()
+    return language
+  }
+  expect(started('en-US@posix')).toBe('en-US')
+  expect(started('zh_TW.UTF-8', 'en')).toBe('cht')
+  own.mockRestore()
 })
 
 it('gives the page a valid lang', () => {
@@ -46,5 +72,7 @@ it('writes dates in the language, in the browser’s variant of it', () => {
   expect(dateLocale('cht')).toBe('zh-TW')
   expect(dateLocale('chs')).toBe('zh-Hans')
   expect(dateLocale('fr')).toBe('fr')
+  own.mockReturnValue(['zh-TW@posix'])
+  expect(dateLocale('cht')).toBe('zh-TW')
   own.mockRestore()
 })
