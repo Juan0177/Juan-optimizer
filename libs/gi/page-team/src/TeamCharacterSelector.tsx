@@ -43,7 +43,6 @@ import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import { kqmTheorycraftingEnabled } from './featureFlags'
 import { TeamActions } from './TeamActions'
 import { DrawnCheck } from './TeamOptimize/motion'
-import { BetaBadge } from './TeamOptimize/ui'
 import { useKqmProgress, useKqmRunning } from './TeamOptimize/useKqmRun'
 export default memo(function TeamCharacterSelector({
   teamId,
@@ -242,20 +241,11 @@ export default memo(function TeamCharacterSelector({
             iconPosition="start"
             value="kqm"
             label={
-              <>
-                {narrow
-                  ? t('teamOpt.kqm.shortTab', 'KQM')
-                  : t('teamOpt.kqm.tab', 'KQM Theorycrafting')}
-                <BetaBadge
-                  label={t('teamOpt.kqm.beta', 'Beta')}
-                  tip={t(
-                    'teamOpt.kqm.betaTip',
-                    'New and still being refined: results may change between versions.'
-                  )}
-                />
-              </>
+              narrow
+                ? t('teamOpt.kqm.shortTab', 'KQM')
+                : t('teamOpt.kqm.tab', 'KQM Theorycrafting')
             }
-            aria-label={t('teamOpt.kqm.tabBeta', 'KQM Theorycrafting (beta)')}
+            aria-label={t('teamOpt.kqm.tab', 'KQM Theorycrafting')}
             disabled={loadoutData.every((datum) => !datum)}
             onClick={() => navigate(`/teams/${teamId}/kqm`)}
             sx={memberTabSx}

@@ -286,6 +286,35 @@ describe('the rotation search dialog', () => {
     expect(screen.getByText('hE')).toBeTruthy()
     expect(screen.getByText('What it does')).toBeTruthy()
   })
+  it('on a phone: its button stays at the top of what scrolls, over your rotation', () => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }))
+    try {
+      const { search } = open()
+      const again = screen.getByRole('button', { name: 'Search again' })
+      const row = again.parentElement!
+      expect(getComputedStyle(row).position).toBe('sticky')
+      const scrolled = row.parentElement!
+      for (const text of ['Your rotation', 'With their own KQM builds'])
+        expect(scrolled.contains(screen.getAllByText(text)[0]!)).toBe(true)
+      expect(
+        again.compareDocumentPosition(
+          screen.getAllByText('Your rotation')[0]!
+        ) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy()
+      scrolled.scrollTop = 500
+      fireEvent.click(again)
+      expect(search.start).toHaveBeenCalledOnce()
+      expect(scrolled.scrollTop).toBe(0)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
   it('a search from before says so, its gains against yours of then', () => {
     open({ stale: 'settings' })
     expect(screen.getByText(/before this tab’s settings changed/)).toBeTruthy()

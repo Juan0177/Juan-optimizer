@@ -58,6 +58,9 @@ it.each([
   'kqm',
 ])('searches rotations from the tab “%s” and from its rotation window', async (tab) => {
   await open(tab)
+  expect(control('KQM Theorycrafting')?.textContent).toMatch(
+    /^KQM( Theorycrafting)?$/
+  )
   click(SEARCH)
   await waitFor(() => expect(isSearch()).toBe(true))
   await closeSearch()
@@ -67,6 +70,11 @@ it.each([
   await waitFor(() => expect(written().value).toBe(ROTATION))
   expect(control('Burst scenarios', dialog())).toBeUndefined()
   expect(control(/export to gcsim/i, dialog())).toBeUndefined()
+  // (beside the window's title, which stays in view, not in what scrolls)
+  const header = document.getElementById('rotation-writer-title')!
+    .parentElement!.parentElement!
+  expect(header.contains(control(SEARCH, dialog())!)).toBe(true)
+  expect(header.contains(written())).toBe(false)
   click(SEARCH, dialog())
   await waitFor(() => expect(isSearch()).toBe(true))
   expect(windows()).toBe(2)

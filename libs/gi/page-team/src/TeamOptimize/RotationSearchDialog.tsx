@@ -27,7 +27,8 @@ import { useCounted } from '@genshin-optimizer/gi/usage'
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded'
 import HourglassEmptyRoundedIcon from '@mui/icons-material/HourglassEmptyRounded'
 import StopCircleOutlinedIcon from '@mui/icons-material/StopCircleOutlined'
-import { Alert, Box, Typography } from '@mui/material'
+import type { Theme } from '@mui/material'
+import { Alert, Box, Typography, useMediaQuery } from '@mui/material'
 import type { TFunction } from 'i18next'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -125,6 +126,16 @@ function SearchDialog({
         : [],
     [view, yours, running, listed]
   )
+  const phone = useMediaQuery((theme: Theme) => theme.breakpoints.down('md'), {
+    noSsr: true,
+  })
+  const body = useRef<HTMLDivElement>(null)
+  const { start } = search
+  const startSearch = useCallback(() => {
+    // (started from far down a phone's list: its progress is at the top)
+    if (body.current) body.current.scrollTop = 0
+    start()
+  }, [start])
   const list = useRef<HTMLDivElement>(null)
   useListMotion(list, listed.map(playedKey).join('\n'))
 
@@ -212,6 +223,14 @@ function SearchDialog({
       />
     )
   }
+  const yourRotation = written && (
+    <YourRotation
+      words={yourWords}
+      opener={search.opener}
+      names={names}
+      shown={own && !stale ? own : source?.shown}
+    />
+  )
   return (
     <ModalWrapper
       open
@@ -227,6 +246,8 @@ function SearchDialog({
         sx={{
           display: 'flex',
           flexDirection: 'column',
+          // (phones and tablets: one height, so that Search and Stop stay in one place)
+          height: { xs: 'calc(100dvh - 16px)', md: 'auto' },
           maxHeight: 'calc(100dvh - 16px)',
           '& > :first-of-type': { flexShrink: 0 },
         }}
@@ -246,23 +267,15 @@ function SearchDialog({
           }
           onClose={onClose}
         />
-        {written && (
-          <YourRotation
-            words={yourWords}
-            opener={search.opener}
-            names={names}
-            shown={own && !stale ? own : source?.shown}
-          />
-        )}
+        {!phone && yourRotation}
         <Box
+          ref={body}
           sx={{
-            display: 'grid',
-            gridTemplateColumns: {
-              xs: 'minmax(0, 1fr)',
-              md: '236px minmax(0, 1fr)',
-            },
+            // (phones: no grid, whose cell would take the settings' row along as it scrolls)
+            display: { xs: 'block', md: 'grid' },
+            gridTemplateColumns: { md: '236px minmax(0, 1fr)' },
             gridTemplateRows: { md: 'minmax(0, 1fr)' },
-            flex: { xs: '0 1 auto', md: '0 1 680px' },
+            flex: { xs: '1 1 auto', md: '0 1 680px' },
             minHeight: 0,
             overflowX: 'hidden',
             overflowY: { xs: 'auto', md: 'hidden' },
@@ -299,9 +312,10 @@ function SearchDialog({
             disabled={!!using}
             waits={isTabRunning}
             searched={!!ended}
-            onStart={search.start}
+            onStart={startSearch}
             onStop={search.stop}
           />
+          {phone && yourRotation}
           <Box
             sx={{
               px: { xs: 1.5, sm: 2.5 },
