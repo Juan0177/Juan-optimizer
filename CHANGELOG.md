@@ -4,6 +4,13 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.21.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.21.1) (2027-01-02)
+
+### Fixed
+
+- **Arrows with charges.** A Constellation that makes a set number of arrows stronger counted one too many when the last charge fell on an attack with two arrows. It counts each arrow now.
+- **Weapons.** The Max HP one weapon always gives was missing from its wearer's stats. All weapons with such a fixed stat were checked: it was the only one.
+
 ## [v2.21.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.21.0) (2027-01-02)
 
 ### Improved

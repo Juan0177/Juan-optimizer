@@ -1,5 +1,13 @@
 [
   {
+    "version": "2.21.1",
+    "date": "2027-01-02",
+    "fixed": [
+      "**Arrows with charges.** A Constellation that makes a set number of arrows stronger counted one too many when the last charge fell on an attack with two arrows. It counts each arrow now.",
+      "**Weapons.** The Max HP one weapon always gives was missing from its wearer's stats. All weapons with such a fixed stat were checked: it was the only one."
+    ]
+  },
+  {
     "version": "2.21.0",
     "date": "2027-01-02",
     "improved": [
