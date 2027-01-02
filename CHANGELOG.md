@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.21.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.21.2) (2027-01-02)
+
+### Fixed
+
+- **Search rotations.** When you have written a rotation, the search keeps its order: supports that act before the main DPS stay before them. Before, it could list the same loop with the supports at the end as a better one, although its first round was weaker.
+
 ## [v2.21.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.21.1) (2027-01-02)
 
 ### Fixed

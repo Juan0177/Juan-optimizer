@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.21.2",
+    "date": "2027-01-02",
+    "fixed": [
+      "**Search rotations.** When you have written a rotation, the search keeps its order: supports that act before the main DPS stay before them. Before, it could list the same loop with the supports at the end as a better one, although its first round was weaker."
+    ]
+  },
+  {
     "version": "2.21.1",
     "date": "2027-01-02",
     "fixed": [
