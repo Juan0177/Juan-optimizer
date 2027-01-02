@@ -909,7 +909,9 @@
       "parts_other": "{{count}} parti",
       "parts_many": "{{count}} parti",
       "showAttacks": "Mostra gli attacchi: {{name}}",
-      "triggeredBy": "Innescata da {{names}}"
+      "triggeredBy": "Innescata da {{names}}",
+      "hitTwice": "{{percent}}% colpisce due volte",
+      "hitTwiceHint": "Durante il Tripudio di {{name}}, ognuno di questi colpi ha il 33% di probabilità di colpire una seconda volta. I danni ne tengono conto in media; il numero di colpi non lo include, come la timeline."
     },
     "run": {
       "allKept": "La build di ogni membro viene mantenuta: niente da ottimizzare.",

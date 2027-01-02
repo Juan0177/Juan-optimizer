@@ -793,7 +793,9 @@
       "noAttacks": "공격 없음",
       "parts_other": "{{count}}개 부분",
       "showAttacks": "공격 표시: {{name}}",
-      "triggeredBy": "{{names}} 발동"
+      "triggeredBy": "{{names}} 발동",
+      "hitTwice": "{{percent}}% 확률로 2회 적중",
+      "hitTwiceHint": "{{name}}의 원소폭발 동안 이 타격은 각각 33% 확률로 한 번 더 적중합니다. 피해에는 평균값으로 포함되며, 타격 수에는 타임라인처럼 포함되지 않습니다."
     },
     "run": {
       "allKept": "모든 파티원의 빌드를 유지합니다: 최적화할 것이 없습니다.",

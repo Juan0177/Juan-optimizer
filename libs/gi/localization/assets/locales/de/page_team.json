@@ -851,7 +851,9 @@
       "parts_one": "{{count}} Teil",
       "parts_other": "{{count}} Teile",
       "showAttacks": "Angriffe zeigen: {{name}}",
-      "triggeredBy": "Ausgelöst von {{names}}"
+      "triggeredBy": "Ausgelöst von {{names}}",
+      "hitTwice": "{{percent}} % treffen zweimal",
+      "hitTwiceHint": "Während der Spezialfähigkeit von {{name}} hat jeder dieser Treffer eine Chance von 33 %, ein zweites Mal zu treffen. Der Schaden enthält das im Durchschnitt; die Trefferzahl lässt es weg, wie die Zeitleiste."
     },
     "run": {
       "allKept": "Alle Mitglieder behalten ihren Build: nichts zu optimieren.",

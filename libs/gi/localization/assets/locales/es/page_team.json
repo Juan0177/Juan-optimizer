@@ -909,7 +909,9 @@
       "parts_other": "{{count}} partes",
       "parts_many": "{{count}} partes",
       "showAttacks": "Mostrar los ataques: {{name}}",
-      "triggeredBy": "Provocada por {{names}}"
+      "triggeredBy": "Provocada por {{names}}",
+      "hitTwice": "{{percent}}% golpea dos veces",
+      "hitTwiceHint": "Durante la Habilidad Definitiva de {{name}}, cada uno de estos golpes tiene un 33% de probabilidad de golpear otra vez. El daño lo incluye como promedio; el número de golpes no, igual que la línea de tiempo."
     },
     "run": {
       "allKept": "Se mantiene la build de todos los miembros: no hay nada que optimizar.",

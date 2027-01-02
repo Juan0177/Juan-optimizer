@@ -909,7 +909,9 @@
       "parts_other": "{{count}} parties",
       "parts_many": "{{count}} parties",
       "showAttacks": "Afficher les attaques : {{name}}",
-      "triggeredBy": "Déclenchée par {{names}}"
+      "triggeredBy": "Déclenchée par {{names}}",
+      "hitTwice": "{{percent}} % touchent deux fois",
+      "hitTwiceHint": "Pendant le Déchaînement élémentaire de {{name}}, chacun de ces coups a 33 % de chances de toucher une seconde fois. Les dégâts en tiennent compte en moyenne ; le nombre de coups ne les compte pas, comme la chronologie."
     },
     "run": {
       "allKept": "Le build de chaque membre est gardé : rien à optimiser.",

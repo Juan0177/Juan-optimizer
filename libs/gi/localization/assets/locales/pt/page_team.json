@@ -909,7 +909,9 @@
       "parts_other": "{{count}} partes",
       "parts_many": "{{count}} partes",
       "showAttacks": "Mostrar os ataques: {{name}}",
-      "triggeredBy": "Ativada por {{names}}"
+      "triggeredBy": "Ativada por {{names}}",
+      "hitTwice": "{{percent}}% atinge duas vezes",
+      "hitTwiceHint": "Durante o Supremo de {{name}}, cada um destes golpes tem 33% de chance de atingir outra vez. O dano inclui isso como média; o número de golpes não, como na linha do tempo."
     },
     "run": {
       "allKept": "A build de todos os membros é mantida: nada para otimizar.",

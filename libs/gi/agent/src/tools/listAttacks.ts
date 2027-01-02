@@ -3,7 +3,7 @@ import {
   teamOptCurrentSettings,
 } from '@genshin-optimizer/engine/optimizers/team'
 import type { SimHit, SimulationResult } from '@genshin-optimizer/engine/sim'
-import { rotationAttacks } from '@genshin-optimizer/engine/sim'
+import { rotationAttacks, seenHits } from '@genshin-optimizer/engine/sim'
 import {
   attackHitData,
   simTeamOf,
@@ -110,7 +110,7 @@ function changedAttacks(
     const isAsked = (one: TeamOptAttack) =>
       labelOf(key, one).toLowerCase() === attack.trim().toLowerCase()
     const count = own.reduce(
-      (sum, one) => sum + (isAsked(one) ? one.hits : 0),
+      (sum, one) => sum + (isAsked(one) ? seenHits(one) : 0),
       0
     )
     if (!count)
@@ -177,6 +177,8 @@ export async function listAttacks(
       element?: string
       reaction?: string
       hits: number
+      /** …with the second hits a Lunar reaction may have */
+      counted: number
       damage: number
       normal: number
       crit: number
@@ -196,6 +198,7 @@ export async function listAttacks(
         element,
         reaction,
         hits: 0,
+        counted: 0,
         damage: 0,
         normal: 0,
         crit: 0,
@@ -203,7 +206,8 @@ export async function listAttacks(
       }
       const rolls = oneHit(key, attack)
       const scale = rolls?.average ? damage / rolls.average : 0
-      group.hits += attack.hits
+      group.hits += seenHits(attack)
+      group.counted += attack.hits
       group.damage += damage
       group.normal += (rolls?.normal ?? 0) * scale
       group.crit += (rolls?.crit ?? 0) * scale
@@ -217,15 +221,28 @@ export async function listAttacks(
   const listed = [...groups.values()]
     .sort((a, b) => b.damage - a.damage)
     .map(
-      ({ hits, damage, normal, crit, element, reaction, shared, ...own }) => ({
+      ({
+        hits,
+        counted,
+        damage,
+        normal,
+        crit,
+        element,
+        reaction,
+        shared,
+        ...own
+      }) => ({
         ...own,
         ...(element && { element }),
         ...(reaction && { reaction }),
         hits: rounded(hits, 2),
-        averageHit: rounded(damage / hits),
+        ...(counted > hits && {
+          hitTwicePercent: rounded((100 * counted) / hits - 100),
+        }),
+        averageHit: rounded(damage / counted),
         ...(crit > normal && {
-          withoutCrit: rounded(normal / hits),
-          withCrit: rounded(crit / hits),
+          withoutCrit: rounded(normal / counted),
+          withCrit: rounded(crit / counted),
         }),
         damagePerRotation: rounded(damage),
         sharePercent: rounded((100 * damage) / evaluation.total, 1),
@@ -275,7 +292,7 @@ export async function listAttacks(
         : `${thousands(dps)} DPS, ${thousands(evaluation.total)} damage per ${seconds} s rotation. By attack:`,
       ...listed.map(
         (one) =>
-          `- ${one.character}, ${one.attack}${one.element ? ` (${[one.element, one.reaction].filter(Boolean).join(', ')})` : ''}: ${one.hits} × ${thousands(one.averageHit)}${one.withCrit ? ` (${thousands(one.withoutCrit!)} without a CRIT, ${thousands(one.withCrit)} with)` : ''}, ${one.sharePercent}%${one.sharedBy ? ` (shared by their stats: ${one.sharedBy.map(({ character, percent }) => `${character} ${percent}%`).join(', ')})` : ''}`
+          `- ${one.character}, ${one.attack}${one.element ? ` (${[one.element, one.reaction].filter(Boolean).join(', ')})` : ''}: ${one.hits} × ${thousands(one.averageHit)}${one.withCrit ? ` (${thousands(one.withoutCrit!)} without a CRIT, ${thousands(one.withCrit)} with)` : ''}${one.hitTwicePercent ? `, ${one.hitTwicePercent}% hit twice` : ''}, ${one.sharePercent}%${one.sharedBy ? ` (shared by their stats: ${one.sharedBy.map(({ character, percent }) => `${character} ${percent}%`).join(', ')})` : ''}`
       ),
       ...(rows
         ? [

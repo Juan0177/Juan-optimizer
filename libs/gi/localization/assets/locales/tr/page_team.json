@@ -851,7 +851,9 @@
       "parts_one": "{{count}} parça",
       "parts_other": "{{count}} parça",
       "showAttacks": "Saldırıları göster: {{name}}",
-      "triggeredBy": "Tetikleyen: {{names}}"
+      "triggeredBy": "Tetikleyen: {{names}}",
+      "hitTwice": "%{{percent}} iki kez vurur",
+      "hitTwiceHint": "{{name}} Patlaması sırasında bu vuruşların her biri %33 ihtimalle bir kez daha vurur. Hasar bunu ortalama olarak içerir; vuruş sayısı ise zaman çizelgesindeki gibi içermez."
     },
     "run": {
       "allKept": "Her üyenin dizilimi korunuyor: optimize edilecek bir şey yok.",

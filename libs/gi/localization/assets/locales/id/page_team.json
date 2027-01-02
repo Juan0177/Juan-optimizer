@@ -793,7 +793,9 @@
       "noAttacks": "Tanpa serangan",
       "parts_other": "{{count}} bagian",
       "showAttacks": "Tampilkan serangan: {{name}}",
-      "triggeredBy": "Dipicu oleh {{names}}"
+      "triggeredBy": "Dipicu oleh {{names}}",
+      "hitTwice": "{{percent}}% mengenai dua kali",
+      "hitTwiceHint": "Selama Burst {{name}}, tiap hit ini punya peluang 33% untuk mengenai sekali lagi. Damage menghitungnya sebagai rata-rata; jumlah hit tidak menyertakannya, sama seperti linimasa."
     },
     "run": {
       "allKept": "Build semua anggota dipertahankan: tidak ada yang dioptimasi.",

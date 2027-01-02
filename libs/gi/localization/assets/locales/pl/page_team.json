@@ -993,7 +993,9 @@
       "parts_many": "{{count}} części",
       "parts_other": "{{count}} części",
       "showAttacks": "Pokaż ataki: {{name}}",
-      "triggeredBy": "Wywołuje: {{names}}"
+      "triggeredBy": "Wywołuje: {{names}}",
+      "hitTwice": "{{percent}}% trafia dwa razy",
+      "hitTwiceHint": "Podczas Burstu {{name}} każde z tych trafień ma 33% szans trafić drugi raz. Obrażenia uwzględniają to jako średnią; liczba trafień tego nie zawiera, tak jak oś czasu."
     },
     "run": {
       "allKept": "Buildy wszystkich postaci zostają bez zmian: nie ma czego optymalizować.",

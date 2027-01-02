@@ -793,7 +793,9 @@
       "noAttacks": "Không có đòn",
       "parts_other": "{{count}} phần",
       "showAttacks": "Hiện các đòn: {{name}}",
-      "triggeredBy": "Do {{names}} kích hoạt"
+      "triggeredBy": "Do {{names}} kích hoạt",
+      "hitTwice": "{{percent}}% đánh trúng hai lần",
+      "hitTwiceHint": "Trong thời gian Nộ của {{name}}, mỗi đòn này có 33% xác suất đánh trúng thêm một lần. Sát thương đã tính phần đó theo trung bình; số đòn thì không gồm, giống như dòng thời gian."
     },
     "run": {
       "allKept": "Build của mọi thành viên đều được giữ: không có gì để tối ưu.",

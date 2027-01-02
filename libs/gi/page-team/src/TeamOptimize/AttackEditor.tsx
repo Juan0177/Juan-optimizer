@@ -100,12 +100,14 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAttackInfo, variantColor } from './AttackName'
+import { shownHits } from './attackGroups'
 import { AuraChips } from './auras'
 import type { BuffEffect, TeamBuff } from './buffs'
 import { buffEffects, clearToAuto, useAttackTeamData } from './buffs'
 import { EffectText, useBuffSource } from './buffText'
 import { extraStatKeys } from './ExtraBuffs'
 import { formatHits } from './format'
+import { useHitTwice } from './HitTwice'
 import { MemberAvatar } from './MemberAvatar'
 import { AnimatedNumber, riseInSx } from './motion'
 import { statsUsed } from './statsUsed'
@@ -388,6 +390,7 @@ export function AttackEditor({
   onDuplicate,
   onRemove,
   readOnly = false,
+  isLunarDomain = false,
   overrides,
   moment,
   switcher,
@@ -411,6 +414,8 @@ export function AttackEditor({
   onRemove: () => void
   /** Shown as it was played (KQM theorycrafting's builds): nothing can be changed */
   readOnly?: boolean
+  /** Columbina's Lunar Domain is on where the attack does not say (`shownHits`) */
+  isLunarDomain?: boolean
   /** Other builds than the members' own, for every figure (KQM: `kqmTeamOverrides`) */
   overrides?: TeamDataOverrides
   /**
@@ -526,17 +531,25 @@ export function AttackEditor({
       reaction={attack.reaction as AdditiveReactionKey}
     />
   )
+  const { hits: seen, twice } = shownHits([attack], isLunarDomain)
+  const hitTwice = useHitTwice()(twice)
   // as played: how it hit, beside its name (nothing to set)
   const facts = readOnly && (
     <>
       <FactChip
         label={t('teamOpt.editor.hits', 'Hits per rotation')}
-        tip={t(
-          'teamOpt.editor.hitsPlayedHint',
-          'Its hits in one rotation, as the rotation was played for these builds.'
-        )}
+        tip={
+          <>
+            {t(
+              'teamOpt.editor.hitsPlayedHint',
+              'Its hits in one rotation, as the rotation was played for these builds.'
+            )}{' '}
+            {hitTwice?.hint}
+          </>
+        }
       >
-        {formatHits(attack.hits)}
+        {formatHits(seen)}
+        {hitTwice && ` · ${hitTwice.text}`}
       </FactChip>
       {!!reactions.length && (
         <FactChip label={t('teamOpt.editor.reaction', 'Reaction')}>
@@ -682,6 +695,13 @@ export function AttackEditor({
                             onChange(clampLimits({ ...attack, hits }))
                           }
                         />
+                        {hitTwice && (
+                          <Tooltip title={hitTwice.hint}>
+                            <Typography sx={{ ...type.label, ...numSx }}>
+                              ×{formatHits(seen)} · {hitTwice.text}
+                            </Typography>
+                          </Tooltip>
+                        )}
                       </Field>
                       <Field label={t('teamOpt.editor.hitMode', 'Hit')}>
                         <Segmented<HitModeKey>

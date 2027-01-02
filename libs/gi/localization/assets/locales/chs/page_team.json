@@ -793,7 +793,9 @@
       "noAttacks": "无攻击",
       "parts_other": "{{count}}个部分",
       "showAttacks": "显示攻击：{{name}}",
-      "triggeredBy": "由{{names}}触发"
+      "triggeredBy": "由{{names}}触发",
+      "hitTwice": "{{percent}}%概率再次命中",
+      "hitTwiceHint": "{{name}}元素爆发期间，这些攻击每次都有33%的概率再命中一次。伤害已按平均值计入；命中次数则不包含，与时间轴一致。"
     },
     "run": {
       "allKept": "所有成员的配装都已保留：没有可优化的内容。",

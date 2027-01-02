@@ -1,5 +1,8 @@
 import { Fold } from '@genshin-optimizer/common/ui'
-import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
+import type {
+  TeamOptEvaluation,
+  TeamOptResult,
+} from '@genshin-optimizer/engine/optimizers/team'
 import {
   teamOptHitUIData,
   teamOptResultGear,
@@ -55,10 +58,17 @@ import {
 import { memo, type ReactNode, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AttackName, useAttackInfo, variantColor } from './AttackName'
-import { groupAttacks, type MemberGear, totalHits } from './attackGroups'
+import {
+  groupAttacks,
+  type MemberGear,
+  SHARED_CREDIT,
+  sharedFromOthers,
+  shownHits,
+} from './attackGroups'
 import { buffsForAttacker, type TeamBuff } from './buffs'
 import type { ExpandStore } from './expandStore'
 import { formatGain, formatHits, formatRate } from './format'
+import { useHitTwice } from './HitTwice'
 import {
   PartConditions,
   type PartLabel,
@@ -68,6 +78,7 @@ import {
 import {
   focusSx,
   hairline,
+  memberName,
   numSx,
   quickSx,
   Segmented,
@@ -170,6 +181,17 @@ export function extraStats(
 /** An attack's damage per rotation: each run's hits times one of its hits */
 const attackTotal = (runs: readonly TeamOptHit[] | undefined) =>
   runs?.reduce((total, run) => total + run.hits * (run.hit?.value ?? 0), 0)
+
+/** The part of an attack's damage that counts for its member (a shared reaction: by its stats) */
+const ownPart = (
+  evaluation: TeamOptEvaluation | undefined,
+  characterKey: CharacterKey,
+  i: number
+) => {
+  const shared = evaluation?.shared?.[characterKey]?.[i]
+  const damage = evaluation?.attacks[characterKey]?.[i]
+  return shared && damage ? (shared[characterKey] ?? 0) / damage : 1
+}
 
 /** Per result's builds (the same while its rankings come in, which give a new result each) */
 const cache = new WeakMap<object, Map<string, ResultDetailsData>>()
@@ -601,6 +623,7 @@ export const MemberDetails = memo(function MemberDetails({
 export const MemberDamagePanel = memo(function MemberDamagePanel({
   characterKey,
   details,
+  result,
   teamOpt,
   rotationTime,
   compare = false,
@@ -611,6 +634,8 @@ export const MemberDamagePanel = memo(function MemberDamagePanel({
 }: {
   characterKey: CharacterKey
   details: ResultDetailsData | undefined
+  /** What each member's stats add to the reactions they share */
+  result: Pick<TeamOptResult, 'after' | 'before'>
   teamOpt: TeamOpt
   rotationTime?: number
   compare?: boolean
@@ -627,7 +652,9 @@ export const MemberDamagePanel = memo(function MemberDamagePanel({
       <MemberDamage
         characterKey={characterKey}
         data={context.data}
-        attacks={teamOpt.attacks[characterKey]}
+        attacks={teamOpt.attacks}
+        evaluation={result.after}
+        before={compare ? result.before : undefined}
         hits={details?.hits?.[characterKey]}
         nowHits={compare ? details?.nowHits?.[characterKey] : undefined}
         pending={!details?.hits}
@@ -648,7 +675,9 @@ export const MemberDamagePanel = memo(function MemberDamagePanel({
 const MemberDamage = memo(function MemberDamage({
   characterKey,
   data,
-  attacks,
+  attacks: teamAttacks,
+  evaluation,
+  before: beforeEvaluation,
   hits,
   nowHits,
   pending,
@@ -660,7 +689,10 @@ const MemberDamage = memo(function MemberDamage({
 }: {
   characterKey: CharacterKey
   data: UIData
-  attacks: readonly TeamOptAttack[] | undefined
+  /** Every member's */
+  attacks: TeamOpt['attacks']
+  evaluation: TeamOptEvaluation
+  before: TeamOptEvaluation | undefined
   hits: TeamOptHit[][] | undefined
   nowHits: TeamOptHit[][] | undefined
   /** The hits are still being computed */
@@ -671,7 +703,10 @@ const MemberDamage = memo(function MemberDamage({
   onField: CharacterKey
   gear?: MemberGear
 }) {
-  const { t } = useTranslation('page_team')
+  const { t } = useTranslation(['page_team', 'charNames_gen'])
+  const { gender } = useDBMeta()
+  const hitTwiceOf = useHitTwice()
+  const attacks = teamAttacks[characterKey]
   const groups = useMemo(() => groupAttacks(attacks ?? []), [attacks])
   const ownBuffs = useMemo(
     () => buffsForAttacker(buffs, characterKey),
@@ -686,7 +721,13 @@ const MemberDamage = memo(function MemberDamage({
     gear
   )
   const list = attacks ?? []
-  if (!list.length)
+  const fromOthers = sharedFromOthers(evaluation, teamAttacks, characterKey)
+  const othersBefore = sharedFromOthers(
+    beforeEvaluation,
+    teamAttacks,
+    characterKey
+  )
+  if (!list.length && !fromOthers.length)
     return (
       <Typography sx={{ ...type.label, fontWeight: 400 }}>
         {t('teamOpt.result.noAttacks', 'No attacks in the rotation.')}
@@ -704,14 +745,19 @@ const MemberDamage = memo(function MemberDamage({
       </Box>
     )
   const totalOf = (of: readonly number[]) =>
-    of.reduce((sum, i) => sum + (attackTotal(hits?.[i]) ?? 0), 0)
+    of.reduce(
+      (sum, i) =>
+        sum +
+        (attackTotal(hits?.[i]) ?? 0) * ownPart(evaluation, characterKey, i),
+      0
+    )
   const beforeOf = (of: readonly number[]) => {
     if (!nowHits) return undefined
     let sum = 0
     for (const i of of) {
       const before = attackTotal(nowHits[i])
       if (before === undefined) return undefined
-      sum += before
+      sum += before * ownPart(beforeEvaluation, characterKey, i)
     }
     return sum
   }
@@ -725,7 +771,9 @@ const MemberDamage = memo(function MemberDamage({
     return lists.every((l) => l.length === first.length)
       ? first.map((run, r) => ({
           ...run,
-          hits: lists.reduce((sum, l) => sum + l[r].hits, 0),
+          hits:
+            lists.reduce((sum, l) => sum + l[r].hits, 0) /
+            (1 + shownHits(of.map((i) => list[i])).twice),
         }))
       : first
   }
@@ -733,13 +781,31 @@ const MemberDamage = memo(function MemberDamage({
     <HitRuns
       runs={runsOf(hits, of)}
       nowRuns={nowHits && runsOf(nowHits, of)}
-      hits={part ? totalHits(of.map((i) => list[i])) : undefined}
+      hits={part ? shownHits(of.map((i) => list[i])).hits : undefined}
     />
   )
   const rows = groups
     .map((group) => ({ ...group, total: totalOf(group.indices) }))
     .sort((a, b) => b.total - a.total)
-  const memberTotal = rows.reduce((sum, row) => sum + row.total, 0)
+  const memberTotal =
+    rows.reduce((sum, row) => sum + row.total, 0) +
+    fromOthers.reduce((sum, { damage }) => sum + damage, 0)
+  const sharedNote = (
+    <Typography sx={{ ...type.label, fontWeight: 400 }}>
+      {t('teamOpt.sharedCredit', SHARED_CREDIT)}
+    </Typography>
+  )
+  const hitsText = (of: readonly TeamOptAttack[]) => {
+    const { hits: seen, twice } = shownHits(of)
+    const hitTwice = hitTwiceOf(twice)
+    return [
+      t('teamOpt.result.attackHits', {
+        hits: formatHits(seen),
+        defaultValue: '×{{hits}} per rotation',
+      }),
+      ...(hitTwice ? [hitTwice.text] : []),
+    ]
+  }
   return (
     <Box
       role="list"
@@ -756,7 +822,6 @@ const MemberDamage = memo(function MemberDamage({
                 label: undefined as PartLabel | undefined,
               })))
             : undefined
-        const hitCount = formatHits(totalHits(indices.map((i) => list[i])))
         return (
           <DamageRow
             key={key}
@@ -771,10 +836,7 @@ const MemberDamage = memo(function MemberDamage({
                     }),
                   ]
                 : []),
-              t('teamOpt.result.attackHits', {
-                hits: hitCount,
-                defaultValue: '×{{hits}} per rotation',
-              }),
+              ...hitsText(indices.map((i) => list[i])),
             ].join(' · ')}
             total={total}
             before={beforeOf(indices)}
@@ -820,9 +882,32 @@ const MemberDamage = memo(function MemberDamage({
                   </Box>
                 ))
               : hitRuns(indices, false)}
+            {!!list[indices[0]].reactionContributors && sharedNote}
           </DamageRow>
         )
       })}
+      {fromOthers.map(({ key, attacks: of, triggers, damage }) => (
+        <DamageRow
+          key={`shared:${key}`}
+          data={data}
+          attack={of[0]}
+          meta={[
+            t('teamOpt.rotation.triggeredBy', {
+              defaultValue: 'Triggered by {{names}}',
+              names: triggers
+                .map((trigger) => memberName(t, trigger, gender))
+                .join(', '),
+            }),
+            ...hitsText(of),
+          ].join(' · ')}
+          total={damage}
+          before={othersBefore.find((other) => other.key === key)?.damage}
+          share={memberTotal > 0 ? damage / memberTotal : 0}
+          rotationTime={rotationTime}
+        >
+          {sharedNote}
+        </DamageRow>
+      ))}
     </Box>
   )
 })

@@ -14,6 +14,7 @@ import {
   vortexInitStacks,
   ZERO,
 } from './reactionTables'
+import { LUNAR_DOMAIN_HITS } from './seenHits'
 import type { SimContext, SimHit } from './types'
 
 // Dendro cores (Bloom, Hyperbloom, Burgeon) and Bountiful Cores
@@ -43,7 +44,7 @@ export function createReactionCore({
   const stellarConductEnabled = has(reactionEnablers.stellarConduct)
   const stellarSwirlEnabled = has(reactionEnablers.stellarSwirl)
   const passesIcd = icdTracker()
-  const weight = (t: number) => (domainActive(t) ? 1.33 : 1)
+  const weight = (t: number) => (domainActive(t) ? LUNAR_DOMAIN_HITS : 1)
 
   const dur = Object.fromEntries(
     MODS.map((m) => [m, new Map<CharacterKey, number>()])
